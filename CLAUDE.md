@@ -413,7 +413,7 @@ The owner's account and infrastructure setup is tracked in **`SETUP.md`**. Read 
 
 **Git commits (owner, 2026-11-29):** agents never add themselves as authors or co-authors. No `Co-Authored-By`, `Claude-Session` or similar attribution trailers in commit messages, and no "Generated with" lines in pull request descriptions.
 
-**Git branches (owner, 2026-11-30):** `main` is production: Workers Builds and the Supabase production project deploy from it. Work is done on one long-lived branch per app, named after the app: `website`, `links`, `auth`, `cms`. Do not create a branch per feature. Changes to shared code (`packages/`, `supabase/`, `docs/`) go on the branch of the app they serve; when several apps need them, they go on the branch of the app that needs them first. Commit to any other branch whenever the work calls for it. On `main`, agents may commit and push without waiting for confirmation only for changes that are large or impactful. Smaller changes to `main` wait for the owner's go-ahead. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
+**Git branches (owner, 2026-11-30):** two branches only. `main` is production: Workers Builds and the Supabase production project deploy from it. `dev` is where all work happens, for every app and for shared code alike; the apps are too tightly knit for separate branches. Do not create per-app or per-feature branches. Commit to `dev` whenever the work calls for it. Merging `dev` into `main` and pushing `main` waits for the owner's go-ahead, except for changes that are large or impactful, which agents may merge and push without asking. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
 
 ---
 
