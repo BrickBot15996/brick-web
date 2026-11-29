@@ -180,7 +180,7 @@ const sponsorRows = sponsors.map((s) => {
 
 // Projects ──────────────────────────────────────────────────────────────────────────
 const projectRows = projects.map((p, i) => [
-  q(p.id), q(p.slug), bi(p.name.en, p.name.ro), bi(p.summary.en, p.summary.ro), q(p.logo), q(p.external ?? null),
+  q(p.id), q(p.slug), bi(p.name.en, p.name.ro), bi(p.summary.en, p.summary.ro), q(p.logo), q(p.icon ?? null), q(p.external ?? null),
   j(p.stats ?? []), j(p.body ?? { en: [], ro: [] }), j(p.facts ?? []), j(p.photos ?? []), j(p.partners ?? []), num(i),
 ]);
 
@@ -292,7 +292,7 @@ const shortRows = shorts.map(([s, u]) => [q(s), q(u)]);
 insert('seasons', ['id', 'game', 'years', 'ftc', 'current', 'game_logo', 'team_photo', 'robot', 'onshape', 'portfolio_pdf', 'portfolio_cover'], seasonRows);
 insert('season_events', ['id', 'season_id', 'name', 'date', 'place', 'place_url', 'result'], extraRows);
 insert('awards', ['id', 'season_id', 'name', 'event', 'event_code', 'extra_id', 'type'], awardRows);
-insert('projects', ['id', 'slug', 'name', 'summary', 'logo', 'external', 'stats', 'body', 'facts', 'photos', 'partners', 'sort'], projectRows);
+insert('projects', ['id', 'slug', 'name', 'summary', 'logo', 'icon', 'external', 'stats', 'body', 'facts', 'photos', 'partners', 'sort'], projectRows);
 insert('blog_topics', ['id', 'slug', 'name', 'sort'], topicRows);
 insert('timeline_milestones', ['id', 'occurred_on', 'title', 'text', 'image'], milestoneRows);
 insert('team_page', ['id', 'mission', 'drive', '"values"', 'students_do', 'team_photo'], [teamRow]);

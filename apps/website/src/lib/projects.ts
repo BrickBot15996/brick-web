@@ -22,6 +22,7 @@ export interface Project {
   name: T;
   summary: T;                      // one sentence: the card text, the page lede and the meta description
   logo: string | null;             // CDN key
+  icon?: string | null;            // CDN key; only the navbar's Projects menu uses it, falling back to the logo
   external?: string;               // no page of its own: the card goes here
   // Every field below is optional; a section without content is left out of the page.
   stats?: Stat[];                  // impact numbers, up to 4
@@ -132,3 +133,4 @@ export function withSample(p: Project): Project {
   };
 }
 export const projectLogo = (p: Project) => p.logo ?? 'brand/logo.svg';
+export const projectIcon = (p: Project) => p.icon ?? projectLogo(p);

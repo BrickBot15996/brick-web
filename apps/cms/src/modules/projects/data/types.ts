@@ -14,6 +14,8 @@ export interface Project extends Edited {
   summary: Bilingual;
   /** CDN key, null until a logo is uploaded. */
   logo: string | null;
+  /** CDN key of the icon shown in the website menu; null falls back to the logo. */
+  icon: string | null;
   /** When set the project has no page of its own and its card links here. */
   external: string | null;
   stats: ProjectStat[];

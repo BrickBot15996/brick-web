@@ -18,6 +18,7 @@ interface ProjectForm {
   slug: string;
   summary: { en: string; ro: string };
   logo: string | null;
+  icon: string | null;
   external: string;
   stats: { k: string; value: string; label: { en: string; ro: string } }[];
   body: { en: string; ro: string };
@@ -28,9 +29,9 @@ interface ProjectForm {
 const blankPair = () => ({ en: '', ro: '' });
 
 function toForm(p?: Project): ProjectForm {
-  if (!p) return { name: blankPair(), slug: '', summary: blankPair(), logo: null, external: '', stats: [], body: blankPair(), facts: [], partners: [] };
+  if (!p) return { name: blankPair(), slug: '', summary: blankPair(), logo: null, icon: null, external: '', stats: [], body: blankPair(), facts: [], partners: [] };
   return {
-    name: { ...p.name }, slug: p.slug, summary: { ...p.summary }, logo: p.logo, external: p.external ?? '',
+    name: { ...p.name }, slug: p.slug, summary: { ...p.summary }, logo: p.logo, icon: p.icon, external: p.external ?? '',
     stats: p.stats.map((s) => ({ k: uid(), value: s.value, label: { ...s.label } })),
     body: { en: p.body.en.join('\n\n'), ro: p.body.ro.join('\n\n') },
     facts: p.facts.map((f) => ({ k: uid(), label: { ...f.label }, value: { ...f.value } })),
@@ -46,6 +47,7 @@ function fromForm(f: ProjectForm, photos: Project['photos']): ProjectInput {
     slug: f.slug.trim(),
     summary: { en: f.summary.en.trim(), ro: f.summary.ro.trim() },
     logo: f.logo,
+    icon: f.icon,
     external: f.external.trim() || null,
     stats: f.stats.map((s) => ({ value: s.value.trim(), label: { en: s.label.en.trim(), ro: s.label.ro.trim() } })),
     body: { en: paragraphs(f.body.en), ro: paragraphs(f.body.ro) },
@@ -125,6 +127,7 @@ function ProjectEditor({ project }: { project?: Project }) {
         <SlugField name="slug" prefix="/projects/" hint="The page address. It starts as the English name; change it by hand if you like." onManualEdit={() => { autoSlug.current = false; }} />
         <BilingualField name="summary" label="Summary" multiline softMax={140} hint="One sentence. It is the card text and the page’s first line." />
         <ImageField name="logo" label="Logo" tile="dark" folders={['projects/', 'brand/']} hint="Until you choose one, the team logo stands in." />
+        <ImageField name="icon" label="Icon" tile="dark" folders={['projects/', 'brand/']} optional hint="Shown in the website menu. Leaves the logo there if empty." />
         <TextField name="external" label="External address" type="url" optional placeholder="https://" hint="Only for a project that lives somewhere else, like BrickDocs." />
         {external && <Callout>This project has no page of its own. Its card links straight to <b>{host(form.values.external.trim())}</b>, so the sections below are not used.</Callout>}
       </Section>
