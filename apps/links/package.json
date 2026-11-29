@@ -9,6 +9,7 @@
     "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
+    "@brickbot/content": "workspace:*",
     "astro": "^5.14.0"
   },
   "devDependencies": {

@@ -8,6 +8,13 @@ import { parseEnv } from 'node:util';
 const rootEnv = new URL('../../.env', import.meta.url);
 const env = { ...(existsSync(rootEnv) ? parseEnv(readFileSync(rootEnv, 'utf8')) : {}), ...process.env };
 
+// Supabase for the build (the page's content is read at build time, see @brickbot/content). `astro dev` prefers the local
+// stack when SUPABASE_DEV_* are set, like apps/cms/vite.config.ts. Only frontmatter reads these; nothing reaches the browser.
+const dev = process.argv.includes('dev');
+const useDevDb = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY;
+const supabaseUrl = useDevDb ? env.SUPABASE_DEV_URL : env.SUPABASE_URL;
+const supabaseKey = useDevDb ? env.SUPABASE_DEV_ANON_KEY : env.SUPABASE_ANON_KEY;
+
 // Non-production builds are never indexed: only the exact host links.brickbot.ro is (same rule as src/lib/indexing.ts).
 const siteUrl = env.LINKS_URL || 'https://links.brickbot.ro';
 const isProduction = new URL(siteUrl).hostname === 'links.brickbot.ro';
@@ -44,11 +51,14 @@ export default defineConfig({
   build: { format: 'directory' },
   vite: {
     plugins: [cachedFonts],
+    ssr: { noExternal: ['@brickbot/content'] },
     server: { allowedHosts: ['.trycloudflare.com'] },
     preview: { allowedHosts: ['.trycloudflare.com'] },
     define: {
       // The website the cards and the logo link to (follows SITE_URL, so dev builds link to the dev site).
       'import.meta.env.PUBLIC_SITE_URL': JSON.stringify((env.SITE_URL || 'https://brickbot.ro').replace(/\/$/, '')),
+      'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl ?? ''),
+      'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseKey ?? ''),
       'import.meta.env.PUBLIC_CDN_URL': JSON.stringify(env.CDN_URL || 'https://cdn.brickbot.ro'),
     },
   },

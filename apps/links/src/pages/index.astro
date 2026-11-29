@@ -1,15 +1,15 @@
 ---
 import '../styles/links.css';
-import { links, socials, siteUrl, isLive, endLabel } from '../lib/links';
+import { loadLinks, siteUrl, isLive, chipOf } from '../lib/links';
 import { icons } from '../lib/icons';
 import { cdn } from '../lib/cdn';
 import { isProduction } from '../lib/indexing';
 
+const { links, socials } = await loadLinks();
 const live = links.filter((l) => isLive(l));
 const pins = live.filter((l) => l.highlighted);
 const rows = live.filter((l) => !l.highlighted);
 const year = new Date().getFullYear();
-const chip = (l: (typeof links)[number]) => (l.chip && l.end ? l.chip.replace('{end}', endLabel(l.end)) : '');
 const title = 'BrickBot · FTC Team 15996';
 const desc = 'Links from BrickBot, the FIRST Tech Challenge robotics team of “Unirea” National College, Focșani.';
 const site = Astro.site ?? new URL('https://links.brickbot.ro');
@@ -48,6 +48,7 @@ const site = Astro.site ?? new URL('https://links.brickbot.ro');
       <ul class="socials" role="list" aria-label="Social media">
         {socials.map((s) => {
           const p = icons[s.id];
+          if (!p) return null;
           return (
             <li>
               <a class="ico" href={s.href} aria-label={s.label} rel={s.id === 'email' ? undefined : 'me noopener'} target={s.id === 'email' ? undefined : '_blank'}>
@@ -63,10 +64,10 @@ const site = Astro.site ?? new URL('https://links.brickbot.ro');
         <section class="pins" aria-label="Featured">
           {pins.map((l) => (
             <a class="pin" href={l.href} rel="noopener" target="_blank" data-start={l.start} data-end={l.end}>
-              {l.image && <img class="pin__img" src={cdn(l.image)} alt="" loading="eager" decoding="async" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />}
-              {chip(l) && <span class="chip pin__chip"><i aria-hidden="true"></i>{chip(l)}</span>}
+              {l.image && <img class="pin__img" src={l.image.src} srcset={l.image.srcset} sizes="(min-width: 520px) 520px, 100vw" alt="" loading="eager" decoding="async" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />}
+              {chipOf(l) && <span class="chip pin__chip"><i aria-hidden="true"></i>{chipOf(l)}</span>}
               <p class="pin__t">{l.title}</p>
-              <p class="pin__s"><span>{l.note}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></p>
+              <p class="pin__s"><span>{l.note ?? ''}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></p>
             </a>
           ))}
         </section>
