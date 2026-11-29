@@ -87,7 +87,7 @@ reset role;
 
 -- ── the API roles start with nothing ──
 set local role anon;
-select throws_ok($$select count(*) from public.blog_posts$$, '42501', null, 'anon: no access to content');
+select throws_ok($$select created_by from public.blog_posts$$, '42501', null, 'anon: no access to content internals (public read is column-limited, see public_read.test.sql)');
 select throws_ok($$select count(*) from public.season_summaries$$, '42501', null, 'anon: no access to the season view');
 reset role;
 
