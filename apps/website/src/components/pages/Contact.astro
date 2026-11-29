@@ -7,7 +7,9 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 // Set only when CONTACT_FORM=on (astro.config.mjs): the `contact` Edge Function may not be deployed yet.
 const endpoint = String(import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '');
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const siteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '');
+// The bot check is shown only when the form can actually send: a disconnected form needs none.
+const turnstile = Boolean(endpoint && siteKey);
 const settings = await content.loadSiteSettings();
 const social = (id: string) => settings.socials.find((s) => s.id === id);
 const t = {
@@ -64,7 +66,7 @@ const t = {
       </label>
       <label class="field"><span>{t.subject}</span><input name="subject" type="text" required maxlength="160" /></label>
       <label class="field"><span>{t.message}</span><textarea name="message" rows="7" required maxlength="5000"></textarea></label>
-      <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language={locale}></div>
+      {turnstile && <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language={locale}></div>}
       <div class="cform__foot">
         <button class="btn btn--primary" type="submit">{t.send}<Arrow /></button>
         <p class="cform__fine">{t.privacy} <a href={routes.privacy[locale]}>{t.privacyLink}</a>.</p>
@@ -88,4 +90,4 @@ const t = {
     </aside>
   </div>
 </section>
-<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
