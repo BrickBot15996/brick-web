@@ -11,6 +11,7 @@ export const SECTIONS = [
   { id: 'contact', label: 'Contact email', text: 'contact email public contact@brickbot.ro' },
   { id: 'address', label: 'Address and map', text: 'address map google maps embed street cezar bolliac focsani' },
   { id: 'association', label: 'Association details', text: 'association cif iban bank banca transilvania legal donate' },
+  { id: 'footer', label: 'Footer', text: 'footer partner logo bar natie prin educatie logos' },
   { id: 'socials', label: 'Social links', text: 'social links instagram facebook tiktok linkedin youtube github website icons' },
 ];
 

@@ -18,6 +18,7 @@ export const settings: SiteSettings = {
     branch: { en: 'Focșani branch', ro: 'Sucursala Focșani' },
     iban: 'RO05BTRLEURCRT0690572901',
   },
+  natieBar: 'external/natie-prin-educatie.svg',
   socials: [
     { network: 'website', url: 'https://brickbot.ro/en' },
     { network: 'instagram', url: 'https://instagram.com/brickbotcnu' },

@@ -207,8 +207,8 @@ insert into public.press_kit (id, marks, photos, short_description, long_descrip
 on conflict (id) do nothing;
 
 -- site_settings: 1
-insert into public.site_settings (id, email, address, maps_embed, maps_link, association_name, cif, bank, branch, iban) values
-  (1, 'contact@brickbot.ro', '{"en":"15 Cezar Bolliac Street, Focșani, Vrancea, Romania","ro":"Str. Cezar Bolliac nr. 15, Focșani, Vrancea, România"}'::jsonb, 'https://www.google.com/maps?q=Strada%20Cezar%20Bolliac%2015%2C%20Foc%C8%99ani%2C%20Romania&output=embed', 'https://www.google.com/maps/search/?api=1&query=Strada%20Cezar%20Bolliac%2015%2C%20Foc%C8%99ani%2C%20Romania', 'Asociația BrickBot', '50846996', 'Banca Transilvania', '{"en":"Focșani branch","ro":"Sucursala Focșani"}'::jsonb, 'RO05BTRLEURCRT0690572901')
+insert into public.site_settings (id, email, address, maps_embed, maps_link, association_name, cif, bank, branch, iban, natie_bar) values
+  (1, 'contact@brickbot.ro', '{"en":"15 Cezar Bolliac Street, Focșani, Vrancea, Romania","ro":"Str. Cezar Bolliac nr. 15, Focșani, Vrancea, România"}'::jsonb, 'https://www.google.com/maps?q=Strada%20Cezar%20Bolliac%2015%2C%20Foc%C8%99ani%2C%20Romania&output=embed', 'https://www.google.com/maps/search/?api=1&query=Strada%20Cezar%20Bolliac%2015%2C%20Foc%C8%99ani%2C%20Romania', 'Asociația BrickBot', '50846996', 'Banca Transilvania', '{"en":"Focșani branch","ro":"Sucursala Focșani"}'::jsonb, 'RO05BTRLEURCRT0690572901', 'external/natie-prin-educatie.svg')
 on conflict (id) do nothing;
 
 -- social_links: 8

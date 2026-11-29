@@ -53,7 +53,7 @@ Lists are ordered (`sort`, newest first for seasons/posts). Types are exported f
 | `loadTeam()` | `{ milestones, mission, drive, values, studentsDo, teamPhoto, impact, join {requirements, departments} }` | About, Team, Join, home impact numbers |
 | `loadHome()` | `{ hero, faq, form230 {start, end, text, link} }` | Home; Form 230 window comes from here, not `site.form230Deadline` |
 | `loadPress()` | `PressKit` (`marks` keys, `photos`, descriptions, `contactEmail`) | Press page |
-| `loadSiteSettings()` | `{ email, address, mapsEmbed, mapsLink, association, socials }` | `site.ts` (`email`, `address`, `association`, `maps`, `socials`) |
+| `loadSiteSettings()` | `{ email, address, mapsEmbed, mapsLink, association, socials, natieBar? }` | `site.ts` (`email`, `address`, `association`, `maps`, `socials`) |
 | `loadSocials()` | `Social[]` `{ id, label, href }` in icon order, including `website` | `site.socials` / links' `socials` |
 | `loadLinkCards()` | `LinkCard[]` by `sort` | links `links.ts` |
 | `loadShortUrls()` | `{ slug, to }[]` | `_redirects` generation |

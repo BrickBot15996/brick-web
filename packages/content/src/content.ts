@@ -114,7 +114,7 @@ export function createContent(env: ContentEnv) {
       required('form230_callout', await one('form230_callout', s.form230)), await loadMedia())),
     loadPress: () => once('press', async () => map.mapPress(required('press_kit', await one('press_kit', s.press)), await loadMedia())),
     /** Contact, address, association and the social icons (the Website entry included; the links page leaves it out). */
-    loadSiteSettings: () => once('settings', async () => map.mapSettings(required('site_settings', await one('site_settings', s.settings)), await loadSocials())),
+    loadSiteSettings: () => once('settings', async () => map.mapSettings(required('site_settings', await one('site_settings', s.settings)), await loadSocials(), await loadMedia())),
     loadSocials,
     loadLinkCards: () => once('cards', async () => map.mapLinkCards(await rows('link_cards', s.linkCard, 'sort'), await loadMedia())),
     loadShortUrls: () => once('short', async () => (await rows('short_urls', s.shortUrl, 'slug')).map((r): T.ShortUrl => ({ slug: r.slug, to: r.url }))),

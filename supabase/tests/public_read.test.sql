@@ -1,7 +1,7 @@
 -- Public read for the static sites (20261130100000_public_read.sql): exercised as `anon`.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(40);
 
 -- Fixtures (as postgres).
 insert into public.seasons (id, game, years) values ('pr-test', 'Test Game', '2090–91');
@@ -29,6 +29,7 @@ select is((select count(*) from public.link_cards where title = 'pr card')::int,
 select lives_ok($$select slug, url from public.short_urls$$, 'short_urls readable');
 select lives_ok($$select network, url, sort from public.social_links$$, 'social_links readable');
 select lives_ok($$select id, email, address, iban from public.site_settings$$, 'site_settings readable');
+select lives_ok($$select natie_bar from public.site_settings$$, 'site_settings.natie_bar readable');
 select lives_ok($$select id, mission, "values" from public.team_page$$, 'team_page readable');
 select lives_ok($$select id, tagline, media from public.home_hero$$, 'home_hero readable');
 select lives_ok($$select id, name, amount, benefits from public.sponsor_tiers$$, 'tiers readable');

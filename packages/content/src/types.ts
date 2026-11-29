@@ -149,6 +149,8 @@ export interface SiteSettings {
   mapsLink: string;
   association: { name: string; cif: string; bank: string; branch: Bilingual; iban: string };
   socials: Social[];
+  /** The footer's Nație prin Educație logo bar; absent when the CMS cleared it. */
+  natieBar?: ImageRef;
 }
 
 // ───────── linktree, short urls ─────────

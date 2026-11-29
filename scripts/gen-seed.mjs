@@ -264,6 +264,7 @@ const settingsRow = [
   bi('15 Cezar Bolliac Street, Focșani, Vrancea, Romania', 'Str. Cezar Bolliac nr. 15, Focșani, Vrancea, România'),
   q(`https://www.google.com/maps?q=${MAPS_Q}&output=embed`), q(`https://www.google.com/maps/search/?api=1&query=${MAPS_Q}`),
   q('Asociația BrickBot'), q('50846996'), q('Banca Transilvania'), bi('Focșani branch', 'Sucursala Focșani'), q('RO05BTRLEURCRT0690572901'),
+  q('external/natie-prin-educatie.svg'),
 ];
 const socials = [
   ['website', 'https://brickbot.ro/en'], ['instagram', 'https://instagram.com/brickbotcnu'], ['facebook', 'https://facebook.com/brickbotcnu'],
@@ -308,7 +309,7 @@ insert('home_hero', ['id', 'tagline', 'intro', 'media_type', 'media', 'poster'],
 insert('faq_items', ['id', 'question', 'answer', 'sort'], faqRows);
 insert('form230_callout', ['id', 'starts_on', 'ends_on', 'text', 'link'], [form230Row]);
 insert('press_kit', ['id', 'marks', 'photos', 'short_description', 'long_description', 'contact_email'], [pressRow]);
-insert('site_settings', ['id', 'email', 'address', 'maps_embed', 'maps_link', 'association_name', 'cif', 'bank', 'branch', 'iban'], [settingsRow]);
+insert('site_settings', ['id', 'email', 'address', 'maps_embed', 'maps_link', 'association_name', 'cif', 'bank', 'branch', 'iban', 'natie_bar'], [settingsRow]);
 insert('social_links', ['network', 'url', 'sort'], socialRows, '(network)');
 insert('link_cards', ['id', 'title', 'display_url', 'url', 'icon', 'highlighted', 'starts_on', 'ends_on', 'sort', 'image', 'image_position', 'note'], cardRows);
 insert('short_urls', ['slug', 'url'], shortRows, '(slug)');

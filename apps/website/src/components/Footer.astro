@@ -4,6 +4,7 @@ import Socials from './Socials.astro';
 import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
+import Img from './Img.astro';
 import { content } from '../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -11,7 +12,7 @@ const t = copy[locale];
 const n = t.nav;
 const f = t.footer;
 const r = (id: RouteId) => routes[id][locale];
-const { email } = await content.loadSiteSettings();
+const { email, natieBar } = await content.loadSiteSettings();
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
@@ -33,9 +34,11 @@ const year = new Date().getFullYear();
     </nav>
   </div>
   <div class="wrap footer__marks">
-    <a class="footer__natie" href="https://natieprineducatie.ro" rel="noopener" target="_blank">
-      <img src={cdn('external/natie-prin-educatie.svg')} alt={f.natie} width="642" height="51" loading="lazy" />
-    </a>
+    {natieBar ? (
+      <a class="footer__natie" href="https://natieprineducatie.ro" rel="noopener" target="_blank">
+        <Img src={natieBar} alt={f.natie} width={642} height={51} />
+      </a>
+    ) : <span />}
     <div class="footer__anpc">
       <a href="https://anpc.ro/ce-este-sal/" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sal.webp')} alt={f.sal} width="204" height="51" loading="lazy" /></a>
       <a href="https://ec.europa.eu/consumers/odr" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sol.webp')} alt={f.sol} width="204" height="51" loading="lazy" /></a>

@@ -545,14 +545,14 @@ isOneToOne: false
                   ]
                 },"publish_runs": {
                   Row: {
-                    "duration_sec": number | null,"finished_at": string | null,"id": string,"started_at": string,"started_by": string | null,"state": string,"targets": (string)[]
+                    "completed": (string)[],"duration_sec": number | null,"finished_at": string | null,"id": string,"started_at": string,"started_by": string | null,"state": string,"targets": (string)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "duration_sec"?: number | null,"finished_at"?: string | null,"id"?: string,"started_at"?: string,"started_by"?: string | null,"state"?: string,"targets": (string)[]
+                    "completed"?: (string)[],"duration_sec"?: number | null,"finished_at"?: string | null,"id"?: string,"started_at"?: string,"started_by"?: string | null,"state"?: string,"targets": (string)[]
                   }
                   Update: {
-                    "duration_sec"?: number | null,"finished_at"?: string | null,"id"?: string,"started_at"?: string,"started_by"?: string | null,"state"?: string,"targets"?: (string)[]
+                    "completed"?: (string)[],"duration_sec"?: number | null,"finished_at"?: string | null,"id"?: string,"started_at"?: string,"started_by"?: string | null,"state"?: string,"targets"?: (string)[]
                   }
                   Relationships: [
                     {
@@ -745,14 +745,14 @@ isOneToOne: false
                   ]
                 },"site_settings": {
                   Row: {
-                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at": string,"created_by": string | null,"email": string,"iban": string,"id": number,"maps_embed": string,"maps_link": string,"updated_at": string,"updated_by": string | null
+                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at": string,"created_by": string | null,"email": string,"iban": string,"id": number,"maps_embed": string,"maps_link": string,"natie_bar": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at"?: string,"created_by"?: string | null,"email": string,"iban": string,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at"?: string,"created_by"?: string | null,"email": string,"iban": string,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"natie_bar"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "address"?: NonNullable<Json>,"association_name"?: string,"bank"?: string,"branch"?: NonNullable<Json>,"cif"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string,"iban"?: string,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "address"?: NonNullable<Json>,"association_name"?: string,"bank"?: string,"branch"?: NonNullable<Json>,"cif"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string,"iban"?: string,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"natie_bar"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1128,6 +1128,12 @@ isOneToOne: false
                            },
 "my_session":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"publish_complete":
+{ Args: { "p_ok": boolean,"p_target": string }; Returns: string
+                           },
+"publish_start":
+{ Args: { "p_actor": string,"p_targets": (string)[] }; Returns: string
                            },
 "publish_status":
 { Args: Record<PropertyKey, never>; Returns: Json

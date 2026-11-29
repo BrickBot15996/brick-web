@@ -28,5 +28,7 @@ export interface SiteSettings extends Edited {
   mapsLink: string;
   association: Association;
   socials: SocialLink[];
+  /** CDN key of the footer's Nație prin Educație logo bar; null shows no bar. */
+  natieBar: string | null;
 }
 export type SiteSettingsInput = Omit<SiteSettings, keyof Edited>;

@@ -62,7 +62,7 @@ export const press = z.object({
 });
 export const settings = z.object({
   id: z.literal(1), email: z.string(), address: bi, maps_embed: z.string(), maps_link: z.string(), association_name: z.string(), cif: z.string(),
-  bank: z.string(), branch: bi, iban: z.string(),
+  bank: z.string(), branch: bi, iban: z.string(), natie_bar: key,
 });
 export const social = z.object({ network: z.enum(['website', 'instagram', 'facebook', 'tiktok', 'linkedin', 'email', 'youtube', 'github']), url: z.string(), sort: z.number() });
 
@@ -102,7 +102,7 @@ export const columns = {
   faq_items: 'id, question, answer, sort',
   form230_callout: 'id, starts_on, ends_on, text, link',
   press_kit: 'id, marks, photos, short_description, long_description, contact_email',
-  site_settings: 'id, email, address, maps_embed, maps_link, association_name, cif, bank, branch, iban',
+  site_settings: 'id, email, address, maps_embed, maps_link, association_name, cif, bank, branch, iban, natie_bar',
   social_links: 'network, url, sort',
   link_cards: 'id, title, display_url, url, icon, highlighted, starts_on, ends_on, sort, image, image_position, note',
   short_urls: 'slug, url',

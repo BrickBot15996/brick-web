@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSaveSettings, useSettings } from './data/hooks';
 import type { Network, SiteSettings, SiteSettingsInput } from './data/types';
-import { BilingualField, Callout, Repeater, Section, SelectField, SettingsError, SettingsPage, SettingsSkeleton, TextField } from '../../components/edit';
+import { BilingualField, Callout, ImageField, Repeater, Section, SelectField, SettingsError, SettingsPage, SettingsSkeleton, TextField } from '../../components/edit';
 import { AppLink } from '../../components/AppLink';
 import type { Errors } from '../../lib/form';
 import { uid, useEditForm, useForm } from '../../lib/form';
@@ -14,6 +14,7 @@ interface SettingsForm {
   mapsEmbed: string;
   mapsLink: string;
   assoc: { name: string; cif: string; bank: string; branch: { en: string; ro: string }; iban: string };
+  natieBar: string | null;
   socials: { k: string; network: Network | ''; url: string }[];
 }
 
@@ -23,6 +24,7 @@ const toForm = (s: SiteSettings): SettingsForm => ({
   mapsEmbed: s.mapsEmbed,
   mapsLink: s.mapsLink,
   assoc: { name: s.association.name, cif: s.association.cif, bank: s.association.bank, branch: { ...s.association.branch }, iban: groupIban(s.association.iban) },
+  natieBar: s.natieBar,
   socials: s.socials.map((x) => ({ k: uid(), ...x })),
 });
 
@@ -58,6 +60,7 @@ const toInput = (f: SettingsForm): SiteSettingsInput => ({
   mapsEmbed: f.mapsEmbed.trim(),
   mapsLink: f.mapsLink.trim(),
   association: { name: f.assoc.name.trim(), cif: f.assoc.cif.replace(/\s+/g, ''), bank: f.assoc.bank.trim(), branch: { en: f.assoc.branch.en.trim(), ro: f.assoc.branch.ro.trim() }, iban: f.assoc.iban.replace(/\s+/g, '').toUpperCase() },
+  natieBar: f.natieBar,
   socials: f.socials.map((s) => ({ network: s.network as Network, url: s.url.trim() })),
 });
 
@@ -101,6 +104,11 @@ function SettingsEditor({ settings }: { settings: SiteSettings }) {
           </div>
           <BilingualField name="assoc.branch" label="Branch" optional />
           <TextField name="assoc.iban" label="IBAN" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Checked with the IBAN checksum, so a typo is caught before it reaches the website. Spaces are fine." className="set-mono" />
+        </Section>
+      </div>
+      <div id="footer" className="set-anchor">
+        <Section title="Footer" note="Shown at the bottom of every page of the website.">
+          <ImageField name="natieBar" label="Nație prin Educație logos" tile="dark" folders={['external/', 'brand/']} optional hint="The partner logo bar in the website footer. Replace it when the set changes each season." />
         </Section>
       </div>
       <div id="socials" className="set-anchor">

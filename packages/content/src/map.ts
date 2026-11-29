@@ -135,10 +135,11 @@ export function mapSocials(rows: R<typeof s.social>[]): T.Social[] {
   return [...rows].sort((a, b) => a.sort - b.sort).map((r) => ({ id: r.network, label: NETWORK_LABELS[r.network], href: r.url }));
 }
 
-export function mapSettings(r: R<typeof s.settings>, socials: T.Social[]): T.SiteSettings {
+export function mapSettings(r: R<typeof s.settings>, socials: T.Social[], m: MediaIndex): T.SiteSettings {
   return {
     email: r.email, address: r.address, mapsEmbed: r.maps_embed, mapsLink: r.maps_link,
     association: { name: r.association_name, cif: r.cif, bank: r.bank, branch: r.branch, iban: r.iban }, socials,
+    natieBar: m.maybe(r.natie_bar) ?? undefined,
   };
 }
 
