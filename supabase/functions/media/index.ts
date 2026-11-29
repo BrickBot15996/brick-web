@@ -44,7 +44,8 @@ async function remove(c: Awaited<ReturnType<typeof guard>>, body: Record<string,
     console.error('media: R2 delete failed');
     throw new HttpError(502, 'storage-failed', 'The file couldn’t be removed from storage. Nothing was deleted; try again.');
   }
-  const { error: delErr } = await c.admin.from('media').delete().eq('key', body.key);
+  // Through the rpc so the audit log names the member, not the service role.
+  const { error: delErr } = await c.admin.rpc('media_delete', { p_key: body.key, p_actor: c.userId });
   if (delErr) throw new Error('media row delete failed');
   return { deleted: true };
 }

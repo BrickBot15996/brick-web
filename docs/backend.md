@@ -165,6 +165,7 @@ create policy ... using (public.has_permission('cms.website'));
 
 - A table feeding both sites is registered twice: `select public.enable_content('public.site_settings', 'website'); insert into public.publish_tables values ('site_settings', 'links');`.
 - `publish_status().waiting` counts audit rows of registered tables newer than the start of the last live run of each target. Tables that are not registered (activity, media, members, permissions) never count.
+- `public.media` is audited (migration `20261129120000_media_audit`): uploads under the uploader; deletes go through `media_delete(key, actor)` (service role only), called by the `media` function so the row names the member, not the service role.
 - A run left in `building` for more than 15 minutes is reported as `failed`.
 - `audit_log.item` for a table with `user_id` and no name column is the member's email (so permission rows read as emails).
 
@@ -419,7 +420,7 @@ SUPABASE_DEV_URL=http://127.0.0.1:54321 SUPABASE_DEV_ANON_KEY=$ANON_KEY AUTH_PRE
 - **Hand-uploaded CDN files are unprotected by the media guard on purpose** (they have no rows); only CMS keys are managed through the library.
 - **Not fixed from the audit's hardening notes** (see `security-audit-skill/brick-web/run-1/REPORT.md` §5): `email-2fa verify` is not bound to
   `email_codes.session_id`; codes have no daily guess cap; trusted devices survive password reset; `media.sign` can still overwrite a known CMS
-  key; `public.media` has no audit trigger; `LOCAL_ORIGINS` are allowed in production CORS; last-admin checks are check-then-act.
+  key; `LOCAL_ORIGINS` are allowed in production CORS; last-admin checks are check-then-act.
 - **Production Auth settings are the owner's** (§10 "Production Auth and CDN settings"); the repo cannot enforce them.
 - **Publish is deferred.** The `publish` function and the CMS Publish button are not connected (the website does not read the database yet).
 - **Imported FTC events are not shown in the live CMS.** They need a server-side proxy (Edge Function) so the FTC Events API key stays out of the browser.
