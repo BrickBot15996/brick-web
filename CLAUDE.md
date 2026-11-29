@@ -38,6 +38,10 @@ There is no separate admin app: user and permission management is a section of t
 | Forms | **Google Forms** (kept) | Recruiting, Academy, portfolio submission. Linked through short URLs. |
 | Donations | Stripe payment link (kept) | |
 
+### Content flow
+
+Both public sites (website, links) read **all CMS-managed content and media from Supabase at build time** through `packages/content` (`@brickbot/content`), using the anon key and the `anon` role's column-level read grants (docs/backend.md). Nothing content-related is hardcoded in the apps; a build fails loudly if Supabase is unreachable or a row is invalid. UI copy, routes, Terms/Privacy and the FTC Events/FTCScout import code stay in the repo. The CMS Publish button triggers the Workers Builds deploy hooks through the `publish` Edge Function (docs/backend.md "Publishing").
+
 ### Repo layout
 
 ```
@@ -243,7 +247,7 @@ Photos and videos showing the **fun, human side** of the team and of competition
   - In development only, a project with no content shows marked sample content so the layout can be reviewed.
 - A project can be **external**: it has no page and its card links straight out (BrickDocs → `https://docs.brickbot.ro`; `/en/projects/brickdocs` and `/ro/proiecte/brickdocs` redirect there).
 - Projects are the BrickLog **project tags** (§3.6): one list, one id per project.
-- Data lives in `apps/website/src/lib/projects.ts` until the CMS manages it. Current projects:
+- Managed in the CMS (Projects module) and read from Supabase at build time. Starting projects (seed):
   - Focșani Tech Challenge: a league meet we organise each year to bring the teams from our area to our town
   - Brick By Brick School: our structured preparation programme for recruits
   - BrickBot Caravan: visits and presentations in the schools of our town
