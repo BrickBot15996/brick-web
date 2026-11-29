@@ -519,14 +519,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "body": NonNullable<Json>,"created_at": string,"created_by": string | null,"external": string | null,"facts": NonNullable<Json>,"id": string,"logo": string | null,"name": NonNullable<Json>,"partners": NonNullable<Json>,"photos": NonNullable<Json>,"slug": string,"sort": number,"stats": NonNullable<Json>,"summary": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                    "body": NonNullable<Json>,"created_at": string,"created_by": string | null,"external": string | null,"facts": NonNullable<Json>,"icon": string | null,"id": string,"logo": string | null,"name": NonNullable<Json>,"partners": NonNullable<Json>,"photos": NonNullable<Json>,"slug": string,"sort": number,"stats": NonNullable<Json>,"summary": NonNullable<Json>,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"id": string,"logo"?: string | null,"name": NonNullable<Json>,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug": string,"sort"?: number,"stats"?: NonNullable<Json>,"summary": NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"icon"?: string | null,"id": string,"logo"?: string | null,"name": NonNullable<Json>,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug": string,"sort"?: number,"stats"?: NonNullable<Json>,"summary": NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"id"?: string,"logo"?: string | null,"name"?: NonNullable<Json>,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug"?: string,"sort"?: number,"stats"?: NonNullable<Json>,"summary"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"logo"?: string | null,"name"?: NonNullable<Json>,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug"?: string,"sort"?: number,"stats"?: NonNullable<Json>,"summary"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1119,6 +1119,12 @@ isOneToOne: false
                            },
 "is_member":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"media_delete":
+{ Args: { "p_actor": string,"p_key": string }; Returns: boolean
+                           },
+"media_row_valid":
+{ Args: { "p_key": string,"p_kind": string,"p_poster": string,"p_widths": (number)[] }; Returns: boolean
                            },
 "my_session":
 { Args: Record<PropertyKey, never>; Returns: Json

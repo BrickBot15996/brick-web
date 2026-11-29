@@ -3,7 +3,7 @@ import Brand from './Brand.astro';
 import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
-import { projects, projectLogo } from '../lib/projects';
+import { projects, projectIcon } from '../lib/projects';
 interface Props { locale: Locale; route: RouteId; paths?: Record<Locale, string> }
 const { locale, route, paths = routes[route] } = Astro.props;
 const t = copy[locale].nav;
@@ -18,7 +18,7 @@ const groups: Group[] = [
     items: [{ label: t.story, href: r('about') }, { label: t.team, href: r('team') }, { label: t.gallery, href: r('gallery') }] },
   { id: 'seasons', label: t.seasons, href: r('seasons'), ids: ['seasons'] },
   { id: 'projects', label: t.projects, href: r('projects'), ids: ['projects'], grid: true,
-    items: projects.map((p) => ({ label: p.name[locale], href: p.external ?? `${r('projects')}${p.slug}/`, logo: cdn(projectLogo(p)), external: !!p.external })) },
+    items: projects.map((p) => ({ label: p.name[locale], href: p.external ?? `${r('projects')}${p.slug}/`, logo: cdn(projectIcon(p)), external: !!p.external })) },
   { id: 'blog', label: t.blog, href: r('blog'), ids: ['blog'] },
   { id: 'join', label: t.join, href: r('join'), ids: ['join'] },
   { id: 'support', label: t.support, href: r('partners'), ids: ['partners', 'donate', 'sponsors', 'press'],
