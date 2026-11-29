@@ -4,6 +4,7 @@
  * the first time they scroll into view (site.ts). A number without a value is left out, and nothing renders if none is set.
  */
 import type { Locale } from '../lib/site';
+import { formatImpact } from '../lib/impact';
 interface Props { numbers: { id: string; value: number | null; suffix: string; label: { en: string; ro: string } }[]; locale: Locale }
 const { numbers, locale } = Astro.props;
 const shown = numbers.filter((n) => n.value !== null);
@@ -14,7 +15,7 @@ const shown = numbers.filter((n) => n.value !== null);
       {shown.map((n) => (
         <div class="impact__item">
           <dt class="impact__label">{n.label[locale]}</dt>
-          <dd class="impact__value"><span data-count={n.value}>{n.value}</span>{n.suffix && <span class="impact__suffix">{n.suffix}</span>}</dd>
+          <dd class="impact__value"><span data-count={n.value}>{formatImpact(n.value as number, locale)}</span>{n.suffix && <span class="impact__suffix">{n.suffix}</span>}</dd>
         </div>
       ))}
     </dl>

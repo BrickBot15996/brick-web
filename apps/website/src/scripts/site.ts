@@ -1,4 +1,5 @@
 /** Site behaviour: menu, nav state, reveals, LED strip controls. */
+import { formatImpact } from '../lib/impact';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Automated browsers (screenshots, audits) get the settled page: no scroll-gated states, no lazy gaps.
 const settled = navigator.webdriver === true;
@@ -97,18 +98,20 @@ const onScroll = () => {
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
-// Impact numbers: count up from 0 the first time they are seen. Without an observer or with reduced motion they stay put.
+// Impact numbers: count up from 0 the first time they are seen, formatted like the built text (200K, 1,200). Without an
+// observer or with reduced motion they stay put.
 const counters = document.querySelectorAll<HTMLElement>('[data-count]');
 if ('IntersectionObserver' in window && !reduce) {
+  const locale = document.documentElement.lang === 'ro' ? 'ro' : 'en';
   const countUp = (el: HTMLElement) => {
     const to = Number(el.dataset.count);
     const start = performance.now();
     const step = (now: number) => {
       const p = Math.min(1, (now - start) / 1400);
-      el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      el.textContent = formatImpact(to * (1 - Math.pow(1 - p, 3)), locale);
       if (p < 1) requestAnimationFrame(step);
     };
-    el.textContent = '0';
+    el.textContent = formatImpact(0, locale);
     requestAnimationFrame(step);
   };
   const io = new IntersectionObserver((entries) => {
