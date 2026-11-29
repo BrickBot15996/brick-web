@@ -39,7 +39,7 @@ Recent record (legacy data):
 ## Operating Context
 
 - Static Astro site, bilingual with translated slugs. Content comes from Supabase at build time, managed in the CMS. Details in the root `CLAUDE.md`.
-- Media lives on `cdn.brickbot.ro`. Before launch, agents request files in `docs/cdn-manifest.md`, and local preview copies are served from `public/preview/`.
+- Media lives on `cdn.brickbot.ro`. Before launch, agents request files in `docs/cdn-manifest.md`; the site always reads from the CDN (`CDN_URL`).
 - Free tiers only.
 - The CMS manages the home page's modules, impact numbers and FAQ. Copy written now is a seed that the team will edit later.
 
@@ -66,7 +66,7 @@ Recent record (legacy data):
 
 ## Evidence on Hand
 
-- Real photos (preview copies in `apps/website/public/preview/`, listed in `docs/cdn-manifest.md`): nationals celebration 2026, worlds practice field, DECODE and BioBuzz team photos, Italy 2025, students repairing the robot, drive team, event stand, sponsor visit, BrickBot in Schools classroom photos, SparkHope 2025 win.
+- Real photos (on the CDN, listed in `docs/cdn-manifest.md`): nationals celebration 2026, worlds practice field, DECODE and BioBuzz team photos, Italy 2025, students repairing the robot, drive team, event stand, sponsor visit, BrickBot in Schools classroom photos, SparkHope 2025 win.
 - 22 sponsor logos from 2025–26.
 - Awards per season (legacy data).
 - Impact numbers (people reached, events): **not available yet**. Do not fabricate them. Use clearly labelled placeholders or leave them out.

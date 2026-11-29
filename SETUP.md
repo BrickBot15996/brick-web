@@ -91,6 +91,13 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   - Turnstile secret
   - Cloudflare deploy hook URLs
 - [ ] **Workers Builds.** For each app (`website`, `links`, `cms`, `auth`, `scheduler`), go to Workers & Pages → *Create* → *Import a repository*. Pick this repo, then set the app's root directory and build command (agents will give the exact values). Then attach the custom domain (`brickbot.ro`, `links.`, `cms.`, `auth.`).
+  Concrete values (build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`). Both are static Workers with assets, no Worker script. Until launch they run on dev domains, which are never indexed (the build detects any host other than `brickbot.ro` / `links.brickbot.ro`).
+
+  | App | Root directory | Worker name | Domain for now | Build variables |
+  |---|---|---|---|---|
+  | `website` | `apps/website` | `brickbot-website` | `dev.brickbot.ro` | `SITE_URL=https://dev.brickbot.ro`, `LINKS_URL=https://dev.links.brickbot.ro`, `CDN_URL=https://cdn-next.brickbot.ro`; secrets `FTC_EVENTS_USERNAME`, `FTC_EVENTS_TOKEN` (website only). Leave `SUPABASE_URL` unset until the contact Edge Function exists: the form then shows "The form isn't connected yet" with the `contact@brickbot.ro` address instead of sending. |
+  | `links` | `apps/links` | `brickbot-links` | `dev.links.brickbot.ro` | `SITE_URL=https://dev.brickbot.ro` (the cards link to the website), `LINKS_URL=https://dev.links.brickbot.ro`, `CDN_URL=https://cdn-next.brickbot.ro` |
+- [ ] **R2 CORS for the site origins.** The logo and wordmark are CSS masks, which browsers fetch with CORS, so the bucket's CORS policy must allow `GET` from these origins (add to AllowedOrigins): `https://dev.brickbot.ro`, `https://dev.links.brickbot.ro`, `https://brickbot.ro`, `https://links.brickbot.ro`, `http://127.0.0.1:4321`, `http://127.0.0.1:4322`.
 - [ ] **Deploy hooks.** Create a deploy hook for `website` and for `links` in each project's build settings. The CMS "Publish" button and the scheduler call these URLs.
 - [ ] **Localhost redirect URLs** in Supabase, and the final dev ports in the R2 CORS policy.
 - [ ] **Response header rule for SVGs on the CDN** (security). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
@@ -107,6 +114,7 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   - Match: hostname equals `cdn.brickbot.ro`.
   - Set it eligible for cache, with **Edge TTL = 1 year** (ignore origin) and **Browser TTL = 1 year**.
   - Do this only after the placeholder images are replaced through the CMS. Otherwise re-uploading a placeholder at the same path would keep serving the old file.
+- [ ] **Turn indexing on.** In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
 - [ ] **Cutover.** Point `brickbot.ro` and `links.brickbot.ro` to the Cloudflare Workers (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), then delete the Vercel projects.
 - [ ] **Move `cdn.brickbot.ro` to the new bucket** (same session as the cutover: the old site loses its images at this moment). Until launch the new bucket is served at `cdn-next.brickbot.ro`, because `cdn.brickbot.ro` still serves the old site's bucket.
   1. R2 → old bucket → Settings → Custom Domains: disconnect `cdn.brickbot.ro`.

@@ -1,0 +1,12 @@
+{
+  // Workers with static assets (CLAUDE.md §2). Workers Builds root: apps/website, build: pnpm build, deploy: pnpm exec wrangler deploy.
+  // The custom domain brickbot.ro is attached in the dashboard (SETUP.md "Workers Builds").
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brickbot-website",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Serves the nearest 404.html up the path: /ro/x gets ro/404.html, /en/x en/404.html, anything else the root 404.html.
+    "not_found_handling": "404-page"
+  }
+}

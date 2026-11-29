@@ -7,6 +7,7 @@ import Lightbox from '../components/Lightbox.astro';
 import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
+import { isProduction } from '../lib/indexing';
 
 interface Props { locale: Locale; route: RouteId; title?: string; description?: string; paths?: Record<Locale, string>; image?: string; noindex?: boolean }
 const { locale, route, title, description, paths: pathsProp, image, noindex } = Astro.props;
@@ -27,7 +28,7 @@ const og = abs(cdn(image ?? 'brand/og-default.jpg'));
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <link rel="canonical" href={abs(paths[locale])} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {!isProduction(site) ? <meta name="robots" content="noindex, nofollow" /> : noindex && <meta name="robots" content="noindex" />}
     <link rel="alternate" hreflang="en" href={abs(paths.en)} />
     <link rel="alternate" hreflang="ro" href={abs(paths.ro)} />
     <link rel="alternate" hreflang="x-default" href={abs(paths.en)} />

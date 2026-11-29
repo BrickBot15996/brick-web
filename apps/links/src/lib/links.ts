@@ -21,12 +21,15 @@ export interface LinkCard {
   chip?: string;
 }
 
+/** The website this page links to: SITE_URL at build time (dev builds link to the dev site). */
+const SITE = String(import.meta.env.PUBLIC_SITE_URL).replace(/\/$/, '');
+const siteHost = new URL(SITE).host;
 const year = new Date().getFullYear();
 
 export const links: LinkCard[] = [
   {
     title: 'Redirect 3.5% of your income tax',
-    href: 'https://brickbot.ro/formular230',
+    href: `${SITE}/formular230`,
     highlighted: true,
     image: 'seasons/decode/team-photo.webp',
     note: 'Form 230 costs you nothing.',
@@ -34,18 +37,18 @@ export const links: LinkCard[] = [
   },
   {
     title: 'Join BrickBot Academy',
-    href: 'https://brickbot.ro/academy',
+    href: `${SITE}/academy`,
     highlighted: true,
     image: 'site/home/schools-classroom.webp',
     imagePosition: '50% 35%',
     note: 'Our global mentorship program.',
   },
-  { title: 'Donate securely', display: 'brickbot.ro/donate', href: 'https://brickbot.ro/en/donate' },
-  { title: 'Apply to join the team', display: 'brickbot.ro/apply', href: 'https://brickbot.ro/apply' },
+  { title: 'Donate securely', display: `${siteHost}/donate`, href: `${SITE}/en/donate` },
+  { title: 'Apply to join the team', display: `${siteHost}/apply`, href: `${SITE}/apply` },
 ];
 
 /** The logo and wordmark link here. */
-export const siteUrl = 'https://brickbot.ro/en';
+export const siteUrl = `${SITE}/en`;
 
 /** Same source of truth as the website footer (shared through the database later). */
 export const socials = [

@@ -1,11 +1,26 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 
 // Every app reads the root .env (CLAUDE.md §10); browser-safe values are mapped to PUBLIC_ here.
 const rootEnv = new URL('../../.env', import.meta.url);
 const env = { ...(existsSync(rootEnv) ? parseEnv(readFileSync(rootEnv, 'utf8')) : {}), ...process.env };
+
+// Non-production builds are never indexed: only the exact host links.brickbot.ro is (same rule as src/lib/indexing.ts).
+const siteUrl = env.LINKS_URL || 'https://links.brickbot.ro';
+const isProduction = new URL(siteUrl).hostname === 'links.brickbot.ro';
+/** @type {import('astro').AstroIntegration} */
+const noindexHeaders = {
+  name: 'noindex-headers',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      if (isProduction) return;
+      appendFileSync(fileURLToPath(new URL('_headers', dir)), '\n# Non-production build: never indexed\n/*\n  X-Robots-Tag: noindex, nofollow\n');
+    },
+  },
+};
 
 // Vite's dev and preview servers send public files with `no-cache`, so every page navigation re-checks the font and the
 // text paints before it arrives. Serve the fonts with the same long cache as production (public/_headers).
@@ -23,17 +38,18 @@ const serveFonts = (req, res, next) => {
 const cachedFonts = { name: 'cached-fonts', configureServer: (s) => { s.middlewares.use(serveFonts); }, configurePreviewServer: (s) => { s.middlewares.use(serveFonts); } };
 
 export default defineConfig({
-  site: env.LINKS_URL || 'https://links.brickbot.ro',
+  site: siteUrl,
   output: 'static',
+  integrations: [noindexHeaders],
   build: { format: 'directory' },
   vite: {
     plugins: [cachedFonts],
     server: { allowedHosts: ['.trycloudflare.com'] },
     preview: { allowedHosts: ['.trycloudflare.com'] },
     define: {
+      // The website the cards and the logo link to (follows SITE_URL, so dev builds link to the dev site).
+      'import.meta.env.PUBLIC_SITE_URL': JSON.stringify((env.SITE_URL || 'https://brickbot.ro').replace(/\/$/, '')),
       'import.meta.env.PUBLIC_CDN_URL': JSON.stringify(env.CDN_URL || 'https://cdn.brickbot.ro'),
-      // Until the owner uploads docs/cdn-manifest.md, media is served from public/preview at the same keys.
-      'import.meta.env.PUBLIC_CDN_PREVIEW': JSON.stringify(env.CDN_PREVIEW ?? 'true'),
     },
   },
 });
