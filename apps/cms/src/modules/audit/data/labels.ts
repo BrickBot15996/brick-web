@@ -41,6 +41,7 @@ const FIELDS: Record<string, string> = {
   summary: 'Summary', current: 'Current season', result: 'Result', award: 'Award', event: 'Event', published_at: 'Publish date', featured: 'Featured', caption: 'Caption', icon: 'Icon',
   permissions: 'Permissions', email: 'Email', banned: 'Blocked', question: 'Question', answer: 'Answer', iban: 'IBAN', address: 'Address', starts_on: 'Start date', ends_on: 'End date',
   highlighted: 'Highlighted', description: 'Description', display_url: 'Shown as', cif: 'CIF', contact_email: 'Contact email', position: 'Position', year: 'Year', rank: 'Rank',
+  image: 'Backing image', image_position: 'Image focus', note: 'Note',
   key: 'File', kind: 'Type', folder: 'Folder', size: 'Size (bytes)', width: 'Width', height: 'Height', widths: 'Sizes', poster: 'Poster', uploaded_at: 'Uploaded',
 };
 

@@ -17,3 +17,14 @@ export function cardStatus(c: Pick<LinkCard, 'start' | 'end'>, today = todayKey(
 export function displayOf(c: Pick<LinkCard, 'display' | 'href'>): string {
   return c.display.trim() || c.href.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
+
+/** "50% 35%" → [50, 35]; empty or malformed is the centre. */
+export function parsePosition(p: string): [number, number] {
+  const m = /^(\d{1,3})% (\d{1,3})%$/.exec(p.trim());
+  return m ? [Math.min(100, +m[1]), Math.min(100, +m[2])] : [50, 50];
+}
+
+/** "25 May": the end date as the links page words it in a status chip. */
+export function endLabel(end: string): string {
+  return new Date(end + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+}

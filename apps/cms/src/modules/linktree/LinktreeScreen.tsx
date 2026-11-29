@@ -5,20 +5,22 @@ import { useReorderSocials, useSettings } from '../settings/data/hooks';
 import type { Network, SiteSettings } from '../settings/data/types';
 import { networkLabel } from '../settings/networks';
 import { AppLink } from '../../components/AppLink';
-import { Callout, DateField, FileField, Repeater, Section, SettingsError, SettingsPage, SettingsSkeleton, TextField, ToggleField } from '../../components/edit';
+import { Callout, DateField, FileField, ImageField, Repeater, Section, SettingsError, SettingsPage, SettingsSkeleton, TextField, ToggleField } from '../../components/edit';
 import { Icon } from '../../components/icons';
 import { formatDate } from '../../lib/dates';
 import type { Errors } from '../../lib/form';
 import { setPath, uid, useEditForm, useForm } from '../../lib/form';
 import { isUrl } from '../../lib/format';
+import { FocalPoint } from './FocalPoint';
 import { PhonePreview } from './PhonePreview';
 import { cardStatus, todayKey } from './status';
 
-interface CardRow { k: string; title: string; display: string; href: string; icon: string | null; highlighted: boolean; start: string; end: string }
+interface CardRow { k: string; title: string; display: string; href: string; icon: string | null; highlighted: boolean; image: string | null; position: string; note: string; start: string; end: string }
+const NOTE_MAX = 60;
 export interface LinktreeForm { cards: CardRow[]; order: Network[] }
 
 const toForm = (t: Linktree, s: SiteSettings): LinktreeForm => ({
-  cards: t.cards.map((c) => ({ k: c.id, title: c.title, display: c.display, href: c.href, icon: c.icon, highlighted: c.highlighted, start: c.start, end: c.end })),
+  cards: t.cards.map((c) => ({ k: c.id, title: c.title, display: c.display, href: c.href, icon: c.icon, highlighted: c.highlighted, image: c.image, position: c.position, note: c.note, start: c.start, end: c.end })),
   order: s.socials.map((x) => x.network),
 });
 
@@ -28,6 +30,7 @@ function validate(f: LinktreeForm): Errors {
     if (!c.title.trim()) e[`cards.${i}.title`] = 'Write the text of the card.';
     if (!c.href.trim()) e[`cards.${i}.href`] = 'Enter where the card goes.';
     else if (!isUrl(c.href) || !/^https?:\/\//i.test(c.href.trim())) e[`cards.${i}.href`] = 'Enter a full address that starts with https://.';
+    if (c.highlighted && c.note.trim().length > NOTE_MAX) e[`cards.${i}.note`] = `Keep it to one short line, ${NOTE_MAX} characters at most.`;
     if (c.start && c.end && c.end < c.start) e[`cards.${i}.end`] = 'The end must be on or after the start.';
   });
   return e;
@@ -49,7 +52,7 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
     initial,
     validate,
     save: async (v) => {
-      await saveCards.mutateAsync({ cards: v.cards.map((c) => ({ id: c.k, title: c.title.trim(), display: c.display.trim(), href: c.href.trim(), icon: c.icon, highlighted: c.highlighted, start: c.start, end: c.end })) });
+      await saveCards.mutateAsync({ cards: v.cards.map((c) => ({ id: c.k, title: c.title.trim(), display: c.display.trim(), href: c.href.trim(), icon: c.icon, highlighted: c.highlighted, image: c.image, position: c.position, note: c.note.trim(), start: c.start, end: c.end })) });
       if (v.order.join() !== settings.socials.map((s) => s.network).join()) await reorder.mutateAsync(v.order);
     },
   });
@@ -72,7 +75,7 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
         <p className="lt__lead">English only. Cards with dates appear and disappear by themselves; the page checks the dates in the visitor’s browser too, so no rebuild is needed.</p>
         <Section title="Link cards" note="From top to bottom as on the page. Highlighted cards stand out.">
           <Repeater name="cards" label="Cards" itemLabel="Card" addLabel="Add a card" empty="No cards yet. The page shows only the logo and the social icons."
-            blank={() => ({ k: uid(), title: '', display: '', href: '', icon: null, highlighted: false, start: '', end: '' })}>
+            blank={() => ({ k: uid(), title: '', display: '', href: '', icon: null, highlighted: false, image: null, position: '', note: '', start: '', end: '' })}>
             {(i) => (
               <>
                 <CardStatusLine i={i} />
@@ -80,7 +83,8 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
                 <TextField name={`cards.${i}.href`} label="Goes to" type="url" placeholder="https://" />
                 <TextField name={`cards.${i}.display`} label="Shown address" optional placeholder="brickbot.ro/apply" hint="The short address under the text. Empty shows the target without https://." />
                 <FileField name={`cards.${i}.icon`} label="Icon" kind="svg" folders={['links/icons/']} tile="dark" optional compact />
-                <ToggleField name={`cards.${i}.highlighted`} label="Highlighted" hint="Draws the card with a yellow edge so it stands out." />
+                <ToggleField name={`cards.${i}.highlighted`} label="Highlighted" hint="Pins the card to the top as a large photo card." />
+                <HighlightFields i={i} />
                 <div className="lt__dates">
                   <DateField name={`cards.${i}.start`} label="Visible from" optional hint="Empty: from now on." />
                   <DateField name={`cards.${i}.end`} label="Visible until" optional hint="Through this day. Empty: no end." />
@@ -96,6 +100,20 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
       </SettingsPage>
       <PhonePreview form={form} />
     </div>
+  );
+}
+
+/** The fields only a highlighted card uses. Their values stay when the card is un-highlighted, so toggling it back loses nothing. */
+function HighlightFields({ i }: { i: number }) {
+  const form = useForm();
+  const c = form.get(`cards.${i}`) as CardRow | undefined;
+  if (!c?.highlighted) return null;
+  return (
+    <>
+      <ImageField name={`cards.${i}.image`} label="Backing image" folders={['links/', 'site/', 'seasons/', 'gallery/']} tile="dark" optional hint="The photo behind the card. Without one the card is plain dark." />
+      {c.image && <FocalPoint name={`cards.${i}.position`} image={c.image} />}
+      <TextField name={`cards.${i}.note`} label="Note" optional hint="One short line under the title." />
+    </>
   );
 }
 

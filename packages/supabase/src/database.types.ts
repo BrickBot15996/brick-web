@@ -413,14 +413,14 @@ isOneToOne: false
                   ]
                 },"link_cards": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"display_url": string,"ends_on": string | null,"highlighted": boolean,"icon": string | null,"id": string,"sort": number,"starts_on": string | null,"title": string,"updated_at": string,"updated_by": string | null,"url": string
+                    "created_at": string,"created_by": string | null,"display_url": string,"ends_on": string | null,"highlighted": boolean,"icon": string | null,"id": string,"image": string | null,"image_position": string | null,"note": string | null,"sort": number,"starts_on": string | null,"title": string,"updated_at": string,"updated_by": string | null,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"display_url"?: string,"ends_on"?: string | null,"highlighted"?: boolean,"icon"?: string | null,"id"?: string,"sort"?: number,"starts_on"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"url": string
+                    "created_at"?: string,"created_by"?: string | null,"display_url"?: string,"ends_on"?: string | null,"highlighted"?: boolean,"icon"?: string | null,"id"?: string,"image"?: string | null,"image_position"?: string | null,"note"?: string | null,"sort"?: number,"starts_on"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null,"url": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"display_url"?: string,"ends_on"?: string | null,"highlighted"?: boolean,"icon"?: string | null,"id"?: string,"sort"?: number,"starts_on"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"url"?: string
+                    "created_at"?: string,"created_by"?: string | null,"display_url"?: string,"ends_on"?: string | null,"highlighted"?: boolean,"icon"?: string | null,"id"?: string,"image"?: string | null,"image_position"?: string | null,"note"?: string | null,"sort"?: number,"starts_on"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null,"url"?: string
                   }
                   Relationships: [
                     {
