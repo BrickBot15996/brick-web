@@ -10,7 +10,7 @@ async function get(): Promise<Linktree> {
   const rows = await unwrap(sb().from('link_cards').select(SELECT).order('sort'));
   const last = rows.length ? toEdited(rows.reduce((a, b) => (b.updated_at > a.updated_at ? b : a))) : { editedBy: '', editedAt: new Date(0).toISOString() };
   return {
-    cards: rows.map((r) => ({ id: r.id, title: r.title, display: r.display_url, href: r.url, icon: r.icon, highlighted: r.highlighted, start: r.starts_on ?? '', end: r.ends_on ?? '' })),
+    cards: rows.map((r) => ({ id: r.id, title: r.title, display: r.display_url, href: r.url, icon: r.icon, highlighted: r.highlighted, image: r.image, position: r.image_position ?? '', note: r.note ?? '', start: r.starts_on ?? '', end: r.ends_on ?? '' })),
     ...last,
   };
 }
@@ -25,7 +25,7 @@ export const liveLinktree: LinktreeApi = {
     if (goneIds.length) await unwrap(sb().from('link_cards').delete().in('id', goneIds));
     // The editor gives new cards a temporary id; only ids that exist in the table are updated, the rest are inserted.
     for (const [sort, c] of input.cards.entries()) {
-      const row = { title: c.title, display_url: c.display, url: c.href, icon: c.icon, highlighted: c.highlighted, starts_on: c.start || null, ends_on: c.end || null, sort };
+      const row = { title: c.title, display_url: c.display, url: c.href, icon: c.icon, highlighted: c.highlighted, image: c.image, image_position: c.position || null, note: c.note.trim() || null, starts_on: c.start || null, ends_on: c.end || null, sort };
       if (oldIds.has(c.id)) await unwrap(sb().from('link_cards').update(row).eq('id', c.id));
       else await unwrap(sb().from('link_cards').insert(row));
     }

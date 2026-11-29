@@ -27,28 +27,52 @@
   .lt__capt { font-size: 1.1rem; font-weight: 800; font-stretch: 112%; }
   .lt__capn { color: var(--color-ink-2); font-size: 0.95rem; }
 
-  .lt-phone { --ro: 40px; --pad: 8px; width: min(100%, 336px); margin: 0 auto; padding: var(--pad); border-radius: var(--ro); background: var(--color-surface-2); border: 1px solid var(--line); }
-  .lt-screen { display: flex; flex-direction: column; height: 620px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--ri); background: var(--color-black); padding: 26px 16px 18px; scrollbar-width: thin; }
-  .lt-head { display: flex; flex-direction: column; align-items: center; }
-  .lt-head__mark, .lt-head__word { display: block; background: var(--color-yellow); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-  .lt-head__mark { width: 56px; aspect-ratio: 325.6 / 231.89; }
-  .lt-head__word { width: 150px; aspect-ratio: 1114.99 / 217.14; margin-top: 10px; translate: 2.5% -13.8%; }
-  .lt-head__team { margin-top: -4px; color: var(--color-ink); font-weight: 700; font-stretch: 100%; font-size: 0.95rem; }
-  .lt-socials { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
-  .lt-ico { width: 34px; height: 34px; display: grid; place-items: center; color: var(--color-ink-2); }
-  .lt-ico svg { width: 20px; height: 20px; }
-  .lt-cards { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; }
-  .lt-card { --ro: 14px; --pad: 14px; display: flex; align-items: center; gap: 12px; padding: var(--pad); border-radius: var(--ro); background: var(--color-surface); border: 1px solid var(--rule); color: var(--color-ink); }
-  .lt-card--hi { background: var(--color-surface-2); border: 2px solid var(--color-yellow); padding: calc(var(--pad) - 1px); }
-  .lt-card__icon { width: 22px; height: 22px; flex: none; background: var(--color-ink); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-  .lt-card__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .lt-card__title { font-weight: 800; font-stretch: 108%; font-size: 0.98rem; line-height: 1.2; overflow-wrap: anywhere; }
-  .lt-card--hi .lt-card__title { font-size: 1.08rem; }
-  .lt-card small { color: var(--color-ink-3); font-size: 0.8rem; overflow-wrap: anywhere; }
-  .lt-card__arr { width: 18px; height: 18px; flex: none; color: var(--color-ink-3); }
-  .lt-card--hi .lt-card__arr { color: var(--color-yellow); }
-  .lt-empty { margin-top: 28px; text-align: center; color: var(--color-ink-3); font-size: 0.9rem; }
-  .lt-foot { margin-top: auto; padding-top: 26px; text-align: center; color: var(--color-ink-3); font-size: 0.8rem; }
+  /* The phone. Frame → screen is concentric through the CMS rule (--ri = max(--ro - k * --pad, k * 4px)); --pad is the bezel plus its border. */
+  .lt-phone { --ro: 40px; --pad: 9px; width: min(100%, 336px); margin: 0 auto; padding: 8px; border-radius: var(--ro); background: var(--color-surface-2); border: 1px solid var(--line); }
+  @supports (corner-shape: squircle) { .lt-phone { --ro: 64px; } }
+  .lt-screen { height: 620px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; border-radius: var(--ri); background: #000; scrollbar-width: none; }
+  /* The links page at 390px wide, shrunk to the 318px screen (zoom keeps every size in the page's own ratios).
+     Everything below is apps/links/src/styles/links.css under the lt- prefix, with the page's own tokens. */
+  .lt-page {
+    --lt-black: #000; --lt-surface: #121210; --lt-rule: rgb(244 241 232 / 0.14); --lt-ink: #f4f1e8; --lt-ink-2: #bdb9ad; --lt-ink-3: #8e8b81;
+    --lt-yellow: #ffec17; --lt-r-board: 22px; --lt-r-sm: 10px;
+    zoom: 0.8154; width: 390px; min-height: calc(620px / 0.8154); display: flex; flex-direction: column; padding: 28px 18px 28px;
+    background: var(--lt-black); color: var(--lt-ink); font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.5;
+  }
+  /* pseudo-elements do not take the CMS-wide corner-shape, and a squircle clip needs a squircle hairline */
+  @supports (corner-shape: squircle) { .lt-page { --lt-r-board: 44px; --lt-r-sm: 18px; } .lt-pin::after { corner-shape: squircle; } }
+  .lt-page :where(p, ul, li) { margin: 0; padding: 0; }
+  .lt-page :where(ul) { list-style: none; }
+  .lt-head { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .lt-head__mark, .lt-head__word { display: block; background: var(--lt-yellow); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .lt-head__mark { width: 72px; aspect-ratio: 325.6 / 231.89; }
+  /* §12: the wordmark's box reaches up and right, so nudge it when it is centred under the mark */
+  .lt-head__word { width: 190px; aspect-ratio: 1114.99 / 217.14; translate: 2.5% -13.8%; }
+  .lt-socials { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 30px auto 0; width: 100%; max-width: 392px; }
+  .lt-ico { width: 100%; max-width: 54px; margin: 0 auto; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--lt-r-sm); color: var(--lt-ink-2); }
+  .lt-ico svg { width: 25px; height: 25px; }
+  .lt-pins { display: grid; gap: 14px; margin-top: 40px; }
+  .lt-pin { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 208px; padding: 20px; border-radius: var(--lt-r-board); overflow: hidden; isolation: isolate; background: var(--lt-surface); }
+  .lt-pin__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .lt-pin::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.92) 8%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0.12)); }
+  .lt-pin::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--lt-rule); pointer-events: none; }
+  .lt-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: var(--lt-r-sm); background: var(--lt-black); font-size: 0.8rem; line-height: 1.2; }
+  .lt-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--lt-yellow); box-shadow: 0 0 8px var(--lt-yellow); corner-shape: round; }
+  .lt-pin__chip { align-self: flex-start; margin-bottom: 12px; }
+  .lt-pin__t { font-size: 1.5rem; line-height: 1.06; font-weight: 800; font-stretch: 114%; max-width: 11em; text-wrap: balance; }
+  .lt-pin__s { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--lt-ink-2); font-size: 0.95rem; }
+  .lt-arr { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lt-arr--pin { color: var(--lt-yellow); }
+  .lt-rows { margin-top: 32px; border-top: 1px solid var(--lt-rule); display: grid; }
+  .lt-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 2px; border-bottom: 1px solid var(--lt-rule); font-weight: 700; font-stretch: 110%; font-size: 1.14rem; }
+  .lt-empty { margin-top: 28px; text-align: center; color: var(--lt-ink-3); font-size: 0.9rem; }
+  .lt-foot { margin-top: auto; padding-top: 36px; text-align: center; color: var(--lt-ink-3); font-size: 0.9rem; }
+
+  /* the focus picker in the card editor */
+  .lt-focal__box { position: relative; width: min(100%, 360px); aspect-ratio: 390 / 208; overflow: hidden; border-radius: var(--r-md); border: 1px solid var(--rule); background: var(--color-surface-2); cursor: crosshair; touch-action: none; user-select: none; }
+  .lt-focal__box img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .lt-focal__dot { position: absolute; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; corner-shape: round; border: 2px solid var(--color-yellow); background: rgb(0 0 0 / 0.45); box-shadow: 0 0 0 1px #000, 0 0 10px rgb(0 0 0 / 0.6); pointer-events: none; }
+  .lt-focal__box:focus-visible .lt-focal__dot { box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--color-yellow); }
 }
 @media (min-width: 1240px) {
   @layer components {

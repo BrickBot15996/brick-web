@@ -15,6 +15,12 @@ export interface LinkCard {
   /** CDN key of an SVG under links/icons/. */
   icon: string | null;
   highlighted: boolean;
+  /** Highlighted cards only: CDN key of the backing photo. Kept when the card is un-highlighted, so toggling back loses nothing. */
+  image: string | null;
+  /** CSS object-position of the photo, "50% 35%". Empty: centred. */
+  position: string;
+  /** One short line under a highlighted card's title. */
+  note: string;
   start: string;
   end: string;
 }

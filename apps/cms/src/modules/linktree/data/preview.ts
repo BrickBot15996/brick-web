@@ -6,7 +6,7 @@ import { cards as seedCards, edit } from './seed';
 import type { Linktree } from './types';
 
 let tree: Linktree = { cards: seedCards.map((c) => ({ ...c })), ...edit };
-addPreviewMedia(seedCards.map((c) => c.icon));
+addPreviewMedia(seedCards.flatMap((c) => [c.icon, c.image]));
 
 export const previewLinktree: LinktreeApi = {
   async get() { await previewDelay(); return tree; },

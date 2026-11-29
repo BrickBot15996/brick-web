@@ -224,10 +224,10 @@ insert into public.social_links (network, url, sort) values
 on conflict (network) do nothing;
 
 -- link_cards: 3
-insert into public.link_cards (id, title, display_url, url, icon, highlighted, starts_on, ends_on, sort) values
-  ('52568d39-d7fd-30b7-e8b7-1566200c5d98', 'Join our global mentorship program, BrickBot Academy!', 'brickbot.ro/academy', 'https://brickbot.ro/academy', null, true, null, null, 0),
-  ('edce210e-adcb-1201-2bd8-0c9585c357c1', 'Support BrickBot through a secure online donation!', 'brickbot.ro/en/donate', 'https://brickbot.ro/en/donate', null, false, null, null, 1),
-  ('aafac1ea-dd4f-ac06-af82-cfcac24f07d5', 'Redirect 3.5% of your income tax to help BrickBot!', 'brickbot.ro/formular230', 'https://brickbot.ro/formular230', 'links/icons/form-230.svg', false, '2027-01-01', '2027-05-24', 2)
+insert into public.link_cards (id, title, display_url, url, icon, highlighted, starts_on, ends_on, sort, image, image_position, note) values
+  ('52568d39-d7fd-30b7-e8b7-1566200c5d98', 'Join our global mentorship program, BrickBot Academy!', 'brickbot.ro/academy', 'https://brickbot.ro/academy', null, true, null, null, 0, 'site/home/schools-classroom.webp', '50% 35%', 'Our global mentorship program.'),
+  ('edce210e-adcb-1201-2bd8-0c9585c357c1', 'Support BrickBot through a secure online donation!', 'brickbot.ro/en/donate', 'https://brickbot.ro/en/donate', null, false, null, null, 1, null, null, null),
+  ('aafac1ea-dd4f-ac06-af82-cfcac24f07d5', 'Redirect 3.5% of your income tax to help BrickBot!', 'brickbot.ro/formular230', 'https://brickbot.ro/formular230', 'links/icons/form-230.svg', false, '2027-01-01', '2027-05-24', 2, null, null, null)
 on conflict (id) do nothing;
 
 -- short_urls: 6
