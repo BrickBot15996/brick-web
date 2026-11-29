@@ -22,7 +22,7 @@ const brand = { '--logomark': `url(${cdn('brand/logo.svg')})`, '--wordmark': `ur
 /** Rail order: Home and the website modules, a separator, Links, a separator, then Media (every cms.* member has it, so it is not part of Links). Admin pins to the bottom. */
 const RAIL_MID: ModuleGroup[] = ['links'];
 
-/** The rail's labels on or off is remembered per browser; the app works without storage. Default: icons only. */
+/** The rail kept expanded or not is remembered per browser; the app works without storage. Default: icons only, expanding on hover. */
 const RAIL_KEY = 'brickbot.cms.rail';
 function readRail(): boolean {
   try { return localStorage.getItem(RAIL_KEY) === 'open'; } catch { return false; }
@@ -109,20 +109,40 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
   const general = mods.filter((m) => m.group === 'general' && m.id !== 'media');
   const website = inGroups(['website']), links = inGroups(RAIL_MID), admin = inGroups(['admin']);
   const current = moduleForPath(pathname)?.id;
-  const [tip, setTip] = useState<{ label: string; y: number } | null>(null);
-  useEffect(() => { if (open) setTip(null); }, [open]);
 
-  // Tooltips name the icons while the rail is collapsed; open, the labels are already there.
-  const show = (label: string) => (e: { currentTarget: HTMLElement }) => {
-    if (open) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setTip({ label, y: r.top + r.height / 2 });
+  // Collapsed, the rail expands over the page while the mouse rests on it or keyboard focus is inside it ("peek"). The
+  // column keeps its width, so the page doesn't move, and the captions stay hidden, so no icon shifts under the pointer.
+  const rail = useRef<HTMLElement>(null);
+  const hovered = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  const [peek, setPeek] = useState(false);
+  const peeking = peek && !open;
+  const expanded = open || peeking;
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => { if (open) setPeek(false); }, [open]);
+  const keyboardInside = () => {
+    const a = document.activeElement;
+    return !!a && !!rail.current?.contains(a) && a.matches(':focus-visible');
   };
-  const hide = () => setTip(null);
+  const enter = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    hovered.current = true;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPeek(true), 140);
+  };
+  const leave = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    hovered.current = false;
+    window.clearTimeout(timer.current);
+    if (!keyboardInside()) setPeek(false);
+  };
+  const focusIn = (e: React.FocusEvent) => { if ((e.target as HTMLElement).matches(':focus-visible')) setPeek(true); };
+  const focusOut = (e: React.FocusEvent) => {
+    if (!hovered.current && !rail.current?.contains(e.relatedTarget as Node | null)) setPeek(false);
+  };
   const item = (m: CmsModule, order?: number) => (
-    <AppLink key={m.id} href={m.path} className="ri" style={order === undefined ? undefined : { order }} aria-label={open ? undefined : m.label} aria-current={current === m.id ? 'page' : undefined}
-      onPointerEnter={show(m.label)} onPointerLeave={hide} onFocus={show(m.label)} onBlur={hide}>
-      <Icon name={m.icon} /><span className="ri__label" aria-hidden={!open}>{m.label}</span>
+    <AppLink key={m.id} href={m.path} className="ri" style={order === undefined ? undefined : { order }} aria-label={expanded ? undefined : m.label} aria-current={current === m.id ? 'page' : undefined}>
+      <Icon name={m.icon} /><span className="ri__label" aria-hidden={!expanded}>{m.label}</span>
     </AppLink>
   );
   // One list in both states, ordered with CSS `order`: Home, website, links, then Media behind its own separator (a caption when the
@@ -130,7 +150,8 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
   const mediaOrder = 90;
 
   return (
-    <aside id="rail" className="rail" data-open={open ? '' : undefined} aria-label="Modules" onKeyDown={(e) => e.key === 'Escape' && hide()}>
+    <aside id="rail" ref={rail} className="rail" data-open={open ? '' : undefined} data-peek={peeking ? '' : undefined} aria-label="Modules"
+      onPointerEnter={enter} onPointerLeave={leave} onFocus={focusIn} onBlur={focusOut} onKeyDown={(e) => { if (e.key === 'Escape') { window.clearTimeout(timer.current); setPeek(false); } }}>
       <AppLink href="/" className="rail__brand" aria-label="BrickBot CMS home">
         <span className="mark rail__mark" aria-hidden="true" />
         <span className="word rail__word" aria-hidden="true" />
@@ -155,14 +176,12 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
           </nav>
         )}
         {canToggle && (
-          <button type="button" className="ri ri--toggle" aria-expanded={open} aria-controls="rail" aria-label={open ? 'Hide labels' : 'Show labels'} onClick={onToggle}
-            onPointerEnter={show('Show labels')} onPointerLeave={hide} onFocus={show('Show labels')} onBlur={hide}>
-            <Icon name={open ? 'collapse' : 'expand'} /><span className="ri__label" aria-hidden="true">{open ? 'Hide labels' : 'Show labels'}</span>
+          <button type="button" className="ri ri--toggle" aria-expanded={open} aria-controls="rail" aria-label={open ? 'Collapse the menu' : 'Keep the menu expanded'} onClick={onToggle}>
+            <Icon name={open ? 'collapse' : 'expand'} /><span className="ri__label" aria-hidden="true">{open ? 'Collapse' : 'Keep expanded'}</span>
           </button>
         )}
         <AccountMenu session={session} />
       </div>
-      {tip && <span className="tip" aria-hidden="true" style={{ top: tip.y }}>{tip.label}</span>}
     </aside>
   );
 }
