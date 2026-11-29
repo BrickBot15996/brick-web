@@ -23,25 +23,39 @@ interface ProjectForm {
   stats: { k: string; value: string; label: { en: string; ro: string } }[];
   body: { en: string; ro: string };
   facts: { k: string; label: { en: string; ro: string }; value: { en: string; ro: string } }[];
+  photos: { k: string; file: string | null; alt: { en: string; ro: string }; caption: { en: string; ro: string } }[];
   partners: { k: string; name: string; logo: string | null; href: string }[];
 }
 
 const blankPair = () => ({ en: '', ro: '' });
 
 function toForm(p?: Project): ProjectForm {
-  if (!p) return { name: blankPair(), slug: '', summary: blankPair(), logo: null, icon: null, external: '', stats: [], body: blankPair(), facts: [], partners: [] };
+  if (!p) return { name: blankPair(), slug: '', summary: blankPair(), logo: null, icon: null, external: '', stats: [], body: blankPair(), facts: [], photos: [], partners: [] };
   return {
     name: { ...p.name }, slug: p.slug, summary: { ...p.summary }, logo: p.logo, icon: p.icon, external: p.external ?? '',
     stats: p.stats.map((s) => ({ k: uid(), value: s.value, label: { ...s.label } })),
     body: { en: p.body.en.join('\n\n'), ro: p.body.ro.join('\n\n') },
     facts: p.facts.map((f) => ({ k: uid(), label: { ...f.label }, value: { ...f.value } })),
+    photos: p.photos.map((x) => ({ k: uid(), file: x.key, alt: { ...x.alt }, caption: { en: x.caption?.en ?? '', ro: x.caption?.ro ?? '' } })),
     partners: p.partners.map((x) => ({ k: uid(), name: x.name, logo: x.logo ?? null, href: x.href ?? '' })),
   };
 }
 
 const paragraphs = (s: string) => s.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 
-function fromForm(f: ProjectForm, photos: Project['photos']): ProjectInput {
+/** Photos keep the size they were saved with while their file is unchanged; a new file is sized by the sites from the media index. */
+function fromForm(f: ProjectForm, saved: Project['photos']): ProjectInput {
+  const pair = (b: { en: string; ro: string }) => ({ en: b.en.trim(), ro: b.ro.trim() });
+  const photos = f.photos.filter((x) => x.file).map((x) => {
+    const was = saved.find((s) => s.key === x.file);
+    const caption = pair(x.caption);
+    return {
+      key: x.file as string,
+      ...(was?.width && was.height ? { width: was.width, height: was.height } : {}),
+      alt: pair(x.alt),
+      ...(caption.en || caption.ro ? { caption } : {}),
+    };
+  });
   return {
     name: { en: f.name.en.trim(), ro: f.name.ro.trim() },
     slug: f.slug.trim(),
@@ -73,6 +87,10 @@ function validate(f: ProjectForm, taken: string[]): Errors {
   f.facts.forEach((x, i) => {
     if (!x.label.en.trim()) e[`facts.${i}.label.en`] = 'Name the fact, like Started.';
     if (!x.value.en.trim()) e[`facts.${i}.value.en`] = 'Add its value.';
+  });
+  f.photos.forEach((x, i) => {
+    if (!x.file) e[`photos.${i}.file`] = 'Choose a photo, or remove this one.';
+    if (x.file && !x.alt.en.trim()) e[`photos.${i}.alt.en`] = 'Describe the photo for people who can’t see it.';
   });
   f.partners.forEach((x, i) => {
     if (!x.name.trim()) e[`partners.${i}.name`] = 'Enter the partner’s name.';
@@ -155,11 +173,16 @@ function ProjectEditor({ project }: { project?: Project }) {
         </Repeater>
       </Section>
 
-      <Section title="Photos" off={external} offNote={off}>
-        <p className="esec__plain">
-          {project && project.photos.length > 0 ? `${project.photos.length} photos are attached. ` : 'No photos yet. '}
-          Adding and arranging photos arrives with the Media library module.
-        </p>
+      <Section title="Photos" off={external} offNote={off} note="A mosaic on the project page that opens in the lightbox, in this order. Captions are optional.">
+        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add a photo" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: blankPair(), caption: blankPair() })}>
+          {(i) => (
+            <>
+              <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={[`projects/${form.values.slug || 'project'}/`, 'projects/']} compact />
+              <BilingualField name={`photos.${i}.alt`} label="Alt text" />
+              <BilingualField name={`photos.${i}.caption`} label="Caption" optional />
+            </>
+          )}
+        </Repeater>
       </Section>
 
       <Section title="Partners" off={external} offNote={off} note="Who makes the project possible. They show as logos on the project page.">

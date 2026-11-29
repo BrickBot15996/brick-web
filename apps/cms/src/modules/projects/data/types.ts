@@ -3,7 +3,8 @@ import type { Bilingual, Edited } from '../../../lib/data';
 /** Mirrors Project in apps/website/src/lib/projects.ts, plus what the CMS adds (order, who edited). */
 export interface ProjectStat { value: string; label: Bilingual }
 export interface ProjectFact { label: Bilingual; value: Bilingual }
-export interface ProjectPhoto { key: string; width: number; height: number; alt: Bilingual; caption?: Bilingual }
+/** `width`/`height` are optional: the sites read a photo's size from the media index. */
+export interface ProjectPhoto { key: string; width?: number; height?: number; alt: Bilingual; caption?: Bilingual }
 export interface ProjectPartner { name: string; logo?: string; href?: string }
 export interface Project extends Edited {
   id: string;
