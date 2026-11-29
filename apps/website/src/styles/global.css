@@ -537,14 +537,13 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 /* ───────── close + footer ───────── */
 .close { padding: 0 0 clamp(64px, 8vw, 120px); }
 .close__board {
-  background: var(--yellow); color: var(--black);
   padding: clamp(40px, 6vw, 88px) clamp(24px, 5vw, 72px);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 48px; align-items: end;
 }
 .close__h { font-size: clamp(2rem, 4.5vw, 4.1rem); line-height: 1; font-stretch: 116%; max-width: 11em; }
 .close__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .close__mail { font-weight: 700; font-stretch: 108%; font-size: 1.1rem; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1.5px; }
-.close .btn:focus-visible, .close__mail:focus-visible { outline-color: var(--black); }
+.close__mail:focus-visible { outline-color: var(--yellow); }
 
 .footer { border-top: 1px solid var(--rule); }
 .close + .footer__grid, .footer > .footer__grid { padding-top: 72px; }

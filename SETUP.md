@@ -88,7 +88,8 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 - [ ] **Edge Function secrets.** Use Supabase → Edge Functions → Secrets. Expected secrets:
   - R2 keys and endpoint
   - Resend API key
-  - Turnstile secret
+  - Turnstile secret (`TURNSTILE_SECRET_KEY`)
+  - Contact form: `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, and `SITE_URL=https://brickbot.ro` (the `contact` function accepts only the website's origin)
   - Cloudflare deploy hook URLs
 - [ ] **Workers Builds.** For each app (`website`, `links`, `cms`, `auth`, `scheduler`), go to Workers & Pages → *Create* → *Import a repository*. Pick this repo, then set the app's root directory and build command (agents will give the exact values). Then attach the custom domain (`brickbot.ro`, `links.`, `cms.`, `auth.`).
   Concrete values (build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`). Both are static Workers with assets, no Worker script. Until launch they run on dev domains, which are never indexed (the build detects any host other than `brickbot.ro` / `links.brickbot.ro`).

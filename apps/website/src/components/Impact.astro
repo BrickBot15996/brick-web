@@ -1,0 +1,22 @@
+---
+/**
+ * Impact numbers (CMS "Team & story" → Impact numbers), shown on the home page and on Our Story. The figures count up
+ * the first time they scroll into view (site.ts). A number without a value is left out, and nothing renders if none is set.
+ */
+import type { Locale } from '../lib/site';
+interface Props { numbers: { id: string; value: number | null; suffix: string; label: { en: string; ro: string } }[]; locale: Locale }
+const { numbers, locale } = Astro.props;
+const shown = numbers.filter((n) => n.value !== null);
+---
+{shown.length > 0 && (
+  <div class="wrap impact-wrap">
+    <dl class="impact board">
+      {shown.map((n) => (
+        <div class="impact__item">
+          <dt class="impact__label">{n.label[locale]}</dt>
+          <dd class="impact__value"><span data-count={n.value}>{n.value}</span>{n.suffix && <span class="impact__suffix">{n.suffix}</span>}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+)}

@@ -97,6 +97,26 @@ const onScroll = () => {
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
+// Impact numbers: count up from 0 the first time they are seen. Without an observer or with reduced motion they stay put.
+const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+if ('IntersectionObserver' in window && !reduce) {
+  const countUp = (el: HTMLElement) => {
+    const to = Number(el.dataset.count);
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / 1400);
+      el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { countUp(e.target as HTMLElement); io.unobserve(e.target); }
+  }, { threshold: 0.6 });
+  counters.forEach((el) => io.observe(el));
+}
+
 // Heading reveals
 const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
 if ('IntersectionObserver' in window && !reduce && !settled) {

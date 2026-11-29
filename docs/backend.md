@@ -114,10 +114,31 @@ out, the caller's JWT from `Authorization`, and errors as `{ error: { code, mess
 | `admin-users` | `admin` | `list`, `invite {email, permissions}`, `resend {userId}`, `deactivate {userId}`, `reactivate {userId}`, `setPermissions {userId, permissions}` |
 | `media` | any `cms.*` | `sign {objects: [{key, contentType, size}]}` → presigned PUT URLs; `delete {key}` |
 | `publish` | `start`: a member with the permission of each target; `complete`: a build (shared secret, no JWT) | `start {targets}`, `complete {target, ok}`. See "Publishing" below |
+| `contact` | anyone (public, `verify_jwt = false`) | POST `{name, email, department, subject, message, token}` → `{ok: true}`. See "Contact form" below |
 
 Secrets (Supabase → Edge Functions → Secrets): `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_S3_ENDPOINT`,
 `R2_BUCKET_NAME`, `RESEND_API_KEY`, `AUTH_URL`, `CMS_URL`, `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS`, `PUBLISH_CALLBACK_SECRET`, `EMAIL_FROM`.
+The `contact` function (below) also needs `TURNSTILE_SECRET_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and optionally `SITE_URL` / `CONTACT_ORIGINS`.
 Locally `EMAIL_MODE=log` prints codes to the function log instead of sending.
+
+### Contact form (`contact`)
+
+The website's contact form (CLAUDE.md §3.9) posts JSON from the browser; the function stores nothing. In order it:
+1. Allows only the website's origins and answers anything else (including requests with no `Origin`) with 403. The allowlist is
+   `https://brickbot.ro`, `https://dev.brickbot.ro`, `http://localhost:4321`, `http://127.0.0.1:4321`, the origin of `SITE_URL`, and
+   the comma-separated `CONTACT_ORIGINS` secret (optional). CORS headers are sent only for those.
+2. Rejects bodies over 20 KB (413) and validates strictly (400): name ≤ 120, email ≤ 200 and well formed, subject ≤ 160, message ≤ 5000,
+   `department` one of `general | pr | design | engineering | programming | sponsorships`. CR/LF are stripped from name, subject and email.
+3. Verifies the Turnstile token (`token`, or the widget's `cf-turnstile-response`) with `TURNSTILE_SECRET_KEY` and the caller's IP
+   (`cf-connecting-ip`, else the first `x-forwarded-for`). Fails closed with 403 when the secret or token is missing or the check fails.
+4. Sends one email through Resend (`RESEND_API_KEY`): from `CONTACT_FROM_EMAIL`, to `CONTACT_TO_EMAIL` (default `contact@brickbot.ro`),
+   CC the department (General: none; PR: `pr@`; Design: `design@`; Engineering: `engineering@`; Programming:
+   `programming@`; Sponsorships: `sponsorships@brickbot.ro`), `reply_to` the sender, subject `[Website · {Department}] {subject}`,
+   text and HTML bodies (every user value HTML-escaped). A Resend failure is 502.
+
+Secrets: `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, optional `CONTACT_TO_EMAIL`, `SITE_URL`, `CONTACT_ORIGINS`.
+Errors never include secrets or Resend's response. Logic lives in `_shared/contact.ts` (tests: `_shared/contact_test.ts`). To locally try it
+with Cloudflare's test secret `1x0000000000000000000000000000000AA` use the token `XXXX.DUMMY.TOKEN.XXXX` and an `Origin: http://localhost:4321` header.
 
 ---
 
@@ -384,6 +405,11 @@ The scripts below do this themselves. The CLI reads `supabase/config.toml` (it c
   treats as proof of the inbox). Production: set Site URL to `https://auth.brickbot.ro` and paste, with these subjects:
   - Invite: subject `You're invited to BrickBot`, body = `supabase/templates/invite.html`.
   - Reset password: subject `Reset your BrickBot password`, body = `supabase/templates/recovery.html`.
+  - Both templates and the sign-in code email share one design, built by `emailShell` in `supabase/functions/_shared/email.ts` (table layout, inline
+    styles, `color-scheme: dark`). `invite.html` and `recovery.html` are generated output of `authTemplate('invite' | 'recovery')` in that file: change
+    the TS, then regenerate the two files (do not hand-edit them). The header image is `https://cdn-next.brickbot.ro/brand/email-lockup.png`
+    (a transparent PNG, since email clients can't render SVG; listed in `docs/cdn-manifest.md`, uploaded by hand). Switch `LOGO_URL` to
+    `cdn.brickbot.ro` when the CDN moves. Until the PNG is uploaded the emails show the yellow "BrickBot" alt text.
 
 ### Running `apps/auth` live locally *(auth agent)*
 

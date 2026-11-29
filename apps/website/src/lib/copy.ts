@@ -106,7 +106,7 @@ const en = {
     link: 'Meet our sponsors',
   },
   faq: {
-    heading: 'Questions sponsors ask us.',
+    heading: 'Frequently asked questions',
   },
   close: {
     heading: 'Got an idea? We’re one email away.',
@@ -228,7 +228,7 @@ const ro: Copy = {
     link: 'Vezi sponsorii noștri',
   },
   faq: {
-    heading: 'Întrebări pe care ni le pun sponsorii.',
+    heading: 'Întrebări frecvente',
   },
   close: {
     heading: 'Ai o idee? Suntem la un e-mail distanță.',

@@ -13,7 +13,7 @@ const { email } = await content.loadSiteSettings();
     <div class="close__board board">
       <h2 class="close__h" data-reveal>{t.heading}</h2>
       <div class="close__actions">
-        <a class="btn btn--dark" href={routes.contact[locale]}>{t.cta}<Arrow /></a>
+        <a class="btn btn--primary" href={routes.contact[locale]}>{t.cta}<Arrow /></a>
         <a class="close__mail" href={`mailto:${email}`}>{email}</a>
       </div>
     </div>
