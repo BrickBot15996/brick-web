@@ -107,6 +107,17 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 - [ ] **Secure email change.** Supabase → Authentication → Sign In / Providers → Email: turn **Secure email change** ON and **Confirm email** ON.
 - [ ] **R2 CORS allowed headers** must stay `*` (or include `content-type` and `content-disposition`), since SVG uploads now send `Content-Disposition`.
 
+### Publish button
+The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").
+- [ ] **Deploy hooks.** Workers & Pages → the project (`brickbot-website`, then `brickbot-links`) → Settings → Build → *Deploy Hooks* → add one for branch `main`. Copy each URL into the root `.env` as `DEPLOY_HOOK_WEBSITE` and `DEPLOY_HOOK_LINKS`.
+- [ ] **Callback secret.** Run `openssl rand -hex 32` and put the value in `.env` as `PUBLISH_CALLBACK_SECRET`.
+- [ ] **Function secrets.** Supabase → Edge Functions → Secrets: set `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS` and `PUBLISH_CALLBACK_SECRET`. Then deploy with `supabase functions deploy publish --no-verify-jwt` (config.toml says the same; the build has no login token).
+- [ ] **Deploy command** in both builds (Settings → Build → Deploy command). Root directory is `apps/<app>`, so the script is two folders up:
+  - website: `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs website`
+  - links: `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs links`
+- [ ] **Build variables** in both builds: `SUPABASE_URL` (your project URL) and `PUBLISH_CALLBACK_SECRET` (as a secret). Without them the build still deploys, but the CMS keeps showing "Building…" until it reports failed after 15 minutes.
+- Note: Workers Builds has no failure hook, so a failed build also shows as "Publish failed" only after 15 minutes.
+
 ---
 
 ## 3. At launch

@@ -80,3 +80,9 @@ verify_jwt = true
 [functions.media]
 enabled = true
 verify_jwt = true
+
+# `publish` has two entry points: `start` (a member; the function runs the guard itself) and `complete` (a build, which
+# holds no JWT and sends the shared secret in x-publish-secret). Hence no gateway JWT check for this one function.
+[functions.publish]
+enabled = true
+verify_jwt = false

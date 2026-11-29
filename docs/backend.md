@@ -113,10 +113,10 @@ out, the caller's JWT from `Authorization`, and errors as `{ error: { code, mess
 | `email-2fa` | any signed-in user | `start {deviceToken?}` → `{status: 'verified' \| 'code-sent'}`; `send` (resend, rate limited); `verify {code}` → `{deviceToken, expiresAt}` |
 | `admin-users` | `admin` | `list`, `invite {email, permissions}`, `resend {userId}`, `deactivate {userId}`, `reactivate {userId}`, `setPermissions {userId, permissions}` |
 | `media` | any `cms.*` | `sign {objects: [{key, contentType, size}]}` → presigned PUT URLs; `delete {key}` |
-| `publish` | any `cms.*` | `publish {targets}`; `status`. **Deferred**: not written yet (the website doesn't read from the database yet) |
+| `publish` | `start`: a member with the permission of each target; `complete`: a build (shared secret, no JWT) | `start {targets}`, `complete {target, ok}`. See "Publishing" below |
 
 Secrets (Supabase → Edge Functions → Secrets): `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_S3_ENDPOINT`,
-`R2_BUCKET_NAME`, `RESEND_API_KEY`, `AUTH_URL`, `CMS_URL`, `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS`, `EMAIL_FROM`.
+`R2_BUCKET_NAME`, `RESEND_API_KEY`, `AUTH_URL`, `CMS_URL`, `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS`, `PUBLISH_CALLBACK_SECRET`, `EMAIL_FROM`.
 Locally `EMAIL_MODE=log` prints codes to the function log instead of sending.
 
 ---
@@ -415,6 +415,53 @@ SUPABASE_DEV_URL=http://127.0.0.1:54321 SUPABASE_DEV_ANON_KEY=$ANON_KEY AUTH_PRE
 - **Typing.** `unwrap` (`lib/data/live-kit.ts`) returns the row for `.single()`, `Row | null` for `.maybeSingle()` and the array for lists, so
   modules need no local helpers or casts. `@brickbot/supabase` re-exports `Database`, `Json`, `Tables`, `TablesInsert` and `TablesUpdate`.
 
+## Publishing
+
+The CMS Publish button starts a Cloudflare Workers Builds build of the website and/or links, and the build reports back
+when it has deployed. Code: `supabase/functions/publish/`, pure helpers in `_shared/publish.ts`, migration
+`20261130110000_publish_runs.sql`, callback `scripts/publish-done.mjs`.
+
+```
+member clicks Publish ─► publish {action:'start', targets}            (JWT; guard 'cms' + has_permission per target)
+                           │  publish_start(): run row 'building' (409 if one with a target is building < 15 min)
+                           ├─► POST DEPLOY_HOOK_WEBSITE / DEPLOY_HOOK_LINKS   (any failure: run 'failed', 502)
+                           └─► { runId, targets }
+CMS polls rpc publish_status() every 6 s while 'building'
+Workers Builds: build ─► deploy ─► node scripts/publish-done.mjs <target>
+                           └─► publish {action:'complete', target, ok:true}   (header x-publish-secret, no JWT)
+                                 publish_complete(): add target to run.completed; all targets in ─► 'live'
+```
+
+**`start`** `{ targets: ('website'|'links')[] }` → `{ runId, targets }`. Needs a verified member holding `cms.website` for
+`website` and `cms.links` for `links`, for every requested target. Errors: 400 (bad targets), 403 `forbidden`,
+409 `already-building` (a run containing any requested target is `building` and younger than 15 minutes),
+502 `build-not-started` (hook secret missing, not a URL, unreachable or refused: the run is marked `failed` with
+`finished_at`; the message names the site and never the hook URL). A successful start also writes an `activity` row as the caller.
+
+**`complete`** `{ target, ok }` → `{ matched, state }`. Called by the build, authenticated by header `x-publish-secret`
+compared in constant time with `PUBLISH_CALLBACK_SECRET` (unset or empty secret: every call is refused, 401).
+It applies to the latest `building` run younger than 15 minutes that contains the target. `ok:false` marks that run `failed`.
+`ok:true` adds the target to `publish_runs.completed`; when every target of the run is in, the run becomes `live` with
+`finished_at` and `duration_sec` (the CMS reads these through `publish_status()`).
+A call with no matching run answers 200 `{ matched: false }` and changes nothing: builds from a git push or the future
+scheduler, or a build that outlived its window, are not CMS publishes, and the callback must never look like a failed deploy.
+
+`publish_start` and `publish_complete` are service-role-only SQL functions that take an advisory lock, so two clicks or two
+builds finishing together cannot race. `verify_jwt = false` for this function in `config.toml` (a build has no JWT);
+`start` still goes through `guard()`, which validates the JWT with Auth and checks the permission in the database.
+
+**Failed builds.** Workers Builds has no hook for failures, so a build that fails never calls back. The run stays
+`building` until `publish_status()` reports it `failed` once it is older than 15 minutes (the rule already in the core
+migration), which also lets a new `start` through. The header then shows "Publish failed", with Try again.
+
+**Secrets.** Supabase function secrets: `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS`, `PUBLISH_CALLBACK_SECRET`.
+In the website and links Workers Builds: `SUPABASE_URL` and `PUBLISH_CALLBACK_SECRET` (build variables/secrets). Deploy command for
+both apps (Workers Builds root is `apps/<app>`): `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs <website|links>`.
+The script skips quietly (exit 0) when either variable is missing, so a build without them still deploys.
+
+Tests: `deno test supabase/functions/_shared` (targets, permissions, secret check, hook URLs); pgTAP
+`supabase/tests/publish_runs.test.sql` (conflicts, per-target completion, failure, stale and unrequested builds).
+
 ## Known gaps
 
 - **Hand-uploaded CDN files are unprotected by the media guard on purpose** (they have no rows); only CMS keys are managed through the library.
@@ -422,7 +469,7 @@ SUPABASE_DEV_URL=http://127.0.0.1:54321 SUPABASE_DEV_ANON_KEY=$ANON_KEY AUTH_PRE
   `email_codes.session_id`; codes have no daily guess cap; trusted devices survive password reset; `media.sign` can still overwrite a known CMS
   key; `LOCAL_ORIGINS` are allowed in production CORS; last-admin checks are check-then-act.
 - **Production Auth settings are the owner's** (§10 "Production Auth and CDN settings"); the repo cannot enforce them.
-- **Publish is deferred.** The `publish` function and the CMS Publish button are not connected (the website does not read the database yet).
+- **A failed build is only noticed after 15 minutes** (Workers Builds has no failure hook; see "Publishing").
 - **Imported FTC events are not shown in the live CMS.** They need a server-side proxy (Edge Function) so the FTC Events API key stays out of the browser.
 - **A media upload that fails midway can leave orphan R2 objects** (uploaded, but no `media` row points to them).
 - **Hand-uploaded CDN files have no media rows**, so the Media library does not list them until they are re-uploaded through the CMS.

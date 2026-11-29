@@ -19,12 +19,12 @@ export function useActivity() {
   return useQuery({ queryKey: keys.activity, queryFn: () => cms.listActivity(), staleTime: 30_000 });
 }
 
-/** Polls while a build runs, so the status flips to live on its own. */
+/** Polls while a build runs, so the status flips to live on its own: fast in the demo, every 6 s against the real build. */
 export function usePublishStatus() {
   return useQuery({
     queryKey: keys.publish,
     queryFn: () => cms.getPublishStatus(),
-    refetchInterval: (q) => (q.state.data?.state === 'building' ? 1500 : false),
+    refetchInterval: (q) => (q.state.data?.state === 'building' ? (cms.preview ? 1500 : 6000) : false),
   });
 }
 

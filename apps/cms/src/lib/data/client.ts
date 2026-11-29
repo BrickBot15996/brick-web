@@ -14,8 +14,8 @@ export interface CmsClient {
   /** True while running on the in-memory sample data. */
   readonly preview: boolean;
   /**
-   * Whether publishing runs at all. True in preview. False in the live client until the website reads from the CMS, and
-   * when unconfigured: the header then shows a quiet "Saved · publishing not connected yet" instead of the Publish button.
+   * Whether publishing runs at all. True in preview and in the live client (the `publish` Edge Function). False when
+   * unconfigured: the header then shows a quiet "Saved · publishing not connected yet" instead of the Publish button.
    */
   readonly canPublish: boolean;
   /** The signed-in member, or null when there is no session (the app then sends them to auth). */
