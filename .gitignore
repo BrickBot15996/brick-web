@@ -18,3 +18,4 @@ pnpm-debug.log*
 .impeccable/hook.cache.json
 apps/website/.taste-skill
 apps/website/shots/
+.claude/worktrees/

@@ -407,6 +407,8 @@ The owner's account and infrastructure setup is tracked in **`SETUP.md`**. Read 
 - Each framework's browser prefix (`VITE_` / `PUBLIC_`) is mapped in each app's config, not by renaming variables.
 - When adding a variable, add it to `.env.example` with its marker and its source step.
 
+**Git commits (owner, 2026-11-29):** agents never add themselves as authors or co-authors. No `Co-Authored-By`, `Claude-Session` or similar attribution trailers in commit messages, and no "Generated with" lines in pull request descriptions.
+
 ---
 
 ## 11. CDN structure (`cdn.brickbot.ro`, R2)
