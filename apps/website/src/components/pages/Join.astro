@@ -10,7 +10,7 @@ import { inline, listItems } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const { join } = await content.loadTeam();
-const whyIcons = ['cube', 'plane', 'users'] as const;
+const whyIcons = ['cube', 'users'] as const;
 const deptIcons = ['cube', 'code', 'calendar', 'share', 'pen', 'camera', 'coin'] as const;
 const t = {
   en: {
@@ -21,7 +21,6 @@ const t = {
     whyH: 'Why join',
     why: [
       { t: 'You build real things', d: 'Parts you designed, on a robot you helped build, playing in front of judges and a full hall.' },
-      { t: 'You travel', d: 'League meets across Romania, the national championship in Bucharest, and in 2026, the FIRST Championship in Houston.' },
       { t: 'You learn from people your age', d: 'Older members teach newer ones. You start as a recruit and get brought up to speed in your department.' },
     ],
     deptH: 'Pick your department',
@@ -38,7 +37,6 @@ const t = {
     whyH: 'De ce să intri',
     why: [
       { t: 'Construiești lucruri reale', d: 'Piese proiectate de tine, pe un robot la care ai lucrat, jucând în fața jurizării și a unei săli pline.' },
-      { t: 'Călătorești', d: 'Etape de ligă prin toată țara, Campionatul Național de la București și, în 2026, Campionatul Mondial FIRST din Houston.' },
       { t: 'Înveți de la colegi de vârsta ta', d: 'Cei mai vechi îi învață pe cei noi. Începi ca recrut și ești adus la zi în departamentul tău.' },
     ],
     deptH: 'Alege-ți departamentul',

@@ -6,7 +6,6 @@ import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
-import { totalAwards } from '../../lib/seasons';
 import { beforeList, inline, listItems } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -15,7 +14,6 @@ const doIcons = ['cube', 'code', 'gamepad', 'document', 'camera', 'graduation'] 
 const [seasons, team] = await Promise.all([content.loadSeasons(), content.loadTeam()]);
 const withAwards = seasons.filter((s) => s.awards.length || s.extraEvents.length);
 const withPhotos = seasons.filter((s) => s.teamPhoto);
-const awardsTotal = totalAwards(seasons);
 const does = listItems(team.studentsDo[locale]);
 const t = {
   en: {
@@ -23,9 +21,8 @@ const t = {
     photoAlt: 'The 2026⁠–⁠27 BrickBot team in yellow shirts on the steps of “Unirea” National College',
     driveH: 'What drives us',
     doH: 'What our students actually do',
-    awardsH: 'Every award, every season',
-    awardsLede: `${awardsTotal} awards and results on record, from 2018⁠–⁠19 onward. Filter by season.`,
-    all: 'All seasons', season: 'Season', event: 'Event', award: 'Award or result',
+    awardsH: 'Our awards',
+    season: 'Season', event: 'Event', award: 'Award or result',
     photosH: 'Season by season',
     photoOf: (y: string) => `The BrickBot team in ${y}`,
     joinH: 'A student at “Unirea” National College?',
@@ -36,9 +33,8 @@ const t = {
     photoAlt: 'Echipa BrickBot 2026⁠–⁠27, în tricouri galbene, pe treptele Colegiului Național „Unirea”',
     driveH: 'Ce ne motivează',
     doH: 'Ce fac efectiv membrii noștri',
-    awardsH: 'Fiecare premiu, din fiecare sezon',
-    awardsLede: `${awardsTotal} premii și rezultate înregistrate, din 2018⁠–⁠19 încoace. Filtrează după sezon.`,
-    all: 'Toate sezoanele', season: 'Sezon', event: 'Competiție', award: 'Premiu sau rezultat',
+    awardsH: 'Premiile noastre',
+    season: 'Sezon', event: 'Competiție', award: 'Premiu sau rezultat',
     photosH: 'Sezon cu sezon',
     photoOf: (y: string) => `Echipa BrickBot în ${y}`,
     joinH: 'Ești elev la Colegiul Național „Unirea”?',
@@ -69,10 +65,9 @@ const t = {
 
 <section class="sec" aria-labelledby="awards-h" data-filter-scope>
   <div class="wrap">
-    <SecHead id="awards-h" title={t.awardsH} lede={t.awardsLede} />
+    <SecHead id="awards-h" title={t.awardsH} />
     <div class="chips" role="group" aria-label={t.season}>
-      <button class="chip" type="button" aria-pressed="true" data-filter="">{t.all}</button>
-      {withAwards.map((s) => <button class="chip" type="button" aria-pressed="false" data-filter={s.slug}>{s.years}</button>)}
+      {withAwards.map((s, i) => <button class="chip" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={s.slug}>{s.years}</button>)}
     </div>
     <div class="board scoretable">
       <table class="stable">
@@ -83,7 +78,7 @@ const t = {
             ...s.awards.map((a) => ({ s, event: a.event[locale], award: a.award[locale] })),
             ...s.extraEvents.map((x) => ({ s, event: x.name[locale], award: x.result[locale] })),
           ].map((a) => (
-            <tr data-item={a.s.slug}>
+            <tr data-item={a.s.slug} hidden={a.s.slug !== withAwards[0]?.slug}>
               <td class="stable__season"><a href={`${routes.seasons[locale]}${a.s.slug}/`}>{a.s.name} <span>{a.s.years}</span></a></td>
               <th scope="row">{a.event}</th>
               <td class="stable__res">{a.award}</td>

@@ -86,3 +86,8 @@ verify_jwt = true
 [functions.publish]
 enabled = true
 verify_jwt = false
+
+# Public: the website's contact form posts here from the browser. It checks the Origin and Turnstile itself.
+[functions.contact]
+enabled = true
+verify_jwt = false

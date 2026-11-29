@@ -4,11 +4,12 @@ import SecHead from '../SecHead.astro';
 import Img from '../Img.astro';
 import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
+import Impact from '../Impact.astro';
 import { routes, site, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const firstIcons = ['globe', 'trophy', 'flag'] as const;
+const firstIcons = ['trophy', 'flag'] as const;
 const t = {
   en: {
     title: 'Our story.',
@@ -51,7 +52,7 @@ const t = {
 }[locale];
 
 // Timeline milestones (CMS "Team & story").
-const { milestones } = await content.loadTeam();
+const { milestones, impact } = await content.loadTeam();
 const { natieBar } = await content.loadSiteSettings();
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede}
@@ -66,10 +67,12 @@ const { natieBar } = await content.loadSiteSettings();
       </a>
     </SecHead>
     <ul class="rows rows--icons">
-      {t.first.map((f, i) => <li><span class="tile"><Icon name={firstIcons[i]} /></span><h3>{f.t}</h3><p>{f.d}</p></li>)}
+      {t.first.map((f, i) => <li><span class="tile">{i === 0 ? <Img src="external/first.svg" width={167} height={101} alt="" class="tile__img" /> : <Icon name={firstIcons[i - 1]} />}</span><h3>{f.t}</h3><p>{f.d}</p></li>)}
     </ul>
   </div>
 </section>
+
+<Impact numbers={impact} locale={locale} />
 
 <section class="sec" aria-labelledby="time-h">
   <div class="wrap split">

@@ -83,8 +83,8 @@ export default defineConfig({
       'import.meta.env.PUBLIC_CDN_URL': JSON.stringify(env.CDN_URL || 'https://cdn.brickbot.ro'),
       'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl ?? ''),
       'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseKey ?? ''),
-      // The contact form posts to the `contact` Edge Function of that project only when CONTACT_FORM=on (the function is
-      // not deployed yet): without it the form shows "isn't connected yet, email us". The URL is the build's Supabase URL.
+      // The contact form posts to the `contact` Edge Function of that project only when CONTACT_FORM=on (CORS lets
+      // only the website's origins through): without it the form shows "isn't connected yet, email us". The URL is the build's Supabase URL.
       'import.meta.env.PUBLIC_CONTACT_ENDPOINT': JSON.stringify(env.CONTACT_FORM === 'on' && supabaseUrl ? `${String(supabaseUrl).replace(/\/$/, '')}/functions/v1/contact` : ''),
       // The real key from SETUP.md "Turnstile". Cloudflare's always-pass test key (which shows a "For testing only" banner)
       // is used only under `astro dev`; a build without a key renders no widget (src/components/pages/Contact.astro).

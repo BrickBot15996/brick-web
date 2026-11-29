@@ -1,11 +1,11 @@
 ---
 import PageHead from '../PageHead.astro';
 import Arrow from '../Arrow.astro';
-import { routes, type Locale } from '../../lib/site';
+import type { Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-// Set only when CONTACT_FORM=on (astro.config.mjs): the `contact` Edge Function may not be deployed yet.
+// Set only when CONTACT_FORM=on (astro.config.mjs): the form posts to the `contact` Edge Function.
 const endpoint = String(import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '');
 const siteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '');
 // The bot check is shown only when the form can actually send: a disconnected form needs none.
@@ -17,14 +17,12 @@ const t = {
     title: 'Get in touch.',
     lede: 'Sponsorship, a school visit, a press question or just an idea: write to us and the right people on the team will get it.',
     name: 'Your name', email: 'Your email', dept: 'What’s it about?', subject: 'Subject', message: 'Message',
-    depts: { general: 'General', pr: 'PR, events or social media', design: 'Design', engineering: 'Engineering', programming: 'Programming', sponsorships: 'Sponsorships or fundraising' },
+    depts: { general: 'General', pr: 'PR', design: 'Design', engineering: 'Engineering', programming: 'Programming', sponsorships: 'Sponsorships' },
     send: 'Send message', sending: 'Sending…',
     ok: 'Thanks, your message is on its way. We usually reply within a few days.',
     err: 'Something went wrong and your message wasn’t sent. Try again, or email us directly at',
     off: 'The form isn’t connected yet. Please email us directly at',
     invalid: 'Please fill in every field with a valid email address.',
-    privacy: 'We email your message to the team and don’t store it. See our',
-    privacyLink: 'privacy policy',
     directH: 'Or reach us directly',
     emailK: 'Email', socialK: 'Social', addressK: 'Address',
     mapTitle: 'Map showing BrickBot’s address in Focșani',
@@ -34,14 +32,12 @@ const t = {
     title: 'Scrie-ne.',
     lede: 'Sponsorizare, o vizită la școală, o întrebare de presă sau doar o idee: scrie-ne și mesajul ajunge la oamenii potriviți din echipă.',
     name: 'Numele tău', email: 'E-mailul tău', dept: 'Despre ce e vorba?', subject: 'Subiect', message: 'Mesaj',
-    depts: { general: 'General', pr: 'PR, evenimente sau social media', design: 'Design', engineering: 'Inginerie', programming: 'Programare', sponsorships: 'Sponsorizări sau fundraising' },
+    depts: { general: 'General', pr: 'PR', design: 'Design', engineering: 'Inginerie', programming: 'Programare', sponsorships: 'Sponsorizări' },
     send: 'Trimite mesajul', sending: 'Se trimite…',
     ok: 'Mulțumim, mesajul tău e pe drum. De obicei răspundem în câteva zile.',
     err: 'Ceva n-a mers și mesajul nu s-a trimis. Încearcă din nou sau scrie-ne direct la',
     off: 'Formularul nu e conectat încă. Te rugăm să ne scrii direct la',
     invalid: 'Completează toate câmpurile, cu o adresă de e-mail validă.',
-    privacy: 'Trimitem mesajul tău prin e-mail echipei și nu îl stocăm. Vezi',
-    privacyLink: 'politica de confidențialitate',
     directH: 'Sau găsește-ne direct',
     emailK: 'E-mail', socialK: 'Social', addressK: 'Adresă',
     mapTitle: 'Hartă cu adresa BrickBot din Focșani',
@@ -69,7 +65,6 @@ const t = {
       {turnstile && <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language={locale}></div>}
       <div class="cform__foot">
         <button class="btn btn--primary" type="submit">{t.send}<Arrow /></button>
-        <p class="cform__fine">{t.privacy} <a href={routes.privacy[locale]}>{t.privacyLink}</a>.</p>
       </div>
       <p class="cform__status" role="status" aria-live="polite" data-status></p>
     </form>

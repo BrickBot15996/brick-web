@@ -43,6 +43,8 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .ico { width: 24px; height: 24px; flex: none; }
 .tile { display: grid; place-items: center; width: 46px; height: 46px; flex: none; background: var(--surface-2); color: var(--yellow); border-radius: var(--r-sm); border: 1px solid var(--unlit); background-clip: padding-box; }
 @supports (corner-shape: squircle) { .tile { corner-shape: squircle; } }
+/* the FIRST mark is drawn dark: a filter turns it #FFEC17 (a CSS mask would need CORS from the CDN) */
+.tile__img { width: 32px; height: auto; display: block; filter: brightness(0) saturate(100%) invert(93%) sepia(60%) saturate(2400%) hue-rotate(4deg) brightness(104%); }
 .rows--icons > li, .does--icons > li { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 18px; align-items: start; }
 .rows--icons > li > .tile { grid-row: 1 / span 2; }
 .rows--icons > li > :not(.tile) { grid-column: 2; }
@@ -569,3 +571,12 @@ a.sbuild__media--doc:hover img { transform: scale(1.02); }
 .masonry__btn--play::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 56px; height: 56px; translate: -50% -50%; border-radius: 50%; background: rgb(0 0 0 / 0.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFEC17' d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center / 28px no-repeat; box-shadow: 0 0 0 2px #FFEC17; pointer-events: none; }
 .lightbox__media video { max-width: min(92vw, 1600px); max-height: calc(100dvh - 160px); border-radius: var(--r-inner); }
 .lightbox__media iframe { width: min(92vw, 1100px); aspect-ratio: 16 / 9; max-height: calc(100dvh - 160px); border: 0; border-radius: var(--r-inner); }
+
+/* impact numbers: figures count up on first view (site.ts); the label sits under each figure */
+.impact-wrap { padding: 0 0 clamp(56px, 7vw, 104px); }
+.impact { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.impact__item { display: flex; flex-direction: column-reverse; gap: 10px; padding: clamp(22px, 3vw, 36px); border-left: 1px solid var(--rule); }
+.impact__item:first-child { border-left: 0; }
+.impact__value { margin: 0; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; font-weight: 800; font-stretch: 116%; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.impact__suffix { font-size: 0.5em; margin-left: 0.08em; }
+.impact__label { color: var(--ink-2); font-size: 1.02rem; }

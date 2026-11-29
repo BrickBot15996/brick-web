@@ -5,6 +5,7 @@ import Arc from '../Arc.astro';
 import Perimeter from '../Perimeter.astro';
 import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
+import Impact from '../Impact.astro';
 import { routes, type Locale, type RouteId } from '../../lib/site';
 import { copy } from '../../lib/copy';
 import { content } from '../../lib/content';
@@ -13,7 +14,7 @@ import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
-const [home, seasons, allSponsors, media] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia()]);
+const [home, seasons, allSponsors, media, team] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia(), content.loadTeam()]);
 const { hero } = home;
 const shown = sponsorsShown(seasons, allSponsors);
 // The tagline breaks over two lines at its midpoint ("We build our future" / "brick by brick!"); the second line is highlighted.
@@ -70,6 +71,9 @@ const r = (id: RouteId) => routes[id][locale];
     </aside>
   </div>
 </section>
+
+<!-- ───────── Impact numbers (CMS) ───────── -->
+<Impact numbers={team.impact} locale={locale} />
 
 <!-- ───────── Season scoreboard ───────── -->
 <section class="score" aria-labelledby="score-h">
