@@ -40,7 +40,8 @@ export function PhonePreview({ form }: { form: FormApi<LinktreeForm> }) {
               <span className="lt-head__word" style={{ ['--m' as string]: `url(${cdn('brand/wordmark.svg')})` }} role="img" aria-label="BrickBot" />
             </div>
             <ul className="lt-socials" aria-label="Social icons">
-              {order.map((n) => {
+              {/* The page's logo already links to the website, so the links page leaves the Website icon out. */}
+              {order.filter((n) => n !== 'website').map((n) => {
                 const ic = icons[n];
                 if (!ic) return null;
                 return (
