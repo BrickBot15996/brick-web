@@ -1,28 +1,41 @@
 ---
 /**
- * A CDN photograph. A hand-uploaded placeholder (CLAUDE.md §11) is one file: no srcset.
- * A CMS upload passes `widths` and its base key: srcset is built from the generated variants.
+ * A CDN photograph. `src` is a CDN key (resolved through the media index) or an `ImageRef` a content loader returned.
+ * A hand-uploaded placeholder (CLAUDE.md §11) is one file: no srcset, and its size may be unknown. A CMS upload carries
+ * `srcset` from its generated variants. `width`/`height` are fallbacks for when the index does not know the size; when
+ * neither does, the attributes are left out and `aspect-ratio: auto 3 / 2` keeps the box until the file loads.
  * `zoom`: wraps the image in a real <button> that opens it in the shared lightbox (never use inside a link).
  */
-import { cdn, cdnSrcset } from '../lib/cdn';
+import type { ImageRef } from '@brickbot/content';
+import { content } from '../lib/content';
+import { fullSrc } from '../lib/cdn';
 interface Props {
-  src: string; alt: string; width: number; height: number;
-  widths?: number[]; sizes?: string; class?: string; style?: string;
+  src: string | ImageRef; alt: string; width?: number; height?: number;
+  sizes?: string; class?: string; style?: string;
   loading?: 'lazy' | 'eager'; fetchpriority?: 'high' | 'auto'; subject?: string; zoom?: boolean;
 }
-const { src, alt, width, height, widths, sizes = '100vw', class: cls, style, loading = 'lazy', fetchpriority, subject, zoom } = Astro.props;
-const url = widths?.length ? cdn(`${src}-${widths[widths.length - 1]}.webp`) : cdn(src);
+const { src, alt, width, height, sizes = '100vw', class: cls, style, loading = 'lazy', fetchpriority, subject, zoom } = Astro.props;
+const media = await content.loadMedia();
+const ref: ImageRef = typeof src === 'string' ? media.img(src) : src;
+const w = ref.width ?? width;
+const h = ref.height ?? height;
+const known = !!(w && h);
+const css = [style, known ? '' : 'aspect-ratio:auto 3 / 2'].filter(Boolean).join(';') || undefined;
+// The lightbox opens the widest variant.
+const full = fullSrc(ref);
+const attrs = {
+  src: ref.src, srcset: ref.srcset, sizes: ref.srcset ? sizes : undefined,
+  width: known ? w : undefined, height: known ? h : undefined,
+  alt, class: cls, style: css, loading, decoding: 'async' as const, fetchpriority, 'data-source': 'client', 'data-subject': subject,
+  'data-full': zoom || ref.srcset ? full : undefined, // a gallery button without `zoom` opens the widest variant too
+};
 const ro = Astro.url.pathname.startsWith('/ro');
 const zoomLabel = `${ro ? 'Mărește fotografia' : 'Enlarge photo'}${alt ? `: ${alt}` : ''}`;
 ---
 {zoom ? (
 <button type="button" class="zoom" data-lightbox aria-label={zoomLabel} aria-haspopup="dialog">
-<img src={url} srcset={widths?.length ? cdnSrcset(src, widths) : undefined} sizes={widths?.length ? sizes : undefined}
-     alt={alt} width={width} height={height} class={cls} style={style} loading={loading} decoding="async"
-     fetchpriority={fetchpriority} data-source="client" data-subject={subject} data-full={url} />
+<img {...attrs} />
 </button>
 ) : (
-<img src={url} srcset={widths?.length ? cdnSrcset(src, widths) : undefined} sizes={widths?.length ? sizes : undefined}
-     alt={alt} width={width} height={height} class={cls} style={style} loading={loading} decoding="async"
-     fetchpriority={fetchpriority} data-source="client" data-subject={subject} />
+<img {...attrs} />
 )}

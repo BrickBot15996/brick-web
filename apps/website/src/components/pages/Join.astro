@@ -5,8 +5,11 @@ import Img from '../Img.astro';
 import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
 import { site, type Locale } from '../../lib/site';
+import { content } from '../../lib/content';
+import { inline, listItems } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const { join } = await content.loadTeam();
 const whyIcons = ['cube', 'plane', 'users'] as const;
 const deptIcons = ['cube', 'code', 'calendar', 'share', 'pen', 'camera', 'coin'] as const;
 const t = {
@@ -23,17 +26,7 @@ const t = {
     ],
     deptH: 'Pick your department',
     deptLede: 'Most members end up helping in more than one.',
-    depts: [
-      { t: 'Assembly & 3D design', d: 'Design the robot in CAD, then cut, print and bolt it together. If you like taking things apart, start here.' },
-      { t: 'Programming', d: 'Write the code that drives the robot, from the driver controls to the autonomous period.' },
-      { t: 'Events', d: 'Plan our stands, school visits and meetups, and make them run on the day.' },
-      { t: 'Social media', d: 'Tell the team’s story on Instagram, TikTok, Facebook and LinkedIn.' },
-      { t: 'Graphic design', d: 'Shirts, posters, the engineering portfolio, the robot’s livery: if it has our logo on it, design touched it.' },
-      { t: 'Photo & video', d: 'Shoot competitions, edit reels and the season’s videos.' },
-      { t: 'Fundraising', d: 'Find sponsors, pitch the team and manage the partnerships that pay for the season.' },
-    ],
     reqH: 'Who can apply',
-    req: ['You study at “Unirea” National College in Focșani.', 'You’re at least 13 years old.', 'That’s it. No prior experience needed: you start as a recruit and we teach you the rest.'],
     applyH: 'Ready?',
     applyP: 'Fill in the form and we’ll get back to you about the next recruitment round.',
   },
@@ -50,17 +43,7 @@ const t = {
     ],
     deptH: 'Alege-ți departamentul',
     deptLede: 'Cei mai mulți membri ajung să ajute în mai multe.',
-    depts: [
-      { t: 'Asamblare și proiectare 3D', d: 'Proiectezi robotul în CAD, apoi îl tai, îl printezi și îl înșurubezi. Dacă îți place să desfaci lucruri, începe de aici.' },
-      { t: 'Programare', d: 'Scrii codul care conduce robotul, de la controlul pilotului la perioada autonomă.' },
-      { t: 'Evenimente', d: 'Plănuiești standurile, vizitele în școli și întâlnirile și le faci să meargă în ziua respectivă.' },
-      { t: 'Social media', d: 'Spui povestea echipei pe Instagram, TikTok, Facebook și LinkedIn.' },
-      { t: 'Design grafic', d: 'Tricouri, afișe, portofoliul de inginerie, grafica robotului: dacă are logo-ul nostru, a trecut pe la design.' },
-      { t: 'Foto și video', d: 'Fotografiezi competițiile, montezi reel-uri și videoclipurile sezonului.' },
-      { t: 'Fundraising', d: 'Găsești sponsori, prezinți echipa și te ocupi de parteneriatele care plătesc sezonul.' },
-    ],
     reqH: 'Cine poate aplica',
-    req: ['Înveți la Colegiul Național „Unirea” din Focșani.', 'Ai cel puțin 13 ani.', 'Atât. Nu ai nevoie de experiență: începi ca recrut și te învățăm noi restul.'],
     applyH: 'Gata?',
     applyP: 'Completează formularul și revenim cu detalii despre următoarea rundă de recrutare.',
   },
@@ -82,7 +65,8 @@ const t = {
   <div class="wrap">
     <SecHead id="dept-h" title={t.deptH} lede={t.deptLede} />
     <ul class="rows rows--two rows--icons depts">
-      {t.depts.map((d, i) => <li><span class="tile"><Icon name={deptIcons[i]} /></span><h3>{d.t}</h3><p>{d.d}</p></li>)}
+      {join.departments.map((d, i) => <li><span class="tile"><Icon name={deptIcons[i % deptIcons.length]} /></span><h3>{d.name[locale]}</h3><p>{d.description[locale]}</p>
+        {d.photos.length > 0 && <ul class="dphotos" data-lightbox-group>{d.photos.map((ph) => <li><figure class="board"><Img src={ph.image} alt={ph.alt[locale]} sizes="(min-width: 760px) 20vw, 50vw" zoom /></figure></li>)}</ul>}</li>)}
     </ul>
   </div>
 </section>
@@ -90,11 +74,11 @@ const t = {
 <section class="sec" aria-labelledby="req-h">
   <div class="wrap feature">
     <figure class="feature__photo board">
-      <Img src="gallery/decode/worlds-practice-field.webp" width={1600} height={1069} alt="" zoom />
+      <Img src="gallery/decode/worlds-practice-field.webp" width={1600} height={1069} alt="" sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="req-h" class="h-lg" data-reveal>{t.reqH}</h2>
-      <ul class="checks">{t.req.map((r) => <li>{r}</li>)}</ul>
+      <ul class="checks">{listItems(join.requirements[locale]).map((r) => <li set:html={inline(r)} />)}</ul>
       <h3 class="h-md feature__sub">{t.applyH}</h3>
       <p>{t.applyP}</p>
       <a class="btn btn--primary" href={site.links.apply} rel="noopener" target="_blank">{t.apply}<Arrow /></a>

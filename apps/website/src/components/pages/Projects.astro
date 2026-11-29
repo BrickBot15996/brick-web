@@ -1,11 +1,13 @@
 ---
 import PageHead from '../PageHead.astro';
 import Arrow from '../Arrow.astro';
-import { cdn } from '../../lib/cdn';
 import { routes, type Locale } from '../../lib/site';
-import { projects, projectLogo } from '../../lib/projects';
+import { content } from '../../lib/content';
+import { projectLogo } from '../../lib/projects';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const [projects, media] = await Promise.all([content.loadProjects(), content.loadMedia()]);
+const logo = (p: (typeof projects)[number]) => projectLogo(p, media);
 const t = {
   en: {
     title: 'Our projects.',
@@ -29,7 +31,7 @@ const t = {
         return (
           <li>
             <a class="proj board" href={href} {...(p.external ? { rel: 'noopener', target: '_blank' } : {})}>
-              <span class="proj__stage"><img class="proj__logo" src={cdn(projectLogo(p))} alt="" loading="lazy" /></span>
+              <span class="proj__stage"><img class="proj__logo" src={logo(p).src} srcset={logo(p).srcset} sizes={logo(p).srcset ? '(min-width: 760px) 30vw, 60vw' : undefined} alt="" loading="lazy" /></span>
               <span class="proj__body">
                 <h2 class="proj__name">{p.name[locale]}</h2>
                 <p>{p.summary[locale]}</p>

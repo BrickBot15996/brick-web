@@ -10,6 +10,13 @@ const env = { ...(existsSync(rootEnv) ? parseEnv(readFileSync(rootEnv, 'utf8')) 
 // Build-time secrets (never mapped to PUBLIC_) are read from process.env by server-side code, e.g. src/lib/ftcevents.ts.
 for (const k of ['FTC_EVENTS_USERNAME', 'FTC_EVENTS_TOKEN']) if (env[k] && !process.env[k]) process.env[k] = env[k];
 
+// Supabase for the build (all content is read at build time, see @brickbot/content). `astro dev` prefers the local stack
+// when SUPABASE_DEV_* are set, like apps/cms/vite.config.ts. Only frontmatter reads these; nothing reaches the browser.
+const dev = process.argv.includes('dev');
+const useDevDb = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY;
+const supabaseUrl = useDevDb ? env.SUPABASE_DEV_URL : env.SUPABASE_URL;
+const supabaseKey = useDevDb ? env.SUPABASE_DEV_ANON_KEY : env.SUPABASE_ANON_KEY;
+
 // Non-production builds are never indexed: only the exact host brickbot.ro is (same rule as src/lib/indexing.ts).
 const siteUrl = env.SITE_URL || 'https://brickbot.ro';
 const isProduction = new URL(siteUrl).hostname === 'brickbot.ro';
@@ -44,6 +51,16 @@ export default defineConfig({
   output: 'static',
   build: { format: 'directory' },
   integrations: [noindexHeaders, {
+    // src/pages/redirects.txt.ts renders the `_redirects` file (legacy redirects + the CMS short URLs); Cloudflare reads it
+    // under its real name, so it is renamed once the build is done.
+    name: 'redirects-file',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        const from = fileURLToPath(new URL('redirects.txt', dir));
+        if (existsSync(from)) renameSync(from, fileURLToPath(new URL('_redirects', dir)));
+      },
+    },
+  }, {
     // Cloudflare serves the nearest `404.html` up the path, so /ro/anything gets the Romanian one.
     // Directory format would emit `ro/404/index.html`, which that lookup never finds.
     name: 'localized-404',
@@ -58,16 +75,19 @@ export default defineConfig({
   }],
   vite: {
     plugins: [cachedFonts],
+    ssr: { noExternal: ['@brickbot/content'] },
     // Lets `pnpm tunnel` (Cloudflare quick tunnel) reach the dev and preview servers.
     server: { allowedHosts: ['.trycloudflare.com'] },
     preview: { allowedHosts: ['.trycloudflare.com'] },
     define: {
       'import.meta.env.PUBLIC_CDN_URL': JSON.stringify(env.CDN_URL || 'https://cdn.brickbot.ro'),
-      'import.meta.env.PUBLIC_SUPABASE_URL': JSON.stringify(env.SUPABASE_URL || ''),
+      'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl ?? ''),
+      'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseKey ?? ''),
+      // The contact form posts to the `contact` Edge Function of that project only when CONTACT_FORM=on (the function is
+      // not deployed yet): without it the form shows "isn't connected yet, email us". The URL is the build's Supabase URL.
+      'import.meta.env.PUBLIC_CONTACT_ENDPOINT': JSON.stringify(env.CONTACT_FORM === 'on' && supabaseUrl ? `${String(supabaseUrl).replace(/\/$/, '')}/functions/v1/contact` : ''),
       // Cloudflare's always-pass test key until the owner sets the real one (SETUP.md "Turnstile").
       'import.meta.env.PUBLIC_TURNSTILE_SITE_KEY': JSON.stringify(env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA'),
-      'import.meta.env.PUBLIC_MAPS_EMBED_URL': JSON.stringify(env.GOOGLE_MAPS_EMBED_URL || ''),
-      'import.meta.env.PUBLIC_MAPS_LINK_URL': JSON.stringify(env.GOOGLE_MAPS_LINK_URL || ''),
     },
   },
 });

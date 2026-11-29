@@ -1,6 +1,6 @@
 /**
- * Interface and home page copy, EN + RO. Seed text: the CMS ("Home & FAQ", "Site settings")
- * takes these over later (CLAUDE.md §5).
+ * Interface and home page copy, EN + RO. The hero tagline and intro, the FAQ and the Form 230 callout come from the CMS
+ * ("Home & FAQ"); the editorial copy here stays in code.
  */
 import type { Locale } from './site';
 
@@ -32,8 +32,6 @@ const en = {
   },
   hero: {
     name: 'BrickBot',
-    mottoA: 'We build our future',
-    mottoB: 'brick by brick!',
     primary: 'Support us',
     secondary: 'Contact us',
     strip: [
@@ -46,7 +44,6 @@ const en = {
   },
   intro: {
     heading: 'Putting Focșani on the World Map',
-    body: 'BrickBot is the robotics team of “Unirea” National College in Focșani, and the first FIRST Tech Challenge team in Vrancea county. Every season we design, build and program a new robot, and we run everything around it ourselves: events, design, photo and video, fundraising.',
     ftcQ: 'What’s FIRST Tech Challenge?',
     ftcA: 'A worldwide robotics competition for students aged 12 to 18. Each September a new game is announced, and teams get a few months to build a robot that plays it. In Romania, it’s run by Nație prin Educație.',
     facts: [
@@ -105,33 +102,11 @@ const en = {
     },
   },
   sponsors: {
-    heading: '22 partners powered our 2025⁠–⁠26 season.',
+    heading: (n: number, years: string) => `${n} partners powered our ${years} season.`,
     link: 'Meet our sponsors',
   },
   faq: {
     heading: 'Questions sponsors ask us.',
-    items: [
-      {
-        q: 'Who are we signing with?',
-        a: 'Asociația BrickBot, the NGO that runs the team (CIF 50846996). Every sponsorship and donation goes to the association, under a written contract.',
-      },
-      {
-        q: 'How does a sponsorship work?',
-        a: 'You pick a package, or offer products or services instead, and we sign a sponsorship contract between your company and Asociația BrickBot. Write to contact@brickbot.ro and we’ll send you the details.',
-      },
-      {
-        q: 'Where does the money go?',
-        a: 'Into the season: robot parts and tools, field elements to practise on, competition registration fees, and travel to events in Romania and abroad. Our Partner page breaks down last season’s spending, category by category.',
-      },
-      {
-        q: 'Can we help without money?',
-        a: 'Yes. You can sponsor with products or services, host a workshop for our team, or invite us and the robot to your school or event.',
-      },
-      {
-        q: 'What is FIRST Tech Challenge?',
-        a: 'A worldwide robotics competition for students aged 12 to 18. Each September a new game is announced, and teams have a few months to design, build and program a robot to play it. In Romania, FTC is run by Nație prin Educație.',
-      },
-    ],
   },
   close: {
     heading: 'Got an idea? We’re one email away.',
@@ -179,8 +154,6 @@ const ro: Copy = {
   },
   hero: {
     name: 'BrickBot',
-    mottoA: 'Ne construim viitorul',
-    mottoB: 'cărămidă cu cărămidă!',
     primary: 'Susține-ne',
     secondary: 'Contactează-ne',
     strip: [
@@ -193,7 +166,6 @@ const ro: Copy = {
   },
   intro: {
     heading: 'Aducem Focșanii pe harta lumii',
-    body: 'BrickBot este echipa de robotică a Colegiului Național „Unirea” din Focșani și prima echipă FIRST Tech Challenge din județul Vrancea. În fiecare sezon proiectăm, construim și programăm un robot nou și ne ocupăm singuri de tot ce ține de el: evenimente, design, foto-video, strângere de fonduri.',
     ftcQ: 'Ce este FIRST Tech Challenge?',
     ftcA: 'O competiție internațională de robotică pentru elevi între 12 și 18 ani. În fiecare septembrie se anunță un joc nou, iar echipele au câteva luni să construiască un robot care să-l joace. În România, competiția este organizată de Nație prin Educație.',
     facts: [
@@ -252,33 +224,11 @@ const ro: Copy = {
     },
   },
   sponsors: {
-    heading: '22 de parteneri ne-au susținut în sezonul 2025⁠–⁠26.',
+    heading: (n: number, years: string) => `${n} de parteneri ne-au susținut în sezonul ${years}.`,
     link: 'Vezi sponsorii noștri',
   },
   faq: {
     heading: 'Întrebări pe care ni le pun sponsorii.',
-    items: [
-      {
-        q: 'Cu cine semnăm?',
-        a: 'Cu Asociația BrickBot, ONG-ul care administrează echipa (CIF 50846996). Fiecare sponsorizare și donație merge către asociație, pe bază de contract scris.',
-      },
-      {
-        q: 'Cum funcționează o sponsorizare?',
-        a: 'Alegi un pachet sau oferi produse ori servicii, iar noi semnăm un contract de sponsorizare între firma ta și Asociația BrickBot. Scrie-ne la contact@brickbot.ro și îți trimitem detaliile.',
-      },
-      {
-        q: 'Pe ce se duc banii?',
-        a: 'Pe sezon: piese și scule pentru robot, elemente de teren pentru antrenamente, taxe de înscriere la competiții și drumuri la evenimente din țară și din străinătate. Pe pagina de parteneriate găsești cheltuielile sezonului trecut, pe categorii.',
-      },
-      {
-        q: 'Putem ajuta și fără bani?',
-        a: 'Da. Poți sponsoriza cu produse sau servicii, poți ține un atelier pentru echipa noastră sau ne poți invita cu robotul la școala sau evenimentul tău.',
-      },
-      {
-        q: 'Ce este FIRST Tech Challenge?',
-        a: 'O competiție internațională de robotică pentru elevi între 12 și 18 ani. În fiecare septembrie se anunță un joc nou, iar echipele au câteva luni să proiecteze, să construiască și să programeze un robot care să-l joace. În România, FTC este organizat de Nație prin Educație.',
-      },
-    ],
   },
   close: {
     heading: 'Ai o idee? Suntem la un e-mail distanță.',

@@ -2,7 +2,9 @@
 import Base from '../../../layouts/Base.astro';
 import Season from '../../../components/pages/Season.astro';
 import { meta } from '../../../lib/meta';
-import { currentSeason } from '../../../lib/seasons';
+import { content } from '../../../lib/content';
+import { currentSeasonOf } from '../../../lib/seasons';
+const currentSeason = currentSeasonOf(await content.loadSeasons());
 const m = meta.seasons!.en;
 ---
 <Base locale="en" route="seasons" title={m.title} description={m.description}>

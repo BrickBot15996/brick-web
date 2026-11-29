@@ -56,6 +56,9 @@ export default defineConfig({
     preview: { allowedHosts: ['.trycloudflare.com'] },
     define: {
       // The website the cards and the logo link to (follows SITE_URL, so dev builds link to the dev site).
+      // Non-production builds (dev.*, previews) send visitors to the matching website, not the real one: cards the CMS
+      // points at https://brickbot.ro are rewritten to this origin (src/lib/links.ts). Empty for the production build.
+      'import.meta.env.PUBLIC_REWRITE_BRICKBOT': JSON.stringify(isProduction ? '' : new URL((env.SITE_URL || 'https://brickbot.ro')).origin),
       'import.meta.env.PUBLIC_SITE_URL': JSON.stringify((env.SITE_URL || 'https://brickbot.ro').replace(/\/$/, '')),
       'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl ?? ''),
       'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseKey ?? ''),

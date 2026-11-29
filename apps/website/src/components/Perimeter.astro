@@ -1,11 +1,13 @@
 ---
 /** The perimeter board: every current sponsor's logo scrolling on an LED band. Draggable, see site.ts. */
 import Arc from './Arc.astro';
-import { sponsors } from '../lib/sponsors';
-import { cdn } from '../lib/cdn';
+import { content } from '../lib/content';
+import { sponsorsShown } from '../lib/seasons';
 import type { Locale } from '../lib/site';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const { sponsors } = sponsorsShown(await content.loadSeasons(), await content.loadSponsors());
+const logo = (s: (typeof sponsors)[number]) => s.logo ? { src: s.logo.src, srcset: s.logo.srcset, sizes: s.logo.srcset ? '210px' : undefined } : null;
 ---
 <div class="perimeter__board">
   <Arc class="perimeter__arc" at={22} />
@@ -14,12 +16,12 @@ const { locale } = Astro.props;
     <ul class="perimeter__track">
       {sponsors.map((s) => (
         <li>{s.href
-          ? <a href={s.href} rel="noopener" target="_blank"><img src={cdn(s.logo)} alt={s.name} loading="lazy" decoding="async" /></a>
-          : <img src={cdn(s.logo)} alt={s.name} loading="lazy" decoding="async" />}</li>
+          ? <a href={s.href} rel="noopener" target="_blank"><img {...logo(s)} alt={s.name} loading="lazy" decoding="async" /></a>
+          : <img {...logo(s)} alt={s.name} loading="lazy" decoding="async" />}</li>
       ))}
     </ul>
     <ul class="perimeter__track" aria-hidden="true">
-      {sponsors.map((s) => <li><img src={cdn(s.logo)} alt="" loading="lazy" decoding="async" /></li>)}
+      {sponsors.map((s) => <li><img {...logo(s)} alt="" loading="lazy" decoding="async" /></li>)}
     </ul>
   </div>
   </div></div>

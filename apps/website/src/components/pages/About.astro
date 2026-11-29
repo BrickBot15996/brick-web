@@ -6,6 +6,7 @@ import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
 import { routes, site, type Locale } from '../../lib/site';
 import { cdn } from '../../lib/cdn';
+import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const firstIcons = ['globe', 'trophy', 'flag'] as const;
@@ -50,15 +51,8 @@ const t = {
   },
 }[locale];
 
-// Timeline milestones (CMS "Team & story"); seeded from the legacy record.
-const milestones = [
-  { when: '2016', en: ['Team #15996 is born', 'Students at “Unirea” National College start the first FIRST Tech Challenge team in Vrancea county.'], ro: ['Se naște echipa #15996', 'Elevi de la Colegiul Național „Unirea” pornesc prima echipă FIRST Tech Challenge din județul Vrancea.'] },
-  { when: '2019', en: ['National finalists', 'In Rover Ruckus we reach the final of the Romania National Championship, win the Romania Moldova Regional and have a Dean’s List finalist.'], ro: ['Finaliști la Național', 'În Rover Ruckus ajungem în finala Campionatului Național, câștigăm Regionala Moldova și avem un finalist Dean’s List.'] },
-  { when: '2021', en: ['Inspire Award', 'The top award in FTC, at a Romanian qualifying tournament, plus the Innovate Award, 2nd place, at the National Championship.'], ro: ['Inspire Award', 'Cel mai important premiu din FTC, la un turneu de calificare, plus locul 2 la Innovate Award la Campionatul Național.'] },
-  { when: '2023', en: ['Our second Dean’s List Finalist', 'In POWERPLAY one of our members reaches the Dean’s List finals.'], ro: ['Al doilea Dean’s List Finalist', 'În POWERPLAY unul dintre membrii noștri ajunge în finala Dean’s List.'] },
-  { when: '2025', en: ['Abroad, in schools, and a cup', 'The Innovate Award, 2nd place, at the Italy Championship, robotics lessons in Focșani primary schools, and the SparkHope Robotics Cup title.'], ro: ['În străinătate, în școli și o cupă', 'Locul 2 la Innovate Award la Campionatul Italiei, lecții de robotică în școlile primare din Focșani și titlul la SparkHope Robotics Cup.'] },
-  { when: '2026', en: ['World championship', 'DECODE takes us to the FIRST Championship in Houston: division finalists, Design Award 2nd place, and a season in the world’s top 10.'], ro: ['Campionatul Mondial', 'DECODE ne duce la Campionatul Mondial FIRST din Houston: finaliști de divizie, locul 2 la Design Award și un sezon în top 10 mondial.'] },
-];
+// Timeline milestones (CMS "Team & story").
+const { milestones } = await content.loadTeam();
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede}
           photo={{ key: 'site/join/sparkhope-2025.webp', width: 1280, height: 851, alt: t.photoAlt, position: '50% 40%' }} />
@@ -84,7 +78,8 @@ const milestones = [
     </SecHead>
     <ol class="timeline">
       {milestones.map((m) => (
-        <li><span class="timeline__when">{m.when}</span><div><h3>{m[locale][0]}</h3><p>{m[locale][1]}</p></div></li>
+        <li><span class="timeline__when">{m.when}</span><div><h3>{m.title[locale]}</h3><p>{m.text[locale]}</p>
+          {m.image && <figure class="timeline__img board"><Img src={m.image} alt="" sizes="(min-width: 760px) 420px, 100vw" /></figure>}</div></li>
       ))}
     </ol>
   </div>
@@ -93,7 +88,7 @@ const milestones = [
 <section class="sec" aria-labelledby="school-h">
   <div class="wrap feature feature--flip">
     <figure class="feature__photo board">
-      <Img src="seasons/biobuzz/team-photo.webp" width={1600} height={1066} alt={t.schoolAlt} zoom />
+      <Img src="seasons/biobuzz/team-photo.webp" width={1600} height={1066} alt={t.schoolAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="school-h" class="h-lg" data-reveal>{t.schoolH}</h2>

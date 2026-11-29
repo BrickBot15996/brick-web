@@ -9,6 +9,7 @@
     "tunnel": "cloudflared tunnel --url http://127.0.0.1:4321"
   },
   "dependencies": {
+    "@brickbot/content": "workspace:*",
     "astro": "^5.14.0"
   },
   "devDependencies": {

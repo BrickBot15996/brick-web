@@ -1,10 +1,12 @@
 ---
 import Arrow from '../Arrow.astro';
-import { routes, site, type Locale } from '../../lib/site';
+import { routes, type Locale } from '../../lib/site';
+import { content } from '../../lib/content';
 import { copy } from '../../lib/copy';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale].close;
+const { email } = await content.loadSiteSettings();
 ---
 <div class="close">
   <div class="wrap">
@@ -12,7 +14,7 @@ const t = copy[locale].close;
       <h2 class="close__h" data-reveal>{t.heading}</h2>
       <div class="close__actions">
         <a class="btn btn--dark" href={routes.contact[locale]}>{t.cta}<Arrow /></a>
-        <a class="close__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="close__mail" href={`mailto:${email}`}>{email}</a>
       </div>
     </div>
   </div>

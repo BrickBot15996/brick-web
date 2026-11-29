@@ -3,14 +3,17 @@ import PageHead from '../PageHead.astro';
 import Img from '../Img.astro';
 import Arrow from '../Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
-import { posts, topics, projects, topicById, readingMinutes } from '../../lib/blog';
+import { content } from '../../lib/content';
+import { readingMinutes } from '../../lib/blog';
 import PostTags from '../PostTags.astro';
-import { seasons, seasonBySlug } from '../../lib/seasons';
+import { seasonBySlug } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const [{ posts, topics, projects }, seasons, settings] = await Promise.all([content.loadBlog(), content.loadSeasons(), content.loadSiteSettings()]);
+const instagram = settings.socials.find((s) => s.id === 'instagram')?.href;
 const list = [...posts].sort((a, b) => b.date.localeCompare(a.date));
 const usedTopics = topics.filter((c) => list.some((p) => p.topics.includes(c.id)));
-const usedProjects = projects.filter((c) => list.some((p) => p.projects?.includes(c.id)));
+const usedProjects = projects.filter((c) => list.some((p) => p.projects.includes(c.id)));
 const usedSeasons = seasons.filter((x) => list.some((p) => p.season === x.slug));
 const facets = [
   { id: 'season', label: '', multi: false, items: usedSeasons.map((x) => ({ id: x.slug, label: `${x.name} ${x.years}` })) },
@@ -52,11 +55,11 @@ const t = {
         </div>
         <ul class="posts">
           {list.map((p) => {
-            const season = p.season ? seasonBySlug(p.season) : undefined;
+            const season = p.season ? seasonBySlug(seasons, p.season) : undefined;
             return (
-              <li data-item data-season={p.season ?? ''} data-topics={p.topics.join(' ')} data-projects={(p.projects ?? []).join(' ')}>
+              <li data-item data-season={p.season ?? ''} data-topics={p.topics.join(' ')} data-projects={p.projects.join(' ')}>
                 <article class="post board">
-                  {p.cover && <span class="post__cover"><Img src={p.cover.key} width={p.cover.width} height={p.cover.height} alt="" /></span>}
+                  {p.cover && <span class="post__cover"><Img src={p.cover} alt="" sizes="(min-width: 760px) 40vw, 100vw" /></span>}
                   <div class="post__body">
                     <p class="post__meta"><time datetime={p.date}>{fmt(p.date)}</time> · {readingMinutes(p.html[locale])} {t.min}</p>
                     <h2 class="post__title"><a class="post__link" href={`${routes.blog[locale]}${p.slug[locale]}/`}>{p.title[locale]}</a></h2>
@@ -82,7 +85,7 @@ const t = {
         <div class="empty__text">
           <h2 class="h-md">{t.emptyH}</h2>
           <p>{t.emptyP}</p>
-          <a class="link" href="https://instagram.com/brickbotcnu" rel="noopener" target="_blank">{t.emptyCta}<Arrow /></a>
+          {instagram && <a class="link" href={instagram} rel="noopener" target="_blank">{t.emptyCta}<Arrow /></a>}
         </div>
       </div>
     )}

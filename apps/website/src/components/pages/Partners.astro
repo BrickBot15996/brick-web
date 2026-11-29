@@ -5,26 +5,30 @@ import Img from '../Img.astro';
 import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
 import Perimeter from '../Perimeter.astro';
-import { sponsors } from '../../lib/sponsors';
-import { routes, site, type Locale } from '../../lib/site';
-import { cdn } from '../../lib/cdn';
+import { content } from '../../lib/content';
+import { currentSeasonOf, sponsorsShown } from '../../lib/seasons';
+import { steps } from '../../lib/md';
+import { routes, type Locale } from '../../lib/site';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const whyIcons = ['globe', 'graduation', 'shield'] as const;
 const contact = (dept: string) => `${routes.contact[locale]}?dept=${dept}`;
-const euro = (n: number) => (locale === 'en' ? `€${n.toLocaleString('en-GB')}` : `${n.toLocaleString('ro-RO')} €`);
+const euro = (n: number) => {
+  const f = { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 };
+  return locale === 'en' ? `€${n.toLocaleString('en-GB', f)}` : `${n.toLocaleString('ro-RO', f)} €`;
+};
 
-const benefits = {
-  en: ['Post on our social media', 'Logo in our engineering portfolio', 'Logo on our website', 'Logo on our roll-up banner', 'Logo on the robot', 'Logo on our team shirts', 'Merch with your logo'],
-  ro: ['Postare pe rețelele noastre', 'Logo în portofoliul de inginerie', 'Logo pe site-ul nostru', 'Logo pe roll-up-ul echipei', 'Logo pe robot', 'Logo pe tricourile echipei', 'Merch cu logo-ul tău'],
-}[locale];
-const tiers = [
-  { name: { en: 'Bronze', ro: 'Bronz' }, from: 200, n: 2 },
-  { name: { en: 'Silver', ro: 'Argint' }, from: 500, n: 3 },
-  { name: { en: 'Gold', ro: 'Aur' }, from: 1000, n: 4 },
-  { name: { en: 'Diamond', ro: 'Diamant' }, from: 2000, n: 5 },
-  { name: { en: 'Ultimate', ro: 'Ultimate' }, from: 3000, n: 7 },
-];
+const [support, seasons, allSponsors, media] = await Promise.all([content.loadSupport(), content.loadSeasons(), content.loadSponsors(), content.loadMedia()]);
+const { sponsors } = sponsorsShown(seasons, allSponsors);
+const benefits = support.benefits.map((b) => b.text[locale]);
+const tiers = support.tiers;
+// The sponsor deck of the current season, else of the newest season that has one.
+const cur = currentSeasonOf(seasons);
+const deckKey = [cur, ...seasons].map((s) => support.decks[s.slug]).find(Boolean);
+// The newest season with a budget (the previous season's spending: categories, then what is left).
+const budget = seasons.map((s) => support.budgets.find((x) => x.season === s.slug)).find((b) => b && (b.categories.length || b.remaining));
+const budgetYears = budget ? seasons.find((s) => s.slug === budget.season)?.years : undefined;
+const how = steps(support.contractText[locale]);
 
 const t = {
   en: {
@@ -43,16 +47,11 @@ const t = {
     pkgLede: 'Benefits stack up: every package includes everything in the ones before it. Products and services count too, so tell us what you have in mind.',
     from: 'from', benefit: 'Benefit', included: 'Included', notIncluded: 'Not included',
     howH: 'How a sponsorship works',
-    how: [
-      { t: 'Get in touch', d: 'Tell us which package you’re thinking of, or what you’d like to offer instead.' },
-      { t: 'We send the contract', d: 'A sponsorship contract between your company and Asociația BrickBot, with the benefits written in.' },
-      { t: 'Sign and transfer', d: 'Payment goes to the association’s account at Banca Transilvania. No middlemen.' },
-      { t: 'We deliver, all season', d: 'Your logo goes on everything your package covers, and we keep you posted from every competition.' },
-    ],
     sample: 'Download a sponsorship contract',
     budgetH: 'Where last season’s money went',
     budgetEmpty: 'We’re closing the 2025⁠–⁠26 accounts. The full breakdown, in euros and by category, goes up here as soon as it’s done.',
     budgetLed: 'Coming soon',
+    budgetCat: 'Category', budgetAmt: 'Spent', budgetLeft: 'Remaining',
     budgetAsk: 'Want last season’s spending, category by category? Ask us',
     boardH: `${sponsors.length} partners are already on the board.`, boardLink: 'Meet our sponsors',
     reachH: 'Not here to fund us?',
@@ -76,16 +75,11 @@ const t = {
     pkgLede: 'Beneficiile se adună: fiecare pachet le include pe toate cele dinaintea lui. Contează și produsele sau serviciile, așa că spune-ne ce ai în minte.',
     from: 'de la', benefit: 'Beneficiu', included: 'Inclus', notIncluded: 'Neinclus',
     howH: 'Cum funcționează o sponsorizare',
-    how: [
-      { t: 'Ne scrii', d: 'Spune-ne la ce pachet te gândești sau ce ai vrea să oferi în schimb.' },
-      { t: 'Îți trimitem contractul', d: 'Un contract de sponsorizare între firma ta și Asociația BrickBot, cu beneficiile trecute în el.' },
-      { t: 'Semnezi și faci transferul', d: 'Plata ajunge în contul asociației de la Banca Transilvania. Fără intermediari.' },
-      { t: 'Livrăm tot sezonul', d: 'Logo-ul tău apare peste tot unde prevede pachetul, iar noi te ținem la curent de la fiecare competiție.' },
-    ],
     sample: 'Descarcă un contract de sponsorizare',
     budgetH: 'Pe ce s-au dus banii sezonul trecut',
     budgetEmpty: 'Închidem acum socotelile pentru 2025⁠–⁠26. Defalcarea completă, în euro și pe categorii, apare aici imediat ce e gata.',
     budgetLed: 'În curând',
+    budgetCat: 'Categorie', budgetAmt: 'Cheltuit', budgetLeft: 'Rămas',
     budgetAsk: 'Vrei cheltuielile sezonului trecut, pe categorii? Întreabă-ne',
     boardH: `${sponsors.length} de parteneri sunt deja pe tabelă.`, boardLink: 'Vezi sponsorii noștri',
     reachH: 'Nu vrei să ne finanțezi?',
@@ -100,9 +94,9 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
           photo={{ key: 'seasons/decode/team-photo.webp', width: 960, height: 640, alt: t.photoAlt, position: '50% 62%' }}>
   <Fragment slot="actions">
     <a class="btn btn--primary" href={contact('sponsorships')}>{t.primary}<Arrow /></a>
-    {/* Download buttons appear only once the file is uploaded (site.documents, CMS). Until then they are
+    {/* Download buttons appear only once the file is uploaded (the CMS "Support" module). Until then they are
         hidden, and the page layout stays as it is. */}
-    {site.documents.deck && <a class="btn btn--ghost" href={cdn(site.documents.deck)}>{t.deck}<Arrow /></a>}
+    {deckKey && <a class="btn btn--ghost" href={media.url(deckKey)}>{t.deck}<Arrow /></a>}
   </Fragment>
 </PageHead>
 
@@ -128,7 +122,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
           <tr>
             <th scope="col"><span class="sr-only">{t.benefit}</span></th>
             {tiers.map((tier) => (
-              <th scope="col"><span class="tiers__name">{tier.name[locale]}</span><span class="tiers__price"><small>{t.from}</small> {euro(tier.from)}</span></th>
+              <th scope="col"><span class="tiers__name">{tier.name[locale]}</span><span class="tiers__price"><small>{t.from}</small> {euro(tier.amount)}</span></th>
             ))}
           </tr>
         </thead>
@@ -137,7 +131,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
             <tr>
               <th scope="row">{b}</th>
               {tiers.map((tier) => (
-                <td>{i < tier.n
+                <td>{i < tier.benefits
                   ? <><Fragment set:html={tick} /><span class="sr-only">{t.included}</span></>
                   : <span class="tiers__no" aria-label={t.notIncluded}></span>}</td>
               ))}
@@ -148,8 +142,8 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
       <ul class="tiers__list">
         {tiers.map((tier) => (
           <li class="tiers__card">
-            <p class="tiers__cardhead"><span class="tiers__name">{tier.name[locale]}</span><span class="tiers__price"><small>{t.from}</small> {euro(tier.from)}</span></p>
-            <ul>{benefits.slice(0, tier.n).map((b) => <li><Fragment set:html={tick} />{b}</li>)}</ul>
+            <p class="tiers__cardhead"><span class="tiers__name">{tier.name[locale]}</span><span class="tiers__price"><small>{t.from}</small> {euro(tier.amount)}</span></p>
+            <ul>{benefits.slice(0, tier.benefits).map((b) => <li><Fragment set:html={tick} />{b}</li>)}</ul>
           </li>
         ))}
       </ul>
@@ -168,20 +162,38 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
 <section class="sec" aria-labelledby="how-h">
   <div class="wrap split">
     <SecHead id="how-h" title={t.howH}>
-      {/* Hidden until the sample contract is uploaded (site.documents.contract). */}
-      {site.documents.contract && <a class="btn btn--ghost" href={cdn(site.documents.contract)}>{t.sample}<Arrow /></a>}
+      {/* Hidden until the sample contract is uploaded (the CMS "Support" module). */}
+      {support.contract && <a class="btn btn--ghost" href={media.url(support.contract)}>{t.sample}<Arrow /></a>}
     </SecHead>
     <ol class="steps">
-      {t.how.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}
+      {how.map((s) => <li>{s.t && <h3>{s.t}</h3>}<p>{s.d}</p></li>)}
     </ol>
   </div>
 </section>
 
 
+{budget && (
+  <section class="sec" aria-labelledby="budget-h">
+    <div class="wrap">
+      <SecHead id="budget-h" title={t.budgetH} lede={budgetYears} />
+      <div class="board scoretable">
+        <table class="stable">
+          <caption class="sr-only">{t.budgetH} {budgetYears}</caption>
+          <thead><tr><th scope="col">{t.budgetCat}</th><th scope="col">{t.budgetAmt}</th></tr></thead>
+          <tbody>
+            {budget.categories.map((c) => <tr><th scope="row">{c.name[locale]}</th><td class="stable__res">{euro(c.amount)}</td></tr>)}
+            <tr class="is-hi"><th scope="row">{t.budgetLeft}</th><td class="stable__res">{euro(budget.remaining)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+)}
+
 <section class="sec" aria-labelledby="reach-h">
   <div class="wrap feature">
     <figure class="feature__photo board">
-      <Img src="site/home/joy-in-motion.webp" width={1680} height={1120} alt={t.reachAlt} zoom />
+      <Img src="site/home/joy-in-motion.webp" width={1680} height={1120} alt={t.reachAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="reach-h" class="h-lg" data-reveal>{t.reachH}</h2>

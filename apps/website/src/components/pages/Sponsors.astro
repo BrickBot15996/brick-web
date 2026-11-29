@@ -2,14 +2,17 @@
 import PageHead from '../PageHead.astro';
 import Arrow from '../Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
-import { sponsors } from '../../lib/sponsors';
-import { cdn } from '../../lib/cdn';
+import { content } from '../../lib/content';
+import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const { season, sponsors } = sponsorsShown(await content.loadSeasons(), await content.loadSponsors());
+const years = season?.years ?? '';
+const logo = (s: (typeof sponsors)[number]) => s.logo ? { src: s.logo.src, srcset: s.logo.srcset, sizes: s.logo.srcset ? '(min-width: 760px) 25vw, 50vw' : undefined } : null;
 const t = {
   en: {
     title: 'Our sponsors.',
-    lede: `${sponsors.length} companies and institutions backed our 2025⁠–⁠26 season, the one that took us to the FIRST Championship. Thank you.`,
+    lede: `${sponsors.length} companies and institutions backed our ${years} season, the one that took us to the FIRST Championship. Thank you.`,
     visit: 'visit website',
     nextH: 'Want your logo here next season?',
     nextP: 'Packages start at €200, and every one is a contract with Asociația BrickBot.',
@@ -17,7 +20,7 @@ const t = {
   },
   ro: {
     title: 'Sponsorii noștri.',
-    lede: `${sponsors.length} de companii și instituții ne-au susținut în sezonul 2025⁠–⁠26, cel care ne-a dus la Campionatul Mondial FIRST. Vă mulțumim.`,
+    lede: `${sponsors.length} de companii și instituții ne-au susținut în sezonul ${years}, cel care ne-a dus la Campionatul Mondial FIRST. Vă mulțumim.`,
     visit: 'vezi site-ul',
     nextH: 'Vrei logo-ul tău aici sezonul viitor?',
     nextP: 'Pachetele pornesc de la 200 € și fiecare are la bază un contract cu Asociația BrickBot.',
@@ -33,8 +36,8 @@ const t = {
       {sponsors.map((s) => (
         <li class="logos__item board">
           {s.href
-            ? <a href={s.href} rel="noopener" target="_blank"><img src={cdn(s.logo)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
-            : <div><img src={cdn(s.logo)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}</span></div>}
+            ? <a href={s.href} rel="noopener" target="_blank"><img {...logo(s)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
+            : <div><img {...logo(s)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}</span></div>}
         </li>
       ))}
     </ul>

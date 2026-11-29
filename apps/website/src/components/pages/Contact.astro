@@ -1,12 +1,15 @@
 ---
 import PageHead from '../PageHead.astro';
 import Arrow from '../Arrow.astro';
-import { routes, site, type Locale } from '../../lib/site';
+import { routes, type Locale } from '../../lib/site';
+import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const endpoint = import.meta.env.PUBLIC_SUPABASE_URL ? `${String(import.meta.env.PUBLIC_SUPABASE_URL).replace(/\/$/, '')}/functions/v1/contact` : '';
+// Set only when CONTACT_FORM=on (astro.config.mjs): the `contact` Edge Function may not be deployed yet.
+const endpoint = String(import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '');
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
-const ad = site.address;
+const settings = await content.loadSiteSettings();
+const social = (id: string) => settings.socials.find((s) => s.id === id);
 const t = {
   en: {
     title: 'Get in touch.',
@@ -22,7 +25,6 @@ const t = {
     privacyLink: 'privacy policy',
     directH: 'Or reach us directly',
     emailK: 'Email', socialK: 'Social', addressK: 'Address',
-    addr: `${ad.street}, ${ad.city}, ${ad.county}, ${ad.country}`,
     mapTitle: 'Map showing BrickBot’s address in Focșani',
     assocK: 'Association',
   },
@@ -40,7 +42,6 @@ const t = {
     privacyLink: 'politica de confidențialitate',
     directH: 'Sau găsește-ne direct',
     emailK: 'E-mail', socialK: 'Social', addressK: 'Adresă',
-    addr: `${ad.streetRo}, ${ad.city}, ${ad.county}, ${ad.countryRo}`,
     mapTitle: 'Hartă cu adresa BrickBot din Focșani',
     assocK: 'Asociație',
   },
@@ -51,7 +52,7 @@ const t = {
 <section class="sec sec--tight" aria-label={t.title}>
   <div class="wrap contact">
     <form class="cform board" data-contact data-endpoint={endpoint} novalidate
-          data-msg-sending={t.sending} data-msg-ok={t.ok} data-msg-err={t.err} data-msg-off={t.off} data-msg-invalid={t.invalid} data-email={site.email}>
+          data-msg-sending={t.sending} data-msg-ok={t.ok} data-msg-err={t.err} data-msg-off={t.off} data-msg-invalid={t.invalid} data-email={settings.email}>
       <div class="cform__row">
         <label class="field"><span>{t.name}</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
         <label class="field"><span>{t.email}</span><input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
@@ -74,16 +75,15 @@ const t = {
     <aside class="direct" aria-labelledby="direct-h">
       <h2 id="direct-h" class="h-md">{t.directH}</h2>
       <dl class="direct__list">
-        <div><dt>{t.emailK}</dt><dd><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        <div><dt>{t.emailK}</dt><dd><a class="link" href={`mailto:${settings.email}`}>{settings.email}</a></dd></div>
         <div><dt>{t.socialK}</dt><dd class="direct__social">
-          <a href={site.links.instagram} rel="me noopener" target="_blank">Instagram</a>
-          <a href={site.links.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+          {['instagram', 'linkedin'].map((id) => social(id)).filter((s) => s !== undefined).map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label}</a>)}
         </dd></div>
-        <div><dt>{t.addressK}</dt><dd>{t.addr}</dd></div>
-        <div><dt>{t.assocK}</dt><dd>{site.association.name} · CIF {site.association.cif}</dd></div>
+        <div><dt>{t.addressK}</dt><dd>{settings.address[locale]}</dd></div>
+        <div><dt>{t.assocK}</dt><dd>{settings.association.name} · CIF {settings.association.cif}</dd></div>
       </dl>
       <figure class="map board">
-        <iframe src={site.maps.embed.includes('output=embed') ? `${site.maps.embed}&hl=${locale}` : site.maps.embed.replaceAll('!1sro!2sro', `!1s${locale}!2sro`)} title={t.mapTitle} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe src={settings.mapsEmbed.includes('output=embed') ? `${settings.mapsEmbed}&hl=${locale}` : settings.mapsEmbed.replaceAll('!1sro!2sro', `!1s${locale}!2sro`)} title={t.mapTitle} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </figure>
     </aside>
   </div>

@@ -2,19 +2,22 @@
 import PageHead from '../PageHead.astro';
 import Img from '../Img.astro';
 import Arrow from '../Arrow.astro';
-import { cdn } from '../../lib/cdn';
 import { routes, type Locale } from '../../lib/site';
-import { projects, projectLogo, withSample, type Project } from '../../lib/projects';
-import { posts } from '../../lib/blog';
+import { content } from '../../lib/content';
+import { projectLogo, withSample, type Project } from '../../lib/projects';
 interface Props { locale: Locale; project: Project }
 const { locale } = Astro.props;
-const p = withSample(Astro.props.project);
-const stats = (p.stats ?? []).slice(0, 4);
-const body = p.body?.[locale] ?? [];
-const facts = p.facts ?? [];
-const photos = p.photos ?? [];
-const partners = p.partners ?? [];
-const related = posts.filter((x) => x.projects?.includes(p.id));
+const [projects, { posts }, media] = await Promise.all([content.loadProjects(), content.loadBlog(), content.loadMedia()]);
+const p = withSample(Astro.props.project, media);
+const stats = p.stats.slice(0, 4);
+const body = p.body[locale];
+const facts = p.facts;
+const photos = p.photos;
+const partners = p.partners;
+const related = posts.filter((x) => x.projects.includes(p.id));
+const logoOf = (x: Project) => projectLogo(x, media);
+const logoAttrs = (x: Project, sizes: string) => { const l = logoOf(x); return { src: l.src, srcset: l.srcset, sizes: l.srcset ? sizes : undefined }; };
+const partnerLogo = (l: NonNullable<(typeof partners)[number]['logo']>) => ({ src: l.src, srcset: l.srcset, sizes: l.srcset ? '(min-width: 760px) 20vw, 40vw' : undefined });
 const others = projects.filter((x) => x.id !== p.id);
 const t = {
   en: {
@@ -43,7 +46,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
 <div class="wrap">
   <div class:list={['pboard board', stats.length > 0 && 'pboard--stats']}>
     <div class="pstage">
-      <img src={cdn(projectLogo(p))} alt={`${p.name[locale]} logo`} loading="eager" fetchpriority="high" />
+      <img {...logoAttrs(p, '(min-width: 760px) 50vw, 100vw')} alt={`${p.name[locale]} logo`} loading="eager" fetchpriority="high" />
     </div>
     {stats.length > 0 && (
       <dl class="pstats" aria-label={t.impact}>
@@ -77,7 +80,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
         {photos.map((ph) => (
           <li>
             <figure class="pphoto board">
-              <Img src={ph.key} width={ph.width} height={ph.height} alt={ph.alt[locale]} zoom sizes="(max-width: 760px) 100vw, 50vw" />
+              <Img src={ph.image} alt={ph.alt[locale]} zoom sizes="(max-width: 760px) 100vw, 50vw" />
               {ph.caption && <figcaption>{ph.caption[locale]}</figcaption>}
             </figure>
           </li>
@@ -97,8 +100,8 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
         {partners.map((s) => (
           <li class="logos__item board">
             {s.href
-              ? <a href={s.href} rel="noopener" target="_blank">{s.logo && <img src={cdn(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
-              : <div>{s.logo && <img src={cdn(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}</span></div>}
+              ? <a href={s.href} rel="noopener" target="_blank">{s.logo && <img {...partnerLogo(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
+              : <div>{s.logo && <img {...partnerLogo(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}</span></div>}
           </li>
         ))}
       </ul>
@@ -125,7 +128,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
     <ul class="rows rows--two rows--icons pmore">
       {others.map((x) => (
         <li>
-          <span class="tile tile--logo"><img src={cdn(projectLogo(x))} alt="" loading="lazy" /></span>
+          <span class="tile tile--logo"><img {...logoAttrs(x, '80px')} alt="" loading="lazy" /></span>
           <h3><a href={href(x)} {...out(href(x))}>{x.name[locale]}</a></h3>
           <p>{x.summary[locale]}</p>
         </li>

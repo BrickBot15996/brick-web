@@ -7,26 +7,37 @@ import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
 import { routes, type Locale, type RouteId } from '../../lib/site';
 import { copy } from '../../lib/copy';
-import { sponsors } from '../../lib/sponsors';
-import { cdn } from '../../lib/cdn';
+import { content } from '../../lib/content';
+import { inlineParagraphs } from '../../lib/md';
+import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
+const [home, seasons, allSponsors, media] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia()]);
+const { hero } = home;
+const shown = sponsorsShown(seasons, allSponsors);
+// The tagline breaks over two lines at its midpoint ("We build our future" / "brick by brick!"); the second line is highlighted.
+const words = hero.tagline[locale].trim().split(/\s+/);
+const cut = Math.ceil(words.length / 2);
+const mottoA = words.slice(0, cut).join(' ');
+const mottoB = words.slice(cut).join(' ');
 const reachIcons = ['graduation', 'flag', 'users'] as const;
 const r = (id: RouteId) => routes[id][locale];
 ---
 <!-- ───────── Hero ───────── -->
 <section class="hero" aria-labelledby="hero-h">
   <div class="hero__media">
-    <Img class="hero__img" src="site/home/hero.webp" width={1616} height={1080} alt={t.hero.photoAlt}
-         loading="eager" fetchpriority="high" />
+    {hero.mediaType === 'video' && hero.video
+      ? <video class="hero__img" src={media.url(hero.video)} poster={hero.poster?.src} autoplay muted loop playsinline preload="metadata" aria-label={t.hero.photoAlt}></video>
+      : hero.image && <Img class="hero__img" src={hero.image} width={1616} height={1080} alt={t.hero.photoAlt}
+         loading="eager" fetchpriority="high" sizes="100vw" />}
   </div>
   <div class="wrap hero__body">
     <h1 id="hero-h" class="hero__title">
       <span class="wordmark hero__wordmark" role="img" aria-label={t.hero.name}></span>
       <span class="hero__motto">
-        <span class="hero__line">{t.hero.mottoA}</span>
-        <span class="hero__line hl">{t.hero.mottoB}</span>
+        <span class="hero__line">{mottoA}</span>
+        <span class="hero__line hl">{mottoB}</span>
       </span>
     </h1>
     <div class="hero__actions">
@@ -45,13 +56,13 @@ const r = (id: RouteId) => routes[id][locale];
   <div class="wrap intro__grid">
     <h2 id="intro-h" class="h-xl intro__h" data-reveal>{t.intro.heading}</h2>
     <div class="intro__text">
-      <p class="lead">{t.intro.body}</p>
+      <p class="lead">{hero.intro[locale]}</p>
       <dl class="facts">
         {t.intro.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
       </dl>
     </div>
     <figure class="intro__photo board">
-      <Img src="seasons/decode/team-photo.webp" width={960} height={640} alt={t.intro.photoAlt} zoom />
+      <Img src="seasons/decode/team-photo.webp" width={960} height={640} alt={t.intro.photoAlt} sizes="(min-width: 1020px) 50vw, 100vw" zoom />
     </figure>
     <aside class="intro__ftc">
       <h3>{t.intro.ftcQ}</h3>
@@ -70,7 +81,7 @@ const r = (id: RouteId) => routes[id][locale];
     </div>
     <div class="score__board board">
       <figure class="score__screen">
-        <Img src="gallery/decode/worlds-practice-field.webp" width={1600} height={1069} alt={t.season.photoAlt} zoom />
+        <Img src="gallery/decode/worlds-practice-field.webp" width={1600} height={1069} alt={t.season.photoAlt} sizes="(min-width: 1020px) 45vw, 100vw" zoom />
       </figure>
       {t.season.rows.filter((row) => row.hi).map((row) => (
         <p class="score__readout"><span>{row.event}</span><strong>{row.result}</strong></p>
@@ -95,10 +106,10 @@ const r = (id: RouteId) => routes[id][locale];
 <section class="reach" aria-labelledby="reach-h">
   <div class="wrap reach__grid">
     <figure class="reach__a board">
-      <Img src="site/home/schools-classroom.webp" width={1280} height={960} alt={t.outreach.photoA} zoom />
+      <Img src="site/home/schools-classroom.webp" width={1280} height={960} alt={t.outreach.photoA} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <figure class="reach__b board">
-      <Img src="site/home/joy-in-motion.webp" width={1680} height={1120} alt={t.outreach.photoB} zoom />
+      <Img src="site/home/joy-in-motion.webp" width={1680} height={1120} alt={t.outreach.photoB} sizes="(min-width: 1020px) 42vw, 100vw" zoom />
     </figure>
     <div class="reach__text">
       <h2 id="reach-h" class="h-lg" data-reveal>{t.outreach.heading}</h2>
@@ -145,7 +156,7 @@ const r = (id: RouteId) => routes[id][locale];
 <!-- ───────── Sponsors: perimeter board ───────── -->
 <section class="perimeter" aria-labelledby="spo-h">
   <div class="wrap perimeter__head">
-    <h2 id="spo-h" class="h-md">{t.sponsors.heading}</h2>
+    <h2 id="spo-h" class="h-md">{t.sponsors.heading(shown.sponsors.length, shown.season?.years ?? '')}</h2>
     <a class="link" href={r('sponsors')}>{t.sponsors.link}<Arrow /></a>
   </div>
   <Perimeter locale={locale} />
@@ -157,10 +168,10 @@ const r = (id: RouteId) => routes[id][locale];
   <div class="wrap faq__grid">
     <h2 id="faq-h" class="h-lg faq__h">{t.faq.heading}</h2>
     <div class="faq__list">
-      {t.faq.items.map((it, i) => (
+      {home.faq.map((it, i) => (
         <details class={`faq__item${i === 0 ? ' is-open' : ''}`} open={i === 0}>
-          <summary><span>{it.q}</span><span class="faq__icon" aria-hidden="true"></span></summary>
-          <p>{it.a}</p>
+          <summary><span>{it.question[locale]}</span><span class="faq__icon" aria-hidden="true"></span></summary>
+          <p set:html={inlineParagraphs(it.answer[locale])} />
         </details>
       ))}
     </div>

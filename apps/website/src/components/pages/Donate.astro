@@ -2,10 +2,14 @@
 import PageHead from '../PageHead.astro';
 import Arrow from '../Arrow.astro';
 import { routes, site, form230Open, type Locale } from '../../lib/site';
+import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const open230 = form230Open();
-const as = site.association;
+const [{ association: as }, { form230 }] = await Promise.all([content.loadSiteSettings(), content.loadHome()]);
+const open230 = form230Open(form230);
+// "25 May" / "25 mai" and the year, from the window the CMS sets.
+const until = new Date(form230.end + 'T12:00:00');
+const untilLabel = `${until.toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'long' })} ${until.getFullYear()}`;
 const t = {
   en: {
     title: 'Donate to BrickBot.',
@@ -13,7 +17,7 @@ const t = {
     photoAlt: 'BrickBot members presenting the robot to a class of young pupils',
     f230H: 'Redirect 3.5% of your income tax',
     f230P: 'If you pay income tax in Romania, you can send 3.5% of it to Asociația BrickBot through Form 230. It costs you nothing: the money would go to the state anyway.',
-    f230Open: `Open until 25 May ${new Date().getFullYear()}`,
+    f230Open: `Open until ${untilLabel}`,
     f230Closed: 'Reopens in January',
     f230Cta: 'Fill in Form 230',
     stripeH: 'Secure online donation',
@@ -34,7 +38,7 @@ const t = {
     photoAlt: 'Membri BrickBot prezentând robotul unei clase de elevi mici',
     f230H: 'Redirecționează 3,5% din impozitul pe venit',
     f230P: 'Dacă plătești impozit pe venit în România, poți trimite 3,5% din el către Asociația BrickBot prin Formularul 230. Nu te costă nimic: banii ar ajunge oricum la stat.',
-    f230Open: `Deschis până pe 25 mai ${new Date().getFullYear()}`,
+    f230Open: `Deschis până pe ${untilLabel}`,
     f230Closed: 'Se redeschide în ianuarie',
     f230Cta: 'Completează Formularul 230',
     stripeH: 'Donație online securizată',
@@ -60,7 +64,7 @@ const ibanSpaced = as.iban.replace(/(.{4})/g, '$1 ').trim();
       <h2 class="give__h">{t.f230H}</h2>
       <p>{t.f230P}</p>
       <p class="give__status"><span class="dot" aria-hidden="true"></span>{open230 ? t.f230Open : t.f230Closed}</p>
-      {open230 && <a class="btn btn--primary" href={site.links.form230} rel="noopener" target="_blank">{t.f230Cta}<Arrow /></a>}
+      {open230 && <a class="btn btn--primary" href={form230.link} rel="noopener" target="_blank">{t.f230Cta}<Arrow /></a>}
     </article>
     <article class="give__card give__card--stripe board" id="give-online">
       <h2 class="give__h">{t.stripeH}</h2>

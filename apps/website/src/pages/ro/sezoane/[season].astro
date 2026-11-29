@@ -1,10 +1,11 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Season from '../../../components/pages/Season.astro';
-import { seasons, type Season as S } from '../../../lib/seasons';
+import { content } from '../../../lib/content';
+import type { Season as S } from '../../../lib/seasons';
 import { routes } from '../../../lib/site';
-export function getStaticPaths() {
-  return seasons.map((season) => ({ params: { season: season.slug }, props: { season } }));
+export async function getStaticPaths() {
+  return (await content.loadSeasons()).map((season) => ({ params: { season: season.slug }, props: { season } }));
 }
 const { season } = Astro.props as { season: S };
 const paths = { en: `${routes.seasons.en}${season.slug}/`, ro: `${routes.seasons.ro}${season.slug}/` };

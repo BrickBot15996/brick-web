@@ -12,10 +12,23 @@ export type { LinkCard, Social };
 const SITE = String(import.meta.env.PUBLIC_SITE_URL).replace(/\/$/, '');
 export const siteUrl = `${SITE}/en`;
 
+/** Where cards that point at the real website should go in this build ('' on production, else the SITE_URL origin). */
+const REWRITE = String(import.meta.env.PUBLIC_REWRITE_BRICKBOT ?? '');
+const PRODUCTION_SITE = 'https://brickbot.ro';
+
+/** On a non-production build, an address on exactly https://brickbot.ro moves to the SITE_URL origin (path, query and hash kept). */
+export function forThisBuild(href: string, rewrite = REWRITE): string {
+  if (!rewrite) return href;
+  try {
+    const u = new URL(href);
+    return u.origin === PRODUCTION_SITE ? rewrite.replace(/\/$/, '') + u.pathname + u.search + u.hash : href;
+  } catch { return href; }
+}
+
 export async function loadLinks(): Promise<{ links: LinkCard[]; socials: Social[] }> {
   const [links, socials] = await Promise.all([content.loadLinkCards(), content.loadSocials()]);
   // The page's logo already links to the website, so the Website icon is left out (the CMS phone preview does the same).
-  return { links, socials: socials.filter((s) => s.id !== 'website') };
+  return { links: links.map((l) => ({ ...l, href: forThisBuild(l.href) })), socials: socials.filter((s) => s.id !== 'website') };
 }
 
 /** Live today? Dates are inclusive and compared as calendar days. */

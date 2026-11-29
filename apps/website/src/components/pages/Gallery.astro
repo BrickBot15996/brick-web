@@ -2,16 +2,17 @@
 import PageHead from '../PageHead.astro';
 import Img from '../Img.astro';
 import { type Locale } from '../../lib/site';
-import { gallery } from '../../lib/gallery';
-import { seasons } from '../../lib/seasons';
+import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const [gallery, seasons, media] = await Promise.all([content.loadGallery(), content.loadSeasons(), content.loadMedia()]);
 const used = seasons.filter((s) => gallery.some((g) => g.season === s.slug));
 const hasGeneral = gallery.some((g) => !g.season);
-const items = [...gallery].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || (b.date ?? '').localeCompare(a.date ?? ''));
+const items = [...gallery].sort((a, b) => Number(b.featured) - Number(a.featured) || (b.date ?? '').localeCompare(a.date ?? ''));
+const altOf = (g: (typeof gallery)[number]) => g.alt[locale] || g.caption[locale];
 const t = {
-  en: { title: 'Gallery.', lede: 'Competitions, classrooms and the moments in between.', season: 'Season', all: 'All', general: 'Other', open: 'Open photo' },
-  ro: { title: 'Galerie.', lede: 'Competiții, săli de clasă și momentele dintre ele.', season: 'Sezon', all: 'Toate', general: 'Altele', open: 'Deschide fotografia' },
+  en: { title: 'Gallery.', lede: 'Competitions, classrooms and the moments in between.', season: 'Season', all: 'All', general: 'Other', open: 'Open photo', play: 'Play video' },
+  ro: { title: 'Galerie.', lede: 'Competiții, săli de clasă și momentele dintre ele.', season: 'Sezon', all: 'Toate', general: 'Altele', open: 'Deschide fotografia', play: 'Redă videoclipul' },
 }[locale];
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
@@ -27,10 +28,14 @@ const t = {
       {items.map((g) => (
         <li data-item={g.season ?? 'general'}>
           <figure>
-            <button class="masonry__btn board" type="button" data-lightbox aria-label={`${t.open}: ${g.alt[locale]}`}>
-              <Img src={g.key} width={g.width} height={g.height} alt={g.alt[locale]} />
+            <button class:list={['masonry__btn board', g.kind !== 'photo' && 'masonry__btn--play']} type="button" data-lightbox
+                    data-video={g.kind === 'video' && g.video ? media.url(g.video) : undefined} data-youtube={g.kind === 'youtube' ? g.youtubeId : undefined}
+                    aria-label={`${g.kind === 'photo' ? t.open : t.play}: ${altOf(g)}`}>
+              {g.image
+                ? <Img src={g.image} width={g.width} height={g.height} alt={altOf(g)} sizes="(min-width: 960px) 33vw, (min-width: 560px) 50vw, 100vw" />
+                : g.youtubeId && <img src={`https://i.ytimg.com/vi/${g.youtubeId}/hqdefault.jpg`} width="480" height="360" alt={altOf(g)} loading="lazy" decoding="async" />}
             </button>
-            {g.caption && <figcaption>{g.caption[locale]}</figcaption>}
+            {g.caption[locale] && <figcaption>{g.caption[locale]}</figcaption>}
           </figure>
         </li>
       ))}

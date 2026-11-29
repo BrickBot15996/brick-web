@@ -8,22 +8,23 @@ import Arrow from '../Arrow.astro';
 import Led from '../Led.astro';
 import Arc from '../Arc.astro';
 import { routes, site, type Locale } from '../../lib/site';
-import { seasons, type Season } from '../../lib/seasons';
-import { gallery } from '../../lib/gallery';
-import { posts } from '../../lib/blog';
+import { type Season } from '../../lib/seasons';
+import { content } from '../../lib/content';
 import { teamEvents, type ScoutEvent } from '../../lib/ftcscout';
-import { cdn } from '../../lib/cdn';
 interface Props { locale: Locale; season: Season }
 const { locale, season } = Astro.props;
+const [seasons, gallery, { posts }, media] = await Promise.all([content.loadSeasons(), content.loadGallery(), content.loadBlog(), content.loadMedia()]);
 const base = routes.seasons[locale];
 const events: ScoutEvent[] = season.ftc ? await teamEvents(season.ftc) : [];
 const today = new Date().toISOString().slice(0, 10);
 const matched = (code: string) => season.awards.filter((a) => a.at === code);
+// A custom rank / result an editor set on an imported event (CMS Seasons module) replaces the imported one.
+const override = (code: string) => season.eventOverrides.find((o) => o.code === code);
 // Past events where we were never ranked and played no matches (registered, then withdrew or cancelled) stay out of the table,
 // unless we hold an award or an alliance result for them. Upcoming events always stay.
-const shown = events.filter((e) => e.end >= today || e.rank || e.played || e.alliance || matched(e.code).length);
+const shown = events.filter((e) => e.end >= today || e.rank || e.played || e.alliance || matched(e.code).length || override(e.code));
 const next = season.current ? shown.find((e) => e.end >= today) : undefined;
-const photos = gallery.filter((g) => g.season === season.slug && g.key !== season.teamPhoto?.key);
+const photos = gallery.filter((g) => g.kind === 'photo' && g.image && g.season === season.slug && g.image.key !== season.teamPhoto?.key);
 const related = posts.filter((p) => p.season === season.slug);
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
@@ -81,14 +82,18 @@ const allianceAward = /alliance|alianț/i;
 // placings) or an award that is itself a placing.
 const result = (e: ScoutEvent) => {
   const aw = matched(e.code).map((a) => a.award[locale]);
-  const fromScout = e.alliance && !aw.some((x) => allianceAward.test(x)) ? [t.alliance[e.alliance]] : [];
-  const final = !!e.alliance || aw.some((x) => allianceAward.test(x) || placing.test(x));
-  return [...fromScout, ...aw, !final && e.rank && t.rank(e.rank)].filter(Boolean).join(' · ');
+  const o = override(e.code);
+  const custom = o?.result[locale].trim();
+  const rank = o && o.rank !== null ? o.rank : e.rank;
+  // A custom result text stands in for the imported alliance result and rank.
+  const fromScout = !custom && e.alliance && !aw.some((x) => allianceAward.test(x)) ? [t.alliance[e.alliance]] : [];
+  const final = !!custom || !!e.alliance || aw.some((x) => allianceAward.test(x) || placing.test(x));
+  return [custom, ...fromScout, ...aw, !final && rank && t.rank(rank)].filter(Boolean).join(' · ');
 };
 // Official events and the season's custom extra events (offseason cups etc.), merged by date.
 const rows = [
   ...shown.map((e) => ({ date: e.start, e })),
-  ...(season.extraEvents ?? []).map((x) => ({ date: x.date, x })),
+  ...season.extraEvents.map((x) => ({ date: x.date, x })),
 ].sort((p, q) => p.date.localeCompare(q.date));
 const fmtLoose = (d: string) => (d.length === 10 ? fmt(d) : fmt(d.length === 7 ? d + '-15' : d + '-06-15', d.length === 7 ? { month: 'short', year: 'numeric' } : { year: 'numeric' }));
 const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00').getTime() - Date.now()) / 86400000)) : 0;
@@ -128,7 +133,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
       </div>
       {season.teamPhoto && (
         <figure class="shead__photo board">
-          <Img src={season.teamPhoto.key} width={season.teamPhoto.width} height={season.teamPhoto.height} alt={t.teamAlt} zoom loading="eager" fetchpriority="high" />
+          <Img src={season.teamPhoto} alt={t.teamAlt} sizes="(min-width: 1020px) 50vw, 100vw" zoom loading="eager" fetchpriority="high" />
         </figure>
       )}
     </div>
@@ -167,7 +172,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
               <tr class="is-hi">
                 <td class="stable__date"><time datetime={r.x.date}>{fmtLoose(r.x.date)}</time></td>
                 <th scope="row">{r.x.name[locale]}<span class="stable__sub">{r.x.place[locale]}</span></th>
-                <td class="stable__where">{r.x.place[locale]}</td>
+                <td class="stable__where">{r.x.placeUrl ? <a href={r.x.placeUrl} rel="noopener" target="_blank">{r.x.place[locale]}</a> : r.x.place[locale]}</td>
                 <td class="stable__res">{r.x.result[locale]}</td>
               </tr>
             ))}
@@ -195,10 +200,10 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
       {season.robot && (
         <article class="sbuild__card board">
           {season.onshape
-            ? <a class:list={['sbuild__media', season.robot.placeholder && 'sbuild__media--led']} href={season.onshape} rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">
-                <Img src={season.robot.key} width={season.robot.width} height={season.robot.height} alt="" /></a>
-            : <div class:list={['sbuild__media', season.robot.placeholder && 'sbuild__media--led']}>
-                <Img src={season.robot.key} width={season.robot.width} height={season.robot.height} alt={t.robotAlt} /></div>}
+            ? <a class="sbuild__media" href={season.onshape} rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">
+                <Img src={season.robot} alt="" sizes="(min-width: 760px) 50vw, 100vw" /></a>
+            : <div class="sbuild__media">
+                <Img src={season.robot} alt={t.robotAlt} sizes="(min-width: 760px) 50vw, 100vw" /></div>}
           <div class="sbuild__body">
             <h2 class="h-md">{t.robotH}</h2>
             {season.onshape && <p>{t.robotP}</p>}
@@ -209,14 +214,14 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
       {season.portfolio && (
         <article class="sbuild__card board">
           {season.portfolio.cover && (
-            <a class="sbuild__media sbuild__media--doc" style={`--ar:${season.portfolio.cover.width} / ${season.portfolio.cover.height}`} href={cdn(season.portfolio.pdf)} rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">
-              <Img src={season.portfolio.cover.key} width={season.portfolio.cover.width} height={season.portfolio.cover.height} alt="" sizes="(max-width: 760px) 100vw, 40vw" />
+            <a class="sbuild__media sbuild__media--doc" style={`--ar:${season.portfolio.cover.width ?? 297} / ${season.portfolio.cover.height ?? 210}`} href={media.url(season.portfolio.pdf)} rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">
+              <Img src={season.portfolio.cover} alt="" sizes="(max-width: 760px) 100vw, 40vw" />
             </a>
           )}
           <div class="sbuild__body">
             <h2 class="h-md">{t.portfolioH}</h2>
             <p>{t.portfolioP}</p>
-            <a class="btn btn--primary" href={cdn(season.portfolio.pdf)} rel="noopener" target="_blank">{t.portfolio}<Arrow /><span class="sr-only"> ({t.pdf})</span></a>
+            <a class="btn btn--primary" href={media.url(season.portfolio.pdf)} rel="noopener" target="_blank">{t.portfolio}<Arrow /><span class="sr-only"> ({t.pdf})</span></a>
           </div>
         </article>
       )}
@@ -230,8 +235,8 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
       <div class="sechead"><h2 id="ph-h" class="h-lg sechead__h">{t.photosH}</h2></div>
       <ul class="groups" data-lightbox-group>
         {photos.map((p) => (
-          <li><figure class="board"><Img src={p.key} width={p.width} height={p.height} alt={p.alt[locale]} zoom /></figure>
-            {p.caption && <p class="groups__cap">{p.caption[locale]}</p>}</li>
+          <li><figure class="board"><Img src={p.image!} width={p.width} height={p.height} alt={p.alt[locale] || p.caption[locale]} sizes="(min-width: 760px) 50vw, 100vw" zoom /></figure>
+            {p.caption[locale] && <p class="groups__cap">{p.caption[locale]}</p>}</li>
         ))}
       </ul>
     </div>

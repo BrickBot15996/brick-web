@@ -318,16 +318,30 @@ if (dialog) {
   const show = (i: number) => {
     at = (i + list.length) % list.length;
     const trigger = list[at];
-    const src = trigger.querySelector('img')!;
-    const img = document.createElement('img');
-    img.src = src.dataset.full || src.currentSrc || src.src; img.alt = src.alt;
-    media.replaceChildren(img);
+    const src = trigger.querySelector('img');
+    if (trigger.dataset.video) {
+      // A clip on the CDN (Gallery): plays in the viewer, with its poster before it starts.
+      const v = document.createElement('video');
+      v.src = trigger.dataset.video; v.controls = true; v.autoplay = true; v.playsInline = true;
+      if (src) v.poster = src.dataset.full || src.src;
+      media.replaceChildren(v);
+    } else if (trigger.dataset.youtube) {
+      // A long video on YouTube (Gallery), through the privacy-friendly domain.
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(trigger.dataset.youtube)}?autoplay=1&rel=0`;
+      f.title = trigger.getAttribute('aria-label') ?? 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+      media.replaceChildren(f);
+    } else if (src) {
+      const img = document.createElement('img');
+      img.src = src.dataset.full || src.currentSrc || src.src; img.alt = src.alt;
+      media.replaceChildren(img);
+    }
     cap.textContent = trigger.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
     steps.forEach((s) => (s.hidden = list.length < 2));
   };
   document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lightbox]');
-    if (!b || !b.querySelector('img')) return;
+    if (!b || !(b.querySelector('img') || b.dataset.youtube)) return;
     opener = b; list = groupOf(b); show(list.indexOf(b));
     byKeyboard = e.detail === 0; // a click with no pointer behind it came from Enter or Space
     dialog.showModal();
