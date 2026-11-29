@@ -1,7 +1,8 @@
 import { getMySession, getSupabase, signOut } from '@brickbot/supabase';
 import type { CmsClient } from './client';
 import { fail, unwrap } from './live-kit';
-import type { ActivityItem, PublishStatus, SeasonSummary, Session } from './types';
+import { invokeFn } from './functions';
+import type { ActivityItem, PublishStatus, PublishTarget, SeasonSummary, Session } from './types';
 import { PERMISSIONS } from '../modules';
 
 /** A session that is gone, expired or rejected reads as "no session" (the app sends the visitor to auth). */
@@ -14,7 +15,7 @@ const IDLE: PublishStatus = { state: 'live', lastPublishedAt: null, lastDuration
 
 export const liveClient: CmsClient = {
   preview: false,
-  canPublish: false,
+  canPublish: true,
 
   async getSession(): Promise<Session | null> {
     try {
@@ -52,8 +53,10 @@ export const liveClient: CmsClient = {
     if (error) return fail(error);
     return data as unknown as PublishStatus;
   },
-  publish() {
-    return Promise.reject(new Error('Publishing turns on once the website reads from the CMS.'));
+  /** Asks the `publish` function to start the builds; progress then arrives through getPublishStatus polling. */
+  async publish(targets: PublishTarget[]) {
+    await invokeFn('publish', { action: 'start', targets });
+    return this.getPublishStatus();
   },
 
   async listSeasons() {
