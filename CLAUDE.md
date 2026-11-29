@@ -257,7 +257,7 @@ Photos and videos showing the **fun, human side** of the team and of competition
 - Legacy projects (The Vault, Checkpoint, Sparks, BrickBot Academy, SimplicityFTC) are not on the site; BrickBot Academy stays a short URL (`/academy`) and a linktree card.
 
 ### 3.11 Footer and legal
-- **Footer:** wordmark, social icons, links to all sections, Terms, Privacy, **ANPC SAL and ODR badges** (mandatory for Romanian online payments), **Nație prin Educație logo bar**, "BrickBot © {year}".
+- **Footer:** wordmark, social icons, links to all sections, Terms, Privacy, **ANPC SAL and ODR badges** (mandatory for Romanian online payments), **Nație prin Educație logo bar** (an image set in CMS Site settings, since the logo set changes each season), "BrickBot © {year}".
 - **Terms and Privacy** are stored as Markdown in the repo (rarely change, legally sensitive). Start from the legacy text in `docs/legacy-content/*.json` and update it:
   - email → `contact@brickbot.ro`
   - address → 15 Cezar Bolliac
@@ -329,7 +329,7 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 | Support | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract, budget (categories + amounts in EUR + remaining) |
 | Home & FAQ | `cms.website` | Hero media, FAQ items, Form 230 callout dates |
 | Press kit | `cms.website` | Assets and descriptions |
-| Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links |
+| Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the Nație prin Educație footer logo bar |
 | Linktree | `cms.links` | Link cards, social icon order |
 | Short URLs | `cms.links` | Create / edit / delete redirects |
 | Media library | any `cms.*` | Browse and upload to R2 (client-side resize to WebP variants) |
@@ -444,7 +444,7 @@ The bucket is rebuilt from scratch with this structure.
   - SVG, PDF and video files are stored once, as `{name}.{id}.{ext}`.
   - Replacing a file always creates new keys; the database is updated and the old objects are deleted.
   - Because CMS keys never change content, they can be cached for 1 year (Cache Rule in `SETUP.md`).
-- **Requesting files:** agents list every file they need in **`docs/cdn-manifest.md`** with path, description, format and dimensions, plus a status (`requested` / `uploaded`). The owner uploads from that list.
+- **Requesting files:** `docs/cdn-manifest.md` lists only the files whose key is **fixed in code** (brand assets, third-party badges, a few page photos), with path, description, format and dimensions, plus a status (`requested` / `uploaded`). The owner uploads those by hand. Everything else is content: it is uploaded and assigned in the CMS, and agents never add CMS-managed files to the manifest.
 
 ### Tree
 
@@ -520,4 +520,4 @@ Agents may add new folders when a need isn't covered, as long as they follow the
 - The site is **dark-first**.
 - Everything else is the design agent's decision: typography, layout, motion, imagery, extra neutrals and tints, and the components. This includes trading some content decisions in §3 for a better result (see "Design leeway").
 - **Wordmark alignment (every app).** The wordmark SVG's box reaches up and right (the bolt over the I, the arm of the T) while its letters sit low and left, so drawn as-is it looks off-centre. Wherever it is rendered (mask or image), nudge the box optically: `translate: 0 -13.8%` beside the logo mark (website nav and footer), and `translate: 2.5% -13.8%` when it is centred under the mark (links header). Never place it unadjusted.
-- Legacy brand assets (logo, wordmark, the "We build our future Brick by Brick!" banner) exist and will be re-uploaded under `brand/`. Ask for them in `docs/cdn-manifest.md`.
+- Legacy brand assets (logo, wordmark, the "We build our future Brick by Brick!" banner) exist and will be re-uploaded under `brand/`. Request the ones the code uses in `docs/cdn-manifest.md`.
