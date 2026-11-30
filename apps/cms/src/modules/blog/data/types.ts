@@ -28,6 +28,8 @@ export interface Post extends Edited {
   publishAt: string | null;
   /** ISO instant the post went live in the CMS; the website's date. Null until published. */
   publishedAt: string | null;
+  /** Calendar date "YYYY-MM-DD" chosen by the editor, or null to use the day it is published. */
+  postDate: string | null;
   seo: { title: Bilingual; description: Bilingual };
   createdBy: string;
   createdAt: string;

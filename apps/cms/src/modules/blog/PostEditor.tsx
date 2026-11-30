@@ -13,7 +13,7 @@ import { useShell } from '../../lib/shell';
 import { getPath, useEditForm, useForm } from '../../lib/form';
 import type { Errors } from '../../lib/form';
 import { isSlug, slugify } from '../../lib/slug';
-import { BilingualField, Callout, DateTimeField, EditorFrame, EditorMissing, EditorSkeleton, fid, ImageField, Section, SelectField, SlugField, TagPicker } from '../../components/edit';
+import { BilingualField, Callout, DateField, DateTimeField, EditorFrame, EditorMissing, EditorSkeleton, fid, ImageField, Section, SelectField, SlugField, TagPicker } from '../../components/edit';
 
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 
@@ -28,16 +28,17 @@ interface PostForm {
   season: string;
   status: PostStatus;
   publishAt: string;
+  postDate: string;
   seo: { title: { en: string; ro: string }; description: { en: string; ro: string } };
 }
 
 const pair = () => ({ en: '', ro: '' });
 
 function toForm(p?: Post): PostForm {
-  if (!p) return { title: pair(), slug: '', excerpt: pair(), cover: null, body: { en: emptyDoc(), ro: emptyDoc() }, topics: [], projects: [], season: '', status: 'draft', publishAt: '', seo: { title: pair(), description: pair() } };
+  if (!p) return { title: pair(), slug: '', excerpt: pair(), cover: null, body: { en: emptyDoc(), ro: emptyDoc() }, topics: [], projects: [], season: '', status: 'draft', publishAt: '', postDate: '', seo: { title: pair(), description: pair() } };
   return {
     title: { ...p.title }, slug: p.slug, excerpt: { ...p.excerpt }, cover: p.cover, body: { en: p.body.en, ro: p.body.ro },
-    topics: [...p.topics], projects: [...p.projects], season: p.season ?? '', status: p.status, publishAt: p.publishAt ?? '',
+    topics: [...p.topics], projects: [...p.projects], season: p.season ?? '', status: p.status, publishAt: p.publishAt ?? '', postDate: p.postDate ?? '',
     seo: { title: { ...p.seo.title }, description: { ...p.seo.description } },
   };
 }
@@ -49,6 +50,7 @@ function fromForm(f: PostForm): PostInput {
     title: trimPair(f.title), slug: f.slug.trim(), excerpt: trimPair(f.excerpt), cover: f.cover, body: f.body,
     topics: f.topics, projects: f.projects, season: f.season || null, status: f.status,
     publishAt: f.status === 'scheduled' ? f.publishAt || null : null,
+    postDate: f.postDate || null,
     seo: { title: trimPair(f.seo.title), description: trimPair(f.seo.description) },
   };
 }
@@ -147,6 +149,7 @@ function PostEditor({ post }: { post?: Post }) {
       <Section title="Publishing">
         <StatusPicker />
         {v.status === 'scheduled' && <DateTimeField name="publishAt" label="Go live at" hint="It is published by the first rebuild after this time." />}
+        <DateField name="postDate" label="Post date" optional hint="Leave empty to use the day it is published." />
         <Readiness />
         <ReadingTime />
         <Callout>A published post goes live on the next Publish. The scheduler also rebuilds the website every day, so scheduled posts appear within a day at the latest.</Callout>

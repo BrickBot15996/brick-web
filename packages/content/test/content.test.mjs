@@ -68,7 +68,7 @@ test('mapSeasons: newest first, awards and extras attached, years get word joine
 });
 
 const doc = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] };
-const post = (o) => ({ id: 'p', slug: 'a', title: bi('t'), excerpt: bi('e'), body: { en: doc, ro: doc }, cover: null, topics: [], projects: [], season_id: null, status: 'published', publish_at: null, published_at: '2026-01-02T00:00:00Z', seo: { title: bi(''), description: bi('') }, updated_at: '2026-01-02T00:00:00Z', ...o });
+const post = (o) => ({ id: 'p', slug: 'a', title: bi('t'), excerpt: bi('e'), body: { en: doc, ro: doc }, cover: null, topics: [], projects: [], season_id: null, status: 'published', publish_at: null, published_at: '2026-01-02T00:00:00Z', post_date: null, seo: { title: bi(''), description: bi('') }, updated_at: '2026-01-02T00:00:00Z', ...o });
 test('mapBlog: only live posts, newest first, scheduled uses publish_at', () => {
   const now = new Date('2026-06-01T00:00:00Z');
   const b = map.mapBlog([], [], [

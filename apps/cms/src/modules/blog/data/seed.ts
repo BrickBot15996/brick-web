@@ -61,7 +61,7 @@ export const posts: Post[] = [
         quote('Fiecare concurs este o săptămână gratuită de testare, dacă scrii lecțiile.'),
       ),
     },
-    cover: null, topics: ['competition', 'engineering'], projects: [], season: 'decode', status: 'published', publishAt: null, publishedAt: daysAgo(18, 10),
+    cover: null, topics: ['competition', 'engineering'], projects: [], season: 'decode', status: 'published', publishAt: null, publishedAt: daysAgo(18, 10), postDate: null,
     seo: { title: { en: 'DECODE regional recap | BrickBot', ro: '' }, description: { en: '', ro: '' } },
     createdBy: ana, createdAt: daysAgo(21), editedBy: ana, editedAt: daysAgo(18, 9),
   },
@@ -85,7 +85,7 @@ export const posts: Post[] = [
         p('O mică rampă în interiorul canalului a oprit ultimul blocaj. Schimbarea ne-a costat o după-amiază și o bobină de filament.'),
       ),
     },
-    cover: null, topics: ['engineering', 'design'], projects: ['brick-by-brick-school'], season: 'decode', status: 'published', publishAt: null, publishedAt: daysAgo(40, 14),
+    cover: null, topics: ['engineering', 'design'], projects: ['brick-by-brick-school'], season: 'decode', status: 'published', publishAt: null, publishedAt: daysAgo(40, 14), postDate: '2026-03-14',
     seo: seo(), createdBy: matei, createdAt: daysAgo(44), editedBy: vlad, editedAt: daysAgo(39, 16),
   },
   {
@@ -104,7 +104,7 @@ export const posts: Post[] = [
         p('Înscrie-te prin pagina FTC Events a etapei, apoi scrie-ne ca să putem planifica zona de pit.'),
       ),
     },
-    cover: null, topics: ['outreach', 'announcements'], projects: ['focsani-tech-challenge'], season: 'decode', status: 'scheduled', publishAt: inDays(5, 9), publishedAt: null,
+    cover: null, topics: ['outreach', 'announcements'], projects: ['focsani-tech-challenge'], season: 'decode', status: 'scheduled', publishAt: inDays(5, 9), publishedAt: null, postDate: null,
     seo: seo(), createdBy: ioana, createdAt: daysAgo(3), editedBy: ioana, editedAt: daysAgo(1, 13),
   },
   {
@@ -119,7 +119,7 @@ export const posts: Post[] = [
       ),
       ro: emptyDoc(),
     },
-    cover: null, topics: ['sponsors'], projects: [], season: null, status: 'draft', publishAt: null, publishedAt: null,
+    cover: null, topics: ['sponsors'], projects: [], season: null, status: 'draft', publishAt: null, publishedAt: null, postDate: null,
     seo: seo(), createdBy: vlad, createdAt: daysAgo(2), editedBy: vlad, editedAt: daysAgo(2, 18),
   },
   {
@@ -127,7 +127,7 @@ export const posts: Post[] = [
     title: { en: 'A day with the BrickBot Caravan', ro: 'O zi cu Caravana BrickBot' },
     excerpt: { en: '', ro: '' },
     body: { en: doc(p('Draft notes: the bus left at eight, three classes, one demo robot that refused to drive until a loose cable showed itself.')), ro: emptyDoc() },
-    cover: null, topics: [], projects: ['brickbot-caravan'], season: null, status: 'draft', publishAt: null, publishedAt: null,
+    cover: null, topics: [], projects: ['brickbot-caravan'], season: null, status: 'draft', publishAt: null, publishedAt: null, postDate: null,
     seo: seo(), createdBy: maria, createdAt: daysAgo(1, 10), editedBy: maria, editedAt: daysAgo(0, 8),
   },
 ];

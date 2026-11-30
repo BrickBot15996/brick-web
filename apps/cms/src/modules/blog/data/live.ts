@@ -17,7 +17,7 @@ const TOPIC_NAMES = { blog_topics_pkey: 'slug', blog_topics_slug_key: 'slug', sl
 
 type PostRow = {
   id: string; slug: string; title: unknown; excerpt: unknown; body: unknown; cover: string | null; topics: string[]; projects: string[];
-  season_id: string | null; status: Post['status']; publish_at: string | null; published_at: string | null; seo: unknown;
+  season_id: string | null; status: Post['status']; publish_at: string | null; published_at: string | null; post_date: string | null; seo: unknown;
   created_at: string; updated_at: string; editor?: { email: string } | null; creator?: { email: string } | null;
 };
 const doc = (v: unknown): RichDoc => (v && typeof v === 'object' && (v as { type?: unknown }).type === 'doc' ? (v as RichDoc) : emptyDoc());
@@ -27,14 +27,14 @@ const mapPost = (r: PostRow): Post => {
   return {
     id: r.id, slug: r.slug, title: bilingual(r.title), excerpt: bilingual(r.excerpt), body: { en: doc(body.en), ro: doc(body.ro) },
     cover: r.cover, topics: r.topics, projects: r.projects, season: r.season_id, status: r.status, publishAt: r.publish_at,
-    publishedAt: r.published_at, seo: { title: bilingual(seo.title), description: bilingual(seo.description) },
+    publishedAt: r.published_at, postDate: r.post_date, seo: { title: bilingual(seo.title), description: bilingual(seo.description) },
     createdBy: createdBy(r), createdAt: r.created_at, ...toEdited(r),
   };
 };
 const postColumns = (i: PostInput) => ({
   slug: i.slug, title: i.title as unknown as J, excerpt: i.excerpt as unknown as J, body: i.body as unknown as J,
   cover: i.cover, topics: i.topics, projects: i.projects, season_id: i.season, status: i.status,
-  publish_at: i.publishAt, seo: i.seo as unknown as J,
+  publish_at: i.publishAt, post_date: i.postDate, seo: i.seo as unknown as J,
 });
 
 /** The same rule the editor shows, enforced before the request. */

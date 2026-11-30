@@ -14,8 +14,11 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 export const POSTS_BASE = '/blog/posts';
 const STATUS_LABEL: Record<PostStatus, string> = { draft: 'Draft', scheduled: 'Scheduled', published: 'Published' };
 
+/** The date the website shows: the editor's post date, else the day it went live. */
+const effectiveDate = (p: Post) => p.postDate ?? p.publishedAt;
+
 function meta(p: Post): string {
-  const when = p.status === 'published' && p.publishedAt ? shortDate(p.publishedAt)
+  const when = p.status === 'published' && p.publishedAt ? shortDate(effectiveDate(p) as string)
     : p.status === 'scheduled' && p.publishAt ? shortDateTime(p.publishAt)
     : `edited ${shortDate(p.editedAt)}`;
   const ro = publishIssues(p).ro.length > 0 ? ' · Romanian missing' : '';
@@ -51,7 +54,7 @@ export function PostsLayout() {
     return all
       .filter((p) => (status === 'all' || p.status === status) && (season === 'all' || p.season === season) && (topic === 'all' || p.topics.includes(topic))
         && (!n || norm(`${p.title.en} ${p.title.ro} ${p.slug}`).includes(n)))
-      .sort((a, b) => b.editedAt.localeCompare(a.editedAt));
+      .sort((a, b) => (effectiveDate(b) ?? b.editedAt).localeCompare(effectiveDate(a) ?? a.editedAt));
   }, [all, query, status, season, topic]);
   const state: ListState = q.isPending ? 'loading' : q.isError ? 'error' : all.length === 0 ? 'empty' : shown.length === 0 ? 'noresults' : 'ready';
   const filtered = status !== 'all' || season !== 'all' || topic !== 'all' || query.trim() !== '';
