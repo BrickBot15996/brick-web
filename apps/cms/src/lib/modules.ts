@@ -62,11 +62,4 @@ export function moduleForPath(pathname: string): CmsModule | undefined {
   return MODULES.filter((m) => m.path !== '/' && (pathname === m.path || pathname.startsWith(m.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0];
 }
 
-/** Home chips: the 6 most-used modules the member may see (website first, then links, then admin). */
-const CHIP_ORDER = ['blog', 'seasons', 'gallery', 'support', 'linktree', 'media', 'projects', 'short-urls', 'users', 'permissions', 'audit', 'team', 'press', 'settings', 'home-faq'];
-export function chipModules(permissions: readonly string[], n = 6): CmsModule[] {
-  const allowed = modulesFor(permissions).filter((m) => m.id !== 'home');
-  return CHIP_ORDER.map((id) => allowed.find((m) => m.id === id)).filter((m): m is CmsModule => !!m).slice(0, n);
-}
-
 export const PERMISSIONS: Permission[] = ['cms.website', 'cms.links', 'admin'];

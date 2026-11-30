@@ -5,7 +5,7 @@ import { Dialog, TablePage } from '../../components/edit';
 import { useAdminUsers, useCatalog, useSetPermissions } from '../users/data/hooks';
 import type { AdminUser, PermissionDef } from '../users/data/types';
 import { activeAdmins } from '../users/guards';
-import { AdminNote, StatusBadge } from '../users/parts';
+import { StatusBadge } from '../users/parts';
 import { useFlash } from '../users/flash';
 
 type Staged = Record<string, string[]>;
@@ -97,7 +97,6 @@ export function PermissionsPage() {
   return (
     <div className="perm-page">
       <TablePage title="Permissions" count={loading ? '' : `${rows.length} ${rows.length === 1 ? 'member' : 'members'}, ${cols.length} permissions`}>
-        <AdminNote />
         {flash && <p className="adm-flash adm-flash--ok" role="status"><Icon name="check" /><span>{flash}</span></p>}
         {failed ? (
           <div className="notice" role="alert"><span>Couldn’t load the permissions.</span><button type="button" className="link" onClick={() => { void q.refetch(); void catalog.refetch(); }}>Try again</button></div>
@@ -117,7 +116,7 @@ export function PermissionsPage() {
                       <th key={p.id} scope="col" className="perm__colh" data-hl={hl?.c === c ? '' : undefined}>
                         <Tag>{p.id}</Tag>
                         <span className="perm__label">{p.label}</span>
-                        <span className="perm__desc">{p.description}{p.defaultOn ? ' On for new members.' : ''}</span>
+                        {p.defaultOn && <span className="perm__desc">On for new members.</span>}
                       </th>
                     ))}
                   </tr>

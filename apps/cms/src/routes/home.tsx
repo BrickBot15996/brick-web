@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useActivity } from '../lib/data/hooks';
 import type { ActivityItem } from '../lib/data';
-import { chipModules, modulesFor } from '../lib/modules';
 import { dayGroup, initials, relativeTime } from '../lib/format';
 import type { DayGroup } from '../lib/format';
 import { Icon, useMedia } from '@brickbot/ui';
@@ -10,21 +9,13 @@ import { AppLink } from '../components/AppLink';
 import { JumpCombobox } from '../components/JumpCombobox';
 
 export function Home() {
-  const { session, openPalette, setPublishOpen } = useShell();
+  const { session, setPublishOpen } = useShell();
   const fine = useMedia('(hover: hover) and (pointer: fine)');
-  const chips = chipModules(session.permissions);
-  const total = modulesFor(session.permissions).filter((m) => m.id !== 'home').length;
 
   return (
     <div className="col">
       <h1 className="h1">Where to?</h1>
       <JumpCombobox session={session} variant="inline" autoFocus={fine} onPublish={() => setPublishOpen(true)} />
-      <nav className="chips" aria-label="Modules">
-        {chips.map((m) => (
-          <AppLink key={m.id} href={m.path} className="chip"><Icon name={m.icon} />{m.label}</AppLink>
-        ))}
-        {total > chips.length && <button type="button" className="chip chip--more" onClick={openPalette}>All {total} modules</button>}
-      </nav>
       <Lately />
     </div>
   );
@@ -46,7 +37,7 @@ function Lately() {
   return (
     <section className="lately" aria-labelledby="lately-h">
       <div className="lately__head">
-        <h2 id="lately-h" className="h2" ref={heading}>Lately on the team</h2>
+        <h2 id="lately-h" className="h2" ref={heading}>Latest changes</h2>
         <div className="seg" role="radiogroup" aria-label="Whose changes">
           {([['everyone', 'Everyone'], ['me', 'Just me']] as const).map(([v, label]) => (
             <label key={v} className="seg__opt">
