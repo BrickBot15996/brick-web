@@ -1,0 +1,6 @@
+@import "tailwindcss";
+/* The design foundation (fonts, tokens, base, buttons, fields, editor, rail…) lives in packages/ui. Tailwind scans its TSX for classes too. */
+@import "@brickbot/ui/styles.css";
+@source "../../../packages/ui/src";
+/* Stock-only parts: the status bars, the part rows, the part sheet, the steppers, toasts. */
+@import "./styles/stock.css";
