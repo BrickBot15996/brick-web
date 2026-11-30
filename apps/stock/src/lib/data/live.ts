@@ -57,8 +57,14 @@ export const liveApi: StockApi = {
   },
 
   async listEvents(opts) {
-    let q = sb().from('stock_events').select('*').order('at', { ascending: false }).order('id', { ascending: false }).limit(opts?.limit ?? 50);
-    if (opts?.partId != null) q = q.eq('part_id', opts.partId);
+    const limit = opts?.limit ?? 50, from = opts?.offset ?? 0;
+    let f = sb().from('stock_events').select('*');
+    if (opts?.partId != null) f = f.eq('part_id', opts.partId);
+    if (opts?.actor) f = f.eq('actor_email', opts.actor);
+    if (opts?.verbs?.length) f = f.in('verb', opts.verbs);
+    // `%`, `_` and `\` are wildcards in ILIKE; the member typed a name, so they are escaped.
+    if (opts?.q?.trim()) f = f.ilike('part_name', `%${opts.q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+    const q = f.order('at', { ascending: false }).order('id', { ascending: false }).range(from, from + limit - 1);
     const rows = await unwrap(q);
     return rows.map((r): StockEvent => ({
       id: r.id, at: r.at, actorEmail: r.actor_email, verb: r.verb as EventVerb, partId: r.part_id, partName: r.part_name,
@@ -111,6 +117,26 @@ export const liveApi: StockApi = {
   async createType(name) {
     const r = obj(await unwrap(sb().rpc('stock_create_type', { p_name: name })));
     return { typeId: num(r.type_id), name: String(r.name ?? name) };
+  },
+
+  async deleteType(typeId) {
+    const r = obj(await unwrap(sb().rpc('stock_delete_type', { p_type_id: typeId })));
+    return { untyped: num(r.untyped), merged: num(r.merged) };
+  },
+
+  async importShipment(label, rows) {
+    const r = obj(await unwrap(sb().rpc('stock_import', { p_label: label, p_rows: rows.map((x) => ({ name: x.name, quantity: x.quantity, tag: x.tag, status: x.status })) })));
+    return { batchId: String(r.batch_id ?? ''), imported: num(r.imported) };
+  },
+
+  async batchSetStatus(batchId, status) {
+    const r = obj(await unwrap(sb().rpc('stock_batch_set_status', { p_batch_id: batchId, p_status: status })));
+    return { updated: num(r.updated) };
+  },
+
+  async batchDelete(batchId) {
+    const r = obj(await unwrap(sb().rpc('stock_batch_delete', { p_batch_id: batchId })));
+    return { lots: num(r.lots), pieces: num(r.pieces), parts: num(r.parts) };
   },
 
   subscribe(onChange, onStatus) {

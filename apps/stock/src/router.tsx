@@ -5,7 +5,10 @@ import { stock } from './lib/data';
 import { hasStock } from './lib/modules';
 import { Shell } from './components/Shell';
 import { Boot } from './routes/boot';
-import { History, NotFound, Shipments, Types } from './routes/pages';
+import { NotFound } from './routes/pages';
+import { History } from './routes/history';
+import { Shipments } from './routes/shipments';
+import { Types } from './routes/types';
 import { Parts, validatePartsSearch } from './routes/parts';
 
 const AUTH_URL = import.meta.env.VITE_AUTH_URL;

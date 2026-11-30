@@ -1,0 +1,115 @@
+/* The Shipments, Types and History screens and the CSV import dialog. Tokens only; nested corners follow the concentric rule
+   (a container sets --ro and --pad, what sits inside takes --ri). */
+@layer components {
+  /* ───────── page body (as the CMS table pages: 40px gutter, 16px on phones) ───────── */
+  .pg { padding: 12px 40px 72px; max-width: 920px; }
+  .pg--wide { max-width: 1040px; }
+  .pg > .notice { margin-top: 18px; }
+  .pg__empty { margin-top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 46ch; color: var(--color-ink-2); }
+  .pg__empty-t { color: var(--color-ink); font-weight: 800; font-stretch: 112%; font-size: 1.3rem; line-height: 1.15; }
+  .pg__empty .btn { margin-top: 10px; }
+  .ship-skel { height: 150px; margin: 0 0 12px; border-radius: var(--r-md); }
+  .trow-skel, .hrow-skel { height: 56px; }
+
+  /* ───────── shipments ───────── */
+  .ships { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+  .ship { --ro: var(--r-md); --pad: 17px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--rule); border-radius: var(--ro); background: var(--color-black); transition: border-color 0.4s, box-shadow 0.4s; }
+  .ship[data-fresh] { border-color: var(--color-yellow); box-shadow: 0 0 0 1px var(--color-yellow), 0 0 28px -8px rgb(255 236 23 / 0.45); }
+  .ship__head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+  .ship__name { min-width: 0; color: var(--color-ink); font-size: 1.2rem; font-weight: 800; font-stretch: 110%; line-height: 1.2; overflow-wrap: anywhere; }
+  .ship__when { color: var(--color-ink-3); font-size: 0.92rem; }
+  .ship__meta { display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--color-ink-3); font-size: 0.95rem; }
+  .ship__meta b { color: var(--color-ink-2); font-weight: 700; }
+  .ship__meta span:first-child { overflow-wrap: anywhere; }
+  .ship__lamps { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--color-ink-2); font-size: 0.95rem; }
+  .ship__lamps span { display: inline-flex; align-items: center; gap: 7px; }
+  .ship__none { color: var(--color-ink-3); }
+  .ship__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .ship__acts .btn, .ship__acts .input { border-radius: var(--ri); }
+  .ship__set { display: flex; align-items: center; gap: 8px; }
+  .ship__set .input { width: auto; min-width: 140px; }
+  .ship__acts .btn--sm, .ship__acts .input--sm { min-height: 44px; height: 44px; }
+  .ship__del { margin-left: auto; }
+
+  /* ───────── types ───────── */
+  .trows { list-style: none; margin-top: 8px; max-width: 640px; border-top: 1px solid var(--rule); }
+  .trow { display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--rule); }
+  .trow__name { flex: 1; min-width: 0; color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.05rem; overflow-wrap: anywhere; }
+  .trow__n { color: var(--color-ink-3); font-size: 0.95rem; white-space: nowrap; }
+  a.trow__n { color: var(--color-ink-2); }
+  .trow .iconbtn { flex: none; margin-right: -8px; }
+
+  /* ───────── history ───────── */
+  .hist__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 6px 0 4px; }
+  .hist__q { flex: 1 1 260px; max-width: 360px; }
+  .hist__tools .input--select { width: auto; min-width: 170px; max-width: 100%; }
+  .hist__clear { white-space: nowrap; }
+  .hday { margin: 22px 0 4px; }
+  .hrows { list-style: none; }
+  .hrow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 64px 22px; align-items: center; gap: 14px; min-height: 54px; padding: 0 12px; margin: 0 -12px; --ro: var(--r-row); --pad: 9px; border-radius: var(--ro); color: var(--color-ink-2); font-size: 1.02rem; text-decoration: none; transition: background-color 0.2s; }
+  .hrow b { color: var(--color-ink); font-weight: 700; }
+  .hrow .tile { border-radius: var(--ri); }
+  .hrow__text { min-width: 0; display: flex; white-space: pre; }
+  .hrow__who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: 56%; }
+  .hrow__what { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .hrow__tm { text-align: right; font-size: 0.9rem; color: var(--color-ink-3); }
+  .hrow__arrow { color: var(--color-yellow); opacity: 0; transition: opacity 0.2s; }
+  .hrow[data-link]:hover, .hrow[data-link]:focus-visible { background: var(--color-surface); }
+  .hrow[data-link]:hover .hrow__arrow, .hrow[data-link]:focus-visible .hrow__arrow { opacity: 1; }
+  .hrow[data-link]:hover .tile, .hrow[data-link]:focus-visible .tile { background: var(--color-yellow); color: var(--color-black); }
+  .hrow:focus-visible { outline-offset: 0; }
+  .hist__more { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .hist__end { color: var(--color-ink-3); font-size: 0.95rem; }
+
+  /* ───────── the CSV import dialog ───────── */
+  .dlg--wide:has(.imp) { width: min(720px, 100%); }
+  .csvz { --ro: var(--r-md); --pad: 17px; display: flex; align-items: center; gap: 14px; padding: 16px; border: 1.5px dashed var(--line); border-radius: var(--ro); transition: border-color 0.2s, background-color 0.2s; }
+  .csvz[data-over] { border-color: var(--color-yellow); background: var(--color-surface); }
+  .csvz[data-has] { border-style: solid; border-color: var(--rule); }
+  .csvz .btn { border-radius: var(--ri); flex: none; }
+  .csvz__ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--ri); background: var(--color-surface-2); color: var(--color-yellow); }
+  .csvz__text { flex: 1; min-width: 0; }
+  .csvz__t { color: var(--color-ink); font-weight: 700; font-stretch: 106%; overflow-wrap: anywhere; }
+  .csvz__hint { margin-top: 2px; color: var(--color-ink-3); font-size: 0.92rem; }
+  .imp__sum { color: var(--color-ink-2); }
+  .imp__sum b { color: var(--color-ink); }
+  .imp__bad { color: var(--color-alarm); font-weight: 700; }
+  .imp__tbl { --ro: var(--r-md); --pad: 1px; max-width: 100%; overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--ro); outline: none; }
+  .imp__tbl:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
+  .imp__t { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 0.95rem; }
+  .imp__t th { height: 38px; padding: 0 12px; text-align: left; white-space: nowrap; background: var(--color-surface); color: var(--color-ink-3); font-weight: 700; font-size: 0.74rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
+  .imp__t td { padding: 9px 12px; border-top: 1px solid var(--rule); color: var(--color-ink-2); vertical-align: top; }
+  .imp__t .imp__num { text-align: right; }
+  .imp__n { color: var(--color-ink-3); width: 1%; white-space: nowrap; }
+  .imp__name { color: var(--color-ink); font-weight: 700; overflow-wrap: anywhere; }
+  .imp__t i { color: var(--color-ink-3); font-weight: 400; }
+  .imp__err { display: block; margin-top: 2px; color: var(--color-alarm); font-weight: 400; font-size: 0.92rem; }
+  .imp__t tr[data-bad] td { background: var(--color-surface); }
+  .imp__t tr[data-bad] .imp__n { color: var(--color-alarm); font-weight: 700; }
+}
+
+@media (max-width: 899px) {
+  .pg { padding: 12px 16px 56px; }
+  .ship__del { margin-left: 0; }
+}
+@media (max-width: 640px) {
+  /* A screen's own actions (Import / Download, New type) share the row equally on a phone. */
+  .phead:not([data-bare]) .phead__actions { display: flex; flex: 1 1 100%; gap: 10px; }
+  .phead:not([data-bare]) .phead__actions .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
+  .ship__acts > .btn, .ship__set { flex: 1 1 100%; }
+  .ship__set .input { flex: 1; }
+  .ship__acts > .btn { justify-content: center; }
+  .hist__tools .input--select, .hist__q { flex: 1 1 100%; max-width: none; width: 100%; }
+  .hrow { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding-block: 8px; }
+  .hrow .tag, .hrow__arrow { display: none; }
+  .hrow__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: normal; }
+  .hrow__who { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; }
+  .hrow__what { display: inline; overflow: visible; text-overflow: clip; }
+  .csvz { flex-wrap: wrap; }
+  .csvz__text { flex: 1 1 calc(100% - 60px); }
+  .csvz .btn { margin-left: 54px; }
+}
+
+/* The preview table scrolls inside its own box; nothing in the dialog may push it wider than the screen. */
+.dlg__scrim:has(.imp) { grid-template-columns: minmax(0, 1fr); }
+.dlg:has(.imp), .dlg:has(.imp) .dlg__body, .imp, .imp > * { min-width: 0; max-width: 100%; }

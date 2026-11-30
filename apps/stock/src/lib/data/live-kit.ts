@@ -20,7 +20,11 @@ export function fail(error: DbError): never {
     if (/someone else/i.test(msg)) throw new StaleError('Someone else changed this part. It was reloaded, try again.');
     throw new Error(msg || 'That already exists.');
   }
-  if (code === 'PT404' || code === '404') throw new Error(/bucket/i.test(msg) ? 'That bucket is empty now. It was reloaded.' : 'That part is gone. It was reloaded.');
+  if (code === 'PT404' || code === '404') {
+    if (/shipment/i.test(msg)) throw new Error('That shipment is gone. The list was reloaded.');
+    if (/type/i.test(msg)) throw new Error('That type is gone. The list was reloaded.');
+    throw new Error(/bucket/i.test(msg) ? 'That bucket is empty now. It was reloaded.' : 'That part is gone. It was reloaded.');
+  }
   if (code === '22023') throw new Error(msg || "One of the values isn't allowed.");
   if (!code && /fetch|network|load failed|timeout/i.test(msg)) throw new Error("Can't reach the server. Check your connection.");
   console.warn('Supabase error', code, msg);

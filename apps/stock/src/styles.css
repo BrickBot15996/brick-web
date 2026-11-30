@@ -4,3 +4,6 @@
 @source "../../../packages/ui/src";
 /* Stock-only parts: the status bars, the part rows, the part sheet, the steppers, toasts. */
 @import "./styles/stock.css";
+
+/* Shipments, Types and History screens, and the CSV import dialog. */
+@import "./styles/pages.css";

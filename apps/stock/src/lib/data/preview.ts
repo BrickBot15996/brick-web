@@ -8,7 +8,7 @@
 import { StaleError } from './api';
 import type { StockApi } from './api';
 import type {
-  Bucket, Connection, EventVerb, Part, Shipment, Status, StockEvent, StockType,
+  Bucket, Connection, EventQuery, EventVerb, Part, Shipment, Status, StockEvent, StockType,
 } from './types';
 import { STATUSES } from './types';
 
@@ -90,10 +90,65 @@ parts.forEach((p, i) => {
   else log('added', { partId: p.id, partName: p.name, quantity: p.buckets.reduce((s, b) => s + b.quantity, 0), toStatus: A }, TEAMMATES[(i + 1) % 3], 900 + i * 90);
 });
 
-const shipments: Shipment[] = [
-  { id: 'preview-batch-1', label: 'goBILDA order, Nov', createdAt: iso(60 * 24 * 3), createdByEmail: TEAMMATES[0], itemCount: 3, totalPieces: 22, firstPart: 'REV 2m distance sensor', statuses: ['in_shipment'] },
-  { id: 'preview-batch-2', label: 'Sponsor box', createdAt: iso(60 * 24 * 12), createdByEmail: PREVIEW_ME, itemCount: 5, totalPieces: 48, firstPart: 'XT30 connector pair', statuses: ['available'] },
+// Shipments: a lot is the part of a bucket that arrived with an import (the rest of the bucket has no shipment). Moving or
+// removing pieces consumes the plain pieces first, then the newest shipment's, and moved pieces keep their shipment (as in SQL).
+interface Batch { id: string; label: string | null; createdAt: string; by: string | null; itemCount: number; createdParts: number[] }
+interface Lot { batch: string; partId: number; status: Status; location: string | null; quantity: number }
+const batches: Batch[] = [
+  { id: 'preview-batch-1', label: 'goBILDA order, Nov', createdAt: iso(60 * 24 * 3), by: TEAMMATES[0], itemCount: 5, createdParts: [] },
+  { id: 'preview-batch-2', label: 'Sponsor box', createdAt: iso(60 * 24 * 12), by: PREVIEW_ME, itemCount: 5, createdParts: [] },
+  { id: 'preview-batch-3', label: 'Hardware restock', createdAt: iso(60 * 24 * 20), by: TEAMMATES[1], itemCount: 3, createdParts: [] },
 ];
+let lots: Lot[] = [];
+function addLot(batch: string, partId: number, status: Status, location: string | null, quantity: number): void {
+  const l = lots.find((x) => x.batch === batch && x.partId === partId && x.status === status && same(x.location, location));
+  if (l) l.quantity += quantity; else lots.push({ batch, partId, status, location, quantity });
+}
+function seedLot(batch: string, name: string, status: Status, location: string | null, quantity: number): void {
+  const p = parts.find((x) => x.name === name);
+  if (p) addLot(batch, p.id, status, location, quantity);
+}
+seedLot('preview-batch-1', 'goBILDA 5203 motor 312 RPM', S, null, 1);
+seedLot('preview-batch-1', 'Axon Mini+ servo', S, null, 1);
+seedLot('preview-batch-1', 'REV 2m distance sensor', S, null, 1);
+seedLot('preview-batch-1', 'XT30 connector pair', S, null, 20);
+seedLot('preview-batch-2', 'XT30 connector pair', A, 'Drawer 1', 12);
+seedLot('preview-batch-2', 'Zip ties 200 mm', A, 'Drawer 2', 200);
+seedLot('preview-batch-2', 'Velcro strap', A, 'Drawer 2', 18);
+seedLot('preview-batch-2', 'REV touch sensor', A, 'Bin C5', 4);
+seedLot('preview-batch-2', 'M4 nylock nuts', A, 'Bin D5', 100);
+seedLot('preview-batch-3', 'M3 × 8 screws', A, 'Bin D3', 50);
+seedLot('preview-batch-3', 'M3 × 8 screws', U, 'Robot 2', 10);
+seedLot('preview-batch-3', '8 mm aluminium shaft 100 mm', A, 'Shelf B', 6);
+
+const batchTime = (id: string) => batches.find((b) => b.id === id)?.createdAt ?? '';
+
+// More history, so the screen has days to group and a second page to load.
+const mins = (d: number, h = 0) => d * 1440 + h * 60;
+for (const [id, verb, qty, who, extra] of [
+  ['preview-batch-3', 'imported', 66, TEAMMATES[1], { label: 'Hardware restock', rows: 3, created_parts: [] }],
+  ['preview-batch-2', 'imported', 334, PREVIEW_ME, { label: 'Sponsor box', rows: 5, created_parts: [] }],
+  ['preview-batch-1', 'imported', 23, TEAMMATES[0], { label: 'goBILDA order, Nov', rows: 5, created_parts: [] }],
+] as const) {
+  const e = { verb: verb as EventVerb, quantity: qty, batchId: id, detail: extra as Record<string, unknown> };
+  log(e.verb, e, who, Math.round((Date.now() - new Date(batchTime(id)).getTime()) / 60_000));
+}
+log('batch_status', { quantity: 334, toStatus: A, batchId: 'preview-batch-2', detail: { label: 'Sponsor box', lots: 5, from: ['in_shipment'] } }, PREVIEW_ME, mins(11, 2));
+log('type_created', { detail: { name: 'Hardware' } }, PREVIEW_ME, mins(30));
+log('type_deleted', { detail: { name: 'Sensors', untyped: 3, merged: 1 } }, TEAMMATES[2], mins(6, 3));
+log('batch_deleted', { quantity: 12, batchId: 'preview-gone', detail: { label: 'Test import', lots: 2, parts_deleted: 1 } }, TEAMMATES[0], mins(8));
+log('deleted', { partName: 'Old test part', quantity: 4, detail: { type: 'Misc' } }, TEAMMATES[2], mins(4, 5));
+log('edited', { partId: 13, partName: 'REV Driver Hub', detail: { before: { name: 'REV driver hub v1', type: null }, after: { name: 'REV Driver Hub', type: 'Rev Control' } } }, TEAMMATES[0], mins(1, 14));
+log('merged', { partId: 13, partName: 'REV Driver Hub', quantity: 3, detail: { from_name: 'Rev Driver hub', reason: 'edit' } }, TEAMMATES[0], mins(2, 2));
+log('added', { partId: 14, partName: 'Limelight 3A camera', quantity: 1, toStatus: U, toLocation: 'Robot 1', detail: { type: 'Rev Control', new_part: true } }, PREVIEW_ME, mins(3, 6));
+for (let i = 0; i < 34; i++) {
+  const p = parts[(i * 7) % parts.length];
+  const who = [PREVIEW_ME, ...TEAMMATES][i % 4];
+  const age = mins(1 + Math.floor(i / 3), (i * 5) % 20);
+  if (i % 3 === 0) log('moved', { partId: p.id, partName: p.name, quantity: 1 + (i % 4), fromStatus: A, toStatus: U, fromLocation: 'Bin A3', toLocation: i % 2 ? 'Robot 1' : 'Robot 2', detail: { merged: true } }, who, age);
+  else if (i % 3 === 1) log('adjusted', { partId: p.id, partName: p.name, quantity: i % 2 ? -2 : 3, toStatus: A, toLocation: 'Bin B1', detail: { from: 6, to: i % 2 ? 4 : 9 } }, who, age);
+  else log('moved', { partId: p.id, partName: p.name, quantity: 1, fromStatus: U, toStatus: B, fromLocation: 'Robot 1', toLocation: 'Bin B1' }, who, age);
+}
 
 // ───────── rules (mirror the SQL) ─────────
 const find = (id: number): P => {
@@ -112,18 +167,43 @@ function put(p: P, status: Status, location: string | null, n: number): boolean 
   p.buckets.push({ status, location, quantity: n });
   return false;
 }
-function take(p: P, status: Status, location: string | null, n: number): void {
+/** Removes pieces from a bucket without touching shipments (a status change that moves a whole lot along). */
+function rawTake(p: P, status: Status, location: string | null, n: number): void {
   const b = p.buckets.find((x) => x.status === status && same(x.location, location));
   if (!b || b.quantity < n) throw new Error('Not enough pieces in that bucket');
   b.quantity -= n;
   if (b.quantity === 0) p.buckets = p.buckets.filter((x) => x !== b);
   touch(p);
 }
+/** Takes pieces out of a bucket: plain pieces first, then shipment lots, newest shipment first. Returns what came from where. */
+function take(p: P, status: Status, location: string | null, n: number): { batch: string | null; n: number }[] {
+  const have = qtyOf(p, status, location);
+  if (have < n) throw new Error('Not enough pieces in that bucket');
+  const here = lots.filter((l) => l.partId === p.id && l.status === status && same(l.location, location))
+    .sort((a, b) => batchTime(b.batch).localeCompare(batchTime(a.batch)));
+  const plain = have - here.reduce((s, l) => s + l.quantity, 0);
+  const out: { batch: string | null; n: number }[] = [];
+  let left = n;
+  const fromPlain = Math.min(plain, left);
+  if (fromPlain > 0) out.push({ batch: null, n: fromPlain });
+  left -= fromPlain;
+  for (const l of here) {
+    if (left <= 0) break;
+    const t = Math.min(l.quantity, left);
+    l.quantity -= t; left -= t;
+    out.push({ batch: l.batch, n: t });
+  }
+  lots = lots.filter((l) => l.quantity > 0);
+  rawTake(p, status, location, n);
+  return out;
+}
 const findPart = (name: string, tid: number | null, except?: number) =>
   parts.find((x) => x.name.toLowerCase() === name.toLowerCase() && x.typeId === tid && x.id !== except);
 function mergeInto(src: P, dst: P): void {
   let pieces = 0;
   for (const b of src.buckets) { put(dst, b.status, b.location, b.quantity); pieces += b.quantity; }
+  for (const l of lots.filter((x) => x.partId === src.id)) { addLot(l.batch, dst.id, l.status, l.location, l.quantity); l.quantity = 0; }
+  lots = lots.filter((l) => l.quantity > 0);
   log('merged', { partId: dst.id, partName: dst.name, quantity: pieces, detail: { from_name: src.name } });
   parts.splice(parts.indexOf(src), 1);
 }
@@ -167,11 +247,27 @@ export const previewApi: StockApi = {
     await delay();
     return types.map((t): StockType => ({ id: t.id, name: t.name, parts: parts.filter((p) => p.typeId === t.id).length })).sort((a, b) => a.name.localeCompare(b.name));
   },
-  async listEvents(opts) {
+  async listEvents(opts?: EventQuery) {
     await delay();
-    return events.filter((e) => opts?.partId == null || e.partId === opts.partId).slice(0, opts?.limit ?? 50).map((e) => ({ ...e }));
+    const q = opts?.q?.trim().toLowerCase();
+    const from = opts?.offset ?? 0;
+    return [...events]
+      .sort((a, b) => b.at.localeCompare(a.at) || b.id - a.id)
+      .filter((e) => (opts?.partId == null || e.partId === opts.partId) && (!opts?.actor || e.actorEmail === opts.actor)
+        && (!opts?.verbs?.length || opts.verbs.includes(e.verb)) && (!q || (e.partName ?? '').toLowerCase().includes(q)))
+      .slice(from, from + (opts?.limit ?? 50)).map((e) => ({ ...e }));
   },
-  async listShipments() { await delay(); return shipments.map((s) => ({ ...s })); },
+  async listShipments() {
+    await delay();
+    return batches.map((b): Shipment => {
+      const ls = lots.filter((l) => l.batch === b.id);
+      const names = ls.map((l) => parts.find((p) => p.id === l.partId)?.name).filter((n): n is string => !!n).sort();
+      return {
+        id: b.id, label: b.label, createdAt: b.createdAt, createdByEmail: b.by, itemCount: b.itemCount,
+        totalPieces: ls.reduce((n, l) => n + l.quantity, 0), firstPart: names[0] ?? null, statuses: STATUSES.filter((st) => ls.some((l) => l.status === st)),
+      };
+    }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
 
   async addPart(input) {
     await delay(); guard();
@@ -220,8 +316,10 @@ export const previewApi: StockApi = {
     if (tid === p.typeId && i.toStatus === i.fromStatus && same(to, from)) throw new Error('Nothing to move: pick another status, place or type');
     let dst = findPart(p.name, tid) ?? undefined;
     if (!dst) { dst = { id: nextPart++, name: p.name, typeId: tid, updatedAt: iso(0), buckets: [] }; parts.push(dst); }
-    take(p, i.fromStatus, from, i.quantity);
-    put(dst, i.toStatus, to, i.quantity);
+    for (const t of take(p, i.fromStatus, from, i.quantity)) {
+      put(dst, i.toStatus, to, t.n);
+      if (t.batch) addLot(t.batch, dst.id, i.toStatus, to, t.n);
+    }
     log('moved', { partId: dst.id, partName: p.name, quantity: i.quantity, fromStatus: i.fromStatus, toStatus: i.toStatus, fromLocation: from, toLocation: to });
     emit();
     return { partId: p.id, toPartId: dst.id };
@@ -249,6 +347,7 @@ export const previewApi: StockApi = {
     const pieces = total(p);
     log('deleted', { partId: null, partName: p.name, quantity: pieces });
     parts.splice(parts.indexOf(p), 1);
+    lots = lots.filter((l) => l.partId !== p.id);
     emit();
     return { pieces };
   },
@@ -263,6 +362,95 @@ export const previewApi: StockApi = {
     log('type_created', { detail: { name: n } });
     emit();
     return { typeId: t.id, name: n };
+  },
+
+  async deleteType(typeId) {
+    await delay(); guard();
+    const t = types.find((x) => x.id === typeId);
+    if (!t) throw new Error('That type is gone. The list was reloaded.');
+    let untyped = 0, merged = 0;
+    for (const p of parts.filter((x) => x.typeId === typeId)) {
+      const other = parts.find((x) => x !== p && x.typeId === null && x.name.toLowerCase() === p.name.toLowerCase());
+      if (other) { mergeInto(p, other); merged++; } else { p.typeId = null; touch(p); untyped++; }
+    }
+    types.splice(types.indexOf(t), 1);
+    log('type_deleted', { detail: { name: t.name, untyped, merged } });
+    emit();
+    return { untyped, merged };
+  },
+
+  async importShipment(label, rows) {
+    await delay(); guard();
+    if (!rows.length) throw new Error('CSV has no data rows');
+    const norm = (v: string) => v.trim().toUpperCase().replace(/[ -]+/g, '_');
+    rows.forEach((r, i) => {
+      const n = i + 2;
+      if (!r.name.trim()) throw new Error(`Row ${n}: NAME is required`);
+      if (!/^[0-9]{1,9}$/.test(r.quantity.trim())) throw new Error(`Row ${n}: QTY must be a non-negative integer`);
+      if (!['', 'AVAILABLE', 'IN_USE', 'BROKEN', 'IN_SHIPMENT'].includes(norm(r.status))) throw new Error(`Row ${n}: unknown Status "${r.status}"`);
+    });
+    const clean = label.trim() || null;
+    const batch: Batch = { id: `preview-batch-${Date.now().toString(36)}`, label: clean, createdAt: iso(0), by: PREVIEW_ME, itemCount: rows.length, createdParts: [] };
+    batches.push(batch);
+    let total = 0;
+    for (const r of rows) {
+      const tag = r.tag.trim() || 'Misc';
+      let t = types.find((x) => x.name.toLowerCase() === tag.toLowerCase());
+      if (!t) { t = { id: Math.max(0, ...types.map((x) => x.id)) + 1, name: tag }; types.push(t); log('type_created', { detail: { name: tag, via: 'import' } }); }
+      const name = r.name.trim();
+      let p = findPart(name, t.id);
+      if (!p) { p = { id: nextPart++, name, typeId: t.id, updatedAt: iso(0), buckets: [] }; parts.push(p); batch.createdParts.push(p.id); }
+      const q = Number(r.quantity.trim());
+      if (q > 0) {
+        const st = (norm(r.status).toLowerCase() || 'available') as Status;
+        put(p, st, null, q); addLot(batch.id, p.id, st, null, q); total += q;
+      }
+    }
+    log('imported', { quantity: total, batchId: batch.id, detail: { label: clean, rows: rows.length, created_parts: batch.createdParts } });
+    emit();
+    return { batchId: batch.id, imported: rows.length };
+  },
+
+  async batchSetStatus(batchId, status) {
+    await delay(); guard();
+    const b = batches.find((x) => x.id === batchId);
+    if (!b) throw new Error('That shipment is gone. The list was reloaded.');
+    const from = STATUSES.filter((st) => lots.some((l) => l.batch === batchId && l.status === st));
+    let n = 0, pieces = 0;
+    for (const l of lots.filter((x) => x.batch === batchId && x.status !== status)) {
+      const p = find(l.partId);
+      rawTake(p, l.status, l.location, l.quantity);
+      put(p, status, l.location, l.quantity);
+      l.status = status; n++; pieces += l.quantity;
+    }
+    const merged: Lot[] = [];
+    for (const l of lots) {
+      const k = merged.find((x) => x.batch === l.batch && x.partId === l.partId && x.status === l.status && same(x.location, l.location));
+      if (k) k.quantity += l.quantity; else merged.push(l);
+    }
+    lots = merged;
+    log('batch_status', { quantity: pieces, toStatus: status, batchId, detail: { label: b.label, lots: n, from } });
+    emit();
+    return { updated: n };
+  },
+
+  async batchDelete(batchId) {
+    await delay(); guard();
+    const b = batches.find((x) => x.id === batchId);
+    if (!b) throw new Error('That shipment is gone. The list was reloaded.');
+    const mine = lots.filter((l) => l.batch === batchId);
+    const pieces = mine.reduce((s, l) => s + l.quantity, 0);
+    for (const l of mine) rawTake(find(l.partId), l.status, l.location, l.quantity);
+    lots = lots.filter((l) => l.batch !== batchId);
+    let gone = 0;
+    for (const id of b.createdParts) {
+      const p = parts.find((x) => x.id === id);
+      if (p && total(p) === 0) { parts.splice(parts.indexOf(p), 1); gone++; }
+    }
+    batches.splice(batches.indexOf(b), 1);
+    log('batch_deleted', { quantity: pieces, batchId, detail: { label: b.label, lots: mine.length, parts_deleted: gone } });
+    emit();
+    return { lots: mine.length, pieces, parts: gone };
   },
 
   subscribe(onChange, onStatus) {

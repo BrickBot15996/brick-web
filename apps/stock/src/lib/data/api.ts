@@ -1,6 +1,6 @@
 import type {
-  AddPartInput, AddPartResult, BucketChange, Connection, CreateTypeResult, MoveInput, MoveResult, Part, Session, SetBucketsResult,
-  Shipment, StockEvent, StockType, UpdatePartResult,
+  AddPartInput, AddPartResult, BatchDeleteResult, BatchStatusResult, BucketChange, Connection, CreateTypeResult, DeleteTypeResult, EventQuery, ImportResult, ImportRow, MoveInput, MoveResult, Part, Session, SetBucketsResult,
+  Shipment, Status, StockEvent, StockType, UpdatePartResult,
 } from './types';
 
 /**
@@ -20,8 +20,8 @@ export interface StockApi {
   /** Every part with its buckets (`stock_buckets`), unsorted. */
   listParts(): Promise<Part[]>;
   listTypes(): Promise<StockType[]>;
-  /** Newest first. `partId` narrows to one part; `limit` defaults to 50. */
-  listEvents(opts?: { partId?: number; limit?: number }): Promise<StockEvent[]>;
+  /** Newest first. `partId` narrows to one part; `limit` defaults to 50; `offset` pages; `actor`, `verbs` and `q` (part name) filter. */
+  listEvents(opts?: EventQuery): Promise<StockEvent[]>;
   /** Imported CSV batches, newest first (`stock_shipments()`). */
   listShipments(): Promise<Shipment[]>;
 
@@ -32,6 +32,14 @@ export interface StockApi {
   updatePart(partId: number, name: string, type: string | null): Promise<UpdatePartResult>;
   deletePart(partId: number): Promise<{ pieces: number }>;
   createType(name: string): Promise<CreateTypeResult>;
+  /** Parts of the type become untyped; parts that then share a name merge. */
+  deleteType(typeId: number): Promise<DeleteTypeResult>;
+  /** A parsed CSV as one shipment. All rows are checked first; a bad one rejects with "Row N: …". */
+  importShipment(label: string, rows: ImportRow[]): Promise<ImportResult>;
+  /** Moves every lot of a shipment to one status. */
+  batchSetStatus(batchId: string, status: Status): Promise<BatchStatusResult>;
+  /** Removes a shipment and every piece that still belongs to it (including pieces moved elsewhere since). */
+  batchDelete(batchId: string): Promise<BatchDeleteResult>;
 
   /**
    * Calls `onChange` after any change to parts, lots, types or events (by anyone, including this member) and `onStatus`

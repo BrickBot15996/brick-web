@@ -66,6 +66,16 @@ export interface SetBucketsResult { changed: number; total: number }
 export interface MoveInput { partId: number; fromStatus: Status; fromLocation: string | null; quantity: number; toStatus: Status; toLocation: string | null; toType?: string | null }
 export interface MoveResult { partId: number; toPartId: number }
 
+/** One parsed CSV row as the `stock_import` RPC takes it. Values stay text; the server validates them again. */
+export interface ImportRow { name: string; quantity: string; tag: string; status: string }
+export interface ImportResult { batchId: string; imported: number }
+export interface BatchStatusResult { /** Lots that changed status. */ updated: number }
+export interface BatchDeleteResult { lots: number; pieces: number; parts: number }
+export interface DeleteTypeResult { untyped: number; merged: number }
+
+/** What History can narrow by (all optional; `verbs` is any-of). */
+export interface EventQuery { partId?: number; limit?: number; offset?: number; actor?: string; verbs?: EventVerb[]; q?: string }
+
 export interface UpdatePartResult { partId: number; merged: boolean }
 export interface CreateTypeResult { typeId: number; name: string }
 

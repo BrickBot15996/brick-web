@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { stock } from './index';
 import { isLocal, markLocal, markRemote } from './remote';
-import type { AddPartInput, BucketChange, Connection, MoveInput, Part } from './types';
+import type { AddPartInput, BucketChange, Connection, EventQuery, ImportRow, MoveInput, Part, Status, StockEvent } from './types';
 
 /** Query keys. A new screen keeps its own under `['stock', '<name>']`. */
 export const keys = {
@@ -21,6 +21,17 @@ export const useTypes = () => useQuery({ queryKey: keys.types, queryFn: () => st
 /** History. `partId` narrows to one part (the part sheet reads its newest line). */
 export const useEvents = (opts?: { partId?: number; limit?: number }) =>
   useQuery({ queryKey: [...keys.events, opts?.partId ?? 'all', opts?.limit ?? 50], queryFn: () => stock.listEvents(opts), staleTime: 15_000 });
+/** History: pages of 50, newest first, with server-side filters. Realtime refetches the loaded pages. */
+export const EVENT_PAGE = 50;
+export function useEventFeed(f: Pick<EventQuery, 'actor' | 'verbs' | 'q'>) {
+  return useInfiniteQuery({
+    queryKey: [...keys.events, 'feed', f.actor ?? '', (f.verbs ?? []).join(','), f.q ?? ''],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }): Promise<StockEvent[]> => stock.listEvents({ ...f, limit: EVENT_PAGE, offset: pageParam }),
+    getNextPageParam: (last, all) => (last.length === EVENT_PAGE ? all.length * EVENT_PAGE : undefined),
+    staleTime: 15_000,
+  });
+}
 export const useShipments = () => useQuery({ queryKey: keys.shipments, queryFn: () => stock.listShipments(), staleTime: 30_000 });
 
 /** After any write, the lists the write can touch. Shipments change with imports and batch edits (the next screens), so they refetch too. */
@@ -70,6 +81,31 @@ export function useDeletePart() {
 export function useCreateType() {
   const refresh = useRefresh();
   return useMutation({ mutationFn: (name: string) => stock.createType(name), onSuccess: () => refresh() });
+}
+
+export function useDeleteType() {
+  const refresh = useRefresh();
+  return useMutation({ mutationFn: (typeId: number) => stock.deleteType(typeId), onSuccess: () => refresh() });
+}
+export function useImportShipment() {
+  const refresh = useRefresh();
+  return useMutation({ mutationFn: (a: { label: string; rows: ImportRow[] }) => stock.importShipment(a.label, a.rows), onSuccess: () => refresh() });
+}
+export function useBatchSetStatus() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (a: { batchId: string; status: Status }) => stock.batchSetStatus(a.batchId, a.status),
+    onSuccess: () => refresh(),
+    onError: () => { void refresh(); },
+  });
+}
+export function useBatchDelete() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (batchId: string) => stock.batchDelete(batchId),
+    onSuccess: () => refresh(),
+    onError: () => { void refresh(); },
+  });
 }
 
 const sig = (p: Part) => `${p.name}|${p.typeId}|${p.buckets.map((b) => `${b.status}:${b.location ?? ''}:${b.quantity}`).join(',')}`;
