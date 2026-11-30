@@ -38,6 +38,8 @@ function CodeStep({ email }: { email: string }) {
   const err = verify.isError ? errorCode(verify.error) : resend.isError ? errorCode(resend.error) : null;
 
 
+  // No maxLength on the input: the browser would cut a pasted "123 456" or "123-456" to 6 characters before this strips the
+  // separator, losing the last digit. Digits are filtered and capped here instead.
   function change(next: string) {
     const digits = next.replace(/\D/g, '').slice(0, CODE_LENGTH);
     setValue(digits);
@@ -70,7 +72,7 @@ function CodeStep({ email }: { email: string }) {
               <span key={i} className="code__cell" data-on={focused && i === active ? '' : undefined} aria-hidden="true">{value[i] ?? ''}</span>
             ))}
             <input ref={input} id="code" className="code__input" name="code" value={value} autoFocus
-              inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={CODE_LENGTH}
+              inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*"
               aria-invalid={err ? true : undefined} aria-describedby="code-hint"
               onChange={(e) => change(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
           </div>
