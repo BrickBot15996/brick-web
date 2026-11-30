@@ -20,12 +20,14 @@ export function describeBuckets(total: number, buckets: Bucket[]): string {
   return `${total} total: ${statusTotals(buckets).map((t) => `${t.quantity} ${STATUS_LABEL[t.status].toLowerCase()}`).join(', ')}`;
 }
 
-/** Where a part lives, for the one-line meta: its place, or "3 PLACES" when it is spread over several. Null when no place is noted. */
+/** Where a part lives, for the one-line meta: the place of its largest bucket (ties: the earlier status), then " +N" for N other places. Null when no place is noted. */
 export function placeOf(buckets: Bucket[]): string | null {
-  const places = new Set(buckets.map((b) => b.location).filter((l): l is string => !!l));
-  if (places.size === 0) return null;
-  if (places.size === 1) return [...places][0];
-  return `${places.size} places`;
+  const order = ['available', 'in_use', 'broken', 'in_shipment'];
+  const placed = buckets.filter((b) => b.location && b.quantity > 0).sort((x, y) => y.quantity - x.quantity || order.indexOf(x.status) - order.indexOf(y.status));
+  if (placed.length === 0) return null;
+  const top = placed[0].location!;
+  const others = new Set(placed.map((b) => b.location!)).size - 1;
+  return others > 0 ? `${top} +${others}` : top;
 }
 
 /** The 22px segmented bar: one segment per status that has pieces, its count printed inside, flex-grow = count, 28px minimum. */

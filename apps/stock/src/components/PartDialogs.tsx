@@ -42,7 +42,7 @@ export function MoveDialog({ part, onClose }: { part: Part; onClose: () => void 
       const r = await move.mutateAsync({ partId: part.id, fromStatus: src.status, fromLocation: src.location, quantity: q, toStatus, toLocation: toLoc.trim() || null, toType });
       const where = `${STATUS_LABEL[toStatus]}${toLoc.trim() ? ` · ${toLoc.trim()}` : ''}`;
       const back = () => move.mutate(
-        { partId: r.toPartId, fromStatus: toStatus, fromLocation: toLoc.trim() || null, quantity: q, toStatus: src.status, toLocation: src.location, toType: toType ? part.typeName : null },
+        { partId: r.toPartId, fromStatus: toStatus, fromLocation: toLoc.trim() || null, quantity: q, toStatus: src.status, toLocation: src.location, toType: toType ? (part.typeName ?? '') : null },
         { onSuccess: () => toast({ message: 'Moved back' }), onError: (er) => toast({ message: errText(er) }) },
       );
       toast({ message: `Moved ${q} to ${where}`, action: { label: 'Undo', run: back } });

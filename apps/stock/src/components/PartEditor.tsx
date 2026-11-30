@@ -133,19 +133,22 @@ export function PartEditor({ part, variant, onDirty }: { part: Part; variant: 's
         </ul>
       )}
 
-      {adding
-        ? <AddBucket uid={uid} places={places} onCancel={() => setAdding(false)} onAdd={(status, location, n) => {
-          const key = bucketKey({ status, location });
-          setAdded((a) => (a.some((x) => bucketKey(x) === key) ? a : [...a, { status, location }]));
-          setEdits((e) => ({ ...e, [key]: (e[key] ?? base[key] ?? 0) + n }));
-          setAdding(false);
-        }} />
-        : <button type="button" className="btn btn--ghost btn--sm pe__addb" onClick={() => setAdding(true)}><Icon name="plus" />Add a bucket</button>}
-
       <div className="pe__acts">
-        <button type="button" className="btn btn--ghost btn--sm" disabled={dirty || part.total === 0} onClick={() => setDialog('move')}><Glyph name="move" />Move…</button>
-        <button type="button" className="btn btn--ghost btn--sm" disabled={dirty} onClick={() => setDialog('edit')}><Icon name="blog" />Edit part</button>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDialog('delete')}><Icon name="trash" />Delete part</button>
+        {adding
+          ? <AddBucket uid={uid} places={places} onCancel={() => setAdding(false)} onAdd={(status, location, n) => {
+            const key = bucketKey({ status, location });
+            setAdded((a) => (a.some((x) => bucketKey(x) === key) ? a : [...a, { status, location }]));
+            setEdits((e) => ({ ...e, [key]: (e[key] ?? base[key] ?? 0) + n }));
+            setAdding(false);
+          }} />
+          : (
+            <div className="pe__grid">
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAdding(true)}><Icon name="plus" />Add a bucket</button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={dirty || part.total === 0} onClick={() => setDialog('move')}><Glyph name="move" />Move…</button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={dirty} onClick={() => setDialog('edit')}><Icon name="blog" />Edit part</button>
+            </div>
+          )}
+        <button type="button" className="pe__del" onClick={() => setDialog('delete')}><Icon name="trash" />Delete part</button>
       </div>
       {dirty && <p className="pe__hint">Save or discard your changes to move or edit this part.</p>}
 
