@@ -8,16 +8,19 @@ export const STATUS_LABEL: Record<Status, string> = { available: 'Available', in
 /** The short word for the legend and the aria label ("1 in shipment" reads better than "1 shipping"). */
 export const STATUS_SHORT: Record<Status, string> = { available: 'Available', in_use: 'In use', broken: 'Broken', in_shipment: 'Shipping' };
 
-/** One (status, location) aggregate of a part, summed across shipments. A null location is "no place noted". */
-export interface Bucket { status: Status; location: string | null; quantity: number }
+/** One of a part's four fixed buckets: the pieces in that status, summed across shipments. Zeros are included. */
+export interface Bucket { status: Status; quantity: number }
 
-/** A row of the `stock_buckets` view: one part with its buckets and total. */
+/** A row of the `stock_buckets` view: one part with its shelf, its four buckets and its total. */
 export interface Part {
   id: number;
   name: string;
   typeId: number | null;
   typeName: string | null;
+  /** The shelf the part lives on (one per part), or null when none is noted. */
+  location: string | null;
   updatedAt: string;
+  /** Always all four statuses, in `STATUSES` order. */
   buckets: Bucket[];
   total: number;
 }
@@ -56,18 +59,19 @@ export interface Shipment {
 }
 
 // ───────── inputs and results of the write RPCs ─────────
+/** `location` is the part's shelf: set on a new part, and on an existing part only if it has none. */
 export interface AddPartInput { name: string; type: string | null; quantity: number; status: Status; location: string | null }
 export interface AddPartResult { partId: number; merged: boolean; created: boolean }
 
 /** `expected` is the bucket's quantity the member saw; the server answers PT409 when it differs now. */
-export interface BucketChange { status: Status; location: string | null; quantity: number; expected: number }
+export interface BucketChange { status: Status; quantity: number; expected: number }
 export interface SetBucketsResult { changed: number; total: number }
 
-export interface MoveInput { partId: number; fromStatus: Status; fromLocation: string | null; quantity: number; toStatus: Status; toLocation: string | null; toType?: string | null }
+export interface MoveInput { partId: number; fromStatus: Status; quantity: number; toStatus: Status; toType?: string | null }
 export interface MoveResult { partId: number; toPartId: number }
 
 /** One parsed CSV row as the `stock_import` RPC takes it. Values stay text; the server validates them again. */
-export interface ImportRow { name: string; quantity: string; tag: string; status: string }
+export interface ImportRow { name: string; quantity: string; tag: string; status: string; /** The shelf. */ location: string }
 export interface ImportResult { batchId: string; imported: number }
 export interface BatchStatusResult { /** Lots that changed status. */ updated: number }
 export interface BatchDeleteResult { lots: number; pieces: number; parts: number }
@@ -81,5 +85,3 @@ export interface CreateTypeResult { typeId: number; name: string }
 
 /** What the realtime channel reports (the data layer only says "something changed"). */
 export type Connection = 'connecting' | 'live' | 'offline';
-
-export const bucketKey = (b: { status: Status; location: string | null }) => `${b.status}|${b.location ?? ''}`;

@@ -21,7 +21,7 @@ export function InvitePanel({ users, catalog, onClose, onSent }: { users: AdminU
     return e;
   };
   const form = useEditForm<Values>({
-    initial: { email: '', permissions: [] },
+    initial: { email: '', permissions: catalog.filter((p) => p.defaultOn).map((p) => p.id) },
     validate,
     save: async (v) => {
       try { return await invite.mutateAsync({ email: v.email.trim(), permissions: v.permissions }); }

@@ -2,13 +2,13 @@ import { useId, useMemo, useState } from 'react';
 import { Dialog, FieldShell } from '@brickbot/ui';
 import { STATUSES, STATUS_LABEL } from '../lib/data';
 import type { Status } from '../lib/data';
-import { useAddPart, useCreateType, useParts, useTypes } from '../lib/data/hooks';
+import { useAddPart, useCreateType, useParts, useShelves, useTypes } from '../lib/data/hooks';
 import { usePartNav } from '../lib/nav';
 import { useToast } from '../lib/toast';
 import { CountInput, Stepper } from './bits';
 import { NEW_TYPE, TypeField, resolveType } from './TypeField';
 
-/** Add part: name (with the names you already have), type, how many, status, place. A part that matches one you have is merged into it. */
+/** Add part: name (with the names you already have), type, shelf, how many, status. A part that matches one you have is merged into it. */
 export function AddPartDialog({ onClose }: { onClose: () => void }) {
   const uid = useId();
   const toast = useToast();
@@ -22,14 +22,18 @@ export function AddPartDialog({ onClose }: { onClose: () => void }) {
   const [newType, setNewType] = useState('');
   const [qty, setQty] = useState(1);
   const [status, setStatus] = useState<Status>('available');
-  const [location, setLocation] = useState('');
+  const [shelfEdit, setShelfEdit] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const names = useMemo(() => [...new Set(parts.map((p) => p.name))].sort((a, b) => a.localeCompare(b)), [parts]);
-  const places = useMemo(() => [...new Set(parts.flatMap((p) => p.buckets.map((b) => b.location)).filter((l): l is string => !!l))].sort(), [parts]);
+  const shelves = useShelves();
   const typeName = type === NEW_TYPE ? newType.trim() : type;
-  const twin = name.trim() && parts.find((p) => p.name.toLowerCase() === name.trim().toLowerCase() && (p.typeName ?? '').toLowerCase() === typeName.toLowerCase());
+  const sameName = name.trim() ? parts.filter((p) => p.name.toLowerCase() === name.trim().toLowerCase()) : [];
+  const twin = sameName.find((p) => (p.typeName ?? '').toLowerCase() === typeName.toLowerCase());
+  // A part has one shelf: when the name matches one you have, its shelf is filled in until you type another.
+  const suggested = (twin ?? sameName.find((p) => p.location))?.location ?? '';
+  const location = shelfEdit ?? suggested;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,6 +66,11 @@ export function AddPartDialog({ onClose }: { onClose: () => void }) {
           <datalist id={`${uid}-names`}>{names.map((n) => <option key={n} value={n} />)}</datalist>
         </FieldShell>
         <TypeField id={`${uid}-type`} value={type} onChange={setType} newName={newType} onNewName={setNewType} error={error && type === NEW_TYPE && !newType.trim() ? error : undefined} />
+        <FieldShell id={`${uid}-loc`} label="Shelf" optional
+          hint={twin?.location && location.trim() !== twin.location ? `This part is on shelf ${twin.location} and keeps it. Change it with Edit part.` : undefined}>
+          <input id={`${uid}-loc`} className="input" list={`${uid}-shelves`} value={location} maxLength={60} autoComplete="off" placeholder="B1" onChange={(e) => setShelfEdit(e.target.value)} />
+          <datalist id={`${uid}-shelves`}>{shelves.map((n) => <option key={n} value={n} />)}</datalist>
+        </FieldShell>
         <div className="field">
           <span className="field__label" id={`${uid}-qty`}>How many</span>
           <div className="pform__qty" role="group" aria-labelledby={`${uid}-qty`}>
@@ -73,10 +82,6 @@ export function AddPartDialog({ onClose }: { onClose: () => void }) {
           <select id={`${uid}-status`} className="input input--select" value={status} onChange={(e) => setStatus(e.target.value as Status)}>
             {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
-        </FieldShell>
-        <FieldShell id={`${uid}-loc`} label="Place" optional>
-          <input id={`${uid}-loc`} className="input" list={`${uid}-places`} value={location} maxLength={60} autoComplete="off" placeholder="Bin A3, Robot 1, Shelf B" onChange={(e) => setLocation(e.target.value)} />
-          <datalist id={`${uid}-places`}>{places.map((n) => <option key={n} value={n} />)}</datalist>
         </FieldShell>
         {error && (name.trim() && !(type === NEW_TYPE && !newType.trim())) && <p className="field__error" role="alert">{error}</p>}
       </form>

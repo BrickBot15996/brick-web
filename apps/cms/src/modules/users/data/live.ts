@@ -38,8 +38,8 @@ export const liveAdmin: AdminApi = {
   listUsers: () => call<AdminUser[]>('list'),
 
   async listCatalog() {
-    const rows = await unwrap(sb().from('permissions').select('id, label, description').order('sort'));
-    return rows.map((r): PermissionDef => ({ id: r.id, label: r.label, description: r.description }));
+    const rows = await unwrap(sb().from('permissions').select('id, label, description, default_on').order('sort'));
+    return rows.map((r): PermissionDef => ({ id: r.id, label: r.label, description: r.description, defaultOn: r.default_on }));
   },
 
   async invite(input) {

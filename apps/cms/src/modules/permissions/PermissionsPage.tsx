@@ -117,7 +117,7 @@ export function PermissionsPage() {
                       <th key={p.id} scope="col" className="perm__colh" data-hl={hl?.c === c ? '' : undefined}>
                         <Tag>{p.id}</Tag>
                         <span className="perm__label">{p.label}</span>
-                        <span className="perm__desc">{p.description}</span>
+                        <span className="perm__desc">{p.description}{p.defaultOn ? ' On for new members.' : ''}</span>
                       </th>
                     ))}
                   </tr>

@@ -14,13 +14,13 @@ BrickBot team members: CNU students (about 13–19) and a few mentors, signed in
 
 stock.brickbot.ro tracks the team's parts: what they have, how many, where it lives, and whether it is available, in use, broken or still in shipment. It replaces the standalone brick-stock app (Express + SQLite) and keeps all of its functions:
 
-- parts with name, quantity, status (Available, In use, Broken, In shipment), location and one type;
-- search across names, types and locations; filter by status;
-- add a part; a part that matches an existing one by name, status and type is merged into it (quantities add up), on add and on edit;
-- edit a part, change its count with +/- steppers, delete it;
-- split some of a part's quantity off with a new status, type or location (e.g. 2 of 6 servos move to "In use · Robot 1");
+- parts with a name, one type and one **shelf** (owner, 2026-11-30: all parts of a kind live in the same place), counted in four fixed buckets, always the same: Available, In use, Broken, In shipment. The shelf shows on the part's card in the list;
+- search across names, types and shelves; filter by status;
+- add a part; a part that matches an existing one by name and type is merged into it (quantities add up), on add and on edit; a part's shelf is set when it has none, never creates a second part;
+- edit a part (name, type, shelf), change its bucket counts with +/- steppers, delete it;
+- move some of a part's pieces to another bucket, or to the same part under another type (e.g. 2 of 6 servos go from Available to In use);
 - types (tags): create and delete; deleting one leaves its parts untyped;
-- CSV import (NAME and QTY required; TAG, Status optional; missing TAG becomes Misc); each import is a shipment batch;
+- CSV import (NAME and QTY required; TAG, Status and SHELF optional; missing TAG becomes Misc); each import is a shipment batch; CSV export (NAME, QTY, TAG, Status, Shelf), confirmed before it downloads;
 - shipments: list imported batches, set the status of every part in a batch at once (e.g. a delivery arrives: In shipment → Available), delete a batch with its parts;
 - a change history: who changed what, in the app (owner, 2026-11-30), and in the CMS audit log for admins.
 

@@ -479,14 +479,14 @@ isOneToOne: false
                   ]
                 },"permissions": {
                   Row: {
-                    "description": string,"id": string,"label": string,"sort": number
+                    "default_on": boolean,"description": string,"id": string,"label": string,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "description": string,"id": string,"label": string,"sort"?: number
+                    "default_on"?: boolean,"description": string,"id": string,"label": string,"sort"?: number
                   }
                   Update: {
-                    "description"?: string,"id"?: string,"label"?: string,"sort"?: number
+                    "default_on"?: boolean,"description"?: string,"id"?: string,"label"?: string,"sort"?: number
                   }
                   Relationships: [
                     
@@ -977,14 +977,14 @@ isOneToOne: false
                   ]
                 },"stock_lots": {
                   Row: {
-                    "batch_id": string | null,"created_at": string,"created_by": string | null,"id": number,"location": string | null,"part_id": number,"quantity": number,"status": Database["public"]["Enums"]["stock_status"],"updated_at": string,"updated_by": string | null
+                    "batch_id": string | null,"created_at": string,"created_by": string | null,"id": number,"part_id": number,"quantity": number,"status": Database["public"]["Enums"]["stock_status"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "batch_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: never,"location"?: string | null,"part_id": number,"quantity": number,"status"?: Database["public"]["Enums"]["stock_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "batch_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: never,"part_id": number,"quantity": number,"status"?: Database["public"]["Enums"]["stock_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "batch_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: never,"location"?: string | null,"part_id"?: number,"quantity"?: number,"status"?: Database["public"]["Enums"]["stock_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "batch_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: never,"part_id"?: number,"quantity"?: number,"status"?: Database["public"]["Enums"]["stock_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1015,14 +1015,14 @@ isOneToOne: false
                   ]
                 },"stock_parts": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": number,"name": string,"type_id": number | null,"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"id": number,"location": string | null,"name": string,"type_id": number | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"name": string,"type_id"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"location"?: string | null,"name": string,"type_id"?: number | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"name"?: string,"type_id"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"location"?: string | null,"name"?: string,"type_id"?: number | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1226,7 +1226,7 @@ isOneToOne: false
           Views: {
             "stock_buckets": {
                   Row: {
-                    "buckets": Json,"id": number,"name": string,"total": number,"type_id": number | null,"type_name": string | null,"updated_at": string
+                    "buckets": Json,"id": number,"location": string | null,"name": string,"total": number,"type_id": number | null,"type_name": string | null,"updated_at": string
                   }
                   Relationships: [
                     {
@@ -1324,7 +1324,7 @@ isOneToOne: false
 { Args: { "p_label": string,"p_rows": Json }; Returns: Json
                            },
 "stock_move":
-{ Args: { "p_from_location": string,"p_from_status": Database["public"]["Enums"]["stock_status"],"p_part_id": number,"p_quantity": number,"p_to_location": string,"p_to_status": Database["public"]["Enums"]["stock_status"],"p_to_type"?: string }; Returns: Json
+{ Args: { "p_from_status": Database["public"]["Enums"]["stock_status"],"p_part_id": number,"p_quantity": number,"p_to_status": Database["public"]["Enums"]["stock_status"],"p_to_type"?: string }; Returns: Json
                            },
 "stock_set_buckets":
 { Args: { "p_changes": Json,"p_part_id": number }; Returns: Json
@@ -1333,7 +1333,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: { "created_at": string,"created_by_email": string,"first_part": string,"id": string,"item_count": number,"label": string,"statuses": Database["public"]["Enums"]["stock_status"][],"total_pieces": number }[]
                            },
 "stock_update_part":
-{ Args: { "p_name": string,"p_part_id": number,"p_type": string }; Returns: Json
+{ Args: { "p_location": string,"p_name": string,"p_part_id": number,"p_type": string }; Returns: Json
                            }
           }
           Enums: {

@@ -31,17 +31,18 @@ export const liveApi: StockApi = {
   },
 
   async listParts() {
-    const rows = await unwrap(sb().from('stock_buckets').select('id, name, type_id, type_name, updated_at, buckets, total'));
+    const rows = await unwrap(sb().from('stock_buckets').select('id, name, type_id, type_name, location, updated_at, buckets, total'));
     return rows.map((r): Part => ({
       id: r.id ?? 0,
       name: r.name ?? '',
       typeId: r.type_id,
       typeName: r.type_name,
+      location: r.location,
       updatedAt: r.updated_at ?? '',
       total: r.total ?? 0,
       buckets: (Array.isArray(r.buckets) ? r.buckets : []).map((b): Bucket => {
         const o = obj(b);
-        return { status: o.status as Status, location: typeof o.location === 'string' ? o.location : null, quantity: num(o.quantity) };
+        return { status: o.status as Status, quantity: num(o.quantity) };
       }),
     }));
   },
@@ -91,21 +92,20 @@ export const liveApi: StockApi = {
   async setBuckets(partId, changes) {
     const r = obj(await unwrap(sb().rpc('stock_set_buckets', {
       p_part_id: partId,
-      p_changes: changes.map((c) => ({ status: c.status, location: c.location, quantity: c.quantity, expected: c.expected })),
+      p_changes: changes.map((c) => ({ status: c.status, quantity: c.quantity, expected: c.expected })),
     })));
     return { changed: num(r.changed), total: num(r.total) };
   },
 
   async movePart(i) {
     const r = obj(await unwrap(sb().rpc('stock_move', {
-      p_part_id: i.partId, p_from_status: i.fromStatus, p_from_location: i.fromLocation as string, p_quantity: i.quantity,
-      p_to_status: i.toStatus, p_to_location: i.toLocation as string, p_to_type: (i.toType ?? undefined) as string | undefined,
+      p_part_id: i.partId, p_from_status: i.fromStatus, p_quantity: i.quantity, p_to_status: i.toStatus, p_to_type: (i.toType ?? undefined) as string | undefined,
     })));
     return { partId: num(r.part_id), toPartId: num(r.to_part_id) };
   },
 
-  async updatePart(partId, name, type) {
-    const r = obj(await unwrap(sb().rpc('stock_update_part', { p_part_id: partId, p_name: name, p_type: type as string })));
+  async updatePart(partId, name, type, location) {
+    const r = obj(await unwrap(sb().rpc('stock_update_part', { p_part_id: partId, p_name: name, p_type: type as string, p_location: location as string })));
     return { partId: num(r.part_id), merged: !!r.merged };
   },
 
@@ -125,7 +125,7 @@ export const liveApi: StockApi = {
   },
 
   async importShipment(label, rows) {
-    const r = obj(await unwrap(sb().rpc('stock_import', { p_label: label, p_rows: rows.map((x) => ({ name: x.name, quantity: x.quantity, tag: x.tag, status: x.status })) })));
+    const r = obj(await unwrap(sb().rpc('stock_import', { p_label: label, p_rows: rows.map((x) => ({ name: x.name, quantity: x.quantity, tag: x.tag, status: x.status, location: x.location })) })));
     return { batchId: String(r.batch_id ?? ''), imported: num(r.imported) };
   },
 

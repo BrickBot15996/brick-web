@@ -17,7 +17,7 @@ export interface StockApi {
   signOut(): Promise<void>;
 
   // reads
-  /** Every part with its buckets (`stock_buckets`), unsorted. */
+  /** Every part with its shelf and its four buckets (`stock_buckets`), unsorted. */
   listParts(): Promise<Part[]>;
   listTypes(): Promise<StockType[]>;
   /** Newest first. `partId` narrows to one part; `limit` defaults to 50; `offset` pages; `actor`, `verbs` and `q` (part name) filter. */
@@ -29,7 +29,8 @@ export interface StockApi {
   addPart(input: AddPartInput): Promise<AddPartResult>;
   setBuckets(partId: number, changes: BucketChange[]): Promise<SetBucketsResult>;
   movePart(input: MoveInput): Promise<MoveResult>;
-  updatePart(partId: number, name: string, type: string | null): Promise<UpdatePartResult>;
+  /** Rename, retype and/or move to another shelf (blank = no shelf). A name+type match merges; the survivor keeps its shelf, or takes this one's if it has none. */
+  updatePart(partId: number, name: string, type: string | null, location: string | null): Promise<UpdatePartResult>;
   deletePart(partId: number): Promise<{ pieces: number }>;
   createType(name: string): Promise<CreateTypeResult>;
   /** Parts of the type become untyped; parts that then share a name merge. */

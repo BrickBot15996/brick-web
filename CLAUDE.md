@@ -68,7 +68,7 @@ docs/
   - `cms.website`: edit website content in the CMS
   - `cms.links`: edit the linktree and short URLs in the CMS
   - `admin`: access the CMS's Admin section (users, permissions, audit log). It does not imply `cms.*`; an admin who also edits content holds those permissions too.
-  - `stock`: full access to the parts inventory (`apps/stock`)
+  - `stock`: full access to the parts inventory (`apps/stock`). **On by default for every member, including new invites** (`permissions.default_on`); admins can revoke it in the CMS Permissions page
 - A Supabase **custom access token hook** copies the user's permissions into the JWT. SPAs read them for UI gating; **RLS policies enforce them**.
 - **Privileged operations** run in Edge Functions that check the caller's JWT for `admin`: inviting, deactivating and deleting users, changing permissions.
 - Deactivated users are banned in Supabase Auth, not deleted, so authorship history is preserved.
@@ -319,7 +319,7 @@ English only. Its audience is people who arrive from social media.
 ---
 
 ## 4b. Stock (stock.brickbot.ro)
-English only. Permission `stock` gives full access (there are no finer roles). Phone-first: members use it standing at the shelves.
+English only. Permission `stock` gives full access (there are no finer roles). Every member has it by default; an admin revokes it per member in the CMS Permissions page. Phone-first: members use it standing at the shelves.
 - Changes are live: no publish step. Every change is recorded in an in-app history and in the CMS audit log.
 - CSV import is recorded as shipments.
 - Replaces the standalone `brick-stock` repo. Product brief: `apps/stock/PRODUCT.md`; backend: `docs/backend.md` "Stock".

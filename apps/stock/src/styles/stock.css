@@ -47,7 +47,15 @@
   .prow:focus-visible { outline-offset: 0; }
   .prow__name { padding-top: 2px; color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .prow__tot { grid-row: span 2; align-self: start; padding-top: 3px; text-align: right; color: var(--color-ink); font-weight: 800; font-stretch: 116%; font-size: 1.5rem; line-height: 1; }
-  .prow__meta { margin-top: 2px; color: var(--color-ink-3); font-weight: 700; font-size: 0.76rem; font-stretch: 78%; letter-spacing: 0.1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow__meta { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 2px; color: var(--color-ink-3); font-weight: 700; font-size: 0.76rem; font-stretch: 78%; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+  .sheet__tool { margin-top: auto; padding: 14px 0 14px; border-top: 1px solid var(--rule); }
+  .sheet__tool + .sheet__acct { margin-top: 0; }
+  .sheet__tool .btn { width: 100%; height: 40px; min-height: 40px; }
+  .prow__type { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* The shelf: a Tag-shaped box (Raised Board, inset rule hairline, radius k x 4px) with a tiny caption and the value in ink. */
+  .shelf { flex: none; display: inline-flex; align-items: baseline; gap: 6px; max-width: 62%; height: 24px; padding: 0 8px; align-self: center; border-radius: calc(var(--k) * 4px); background: var(--color-surface-2); box-shadow: inset 0 0 0 1px var(--rule); line-height: 24px; }
+  .shelf small { color: var(--color-ink-3); font-size: 0.6rem; font-weight: 700; font-stretch: 78%; letter-spacing: 0.14em; }
+  .shelf b { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-ink); font-weight: 800; font-stretch: 116%; font-size: 0.95rem; letter-spacing: 0.02em; }
   .prow__tot--flash { animation: pflash 1.5s var(--ease) 1; }
   .sbars { grid-column: 1 / -1; display: flex; gap: 3px; height: 22px; margin-top: 9px; }
   .sbars--empty { border-radius: var(--ri); box-shadow: inset 0 0 0 1px var(--rule); }
@@ -75,7 +83,6 @@
   .pe__sub { margin-top: 2px; color: var(--color-ink-2); font-size: 0.95rem; }
   .pe__last { color: var(--color-ink-3); font-size: 0.92rem; overflow-wrap: anywhere; }
   .pe__last b { color: var(--color-ink-2); font-weight: 700; }
-  .pe__none { margin-top: 18px; color: var(--color-ink-2); }
   .pe__rows { list-style: none; margin-top: 12px; border-top: 1px solid var(--rule); }
   .brow { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--rule); }
   .brow__lab { flex: 1; min-width: 0; font-weight: 700; font-stretch: 106%; font-size: 1.02rem; line-height: 1.2; }
@@ -90,7 +97,7 @@
   .step__b:disabled { opacity: 0.32; cursor: default; }
   .step__b:focus-visible { outline-offset: 1px; }
   .pe__acts { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 14px; padding-bottom: 18px; }
-  .pe__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pe__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .pe__grid .btn { padding: 0 6px; gap: 0.35em; font-size: 0.95rem; font-stretch: 104%; white-space: nowrap; }
   .pe__grid .btn .i { width: 16px; height: 16px; }
   .pe--panel .pe__grid { max-width: 460px; }
@@ -98,9 +105,6 @@
   .pe__del .i { width: 18px; height: 18px; }
   .pe__del:hover { color: var(--color-yellow); }
   .pe__hint { margin-top: -10px; padding-bottom: 14px; color: var(--color-ink-3); font-size: 0.92rem; }
-  .pe__add { min-width: 0; margin: 14px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 16px; }
-  .pe__add legend { padding: 0; float: left; width: 100%; margin-bottom: -4px; }
-  .pe__addbtns { display: flex; gap: 8px; padding-bottom: 6px; }
   .pe .sbar { margin-top: auto; }
 
   /* ───────── dialog forms ───────── */

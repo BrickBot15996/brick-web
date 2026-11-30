@@ -5,6 +5,8 @@ export interface PermissionDef {
   label: string;
   /** One sentence: what holding it allows. */
   description: string;
+  /** Held by every member from the start, new invites included. Revoking it is a normal untick in Permissions. */
+  defaultOn: boolean;
 }
 
 /** active = signed in at least once; invited = invite sent, no password yet; deactivated = banned in Auth (never deleted). */

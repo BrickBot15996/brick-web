@@ -1,6 +1,6 @@
 /**
  * The in-memory implementation of StockApi: sample FTC parts and the same merge / bucket / move rules as the SQL functions
- * (supabase/migrations/20261130130000_stock.sql), close enough to demo every state. None of this ships to production.
+ * (supabase/migrations/20261130130000_stock.sql and 20261130140000_stock_shelf.sql), close enough to demo every state. None of this ships to production.
  *
  * Preview switches (read from the URL once, kept for the tab): `?fail=save` makes every write fail,
  * `?remote=<partId>` has a "teammate" add one piece to that part four seconds after load (to see the flash and the notice).
@@ -19,7 +19,6 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const delay = () => wait(120 + Math.random() * 180);
 const iso = (minsAgo: number) => new Date(Date.now() - minsAgo * 60_000).toISOString();
 const loc = (p: string | null | undefined): string | null => { const s = (p ?? '').trim(); return s === '' ? null : s; };
-const same = (a: string | null, b: string | null) => (a ?? '') === (b ?? '');
 
 function flag(name: string): string | null {
   try {
@@ -29,7 +28,8 @@ function flag(name: string): string | null {
   } catch { return null; }
 }
 
-interface P { id: number; name: string; typeId: number | null; updatedAt: string; buckets: Bucket[] }
+/** A part with its one shelf and its non-empty buckets (the view always returns all four, see toPart). */
+interface P { id: number; name: string; typeId: number | null; location: string | null; updatedAt: string; buckets: Bucket[] }
 
 const typeNames = ['Motor', 'Servo', 'Rev Control', 'Misc', 'Hardware'];
 const types: { id: number; name: string }[] = typeNames.map((name, i) => ({ id: i + 1, name }));
@@ -42,38 +42,38 @@ const typeId = (name: string | null): number | null => {
 };
 
 const A: Status = 'available', U: Status = 'in_use', B: Status = 'broken', S: Status = 'in_shipment';
-type Seed = [string, string | null, [Status, string | null, number][]];
+type Seed = [string, string | null, string | null, [Status, number][]];
 const SEED: Seed[] = [
-  ['goBILDA 5203 motor 312 RPM', 'Motor', [[A, 'Bin A3', 7], [U, 'Robot 1', 3], [B, 'Bin A3', 1], [S, null, 1]]],
-  ['goBILDA 5202 motor 435 RPM', 'Motor', [[A, 'Bin A3', 4], [U, 'Robot 2', 2]]],
-  ['REV HD Hex motor', 'Motor', [[A, 'Bin A4', 5], [B, 'Shelf B', 2]]],
-  ['Axon Mini+ servo', 'Servo', [[A, 'Bin B1', 4], [U, 'Robot 1', 2], [B, 'Bin B1', 1], [S, null, 1]]],
-  ['goBILDA 2000 series torque servo', 'Servo', [[A, 'Bin B2', 6], [U, 'Robot 1', 1]]],
-  ['REV smart robot servo', 'Servo', [[A, 'Bin B2', 3]]],
-  ['goBILDA continuous rotation servo', 'Servo', [[A, 'Bin B3', 2], [B, 'Bin B3', 2]]],
-  ['REV Control Hub', 'Rev Control', [[A, 'Bin C2', 1], [U, 'Robot 1', 1]]],
-  ['REV Expansion Hub', 'Rev Control', [[A, 'Bin C2', 2], [U, 'Robot 2', 1]]],
-  ['REV 2m distance sensor', 'Rev Control', [[A, 'Bin C4', 4], [U, 'Robot 1', 1], [S, null, 1]]],
-  ['REV color sensor V3', 'Rev Control', [[A, 'Bin C4', 3]]],
-  ['REV touch sensor', 'Rev Control', [[A, 'Bin C5', 6], [U, 'Robot 1', 2]]],
-  ['REV Driver Hub', 'Rev Control', [[A, 'Bin C1', 2], [B, 'Bin C1', 1]]],
-  ['Limelight 3A camera', 'Rev Control', [[U, 'Robot 1', 1]]],
-  ['M4 × 12 screws', 'Hardware', [[A, 'Bin D4', 380], [U, 'Robot 1', 20]]],
-  ['M4 × 8 screws', 'Hardware', [[A, 'Bin D4', 240]]],
-  ['M3 × 8 screws', 'Hardware', [[A, 'Bin D3', 150], [U, 'Robot 2', 30]]],
-  ['M4 nylock nuts', 'Hardware', [[A, 'Bin D5', 300]]],
-  ['8 mm aluminium shaft 100 mm', 'Hardware', [[A, 'Shelf B', 12], [U, 'Robot 1', 4]]],
-  ['96 mm mecanum wheel', 'Hardware', [[A, 'Shelf B', 4], [U, 'Robot 1', 4], [B, 'Shelf B', 1]]],
-  ['Zip ties 200 mm', 'Misc', [[A, 'Drawer 2', 500]]],
-  ['XT30 connector pair', 'Misc', [[A, 'Drawer 1', 24], [S, null, 20]]],
-  ['Velcro strap', 'Misc', [[A, 'Drawer 2', 18]]],
-  ['Battery 12 V 3000 mAh', 'Misc', [[A, 'Charging shelf', 3], [U, 'Robot 1', 1], [B, 'Charging shelf', 1]]],
-  ['Gaffer tape, black', 'Misc', []],
-  ['Spare sample part', null, [[A, null, 2]]],
+  ['goBILDA 5203 motor 312 RPM', 'Motor', 'A1', [[A, 7], [U, 3], [B, 1], [S, 1]]],
+  ['goBILDA 5202 motor 435 RPM', 'Motor', 'A1', [[A, 4], [U, 2]]],
+  ['REV HD Hex motor', 'Motor', 'A2', [[A, 5], [B, 2]]],
+  ['Axon Mini+ servo', 'Servo', 'B1', [[A, 4], [U, 2], [B, 1], [S, 1]]],
+  ['goBILDA 2000 series torque servo', 'Servo', 'B2', [[A, 6], [U, 1]]],
+  ['REV smart robot servo', 'Servo', 'B2', [[A, 3]]],
+  ['goBILDA continuous rotation servo', 'Servo', 'B3', [[A, 2], [B, 2]]],
+  ['REV Control Hub', 'Rev Control', 'C2', [[A, 1], [U, 1]]],
+  ['REV Expansion Hub', 'Rev Control', 'C2', [[A, 2], [U, 1]]],
+  ['REV 2m distance sensor', 'Rev Control', 'C4', [[A, 4], [U, 1], [S, 1]]],
+  ['REV color sensor V3', 'Rev Control', 'C4', [[A, 3]]],
+  ['REV touch sensor', 'Rev Control', 'C3', [[A, 6], [U, 2]]],
+  ['REV Driver Hub', 'Rev Control', 'C1', [[A, 2], [B, 1]]],
+  ['Limelight 3A camera', 'Rev Control', null, [[U, 1]]],
+  ['M4 × 12 screws', 'Hardware', 'D4', [[A, 380], [U, 20]]],
+  ['M4 × 8 screws', 'Hardware', 'D4', [[A, 240]]],
+  ['M3 × 8 screws', 'Hardware', 'D3', [[A, 150], [U, 30]]],
+  ['M4 nylock nuts', 'Hardware', 'D2', [[A, 300]]],
+  ['8 mm aluminium shaft 100 mm', 'Hardware', 'D1', [[A, 12], [U, 4]]],
+  ['96 mm mecanum wheel', 'Hardware', 'D1', [[A, 4], [U, 4], [B, 1]]],
+  ['Zip ties 200 mm', 'Misc', 'A4', [[A, 500]]],
+  ['XT30 connector pair', 'Misc', 'A3', [[A, 24], [S, 20]]],
+  ['Velcro strap', 'Misc', 'A4', [[A, 18]]],
+  ['Battery 12 V 3000 mAh', 'Misc', 'A3-Charging', [[A, 3], [U, 1], [B, 1]]],
+  ['Gaffer tape, black', 'Misc', null, []],
+  ['Spare sample part', null, null, [[A, 2]]],
 ];
 
 let nextPart = 1;
-const parts: P[] = SEED.map(([name, t, bs], i) => ({ id: nextPart++, name, typeId: typeId(t), updatedAt: iso(30 + i * 53), buckets: bs.map(([status, location, quantity]) => ({ status, location, quantity })) }));
+const parts: P[] = SEED.map(([name, t, shelf, bs], i) => ({ id: nextPart++, name, typeId: typeId(t), location: shelf, updatedAt: iso(30 + i * 53), buckets: bs.map(([status, quantity]) => ({ status, quantity })) }));
 
 let nextEvent = 1;
 const events: StockEvent[] = [];
@@ -86,40 +86,40 @@ function log(verb: EventVerb, p: Partial<StockEvent>, actor = PREVIEW_ME, minsAg
 // History the parts already carry: the newest line of each is what the sheet shows as "Last changed by".
 parts.forEach((p, i) => {
   if (i % 3 === 0) log('adjusted', { partId: p.id, partName: p.name, quantity: -1, toStatus: A }, TEAMMATES[i % 3], 40 + i * 41);
-  else if (i % 3 === 1) log('moved', { partId: p.id, partName: p.name, quantity: 2, fromStatus: A, toStatus: U, toLocation: 'Robot 1' }, PREVIEW_ME, 120 + i * 37);
+  else if (i % 3 === 1) log('moved', { partId: p.id, partName: p.name, quantity: 2, fromStatus: A, toStatus: U }, PREVIEW_ME, 120 + i * 37);
   else log('added', { partId: p.id, partName: p.name, quantity: p.buckets.reduce((s, b) => s + b.quantity, 0), toStatus: A }, TEAMMATES[(i + 1) % 3], 900 + i * 90);
 });
 
 // Shipments: a lot is the part of a bucket that arrived with an import (the rest of the bucket has no shipment). Moving or
 // removing pieces consumes the plain pieces first, then the newest shipment's, and moved pieces keep their shipment (as in SQL).
 interface Batch { id: string; label: string | null; createdAt: string; by: string | null; itemCount: number; createdParts: number[] }
-interface Lot { batch: string; partId: number; status: Status; location: string | null; quantity: number }
+interface Lot { batch: string; partId: number; status: Status; quantity: number }
 const batches: Batch[] = [
   { id: 'preview-batch-1', label: 'goBILDA order, Nov', createdAt: iso(60 * 24 * 3), by: TEAMMATES[0], itemCount: 5, createdParts: [] },
   { id: 'preview-batch-2', label: 'Sponsor box', createdAt: iso(60 * 24 * 12), by: PREVIEW_ME, itemCount: 5, createdParts: [] },
   { id: 'preview-batch-3', label: 'Hardware restock', createdAt: iso(60 * 24 * 20), by: TEAMMATES[1], itemCount: 3, createdParts: [] },
 ];
 let lots: Lot[] = [];
-function addLot(batch: string, partId: number, status: Status, location: string | null, quantity: number): void {
-  const l = lots.find((x) => x.batch === batch && x.partId === partId && x.status === status && same(x.location, location));
-  if (l) l.quantity += quantity; else lots.push({ batch, partId, status, location, quantity });
+function addLot(batch: string, partId: number, status: Status, quantity: number): void {
+  const l = lots.find((x) => x.batch === batch && x.partId === partId && x.status === status);
+  if (l) l.quantity += quantity; else lots.push({ batch, partId, status, quantity });
 }
-function seedLot(batch: string, name: string, status: Status, location: string | null, quantity: number): void {
+function seedLot(batch: string, name: string, status: Status, quantity: number): void {
   const p = parts.find((x) => x.name === name);
-  if (p) addLot(batch, p.id, status, location, quantity);
+  if (p) addLot(batch, p.id, status, quantity);
 }
-seedLot('preview-batch-1', 'goBILDA 5203 motor 312 RPM', S, null, 1);
-seedLot('preview-batch-1', 'Axon Mini+ servo', S, null, 1);
-seedLot('preview-batch-1', 'REV 2m distance sensor', S, null, 1);
-seedLot('preview-batch-1', 'XT30 connector pair', S, null, 20);
-seedLot('preview-batch-2', 'XT30 connector pair', A, 'Drawer 1', 12);
-seedLot('preview-batch-2', 'Zip ties 200 mm', A, 'Drawer 2', 200);
-seedLot('preview-batch-2', 'Velcro strap', A, 'Drawer 2', 18);
-seedLot('preview-batch-2', 'REV touch sensor', A, 'Bin C5', 4);
-seedLot('preview-batch-2', 'M4 nylock nuts', A, 'Bin D5', 100);
-seedLot('preview-batch-3', 'M3 × 8 screws', A, 'Bin D3', 50);
-seedLot('preview-batch-3', 'M3 × 8 screws', U, 'Robot 2', 10);
-seedLot('preview-batch-3', '8 mm aluminium shaft 100 mm', A, 'Shelf B', 6);
+seedLot('preview-batch-1', 'goBILDA 5203 motor 312 RPM', S, 1);
+seedLot('preview-batch-1', 'Axon Mini+ servo', S, 1);
+seedLot('preview-batch-1', 'REV 2m distance sensor', S, 1);
+seedLot('preview-batch-1', 'XT30 connector pair', S, 20);
+seedLot('preview-batch-2', 'XT30 connector pair', A, 12);
+seedLot('preview-batch-2', 'Zip ties 200 mm', A, 200);
+seedLot('preview-batch-2', 'Velcro strap', A, 18);
+seedLot('preview-batch-2', 'REV touch sensor', A, 4);
+seedLot('preview-batch-2', 'M4 nylock nuts', A, 100);
+seedLot('preview-batch-3', 'M3 × 8 screws', A, 50);
+seedLot('preview-batch-3', 'M3 × 8 screws', U, 10);
+seedLot('preview-batch-3', '8 mm aluminium shaft 100 mm', A, 6);
 
 const batchTime = (id: string) => batches.find((b) => b.id === id)?.createdAt ?? '';
 
@@ -139,15 +139,17 @@ log('type_deleted', { detail: { name: 'Sensors', untyped: 3, merged: 1 } }, TEAM
 log('batch_deleted', { quantity: 12, batchId: 'preview-gone', detail: { label: 'Test import', lots: 2, parts_deleted: 1 } }, TEAMMATES[0], mins(8));
 log('deleted', { partName: 'Old test part', quantity: 4, detail: { type: 'Misc' } }, TEAMMATES[2], mins(4, 5));
 log('edited', { partId: 13, partName: 'REV Driver Hub', detail: { before: { name: 'REV driver hub v1', type: null }, after: { name: 'REV Driver Hub', type: 'Rev Control' } } }, TEAMMATES[0], mins(1, 14));
+log('edited', { partId: 4, partName: 'Axon Mini+ servo', fromLocation: 'B3', toLocation: 'B1', detail: { before: { name: 'Axon Mini+ servo', type: 'Servo', location: 'B3' }, after: { name: 'Axon Mini+ servo', type: 'Servo', location: 'B1' } } }, TEAMMATES[1], mins(1, 9));
+log('edited', { partId: 5, partName: 'goBILDA 2000 series torque servo', toLocation: 'B2', detail: { before: { name: 'goBILDA 2000 series torque servo', type: 'Servo', location: null }, after: { name: 'goBILDA 2000 series torque servo', type: 'Servo', location: 'B2' } } }, PREVIEW_ME, mins(2, 7));
 log('merged', { partId: 13, partName: 'REV Driver Hub', quantity: 3, detail: { from_name: 'Rev Driver hub', reason: 'edit' } }, TEAMMATES[0], mins(2, 2));
-log('added', { partId: 14, partName: 'Limelight 3A camera', quantity: 1, toStatus: U, toLocation: 'Robot 1', detail: { type: 'Rev Control', new_part: true } }, PREVIEW_ME, mins(3, 6));
+log('added', { partId: 14, partName: 'Limelight 3A camera', quantity: 1, toStatus: U, toLocation: 'C1', detail: { type: 'Rev Control', new_part: true } }, PREVIEW_ME, mins(3, 6));
 for (let i = 0; i < 34; i++) {
   const p = parts[(i * 7) % parts.length];
   const who = [PREVIEW_ME, ...TEAMMATES][i % 4];
   const age = mins(1 + Math.floor(i / 3), (i * 5) % 20);
-  if (i % 3 === 0) log('moved', { partId: p.id, partName: p.name, quantity: 1 + (i % 4), fromStatus: A, toStatus: U, fromLocation: 'Bin A3', toLocation: i % 2 ? 'Robot 1' : 'Robot 2', detail: { merged: true } }, who, age);
-  else if (i % 3 === 1) log('adjusted', { partId: p.id, partName: p.name, quantity: i % 2 ? -2 : 3, toStatus: A, toLocation: 'Bin B1', detail: { from: 6, to: i % 2 ? 4 : 9 } }, who, age);
-  else log('moved', { partId: p.id, partName: p.name, quantity: 1, fromStatus: U, toStatus: B, fromLocation: 'Robot 1', toLocation: 'Bin B1' }, who, age);
+  if (i % 3 === 0) log('moved', { partId: p.id, partName: p.name, quantity: 1 + (i % 4), fromStatus: A, toStatus: U, detail: { merged: true } }, who, age);
+  else if (i % 3 === 1) log('adjusted', { partId: p.id, partName: p.name, quantity: i % 2 ? -2 : 3, toStatus: A, detail: { from: 6, to: i % 2 ? 4 : 9 } }, who, age);
+  else log('moved', { partId: p.id, partName: p.name, quantity: 1, fromStatus: U, toStatus: B }, who, age);
 }
 
 // ───────── rules (mirror the SQL) ─────────
@@ -156,30 +158,30 @@ const find = (id: number): P => {
   if (!p) throw new Error('That part is gone. It was reloaded.');
   return p;
 };
-const qtyOf = (p: P, status: Status, location: string | null) => p.buckets.find((b) => b.status === status && same(b.location, location))?.quantity ?? 0;
+const qtyOf = (p: P, status: Status) => p.buckets.find((b) => b.status === status)?.quantity ?? 0;
 const total = (p: P) => p.buckets.reduce((s, b) => s + b.quantity, 0);
 const touch = (p: P) => { p.updatedAt = iso(0); };
 /** Adds to a bucket; true when the bucket already existed (the SQL's `merged`). */
-function put(p: P, status: Status, location: string | null, n: number): boolean {
-  const b = p.buckets.find((x) => x.status === status && same(x.location, location));
+function put(p: P, status: Status, n: number): boolean {
+  const b = p.buckets.find((x) => x.status === status);
   touch(p);
   if (b) { b.quantity += n; return true; }
-  p.buckets.push({ status, location, quantity: n });
+  p.buckets.push({ status, quantity: n });
   return false;
 }
 /** Removes pieces from a bucket without touching shipments (a status change that moves a whole lot along). */
-function rawTake(p: P, status: Status, location: string | null, n: number): void {
-  const b = p.buckets.find((x) => x.status === status && same(x.location, location));
+function rawTake(p: P, status: Status, n: number): void {
+  const b = p.buckets.find((x) => x.status === status);
   if (!b || b.quantity < n) throw new Error('Not enough pieces in that bucket');
   b.quantity -= n;
   if (b.quantity === 0) p.buckets = p.buckets.filter((x) => x !== b);
   touch(p);
 }
 /** Takes pieces out of a bucket: plain pieces first, then shipment lots, newest shipment first. Returns what came from where. */
-function take(p: P, status: Status, location: string | null, n: number): { batch: string | null; n: number }[] {
-  const have = qtyOf(p, status, location);
+function take(p: P, status: Status, n: number): { batch: string | null; n: number }[] {
+  const have = qtyOf(p, status);
   if (have < n) throw new Error('Not enough pieces in that bucket');
-  const here = lots.filter((l) => l.partId === p.id && l.status === status && same(l.location, location))
+  const here = lots.filter((l) => l.partId === p.id && l.status === status)
     .sort((a, b) => batchTime(b.batch).localeCompare(batchTime(a.batch)));
   const plain = have - here.reduce((s, l) => s + l.quantity, 0);
   const out: { batch: string | null; n: number }[] = [];
@@ -194,16 +196,18 @@ function take(p: P, status: Status, location: string | null, n: number): { batch
     out.push({ batch: l.batch, n: t });
   }
   lots = lots.filter((l) => l.quantity > 0);
-  rawTake(p, status, location, n);
+  rawTake(p, status, n);
   return out;
 }
 const findPart = (name: string, tid: number | null, except?: number) =>
   parts.find((x) => x.name.toLowerCase() === name.toLowerCase() && x.typeId === tid && x.id !== except);
+/** The survivor keeps its shelf, or takes the source's if it has none. */
 function mergeInto(src: P, dst: P): void {
   let pieces = 0;
-  for (const b of src.buckets) { put(dst, b.status, b.location, b.quantity); pieces += b.quantity; }
-  for (const l of lots.filter((x) => x.partId === src.id)) { addLot(l.batch, dst.id, l.status, l.location, l.quantity); l.quantity = 0; }
+  for (const b of src.buckets) { put(dst, b.status, b.quantity); pieces += b.quantity; }
+  for (const l of lots.filter((x) => x.partId === src.id)) { addLot(l.batch, dst.id, l.status, l.quantity); l.quantity = 0; }
   lots = lots.filter((l) => l.quantity > 0);
+  if (!dst.location) dst.location = src.location;
   log('merged', { partId: dst.id, partName: dst.name, quantity: pieces, detail: { from_name: src.name } });
   parts.splice(parts.indexOf(src), 1);
 }
@@ -217,8 +221,8 @@ function guard(): void {
 }
 
 const toPart = (p: P): Part => {
-  const buckets = [...p.buckets].sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || (a.location ?? '').localeCompare(b.location ?? '')).map((b) => ({ ...b }));
-  return { id: p.id, name: p.name, typeId: p.typeId, typeName: types.find((t) => t.id === p.typeId)?.name ?? null, updatedAt: p.updatedAt, buckets, total: total(p) };
+  const buckets = STATUSES.map((status) => ({ status, quantity: qtyOf(p, status) }));
+  return { id: p.id, name: p.name, typeId: p.typeId, typeName: types.find((t) => t.id === p.typeId)?.name ?? null, location: p.location, updatedAt: p.updatedAt, buckets, total: total(p) };
 };
 
 let remoteStarted = false;
@@ -230,7 +234,7 @@ function startRemote(): void {
   setTimeout(() => {
     const p = parts.find((x) => x.id === id);
     if (!p) return;
-    put(p, A, p.buckets.find((b) => b.status === A)?.location ?? null, 1);
+    put(p, A, 1);
     log('adjusted', { partId: p.id, partName: p.name, quantity: 1, toStatus: A }, TEAMMATES[0]);
     emit();
   }, 4000);
@@ -277,12 +281,16 @@ export const previewApi: StockApi = {
     const tid = typeId(input.type);
     let p = findPart(name, tid);
     const created = !p;
-    if (!p) { p = { id: nextPart++, name, typeId: tid, updatedAt: iso(0), buckets: [] }; parts.push(p); }
+    if (!p) { p = { id: nextPart++, name, typeId: tid, location: null, updatedAt: iso(0), buckets: [] }; parts.push(p); }
+    // The shelf is set on a new part, and on an existing one only if it has none.
+    const shelf = !p.location ? loc(input.location) : null;
+    if (shelf) p.location = shelf;
     let merged = false;
     if (input.quantity > 0) {
-      merged = put(p, input.status, loc(input.location), input.quantity);
-      log(merged ? 'merged' : 'added', { partId: p.id, partName: p.name, quantity: input.quantity, toStatus: input.status, toLocation: loc(input.location) });
-    } else if (created) log('added', { partId: p.id, partName: p.name, quantity: 0, toStatus: input.status });
+      merged = put(p, input.status, input.quantity);
+      log(merged ? 'merged' : 'added', { partId: p.id, partName: p.name, quantity: input.quantity, toStatus: input.status, toLocation: shelf });
+    } else if (created) log('added', { partId: p.id, partName: p.name, quantity: 0, toStatus: input.status, toLocation: shelf });
+    else if (shelf) log('edited', { partId: p.id, partName: p.name, toLocation: shelf, detail: { before: { name: p.name, location: null }, after: { name: p.name, location: shelf } } });
     emit();
     return { partId: p.id, merged, created };
   },
@@ -293,13 +301,13 @@ export const previewApi: StockApi = {
     let changed = 0;
     for (const c of changes) {
       if (!Number.isInteger(c.quantity) || c.quantity < 0) throw new Error('Quantity must be a non-negative whole number');
-      const old = qtyOf(p, c.status, loc(c.location));
+      const old = qtyOf(p, c.status);
       if (c.expected !== old) throw new StaleError('Someone else changed this part. It was reloaded, try again.');
       if (c.quantity === old) continue;
-      if (c.quantity > old) put(p, c.status, loc(c.location), c.quantity - old);
-      else take(p, c.status, loc(c.location), old - c.quantity);
+      if (c.quantity > old) put(p, c.status, c.quantity - old);
+      else take(p, c.status, old - c.quantity);
       changed++;
-      log('adjusted', { partId: p.id, partName: p.name, quantity: c.quantity - old, toStatus: c.status, toLocation: loc(c.location), detail: { from: old, to: c.quantity } });
+      log('adjusted', { partId: p.id, partName: p.name, quantity: c.quantity - old, toStatus: c.status, detail: { from: old, to: c.quantity } });
     }
     emit();
     return { changed, total: total(p) };
@@ -308,34 +316,38 @@ export const previewApi: StockApi = {
   async movePart(i) {
     await delay(); guard();
     const p = find(i.partId);
-    const from = loc(i.fromLocation), to = loc(i.toLocation);
-    const have = qtyOf(p, i.fromStatus, from);
+    const have = qtyOf(p, i.fromStatus);
     if (have === 0) throw new Error('That bucket is empty now. It was reloaded.');
     if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > have) throw new Error(`Quantity must be between 1 and ${have}`);
     const tid = i.toType === undefined || i.toType === null ? p.typeId : typeId(i.toType);
-    if (tid === p.typeId && i.toStatus === i.fromStatus && same(to, from)) throw new Error('Nothing to move: pick another status, place or type');
+    if (tid === p.typeId && i.toStatus === i.fromStatus) throw new Error('Nothing to move: pick another status or type');
     let dst = findPart(p.name, tid) ?? undefined;
-    if (!dst) { dst = { id: nextPart++, name: p.name, typeId: tid, updatedAt: iso(0), buckets: [] }; parts.push(dst); }
-    for (const t of take(p, i.fromStatus, from, i.quantity)) {
-      put(dst, i.toStatus, to, t.n);
-      if (t.batch) addLot(t.batch, dst.id, i.toStatus, to, t.n);
+    if (!dst) { dst = { id: nextPart++, name: p.name, typeId: tid, location: p.location, updatedAt: iso(0), buckets: [] }; parts.push(dst); }
+    else if (dst !== p && !dst.location) dst.location = p.location;
+    for (const t of take(p, i.fromStatus, i.quantity)) {
+      put(dst, i.toStatus, t.n);
+      if (t.batch) addLot(t.batch, dst.id, i.toStatus, t.n);
     }
-    log('moved', { partId: dst.id, partName: p.name, quantity: i.quantity, fromStatus: i.fromStatus, toStatus: i.toStatus, fromLocation: from, toLocation: to });
+    log('moved', { partId: dst.id, partName: p.name, quantity: i.quantity, fromStatus: i.fromStatus, toStatus: i.toStatus });
     emit();
     return { partId: p.id, toPartId: dst.id };
   },
 
-  async updatePart(partId, name, type) {
+  async updatePart(partId, name, type, location) {
     await delay(); guard();
     const p = find(partId);
     const n = name.trim();
     if (!n) throw new Error('Name is required');
     const tid = typeId(type);
     const other = findPart(n, tid, partId);
-    if (other) { mergeInto(p, other); emit(); return { partId: other.id, merged: true }; }
-    if (n !== p.name || tid !== p.typeId) {
-      p.name = n; p.typeId = tid; touch(p);
-      log('edited', { partId: p.id, partName: n });
+    const shelf = loc(location);
+    if (other) { p.location = shelf; mergeInto(p, other); emit(); return { partId: other.id, merged: true }; }
+    const moved = shelf !== p.location;
+    if (n !== p.name || tid !== p.typeId || moved) {
+      const before = { name: p.name, type: types.find((t) => t.id === p.typeId)?.name ?? null, location: p.location };
+      const fromShelf = p.location;
+      p.name = n; p.typeId = tid; p.location = shelf; touch(p);
+      log('edited', { partId: p.id, partName: n, fromLocation: moved ? fromShelf : null, toLocation: moved ? shelf : null, detail: { before, after: { name: n, type: types.find((t) => t.id === tid)?.name ?? null, location: shelf } } });
     }
     emit();
     return { partId: p.id, merged: false };
@@ -345,7 +357,7 @@ export const previewApi: StockApi = {
     await delay(); guard();
     const p = find(partId);
     const pieces = total(p);
-    log('deleted', { partId: null, partName: p.name, quantity: pieces });
+    log('deleted', { partId: null, partName: p.name, quantity: pieces, detail: { location: p.location } });
     parts.splice(parts.indexOf(p), 1);
     lots = lots.filter((l) => l.partId !== p.id);
     emit();
@@ -399,11 +411,12 @@ export const previewApi: StockApi = {
       if (!t) { t = { id: Math.max(0, ...types.map((x) => x.id)) + 1, name: tag }; types.push(t); log('type_created', { detail: { name: tag, via: 'import' } }); }
       const name = r.name.trim();
       let p = findPart(name, t.id);
-      if (!p) { p = { id: nextPart++, name, typeId: t.id, updatedAt: iso(0), buckets: [] }; parts.push(p); batch.createdParts.push(p.id); }
+      if (!p) { p = { id: nextPart++, name, typeId: t.id, location: null, updatedAt: iso(0), buckets: [] }; parts.push(p); batch.createdParts.push(p.id); }
+      if (!p.location) p.location = loc(r.location);
       const q = Number(r.quantity.trim());
       if (q > 0) {
         const st = (norm(r.status).toLowerCase() || 'available') as Status;
-        put(p, st, null, q); addLot(batch.id, p.id, st, null, q); total += q;
+        put(p, st, q); addLot(batch.id, p.id, st, q); total += q;
       }
     }
     log('imported', { quantity: total, batchId: batch.id, detail: { label: clean, rows: rows.length, created_parts: batch.createdParts } });
@@ -419,13 +432,13 @@ export const previewApi: StockApi = {
     let n = 0, pieces = 0;
     for (const l of lots.filter((x) => x.batch === batchId && x.status !== status)) {
       const p = find(l.partId);
-      rawTake(p, l.status, l.location, l.quantity);
-      put(p, status, l.location, l.quantity);
+      rawTake(p, l.status, l.quantity);
+      put(p, status, l.quantity);
       l.status = status; n++; pieces += l.quantity;
     }
     const merged: Lot[] = [];
     for (const l of lots) {
-      const k = merged.find((x) => x.batch === l.batch && x.partId === l.partId && x.status === l.status && same(x.location, l.location));
+      const k = merged.find((x) => x.batch === l.batch && x.partId === l.partId && x.status === l.status);
       if (k) k.quantity += l.quantity; else merged.push(l);
     }
     lots = merged;
@@ -440,7 +453,7 @@ export const previewApi: StockApi = {
     if (!b) throw new Error('That shipment is gone. The list was reloaded.');
     const mine = lots.filter((l) => l.batch === batchId);
     const pieces = mine.reduce((s, l) => s + l.quantity, 0);
-    for (const l of mine) rawTake(find(l.partId), l.status, l.location, l.quantity);
+    for (const l of mine) rawTake(find(l.partId), l.status, l.quantity);
     lots = lots.filter((l) => l.batch !== batchId);
     let gone = 0;
     for (const id of b.createdParts) {

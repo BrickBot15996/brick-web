@@ -28,7 +28,7 @@ const NO_TYPE = '-';
 
 function matches(p: Part, q: string): boolean {
   if (!q) return true;
-  const hay = fold([p.name, p.typeName ?? '', ...p.buckets.map((b) => b.location ?? '')].join(' '));
+  const hay = fold([p.name, p.typeName ?? '', p.location ?? ''].join(' '));
   return fold(q).split(/\s+/).filter(Boolean).every((t) => hay.includes(t));
 }
 
@@ -87,7 +87,7 @@ export function Parts() {
       <div className="lp__tools">
         <div className="lp__search">
           <Icon name="search" />
-          <input className="input input--search" type="search" value={text} onChange={(e) => onType(e.target.value)} placeholder="Search parts, types, places…" aria-label="Search parts, types and places" enterKeyHint="search" autoComplete="off" />
+          <input className="input input--search" type="search" value={text} onChange={(e) => onType(e.target.value)} placeholder="Search parts, types, shelves…" aria-label="Search parts, types and shelves" enterKeyHint="search" autoComplete="off" />
         </div>
         {parts.data && (
           <div className="tchips" role="group" aria-label="Type">

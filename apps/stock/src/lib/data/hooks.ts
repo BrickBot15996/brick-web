@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { stock } from './index';
 import { isLocal, markLocal, markRemote } from './remote';
@@ -17,6 +17,11 @@ export function useSession() {
   return useQuery({ queryKey: keys.session, queryFn: () => stock.getSession(), staleTime: Infinity, retry: false });
 }
 export const useParts = () => useQuery({ queryKey: keys.parts, queryFn: () => stock.listParts(), staleTime: 30_000 });
+/** The shelves already in use, for the Shelf field's suggestions. */
+export function useShelves(): string[] {
+  const { data } = useParts();
+  return useMemo(() => [...new Set((data ?? []).map((p) => p.location).filter((l): l is string => !!l))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), [data]);
+}
 export const useTypes = () => useQuery({ queryKey: keys.types, queryFn: () => stock.listTypes(), staleTime: 30_000 });
 /** History. `partId` narrows to one part (the part sheet reads its newest line). */
 export const useEvents = (opts?: { partId?: number; limit?: number }) =>
@@ -67,7 +72,7 @@ export function useMovePart() {
 export function useUpdatePart() {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: (a: { partId: number; name: string; type: string | null }) => stock.updatePart(a.partId, a.name, a.type),
+    mutationFn: (a: { partId: number; name: string; type: string | null; location: string | null }) => stock.updatePart(a.partId, a.name, a.type, a.location),
     onSuccess: async (r, a) => { markLocal([a.partId, r.partId]); await refresh(); },
   });
 }
@@ -108,7 +113,7 @@ export function useBatchDelete() {
   });
 }
 
-const sig = (p: Part) => `${p.name}|${p.typeId}|${p.buckets.map((b) => `${b.status}:${b.location ?? ''}:${b.quantity}`).join(',')}`;
+const sig = (p: Part) => `${p.name}|${p.typeId}|${p.location ?? ''}|${p.buckets.map((b) => `${b.status}:${b.quantity}`).join(',')}`;
 
 /**
  * One realtime channel for the whole app (mount once, in the Shell). Any change to lots, parts, types or events refetches the

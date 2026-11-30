@@ -45,7 +45,7 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   ```json
   [
     {
-      "AllowedOrigins": ["https://cms.brickbot.ro", "http://localhost:5173"],
+      "AllowedOrigins": ["https://cms.brickbot.ro", "http://localhost:5173", "https://stock.brickbot.ro", "http://127.0.0.1:5175"],
       "AllowedMethods": ["GET", "HEAD", "PUT"],
       "AllowedHeaders": ["*"],
       "ExposeHeaders": ["ETag"],
@@ -110,11 +110,12 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 
 ### Stock (parts inventory)
 The app is `apps/stock` (code in progress; details in `apps/stock/PRODUCT.md` and `docs/backend.md` "Stock").
-- [ ] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables).
+- [ ] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables) and `20261130140000_stock_shelf.sql` (one shelf per part, four fixed buckets).
 - [ ] **Workers Builds.** Create the Worker `brickbot-stock` (Workers & Pages → *Create* → *Import a repository*): root directory `apps/stock`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `stock.brickbot.ro`.
-- [ ] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`.
+- [ ] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`. Also `CDN_URL=https://cdn-next.brickbot.ro` until the CDN cutover (the brand logo is loaded from the CDN, and the code defaults to `cdn.brickbot.ro`, which still serves the old site).
+- [ ] **R2 CORS policy for Stock.** Add `https://stock.brickbot.ro` and `http://127.0.0.1:5175` to the bucket's AllowedOrigins (Cloudflare section above). The logo and wordmark are CSS masks, which browsers fetch with CORS.
 - [ ] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
-- [ ] **Grant access.** Once it is deployed, give members the `stock` permission in the CMS → Admin → Permissions page.
+- [x] **Grant access.** Automatic: the migration grants `stock` to every existing member and new members get it on creation (invites pre-tick it). To remove someone's access, untick `stock` for them in the CMS → Admin → Permissions page and save.
 
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").

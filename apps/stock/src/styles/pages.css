@@ -76,7 +76,7 @@
   .imp__bad { color: var(--color-alarm); font-weight: 700; }
   .imp__tbl { --ro: var(--r-md); --pad: 1px; max-width: 100%; overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--ro); outline: none; }
   .imp__tbl:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
-  .imp__t { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 0.95rem; }
+  .imp__t { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.95rem; }
   .imp__t th { height: 38px; padding: 0 12px; text-align: left; white-space: nowrap; background: var(--color-surface); color: var(--color-ink-3); font-weight: 700; font-size: 0.74rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
   .imp__t td { padding: 9px 12px; border-top: 1px solid var(--rule); color: var(--color-ink-2); vertical-align: top; }
   .imp__t .imp__num { text-align: right; }

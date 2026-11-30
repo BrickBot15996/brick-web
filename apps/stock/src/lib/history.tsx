@@ -26,7 +26,7 @@ export interface Line {
 
 const B = ({ children }: { children: ReactNode }) => <b>{children}</b>;
 
-/** "Available · Bin A3" for where a bucket is; just the status when no place is noted. */
+/** "Available · B1" for where pieces went; just the status when no place is noted. Old events may carry a bucket's place here, new ones the part's shelf. */
 function where(s: Status | null, l: string | null): string {
   return [status(s), l].filter(Boolean).join(' · ');
 }
@@ -75,9 +75,17 @@ export function describeEvent(e: StockEvent): Line {
       const b = rec(d.before), a = rec(d.after);
       const renamed = str(b.name) && str(a.name) && b.name !== a.name;
       const retyped = (str(b.type) ?? null) !== (str(a.type) ?? null);
-      if (renamed && !retyped) return { tag: 'Edit', what: <>renamed <B>{String(b.name)}</B> to <B>{String(a.name)}</B></> };
-      if (retyped && !renamed) return { tag: 'Edit', what: <>changed the type of <B>{part}</B> · {str(b.type) ?? 'none'} → {str(a.type) ?? 'none'}</> };
-      return { tag: 'Edit', what: <>edited <B>{str(b.name) ?? part}</B>{renamed && <> to <B>{String(a.name)}</B></>}{retyped && ` · type ${str(b.type) ?? 'none'} → ${str(a.type) ?? 'none'}`}</> };
+      // The shelf is a column of the part now; events from before that have no shelf keys, so they never read as a shelf change.
+      const shelfFrom = str(b.location) ?? e.fromLocation, shelfTo = str(a.location) ?? e.toLocation;
+      const shelfMoved = (shelfFrom ?? null) !== (shelfTo ?? null);
+      if (shelfMoved && !renamed && !retyped) {
+        if (shelfTo && shelfFrom) return { tag: 'Shelf', what: <>moved <B>{part}</B> to shelf <B>{shelfTo}</B></> };
+        if (shelfTo) return { tag: 'Shelf', what: <>set the shelf of <B>{part}</B> to <B>{shelfTo}</B></> };
+        return { tag: 'Shelf', what: <>cleared the shelf of <B>{part}</B></> };
+      }
+      if (renamed && !retyped && !shelfMoved) return { tag: 'Edit', what: <>renamed <B>{String(b.name)}</B> to <B>{String(a.name)}</B></> };
+      if (retyped && !renamed && !shelfMoved) return { tag: 'Edit', what: <>changed the type of <B>{part}</B> · {str(b.type) ?? 'none'} → {str(a.type) ?? 'none'}</> };
+      return { tag: 'Edit', what: <>edited <B>{str(b.name) ?? part}</B>{renamed && <> to <B>{String(a.name)}</B></>}{retyped && ` · type ${str(b.type) ?? 'none'} → ${str(a.type) ?? 'none'}`}{shelfMoved && ` · shelf ${shelfTo ?? 'none'}`}</> };
     }
     case 'deleted':
       return { tag: 'Delete', what: <>deleted <B>{part}</B>{` · ${plural(q, 'piece')}`}</> };

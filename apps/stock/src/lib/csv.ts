@@ -48,6 +48,7 @@ export function parseImport(text: string): ParsedImport {
   const headers = all[0].map((h) => h.replace(/^﻿/, '').trim().toUpperCase());
   const col = (name: string) => headers.indexOf(name);
   const [cName, cQty, cTag, cStatus] = [col('NAME'), col('QTY'), col('TAG'), col('STATUS')];
+  const cShelf = col('SHELF') !== -1 ? col('SHELF') : col('LOCATION');
   if (cName === -1 || cQty === -1) return { rows: [], fileError: `This file has no ${cName === -1 && cQty === -1 ? 'NAME or QTY column' : cName === -1 ? 'NAME column' : 'QTY column'}. Add it to the first line and try again.` };
   if (all.length === 1) return { rows: [], fileError: 'That file has a header but no parts.' };
   const rows = all.slice(1).map((v, i): ParsedRow => {
@@ -57,6 +58,7 @@ export function parseImport(text: string): ParsedImport {
       quantity: (v[cQty] ?? '').trim(),
       tag: cTag === -1 ? '' : (v[cTag] ?? '').trim(),
       status: cStatus === -1 ? '' : (v[cStatus] ?? '').trim(),
+      location: cShelf === -1 ? '' : (v[cShelf] ?? '').trim(),
     };
     if (!r.name) r.error = 'NAME is required';
     else if (!/^[0-9]{1,9}$/.test(r.quantity)) r.error = 'QTY must be a non-negative whole number';
@@ -76,16 +78,17 @@ const cell = (v: string | number) => {
 };
 
 /**
- * The whole inventory as CSV: NAME, QTY, TAG, Status, Location, one line per bucket (a part with no pieces gets one line with
- * QTY 0, so it survives). The importer reads NAME, QTY, TAG and Status back and ignores Location, so this file round-trips.
+ * The whole inventory as CSV: NAME, QTY, TAG, Status, Shelf, one line per non-zero bucket (a part with no pieces gets one line
+ * with QTY 0, so it survives). The importer reads all five columns back (Shelf may also be called Location), so this file
+ * round-trips.
  */
 export function buildInventoryCsv(parts: Part[]): string {
-  const lines = ['NAME,QTY,TAG,Status,Location'];
+  const lines = ['NAME,QTY,TAG,Status,Shelf'];
   const sorted = [...parts].sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
   for (const p of sorted) {
     const buckets = p.buckets.filter((b) => b.quantity > 0);
-    if (buckets.length === 0) lines.push([p.name, 0, p.typeName ?? '', 'AVAILABLE', ''].map(cell).join(','));
-    for (const b of buckets) lines.push([p.name, b.quantity, p.typeName ?? '', b.status.toUpperCase(), b.location ?? ''].map(cell).join(','));
+    if (buckets.length === 0) lines.push([p.name, 0, p.typeName ?? '', 'AVAILABLE', p.location ?? ''].map(cell).join(','));
+    for (const b of buckets) lines.push([p.name, b.quantity, p.typeName ?? '', b.status.toUpperCase(), p.location ?? ''].map(cell).join(','));
   }
   return lines.join('\r\n') + '\r\n';
 }

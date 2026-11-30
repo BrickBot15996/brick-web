@@ -193,7 +193,7 @@ function MenuSheet({ session, current, live, onClose }: { session: Session; curr
   const box = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const from = useRef<HTMLElement | null>(null);
-  const csv = useDownloadCsv();
+  const csv = useDownloadCsv(onClose);
 
   useEffect(() => {
     from.current = document.activeElement as HTMLElement | null;
@@ -217,6 +217,7 @@ function MenuSheet({ session, current, live, onClose }: { session: Session; curr
   };
 
   return (
+    <>
     <div className="sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={box} onKeyDown={key}>
       <div className="sheet__head">
         <span className="mark sheet__mark" role="img" aria-label="BrickBot" />
@@ -226,8 +227,10 @@ function MenuSheet({ session, current, live, onClose }: { session: Session; curr
         {MODULES.map((m) => (
           <AppLink key={m.id} href={m.path} className="sheet__link" aria-current={current === m.id ? 'page' : undefined} onClick={onClose}><Glyph name={m.icon} />{m.label}</AppLink>
         ))}
-        <button type="button" className="sheet__link" disabled={csv.disabled} onClick={() => { csv.run(); onClose(); }}><Glyph name="download" />Download CSV</button>
         <div className="sheet__status"><Lamp live={live} /></div>
+        <div className="sheet__tool">
+          <button type="button" className="btn btn--ghost btn--sm" disabled={csv.disabled} onClick={csv.ask}><Glyph name="download" />Download CSV</button>
+        </div>
         <section className="sheet__acct" aria-label="Account">
           <div className="sheet__me"><span className="tile tile--me" aria-hidden="true">{initials(session.email)}</span><span className="sheet__email">{session.email}</span></div>
           <a className="sheet__link" href={`${AUTH}/apps`}><Icon name="external" />All team apps</a>
@@ -235,5 +238,8 @@ function MenuSheet({ session, current, live, onClose }: { session: Session; curr
         </section>
       </div>
     </div>
+    {/* Beside the sheet, not inside it, so the sheet's own Escape and Tab handling doesn't act on the dialog. */}
+    {csv.dialog}
+    </>
   );
 }

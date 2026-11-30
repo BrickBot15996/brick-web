@@ -60,7 +60,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
     if (!ready || imp.isPending) return;
     setServer(null);
     try {
-      const r = await imp.mutateAsync({ label: label.trim(), rows: rows.map(({ name, quantity, tag, status }) => ({ name, quantity, tag, status })) });
+      const r = await imp.mutateAsync({ label: label.trim(), rows: rows.map(({ name, quantity, tag, status, location }) => ({ name, quantity, tag, status, location })) });
       toast({ message: `Imported ${plural(r.imported, 'part')} as ${label.trim() || 'a new shipment'}` });
       onClose();
       onDone(r.batchId);
@@ -91,7 +91,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
           <span className="csvz__ico" aria-hidden="true"><Icon name="file" /></span>
           <div className="csvz__text">
             <p className="csvz__t">{file ? file.name : over ? 'Drop the file' : 'Drag a .csv file here'}</p>
-            <p className="csvz__hint">Needs NAME and QTY columns. TAG and Status are optional; a missing TAG becomes Misc.</p>
+            <p className="csvz__hint">Needs NAME and QTY columns. TAG, Status and SHELF (or LOCATION) are optional; a missing TAG becomes Misc.</p>
           </div>
           <input ref={pick} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => pick.current?.click()}>{file ? 'Choose another' : 'Choose file'}</button>
@@ -108,7 +108,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
             </p>
             <div className="imp__tbl" tabIndex={0} role="region" aria-label="Preview of the first rows">
               <table className="imp__t">
-                <thead><tr><th scope="col">Row</th><th scope="col">Name</th><th scope="col" className="imp__num">Qty</th><th scope="col">Type</th><th scope="col">Status</th></tr></thead>
+                <thead><tr><th scope="col">Row</th><th scope="col">Name</th><th scope="col" className="imp__num">Qty</th><th scope="col">Type</th><th scope="col">Shelf</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                   {shown.map((r) => (
                     <tr key={r.n} data-bad={r.error ? '' : undefined}>
@@ -116,6 +116,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
                       <td className="imp__name">{r.name || <i>missing</i>}{r.error && <span className="imp__err" role="alert">{r.error}</span>}</td>
                       <td className="imp__num tnum">{r.quantity || <i>missing</i>}</td>
                       <td>{r.tag || 'Misc'}</td>
+                      <td>{r.location || <i>none</i>}</td>
                       <td>{r.error && /status/i.test(r.error) ? r.status : statusWord(r.status)}</td>
                     </tr>
                   ))}
