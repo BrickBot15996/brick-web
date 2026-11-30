@@ -61,19 +61,26 @@ function trust() {
  * password "wrong" → no match · email containing "limit" → rate limited · code 000000 → wrong · 111111 → expired ·
  * link token "expired" (or none) → expired link. Anything else succeeds. A verified code trusts this browser for 30 days.
  */
+/** Preview session: starts signed out, becomes signed in after a successful sign-in, and sign out clears it. */
+const PREVIEW_KEY = 'brickbot-auth-preview-session';
+const previewIn = (on: boolean) => { try { on ? sessionStorage.setItem(PREVIEW_KEY, '1') : sessionStorage.removeItem(PREVIEW_KEY); } catch { /* preview only */ } };
+const previewSignedIn = () => { try { return sessionStorage.getItem(PREVIEW_KEY) === '1'; } catch { return false; } };
+
 const preview: AuthClient = {
   preview: true,
   async signIn(email, password) {
     await wait(700);
     if (email.includes('limit')) throw new AuthError('rate-limited', 60);
     if (password === 'wrong') throw new AuthError('invalid-credentials');
-    return trusted() ? { status: 'signed-in' } : { status: 'code-required' };
+    if (trusted()) { previewIn(true); return { status: 'signed-in' }; }
+    return { status: 'code-required' };
   },
   async verifyCode(_email, code) {
     await wait(600);
     if (code === '000000') throw new AuthError('wrong-code');
     if (code === '111111') throw new AuthError('code-expired');
     trust();
+    previewIn(true);
   },
   async sendCode() { await wait(500); },
   async requestReset() { await wait(700); },
@@ -86,9 +93,10 @@ const preview: AuthClient = {
     await wait(700);
     if (password.length < MIN_PASSWORD) throw new AuthError('weak-password');
     trust(); // the link already proved the inbox
+    previewIn(true);
   },
-  async session() { return { email: 'maria.popescu@brickbot.ro', permissions: ['cms.website'] }; },
-  async signOut() { await wait(200); },
+  async session() { return previewSignedIn() ? { email: 'maria.popescu@brickbot.ro', permissions: ['cms.website'] } : null; },
+  async signOut() { await wait(200); previewIn(false); },
 };
 
 

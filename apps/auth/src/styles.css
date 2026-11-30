@@ -63,26 +63,19 @@
 }
 
 @layer components {
-  /* ───────── the split: floodlit photo | desk ───────── */
-  .split { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 800fr) minmax(0, 640fr); }
-  .arena { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; }
-  .arena__photo { position: relative; flex: 1; overflow: hidden; }
-  .arena__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% 50%; z-index: -2; }
-  /* the scrim sits only where the type is: lower left, plus a thin top fade for the mark */
-  .arena__photo::after { content: ''; position: absolute; inset: 0; z-index: -1;
-    background: radial-gradient(120% 80% at 0% 100%, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.55) 38%, transparent 66%), linear-gradient(rgb(0 0 0 / 0.55), transparent 18%); }
-  .arena__mark { position: absolute; left: 48px; top: 40px; width: 44px; }
-  .arena__cap { position: absolute; left: 48px; right: 48px; bottom: 48px; }
-  .arena__word { display: block; width: clamp(240px, 30vw, 440px); translate: 0 -13.8%; }
-  .arena__line { margin-top: 6px; font-weight: 800; font-stretch: 116%; font-size: clamp(1.6rem, 2.65vw, 2.4rem); line-height: 1.02; letter-spacing: -0.012em; }
-  .arena__line em { font-style: normal; color: var(--color-yellow); }
+  /* ───────── two columns: brand | desk (stacked on phones) ───────── */
+  .page { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .side { display: flex; align-items: center; justify-content: flex-end; padding: 48px clamp(48px, 6vw, 112px); border-right: 1px solid var(--rule); }
+  .brand { display: inline-flex; align-items: center; gap: clamp(16px, 1.8vw, 28px); }
+  .brand .mark { width: clamp(72px, 7vw, 112px); }
+  .brand .word { width: clamp(240px, 24vw, 380px); translate: 0 -13.8%; }
+  .desk { width: 100%; max-width: calc(460px + 2 * clamp(48px, 6vw, 112px)); min-height: 100svh; padding: 48px clamp(48px, 6vw, 112px) 32px; display: flex; flex-direction: column; }
 
   .mark { aspect-ratio: 325.6 / 231.89; background: var(--color-yellow); -webkit-mask: var(--logomark) center / contain no-repeat; mask: var(--logomark) center / contain no-repeat; }
   .word { aspect-ratio: 1114.99 / 217.14; background: var(--color-yellow); -webkit-mask: var(--wordmark) center / contain no-repeat; mask: var(--wordmark) center / contain no-repeat; }
 
-  .desk { min-height: 100svh; padding: 48px var(--side-pad) 32px; display: flex; flex-direction: column; }
-  .desk__main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 460px; padding-block: 32px; }
-  .desk__foot { max-width: 460px; display: flex; flex-direction: column; gap: 6px; color: var(--color-ink-3); font-size: 1rem; }
+  .desk__main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 48px; }
+  .desk__foot { display: flex; flex-direction: column; gap: 6px; color: var(--color-ink-3); font-size: 1rem; }
   .desk__foot a { color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 0.25em; }
   .desk__foot a:hover { color: var(--color-yellow); }
   .preview-note { color: var(--color-ink-3); font-size: 0.9rem; }
@@ -156,33 +149,24 @@
 }
 
 @keyframes step-in { from { opacity: 0; transform: translateY(10px); } }
-@keyframes settle { from { transform: scale(1.06); } to { transform: none; } }
 @keyframes caret { 50% { opacity: 0; } }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .arena__photo img { animation: settle 1.8s var(--ease) both; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 
-/* ───────── phones and narrow tablets: the photo becomes a band over the desk ───────── */
+/* ───────── phones and narrow tablets: brand on top, step below ───────── */
 @media (max-width: 899px) {
-  .split { display: block; }
-  .arena { position: relative; height: auto; }
-  .arena__photo { flex: none; height: clamp(200px, 32svh, 300px); }
-  .arena__photo img { object-position: 70% 40%; }
-  .arena__mark { left: 16px; top: 16px; width: 38px; }
-  .arena__cap { left: 16px; right: 16px; bottom: 18px; }
-  .arena__word { width: clamp(180px, 52vw, 260px); }
-  .arena__line { display: none; }
-  .desk { min-height: 0; padding: 20px 16px 28px; }
-  .desk__main { max-width: 520px; padding-block: 12px 40px; }
+  .page { display: block; max-width: 520px; margin-inline: auto; padding: 0 var(--side-pad); }
+  .side { justify-content: flex-start; padding: 24px 0 0; border-right: 0; }
+  .brand { gap: 14px; }
+  .brand .mark { width: 38px; }
+  .brand .word { width: 130px; }
+  .desk { min-height: 0; max-width: none; padding: 0 0 28px; }
+  .desk__main { padding-block: 32px; }
   .code { gap: 8px; }
   .code__cell { height: 60px; font-size: 1.75rem; }
-}
-@media (min-width: 900px) and (max-width: 1199px) {
-  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .arena__mark, .arena__cap { left: 36px; }
 }
