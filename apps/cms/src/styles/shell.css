@@ -2,11 +2,10 @@
   .skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 12px 18px; background: var(--color-yellow); color: var(--color-black); font-weight: 700; border-radius: var(--r-sm); text-decoration: none; }
   .skip:focus { top: 12px; }
 
-  .app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100svh; transition: grid-template-columns 0.2s var(--ease); }
-  .app[data-rail='open'] { --rail: var(--rail-open); }
+  .app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100svh; }
   .main { position: relative; min-width: 0; outline: none; }
 
-  /* ───────── rail: icons only, or icons with labels (the toggle at its foot; the choice is remembered) ───────── */
+  /* ───────── rail: icons only, expanding over the page on hover or keyboard focus ───────── */
   .rail { position: sticky; top: 0; z-index: 50; width: var(--rail); height: 100svh; min-width: 0; display: flex; flex-direction: column; padding: 18px 12px 16px; border-right: 1px solid var(--rule); background: var(--color-black); transition: width 0.2s var(--ease), box-shadow 0.2s var(--ease); }
   /* peek: collapsed, it widens over the page on hover or keyboard focus; its grid column keeps its width, so nothing beneath moves */
   .rail[data-peek] { width: var(--rail-open); box-shadow: 28px 0 60px -28px rgb(0 0 0 / 0.95); }
@@ -23,8 +22,7 @@
   .rail__nav::-webkit-scrollbar { display: none; }
   .rail__bot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; flex: none; }
   .sep { width: 24px; height: 1px; background: var(--rule); margin: 7px auto; flex: none; }
-  .rail__cap { padding: 12px 12px 4px; white-space: nowrap; }
-  .rail:not([data-open]) .rail__cap, .rail[data-open] .sep { display: none; }
+  .rail__cap { display: none; }
 
   .ri { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; flex: none; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; border-radius: var(--r-sm); color: var(--color-ink-3); text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer; transition: color 0.2s, background-color 0.2s; }
   .ri__label { font-weight: 700; font-stretch: 104%; font-size: 1rem; color: var(--color-ink-2); transition: color 0.2s; }
@@ -33,13 +31,6 @@
   .ri[aria-current='page'] { background: var(--color-surface-2); color: var(--color-yellow); }
   .ri[aria-current='page'] .ri__label { color: var(--color-ink); }
   .ri:focus-visible { outline-offset: 1px; }
-  .ri--toggle { margin-top: 6px; }
-  .rail[data-open] .ri { height: 34px; }
-  /* open, the captions add height: tighten a little so Media library, last in the list, still fits a 900px window */
-  .rail[data-open] { padding-top: 14px; }
-  .rail[data-open] .rail__brand { margin-bottom: 12px; }
-  .rail[data-open] .rail__cap { padding-top: 9px; }
-
 
   .tile { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--color-surface-2); color: var(--color-yellow); font-weight: 800; font-stretch: 112%; font-size: 0.84rem; border: 0; font-family: inherit; transition: background-color 0.2s, color 0.2s; }
   .tile--me { width: 38px; height: 38px; font-size: 0.86rem; }
@@ -49,9 +40,9 @@
   .acct__btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 0 0 3px; border: 0; border-radius: 0; background: none; color: var(--color-ink-2); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: background-color 0.2s; }
   .acct__mail { flex: 1; min-width: 0; padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
   .acct__btn:hover .tile, .acct__btn[aria-expanded='true'] .tile { background: var(--color-yellow); color: var(--color-black); }
-  .rail:is([data-open], [data-peek]) .acct__btn { --ro: var(--r-row); --pad: 3px; border-radius: var(--ro); }
-  .rail:is([data-open], [data-peek]) .acct__btn .tile { border-radius: var(--ri); }
-  .rail:is([data-open], [data-peek]) .acct__btn:hover, .rail:is([data-open], [data-peek]) .acct__btn[aria-expanded='true'] { background: var(--color-surface); color: var(--color-ink); }
+  .rail[data-peek] .acct__btn { --ro: var(--r-row); --pad: 3px; border-radius: var(--ro); }
+  .rail[data-peek] .acct__btn .tile { border-radius: var(--ri); }
+  .rail[data-peek] .acct__btn:hover, .rail[data-peek] .acct__btn[aria-expanded='true'] { background: var(--color-surface); color: var(--color-ink); }
 
   /* popovers: the container sets --ro and --pad (padding + border); the rows and the button inside take --ri */
   .pop { position: absolute; z-index: 50; min-width: 240px; padding: 6px; --ro: var(--r-pop); --pad: 7px; border-radius: var(--ro); background: var(--color-surface); border: 1px solid var(--line); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85); animation: rise 0.18s var(--ease) both; }

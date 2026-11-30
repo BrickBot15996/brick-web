@@ -7,7 +7,7 @@ import type { Session } from '../lib/data';
 import { GROUP_LABEL, hasCms, moduleForPath, modulesFor } from '../lib/modules';
 import type { CmsModule, ModuleGroup } from '../lib/modules';
 import { initials } from '../lib/format';
-import { ROOMY, useMedia, WIDE } from '../lib/media';
+import { useMedia, WIDE } from '../lib/media';
 import { ShellContext, useShell } from '../lib/shell';
 import { AppLink } from './AppLink';
 import { Icon } from './icons';
@@ -22,15 +22,6 @@ const brand = { '--logomark': `url(${cdn('brand/logo.svg')})`, '--wordmark': `ur
 /** Rail order: Home and the website modules, a separator, Links, a separator, then Media (every cms.* member has it, so it is not part of Links). Admin pins to the bottom. */
 const RAIL_MID: ModuleGroup[] = ['links'];
 
-/** The rail kept expanded or not is remembered per browser; the app works without storage. Default: icons only, expanding on hover. */
-const RAIL_KEY = 'brickbot.cms.rail';
-function readRail(): boolean {
-  try { return localStorage.getItem(RAIL_KEY) === 'open'; } catch { return false; }
-}
-function writeRail(open: boolean) {
-  try { localStorage.setItem(RAIL_KEY, open ? 'open' : 'closed'); } catch { /* storage blocked: the choice lasts for this visit only */ }
-}
-
 /** Shown only while the in-memory preview client is active, so made-up records are never mistaken for real ones. */
 function SampleData() {
   if (!cms.preview) return null;
@@ -39,11 +30,6 @@ function SampleData() {
 
 export function Shell({ session, children }: { session: Session; children: ReactNode }) {
   const wide = useMedia(WIDE);
-  const roomy = useMedia(ROOMY);
-  const [railPref, setRailPref] = useState(readRail);
-  // Below 1200px the list and the editor need the room, so the rail stays icons only and the toggle is not offered.
-  const railOpen = wide && roomy && railPref;
-  const toggleRail = useCallback(() => setRailPref((o) => { writeRail(!o); return !o; }), []);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -74,9 +60,9 @@ export function Shell({ session, children }: { session: Session; children: React
 
   return (
     <ShellContext.Provider value={api}>
-      <div className="app" style={brand} data-rail={railOpen ? 'open' : 'closed'}>
+      <div className="app" style={brand}>
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus({ preventScroll: true }); }}>Skip to content</a>
-        {wide ? <Rail session={session} pathname={pathname} open={railOpen} canToggle={roomy} onToggle={toggleRail} /> : <TopBar session={session} onMenu={() => setSheetOpen(true)} />}
+        {wide ? <Rail session={session} pathname={pathname} /> : <TopBar session={session} onMenu={() => setSheetOpen(true)} />}
         <main id="main" ref={main} tabIndex={-1} className="main">
           {!wide && (cms.preview || hasCms(session.permissions)) && <div className="pubstrip">{hasCms(session.permissions) && <PublishStatus />}<SampleData /></div>}
           {/* The page header: one row for every module. Title left (the module's name), the page's own actions, and on
@@ -102,7 +88,7 @@ export function Shell({ session, children }: { session: Session; children: React
 
 // ───────── desktop rail ─────────
 
-function Rail({ session, pathname, open, canToggle, onToggle }: { session: Session; pathname: string; open: boolean; canToggle: boolean; onToggle: () => void }) {
+function Rail({ session, pathname }: { session: Session; pathname: string }) {
   const mods = modulesFor(session.permissions);
   const inGroups = (gs: ModuleGroup[]) => mods.filter((m) => gs.includes(m.group));
   const media = mods.filter((m) => m.id === 'media');
@@ -110,16 +96,13 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
   const website = inGroups(['website']), links = inGroups(RAIL_MID), admin = inGroups(['admin']);
   const current = moduleForPath(pathname)?.id;
 
-  // Collapsed, the rail expands over the page while the mouse rests on it or keyboard focus is inside it ("peek"). The
-  // column keeps its width, so the page doesn't move, and the captions stay hidden, so no icon shifts under the pointer.
+  // The rail expands over the page while the mouse rests on it or keyboard focus is inside it ("peek"). The column keeps
+  // its width, so the page doesn't move, and the captions stay hidden, so no icon shifts under the pointer.
   const rail = useRef<HTMLElement>(null);
   const hovered = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const [peek, setPeek] = useState(false);
-  const peeking = peek && !open;
-  const expanded = open || peeking;
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => { if (open) setPeek(false); }, [open]);
   const keyboardInside = () => {
     const a = document.activeElement;
     return !!a && !!rail.current?.contains(a) && a.matches(':focus-visible');
@@ -141,8 +124,8 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
     if (!hovered.current && !rail.current?.contains(e.relatedTarget as Node | null)) setPeek(false);
   };
   const item = (m: CmsModule, order?: number) => (
-    <AppLink key={m.id} href={m.path} className="ri" style={order === undefined ? undefined : { order }} aria-label={expanded ? undefined : m.label} aria-current={current === m.id ? 'page' : undefined}>
-      <Icon name={m.icon} /><span className="ri__label" aria-hidden={!expanded}>{m.label}</span>
+    <AppLink key={m.id} href={m.path} className="ri" style={order === undefined ? undefined : { order }} aria-label={peek ? undefined : m.label} aria-current={current === m.id ? 'page' : undefined}>
+      <Icon name={m.icon} /><span className="ri__label" aria-hidden={!peek}>{m.label}</span>
     </AppLink>
   );
   // One list in both states, ordered with CSS `order`: Home, website, links, then Media behind its own separator (a caption when the
@@ -150,7 +133,7 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
   const mediaOrder = 90;
 
   return (
-    <aside id="rail" ref={rail} className="rail" data-open={open ? '' : undefined} data-peek={peeking ? '' : undefined} aria-label="Modules"
+    <aside id="rail" ref={rail} className="rail" data-peek={peek ? '' : undefined} aria-label="Modules"
       onPointerEnter={enter} onPointerLeave={leave} onFocus={focusIn} onBlur={focusOut} onKeyDown={(e) => { if (e.key === 'Escape') { window.clearTimeout(timer.current); setPeek(false); } }}>
       <AppLink href="/" className="rail__brand" aria-label="BrickBot CMS home">
         <span className="mark rail__mark" aria-hidden="true" />
@@ -174,11 +157,6 @@ function Rail({ session, pathname, open, canToggle, onToggle }: { session: Sessi
             <span className="rail__cap label" aria-hidden="true">Admin</span>
             {admin.map((m) => item(m))}
           </nav>
-        )}
-        {canToggle && (
-          <button type="button" className="ri ri--toggle" aria-expanded={open} aria-controls="rail" aria-label={open ? 'Collapse the menu' : 'Keep the menu expanded'} onClick={onToggle}>
-            <Icon name={open ? 'collapse' : 'expand'} /><span className="ri__label" aria-hidden="true">{open ? 'Collapse' : 'Keep expanded'}</span>
-          </button>
         )}
         <AccountMenu session={session} />
       </div>
