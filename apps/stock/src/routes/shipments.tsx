@@ -6,6 +6,7 @@ import { useBatchDelete, useBatchSetStatus, useSession, useShipments } from '../
 import { who } from '../lib/format';
 import { useToast } from '../lib/toast';
 import { DownloadCsv } from '../components/DownloadCsv';
+import { ExampleCsv } from '../components/ExampleCsv';
 import { ImportDialog } from '../components/ImportDialog';
 import { PageHeader } from '../components/PageHeader';
 import { StatusLamp } from '../components/bits';
@@ -46,6 +47,7 @@ export function Shipments() {
             <p className="pg__empty-t">No shipments yet</p>
             <p>Import a CSV from a supplier order and its parts arrive as one shipment, ready to set to Available when the box does.</p>
             <button type="button" className="btn btn--ghost" onClick={open}><Icon name="plus" />Import CSV</button>
+            <ExampleCsv />
           </div>
         )}
         {list.length > 0 && (

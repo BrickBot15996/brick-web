@@ -93,6 +93,20 @@ export function buildInventoryCsv(parts: Part[]): string {
   return lines.join('\r\n') + '\r\n';
 }
 
+/**
+ * A sample order for the Shipments page: every column the importer reads, with a mix of statuses, a shelf on some rows and a
+ * blank TAG (which becomes Misc). Imports cleanly as it stands, so it doubles as a template.
+ */
+export const EXAMPLE_CSV = [
+  'NAME,QTY,TAG,Status,Shelf',
+  'Servo motor 5-turn,4,Motors,IN_SHIPMENT,A2',
+  'Gobilda Strafer chassis kit,1,Chassis,IN_SHIPMENT,B1',
+  'M4 x 10 mm screws,200,Fasteners,AVAILABLE,C3',
+  '104 mm mecanum wheel,4,Wheels,AVAILABLE,B2',
+  'REV Control Hub,1,Electronics,IN_SHIPMENT,A1',
+  'Zip ties,100,,AVAILABLE,',
+].join('\r\n') + '\r\n';
+
 /** Saves text as a file in the browser (no server involved). */
 export function download(filename: string, text: string): void {
   const url = URL.createObjectURL(new Blob(['﻿', text], { type: 'text/csv;charset=utf-8' }));

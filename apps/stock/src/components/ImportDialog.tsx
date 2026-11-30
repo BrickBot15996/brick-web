@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { Dialog, FieldShell, Icon } from '@brickbot/ui';
 import { parseImport, statusWord } from '../lib/csv';
+import { ExampleCsv } from './ExampleCsv';
 import type { ParsedRow } from '../lib/csv';
 import { useImportShipment, useTypes } from '../lib/data/hooks';
 import { useToast } from '../lib/toast';
@@ -92,6 +93,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
           <div className="csvz__text">
             <p className="csvz__t">{file ? file.name : over ? 'Drop the file' : 'Drag a .csv file here'}</p>
             <p className="csvz__hint">Needs NAME and QTY columns. TAG, Status and SHELF (or LOCATION) are optional; a missing TAG becomes Misc.</p>
+            {!file && <p className="csvz__hint"><ExampleCsv /></p>}
           </div>
           <input ref={pick} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => pick.current?.click()}>{file ? 'Choose another' : 'Choose file'}</button>
