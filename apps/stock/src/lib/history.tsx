@@ -16,7 +16,6 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null);
 const rec = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const status = (s: Status | null) => (s ? STATUS_LABEL[s] : null);
-const place = (l: string | null) => l ?? 'no place';
 
 export interface Line {
   /** The sentence after the member's name, with the item in bold. */
@@ -58,10 +57,16 @@ export function describeEvent(e: StockEvent): Line {
     }
     case 'moved': {
       const bits: string[] = [];
-      if (e.fromStatus !== e.toStatus) bits.push(`${status(e.fromStatus)} → ${status(e.toStatus)}`);
-      else if (status(e.toStatus)) bits.push(status(e.toStatus)!);
-      if (e.fromLocation !== e.toLocation) bits.push(`${place(e.fromLocation)} → ${place(e.toLocation)}`);
-      else if (e.toLocation) bits.push(e.toLocation);
+      const [fs, ts] = [status(e.fromStatus), status(e.toStatus)];
+      if (fs && ts && e.fromStatus !== e.toStatus) bits.push(`${fs} → ${ts}`);
+      else if (ts && !fs) bits.push(`to ${ts}`);
+      else if (fs && !ts) bits.push(`from ${fs}`);
+      else if (ts) bits.push(ts);
+      const [fl, tl] = [e.fromLocation, e.toLocation];
+      if (fl && tl && fl !== tl) bits.push(`${fl} → ${tl}`);
+      else if (tl && !fl) bits.push(`to ${tl}`);
+      else if (fl && !tl) bits.push(`from ${fl}`);
+      else if (tl) bits.push(tl);
       const ft = str(d.from_type), tt = str(d.to_type);
       if (rec(d).from_type !== undefined && ft !== tt) bits.push(`type ${ft ?? 'none'} → ${tt ?? 'none'}`);
       return { tag: 'Move', what: <>moved {q} × <B>{part}</B>{bits.length > 0 && ` · ${bits.join(' · ')}`}</> };

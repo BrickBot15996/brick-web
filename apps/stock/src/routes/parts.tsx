@@ -8,6 +8,7 @@ import { useShell } from '../lib/shell';
 import { usePartNav } from '../lib/nav';
 import { AppLink } from '../components/AppLink';
 import { BottomSheet } from '../components/BottomSheet';
+import { DownloadCsv } from '../components/DownloadCsv';
 import { PageHeader } from '../components/PageHeader';
 import { PartEditor } from '../components/PartEditor';
 import { PartRow } from '../components/PartRow';
@@ -150,7 +151,7 @@ export function Parts() {
     <>
       <PageHeader
         sub={sub}
-        actions={<button type="button" className="btn btn--ghost" onClick={openAdd}><Icon name="plus" />Add part</button>}
+        actions={<><DownloadCsv /><button type="button" className="btn btn--ghost" onClick={openAdd}><Icon name="plus" />Add part</button></>}
       />
       <div className="md" data-view={split && detailOpen ? 'detail' : 'list'}>
         <div className="md__list">{list}</div>

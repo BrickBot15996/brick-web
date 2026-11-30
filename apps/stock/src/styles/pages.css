@@ -29,7 +29,7 @@
   .ship__set { display: flex; align-items: center; gap: 8px; }
   .ship__set .input { width: auto; min-width: 140px; }
   .ship__acts .btn--sm, .ship__acts .input--sm { min-height: 44px; height: 44px; }
-  .ship__del { margin-left: auto; }
+  .ship__del { margin: -4px 0 -6px -4px; }
 
   /* ───────── types ───────── */
   .trows { list-style: none; margin-top: 8px; max-width: 640px; border-top: 1px solid var(--rule); }
@@ -90,12 +90,11 @@
 
 @media (max-width: 899px) {
   .pg { padding: 12px 16px 56px; }
-  .ship__del { margin-left: 0; }
 }
 @media (max-width: 640px) {
-  /* A screen's own actions (Import / Download, New type) share the row equally on a phone. */
-  .phead:not([data-bare]) .phead__actions { display: flex; flex: 1 1 100%; gap: 10px; }
-  .phead:not([data-bare]) .phead__actions .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
+  /* Two or more header actions (Import / Download) share the row equally on a phone. */
+  .phead__actions:has(> :nth-child(2)) { display: flex; flex: 1 1 100%; gap: 10px; }
+  .phead__actions:has(> :nth-child(2)) .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
   .ship__acts > .btn, .ship__set { flex: 1 1 100%; }
   .ship__set .input { flex: 1; }
   .ship__acts > .btn { justify-content: center; }

@@ -116,8 +116,8 @@ function ShipmentCard({ s, me, fresh, onSeen, onDelete }: { s: Shipment; me: str
           </select>
           <button type="button" className="btn btn--ghost btn--sm" disabled={set.isPending || nothingToDo || s.statuses.length === 0} onClick={() => apply(target)}>Set status</button>
         </div>
-        <button type="button" className="btn btn--ghost btn--sm ship__del" onClick={onDelete}><Icon name="trash" />Delete shipment</button>
       </div>
+      <button type="button" className="pe__del ship__del" onClick={onDelete}><Icon name="trash" />Delete shipment</button>
       {error && <p className="field__error" role="alert">{error}</p>}
     </li>
   );

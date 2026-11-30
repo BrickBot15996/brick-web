@@ -143,7 +143,7 @@ export function PartEditor({ part, variant, onDirty }: { part: Part; variant: 's
           }} />
           : (
             <div className="pe__grid">
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAdding(true)}><Icon name="plus" />Add a bucket</button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAdding(true)}><Icon name="plus" />Add bucket</button>
               <button type="button" className="btn btn--ghost btn--sm" disabled={dirty || part.total === 0} onClick={() => setDialog('move')}><Glyph name="move" />Move…</button>
               <button type="button" className="btn btn--ghost btn--sm" disabled={dirty} onClick={() => setDialog('edit')}><Icon name="blog" />Edit part</button>
             </div>

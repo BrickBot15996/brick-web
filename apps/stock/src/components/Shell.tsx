@@ -6,6 +6,7 @@ import { cdn } from '../lib/cdn';
 import { stock } from '../lib/data';
 import type { Session } from '../lib/data';
 import { useRealtime } from '../lib/data/hooks';
+import { useDownloadCsv } from './DownloadCsv';
 import { initials } from '../lib/format';
 import { Glyph } from '../lib/icons';
 import { MODULES, moduleForPath } from '../lib/modules';
@@ -192,6 +193,7 @@ function MenuSheet({ session, current, live, onClose }: { session: Session; curr
   const box = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const from = useRef<HTMLElement | null>(null);
+  const csv = useDownloadCsv();
 
   useEffect(() => {
     from.current = document.activeElement as HTMLElement | null;
@@ -224,6 +226,7 @@ function MenuSheet({ session, current, live, onClose }: { session: Session; curr
         {MODULES.map((m) => (
           <AppLink key={m.id} href={m.path} className="sheet__link" aria-current={current === m.id ? 'page' : undefined} onClick={onClose}><Glyph name={m.icon} />{m.label}</AppLink>
         ))}
+        <button type="button" className="sheet__link" disabled={csv.disabled} onClick={() => { csv.run(); onClose(); }}><Glyph name="download" />Download CSV</button>
         <div className="sheet__status"><Lamp live={live} /></div>
         <section className="sheet__acct" aria-label="Account">
           <div className="sheet__me"><span className="tile tile--me" aria-hidden="true">{initials(session.email)}</span><span className="sheet__email">{session.email}</span></div>
