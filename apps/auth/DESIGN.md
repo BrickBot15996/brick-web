@@ -1,6 +1,6 @@
 ---
 name: BrickBot Auth
-description: "auth.brickbot.ro, the members' front door: Arena Lights seen from the inside, half floodlit arena, half quiet black desk."
+description: "auth.brickbot.ro, the members' front door: Arena Lights seen from the inside, the brand on one side, a quiet black desk on the other."
 colors:
   primary: "#ffec17"
   spark: "#fffbd6"
@@ -90,6 +90,7 @@ spacing:
   side-pad: "clamp(16px, 5vw, 72px)"
   desk-top: "48px"
   desk-width: "460px"
+  col-pad: "clamp(48px, 6vw, 112px)"
   form-gap: "20px"
   field-gap: "8px"
 components:
@@ -137,12 +138,12 @@ components:
 
 auth.brickbot.ro inherits Arena Lights, the system recorded in `apps/website/DESIGN.md` (detail in `apps/website/.impeccable/design-full.md`). Same black ground, same exact brand yellow, same warm-white ink and its two muted steps, same one-family Anek Latin worked across its width axis, same squircle corners. This file records what auth ships and what it adds; where it is silent, the website's system governs.
 
-Auth is the same club seen from the inside, quieter than the public site. One screen at a time, one primary action, nothing to scroll past. The page is the **Floodlit Split**: the team under the floodlights fills the left column, and a black desk holding the current step sits on the right. It refuses the centred card on a blank page. Auth carries no LED strip: the photo is the only spectacle, and state lives in the desk's notices and field errors.
+Auth is the same club seen from the inside, quieter than the public site. One screen at a time, one primary action, nothing to scroll past. The page is the **Brand and Desk** split: the logo mark and BRICKBOT wordmark, large, on the black ground at the left, and the desk holding the current step at the right. There is no photo and no tagline; the wordmark is the only spectacle. It refuses the centred card on a blank page. Auth carries no LED strip, and state lives in the desk's notices and field errors.
 
 The one colour auth adds is a state colour, not a brand colour: **Alarm** (`alarm`), the same pink-red the website's contact form already uses for invalid fields and its error status. It appears only on errors.
 
 **Key Characteristics:**
-- Floodlit Split: a full-height photo on one side, a 460px desk on the other; on phones the photo becomes a short band over the desk.
+- Brand and Desk: mark and wordmark on one side, a 460px desk on the other, a hairline between them; on phones the brand is a small row over the desk.
 - State is carried by the desk alone: notices for the step, messages under fields.
 - Fields are checked when the member pauses, not on every keystroke.
 - Outlined squircle inputs on black that light yellow on focus.
@@ -154,7 +155,7 @@ The one colour auth adds is a state colour, not a brand colour: **Alarm** (`alar
 The website's palette unchanged, plus one state colour for errors.
 
 ### Primary
-- **Floodlight Yellow** (`primary`): the primary button, focus rings and outlines, the focused input and active code cell, text links, the wordmark and logo mark, the payoff words of the arena line, the caret and text selection. Always at full value, black text on it.
+- **Floodlight Yellow** (`primary`): the primary button, focus rings and outlines, the focused input and active code cell, text links, the wordmark and logo mark, the caret and text selection. Always at full value, black text on it.
 - **Spark White** (`spark`): carried from the website's tokens; auth declares it but does not paint with it.
 
 ### State
@@ -185,7 +186,6 @@ The website's palette unchanged, plus one state colour for errors.
 **Character:** One face, ranked by width as much as size: Expanded 800 for headings and the button, regular for reading, Condensed for labels.
 
 ### Hierarchy
-- **Display** (800, clamp(1.6rem, 2.65vw, 2.4rem), 1.02, width 116): the arena line under the wordmark ("Team access, members only."), payoff words in yellow. Hidden on phones.
 - **Headline** (800, clamp(2.4rem, 3.6vw, 3.25rem), 1, width 114): the one heading per step ("Sign in", "Create your account").
 - **Body** (400, 1.125rem, 1.5): the optional helper line under a heading (ink-muted, emphasised words in ink 700), input text. "Sign in" has no helper line.
 - **Fine** (400, 1rem): desk footer, notices.
@@ -203,25 +203,20 @@ The website's palette unchanged, plus one state colour for errors.
 
 ## Layout
 
-**The Floodlit Split.** From 1200px, a two-column grid in the ratio 800 : 640. The arena column is sticky at full viewport height and the photo fills all of it (object position 68% 50%). The logo mark sits at 48px / 40px and links to the website; the wordmark (clamp(240px, 30vw, 440px), nudged `translate: 0 -13.8%`) and the arena line sit at the lower left, 48px in from the side and bottom. The desk column has 48px top padding, the side padding token, a vertically centred main block at most 460px wide, and a footer with the invite-only note. There is no top row in the desk.
+**Brand and Desk.** From 900px, two equal columns split by a 1px hairline (`rule`). In the left column the logo mark (clamp(72px, 7vw, 112px)) and the wordmark (clamp(240px, 24vw, 380px), nudged `translate: 0 -13.8%`) sit side by side, vertically centred and pushed to the column's inner edge; the mark links to the website. The right column is the desk: `col-pad` on each side, 48px top padding, a vertically centred main block at most 460px wide, and a footer with the invite-only note. There is no top row in the desk.
 
-From 900px to 1199px the columns are equal and the arena's insets drop to 36px.
-
-Under 900px the split stacks: the photo becomes a band clamp(200px, 32svh, 300px) high (object position 70% 40%) with the mark and wordmark 16px in and the arena line hidden; the desk follows with 16px gutters, max 520px. Works from 320px.
+Under 900px the columns stack: the mark (38px) and wordmark (130px) become a row at the top-left, 24px from the top, and the desk follows with 16px gutters, max 520px. Works from 320px.
 
 Inside the desk: heading, then a 12px gap to an optional helper line, then the form 36px below; fields 20px apart; label, input, hint and error 8px apart within a field. On sign-in, "Forgot password?" sits alone, right-aligned, in a row pulled 4px up under the password, above the button.
 
 ## Elevation & Depth
 
-Flat black, like the website. Depth comes from the photo, its scrim, and light. The arena scrim darkens only where the type is: a radial at the lower left plus a thin top fade for the mark.
+Flat black, like the website. Depth comes from light alone: the yellow glow on the primary button and the focus rings. There is no photo and no scrim.
 
 ### Shadow Vocabulary
 - **Floodlight glow** (`box-shadow: 0 10px 30px -12px rgb(255 236 23 / 0.6)`, hover `0 12px 34px -10px rgb(255 236 23 / 0.75)`): the primary button. In auth it is lit at rest, because each step has exactly one primary action, and brighter on hover. (The website reserves it for hover.)
 - **Focus outline** (`outline: 2px solid` yellow, 3px offset, 4px radius): the global focus style for links and buttons, as on the website.
 - **Focus ring on fields** (`box-shadow: 0 0 0 1px` in yellow, or alarm on an invalid field): doubles the 1.5px border to read as 2.5px.
-
-### Named Rules
-**The Scrim Where The Type Is Rule.** Inherited: darken only the corner the type occupies.
 
 ## Shapes
 
@@ -257,7 +252,7 @@ One real input over six display cells, so paste and one-time-code autofill work.
 The step's state, now that the desk carries it alone: Raised Board fill, 1.5px alarm border (error, `role="alert"`) or yellow border (`notice--ok`, `role="status"`), squircle, 13px 16px padding, Fine type. Links and inline buttons inside it are yellow 700 underlined. Every notice says what to do next.
 
 ### Motion
-Ease `cubic-bezier(0.16, 1, 0.3, 1)` throughout. The photo settles from 1.06 scale over 1.8s once at load; each step's desk content rises 10px and fades in over 0.5s. Reduced motion stops all of it.
+Ease `cubic-bezier(0.16, 1, 0.3, 1)` throughout. Each step's desk content rises 10px and fades in over 0.5s. Reduced motion stops all of it.
 
 ## Do's and Don'ts
 
@@ -272,7 +267,7 @@ Ease `cubic-bezier(0.16, 1, 0.3, 1)` throughout. The photo settles from 1.06 sca
 
 ### Don't:
 - **Don't** treat alarm as a brand colour: no alarm fills, buttons, headings or decoration.
-- **Don't** put the form in a centred card on a blank page; the desk sits on the black ground beside the arena.
+- **Don't** put the form in a centred card on a blank page; the desk sits on the black ground beside the brand.
 - **Don't** validate on every keystroke or flag an empty field before blur or submit.
 - **Don't** set a heading in anything but Anek Latin Expanded.
 - **Don't** put a small uppercase label above a heading as a kicker; condensed labels only caption the field under them.
