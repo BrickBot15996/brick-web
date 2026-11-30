@@ -929,6 +929,148 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"stock_batches": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"item_count": number,"label": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"item_count"?: number,"label"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"item_count"?: number,"label"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_batches_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "stock_batches_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"stock_events": {
+                  Row: {
+                    "actor_email": string | null,"actor_id": string | null,"at": string,"batch_id": string | null,"detail": Json,"from_location": string | null,"from_status": Database["public"]["Enums"]["stock_status"] | null,"id": number,"part_id": number | null,"part_name": string | null,"quantity": number | null,"to_location": string | null,"to_status": Database["public"]["Enums"]["stock_status"] | null,"verb": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_email"?: string | null,"actor_id"?: string | null,"at"?: string,"batch_id"?: string | null,"detail"?: Json,"from_location"?: string | null,"from_status"?: Database["public"]["Enums"]["stock_status"] | null,"id"?: never,"part_id"?: number | null,"part_name"?: string | null,"quantity"?: number | null,"to_location"?: string | null,"to_status"?: Database["public"]["Enums"]["stock_status"] | null,"verb": string
+                  }
+                  Update: {
+                    "actor_email"?: string | null,"actor_id"?: string | null,"at"?: string,"batch_id"?: string | null,"detail"?: Json,"from_location"?: string | null,"from_status"?: Database["public"]["Enums"]["stock_status"] | null,"id"?: never,"part_id"?: number | null,"part_name"?: string | null,"quantity"?: number | null,"to_location"?: string | null,"to_status"?: Database["public"]["Enums"]["stock_status"] | null,"verb"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_events_part_id_fkey"
+      columns: ["part_id"]
+isOneToOne: false
+      referencedRelation: "stock_parts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_lots": {
+                  Row: {
+                    "batch_id": string | null,"created_at": string,"created_by": string | null,"id": number,"location": string | null,"part_id": number,"quantity": number,"status": Database["public"]["Enums"]["stock_status"],"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: never,"location"?: string | null,"part_id": number,"quantity": number,"status"?: Database["public"]["Enums"]["stock_status"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "batch_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: never,"location"?: string | null,"part_id"?: number,"quantity"?: number,"status"?: Database["public"]["Enums"]["stock_status"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_lots_batch_id_fkey"
+      columns: ["batch_id"]
+isOneToOne: false
+      referencedRelation: "stock_batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_lots_part_id_fkey"
+      columns: ["part_id"]
+isOneToOne: false
+      referencedRelation: "stock_parts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_lots_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "stock_lots_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"stock_parts": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": number,"name": string,"type_id": number | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"name": string,"type_id"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"name"?: string,"type_id"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_parts_type_id_fkey"
+      columns: ["type_id"]
+isOneToOne: false
+      referencedRelation: "stock_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_parts_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "stock_parts_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"stock_types": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": number,"name": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"name": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"name"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_types_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "stock_types_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"support_docs": {
                   Row: {
                     "contract": string | null,"contract_text": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": number,"label": string | null,"updated_at": string,"updated_by": string | null
@@ -1082,7 +1224,20 @@ isOneToOne: false
                 }
           }
           Views: {
-            "season_summaries": {
+            "stock_buckets": {
+                  Row: {
+                    "buckets": Json,"id": number,"name": string,"total": number,"type_id": number | null,"type_name": string | null,"updated_at": string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_parts_type_id_fkey"
+      columns: ["type_id"]
+isOneToOne: false
+      referencedRelation: "stock_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"season_summaries": {
                   Row: {
                     "current": boolean,"game": string,"id": string,"years": string
                   }
@@ -1146,10 +1301,43 @@ isOneToOne: false
                            },
 "set_permissions":
 { Args: { "p_actor": string,"p_permissions": (string)[],"p_user": string }; Returns: undefined
+                           },
+"stock_add":
+{ Args: { "p_location"?: string,"p_name": string,"p_quantity": number,"p_status"?: Database["public"]["Enums"]["stock_status"],"p_type": string }; Returns: Json
+                           },
+"stock_batch_delete":
+{ Args: { "p_batch_id": string }; Returns: Json
+                           },
+"stock_batch_set_status":
+{ Args: { "p_batch_id": string,"p_status": Database["public"]["Enums"]["stock_status"] }; Returns: Json
+                           },
+"stock_create_type":
+{ Args: { "p_name": string }; Returns: Json
+                           },
+"stock_delete_part":
+{ Args: { "p_part_id": number }; Returns: Json
+                           },
+"stock_delete_type":
+{ Args: { "p_type_id": number }; Returns: Json
+                           },
+"stock_import":
+{ Args: { "p_label": string,"p_rows": Json }; Returns: Json
+                           },
+"stock_move":
+{ Args: { "p_from_location": string,"p_from_status": Database["public"]["Enums"]["stock_status"],"p_part_id": number,"p_quantity": number,"p_to_location": string,"p_to_status": Database["public"]["Enums"]["stock_status"],"p_to_type"?: string }; Returns: Json
+                           },
+"stock_set_buckets":
+{ Args: { "p_changes": Json,"p_part_id": number }; Returns: Json
+                           },
+"stock_shipments":
+{ Args: Record<PropertyKey, never>; Returns: { "created_at": string,"created_by_email": string,"first_part": string,"id": string,"item_count": number,"label": string,"statuses": Database["public"]["Enums"]["stock_status"][],"total_pieces": number }[]
+                           },
+"stock_update_part":
+{ Args: { "p_name": string,"p_part_id": number,"p_type": string }; Returns: Json
                            }
           }
           Enums: {
-            [_ in never]: never
+            "stock_status": "available" | "in_use" | "broken" | "in_shipment"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1269,7 +1457,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "stock_status": ["available","in_use","broken","in_shipment"]
           }
         }
 } as const

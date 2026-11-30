@@ -45,7 +45,7 @@ scripts/                     local helpers (bootstrap-admin, dev-user)
   `last_sign_in_at`, `deactivated_at`. Status: `deactivated` if `deactivated_at`, else `invited` if never signed in,
   else `active`.
 - `public.permissions` (catalog: `id`, `label`, `description`, `sort`) and `public.user_permissions`
-  (`user_id`, `permission`, `granted_at`, `granted_by`). Initial ids: `cms.website`, `cms.links`, `admin`.
+  (`user_id`, `permission`, `granted_at`, `granted_by`). Initial ids: `cms.website`, `cms.links`, `admin`; `stock` (parts inventory, see "Stock" in §8) was added later.
 - **Custom access token hook** `public.custom_access_token_hook(event jsonb)` adds a top-level `permissions` claim
   (text array) to every JWT. It is for UI gating only.
 - **RLS never trusts the JWT's permissions claim.** It calls these `security definer` helpers, which read the tables, so
@@ -243,6 +243,41 @@ Rules enforced by the database (surface the error message): kebab-case slugs on 
 - **linktree**: `LinkCard`: `id`, `title`, `display` ↔ `display_url` (`''` ↔ `''`), `href` ↔ `url`, `icon`, `highlighted`, `image`, `position` ↔ `image_position` (`''` ↔ `null`), `note` (`''` ↔ `null`), `start` ↔ `starts_on`, `end` ↔ `ends_on` (`''` ↔ `null`), list order ↔ `sort`. Image, position and note matter only while `highlighted` (the CMS keeps them in the row when it is switched off). Saving the page replaces the card rows.
 - **short-urls**: `ShortUrl`: `slug`, `to` ↔ `url`. Renaming = update `slug` (primary key).
 - **audit labels** (`apps/cms/src/modules/audit/data/labels.ts`): table names are the ones above; add `season_event_overrides`, `blog_topics`, `timeline_milestones`, `departments`, `sponsor_tiers`, `sponsor_benefits`, `sponsor_decks`, `season_budgets`, `budget_lines`, `team_page`, `join_page`, `impact_numbers`, `support_docs`, `home_hero`, `form230_callout`, `press_kit`, `social_links` (`press_assets` is `press_kit`, `site_settings`/`faq_items`/`short_urls`/`link_cards`/`projects`/`gallery_items`/`sponsors`/`seasons`/`blog_posts` already match; the awards table is `awards`). Audit field names are the column names above (`starts_on`, `ends_on`, `display_url`, `url`, `cif`, `iban`, `address` already have labels).
+
+### Stock (`supabase/migrations/20261130130000_stock.sql`)
+
+The parts inventory behind stock.brickbot.ro (`apps/stock`). One permission, **`stock`** ("Parts inventory"), seeded in `permissions`; every member holding it can see and change everything. The tables are **not** registered for publishing (no `publish_tables` rows, nothing feeds a public site).
+
+| Table | Summary |
+|---|---|
+| `stock_types` | `id`, `name` (unique, case-insensitive). Seed: Motor, Servo, Rev Control, Misc |
+| `stock_parts` | `id`, `name`, `type_id` → `stock_types` (set null on delete). Identity = `(lower(name), type_id)`, unique, nulls not distinct |
+| `stock_batches` | Shipments (one per CSV import): `id` uuid, `label`, `item_count`, stamps |
+| `stock_lots` | Pieces of one part in one `status` (`stock_status`: `available`, `in_use`, `broken`, `in_shipment`) at one `location` (trimmed, blank = null), `quantity > 0`, optional `batch_id`. Unique `(part_id, status, location, batch_id)` nulls not distinct; a lot that would reach 0 is deleted. Cascade-deleted with its part |
+| `stock_buckets` (view) | The list the UI reads: one row per part with `id`, `name`, `type_id`, `type_name`, `updated_at` (latest of the part and its lots), `buckets` jsonb `[{status, location, quantity}]` summed across shipments and ordered available, in_use, broken, in_shipment then location, and `total`. `security_invoker`, so the `stock` policies apply |
+| `stock_events` | The in-app history, append-only (a trigger rejects update/delete even for the owner; only deleting a part may null `part_id`). `at`, `actor_id`, `actor_email` (filled by trigger), `verb`, `part_id`, `part_name` (snapshot), `quantity`, `from_status`/`to_status`, `from_location`/`to_location`, `batch_id` (no FK, outlives the batch), `detail` jsonb. Indexes `(at desc)`, `(part_id, at desc)` |
+
+- **Access:** RLS on, select only, `has_permission('stock')`. `authenticated` has `select` and nothing else; **all writes go through the functions below** (`security definer`, `has_permission('stock')` or `42501 not allowed`), so merges are atomic and every change is in `stock_events`. Clients read the list from the **`stock_buckets`** view; **a bucket (part, status, location) is the unit members see and edit, summed across lots and shipments** (lots and batch ids stay internal). `stock_parts`, `stock_types`, `stock_lots` stay selectable for other needs.
+- **Audit:** `stock_types`, `stock_parts`, `stock_batches`, `stock_lots` carry `trg_stamp_edited` and `trg_audit`, so admins see changes in the CMS audit log (the item of a lot row is its id). The CMS audit labels can add these four table names.
+- **Realtime:** all five tables are in the `supabase_realtime` publication (added only if the publication exists). RLS applies to the changes a client receives.
+- **Errors** (PostgREST status in parentheses): `42501` not allowed (403), `22023` invalid input (400; includes `Row N: …` from the import and the unknown-type message listing valid types), `PT404` not found (404), `PT409` conflict or duplicate (409; also the "Someone else changed this part. Reload and try again." error).
+- **Event verbs.** `added` / `merged` (pieces added to an existing lot, or a part merged into another: `detail.from_name`, `detail.reason`), `adjusted` (`quantity` is the signed change, `to_status`/`to_location` name the bucket, `detail {from, to}`), `moved` (from/to status and location, `detail.from_type`/`to_type`), `edited` (`detail.before`/`after`), `deleted` (`quantity` = pieces lost), `imported` (`batch_id`, `quantity` = pieces, `detail.created_parts`), `batch_status`, `batch_deleted`, `type_created`, `type_deleted` (`detail.name`).
+
+| rpc | Arguments | Returns | Notes |
+|---|---|---|---|
+| `stock_add` | `p_name`, `p_type text` (null/blank = untyped), `p_quantity int >= 0`, `p_status` default `available`, `p_location` default null | `{ part_id, merged, created }` | Finds or creates the part, adds to the matching lot (`merged: true`) or creates it. Quantity 0 only creates the part. Unknown type: `22023` listing valid types |
+| `stock_set_buckets` | `p_part_id`, `p_changes jsonb` | `{ part_id, changed, total }` | `[{ status, location, quantity, expected? }]`; `quantity` and `expected` are the **bucket totals** across shipments. `expected` = the total the editor started from; a mismatch aborts everything with `PT409`. The difference is a delta: increases go to the lot without a shipment (created if needed); decreases take from that lot first, then shipment lots, newest shipment first, deleting lots that reach 0. One `adjusted` event per changed bucket (signed delta, no `batch_id`) |
+| `stock_move` | `p_part_id`, `p_from_status`, `p_from_location`, `p_quantity` (1..bucket total, all is fine), `p_to_status` (null keeps), `p_to_location`, `p_to_type` default null | `{ part_id, to_part_id }` | The old "split". Pieces are taken in the order above and each portion keeps its own shipment when it lands, so one move can create several lots. `p_to_type`: null keeps the type, `''` makes it untyped, a name moves the pieces to the same-named part under that type (created if needed). One `moved` event. Empty bucket is `PT404`; moving nowhere new is `22023` |
+| `stock_update_part` | `p_part_id`, `p_name`, `p_type` (blank = untyped) | `{ part_id, merged }` | If another part already has that name and type, every lot merges into it and this part is deleted (`part_id` is the survivor) |
+| `stock_delete_part` | `p_part_id` | `{ part_id, pieces }` | Logged with the pieces lost |
+| `stock_create_type` | `p_name` | `{ type_id, name }` | Duplicate (any case): `PT409` |
+| `stock_delete_type` | `p_type_id` | `{ type_id, untyped, merged }` | Parts lose their type; one that then collides with an untyped part of the same name merges into it |
+| `stock_import` | `p_label`, `p_rows jsonb` | `{ batch_id, imported }` | `[{ name, quantity, tag?, status? }]`, parsed by the client (CSV header = row 1). Everything is validated first (`Row N: NAME is required`, `QTY must be a non-negative integer`, `unknown Status "x"`) so a bad file writes nothing. Missing tag = Misc, unknown tag is created, status is normalised (`In shipment`, `in-shipment` → `in_shipment`; default `available`). Same part and status inside one import merge; quantity 0 creates the part without a lot |
+| `stock_batch_set_status` | `p_batch_id`, `p_status` | `{ batch_id, status, updated }` | Moves every lot of the shipment (merging on collision) |
+| `stock_batch_delete` | `p_batch_id` | `{ batch_id, lots, pieces, parts }` | Deletes its lots and the shipment, plus the parts that import created and that are now empty (read from the `imported` event's `created_parts`) |
+| `stock_shipments` | none | rows `id, label, created_at, created_by_email, item_count, total_pieces, first_part, statuses[]` | Newest first; mirrors the old `/api/import/batches`. A function (not a view) because the creator's email comes from `members`, which stock members cannot read |
+
+Helpers prefixed `_stock_` are internal and not executable by API roles.
 
 ## 9. Functions reference *(filled by the functions agent)*
 
