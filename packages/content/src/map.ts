@@ -50,7 +50,7 @@ export function mapBlog(topics: R<typeof s.topic>[], projects: T.Project[], post
     posts: live.map((p): T.Post => ({
       id: p.id, slug: { en: p.slug, ro: p.slug }, title: p.title, excerpt: p.excerpt,
       html: { en: renderRichText(p.body.en as RichNode), ro: renderRichText(p.body.ro as RichNode) },
-      date: (p.published_at ?? p.publish_at) as string, updated: p.updated_at,
+      date: (p.post_date ?? p.published_at ?? p.publish_at) as string, updated: p.updated_at,
       topics: p.topics, season: p.season_id ?? undefined, projects: p.projects, cover: m.maybe(p.cover) ?? undefined, seo: p.seo,
     })).sort((a, b) => b.date.localeCompare(a.date)),
   };
@@ -72,7 +72,7 @@ export function mapSponsors(rows: R<typeof s.sponsor>[], m: MediaIndex): T.Spons
 
 export function mapSupport(
   tiers: R<typeof s.tier>[], benefits: R<typeof s.benefit>[], docs: R<typeof s.supportDocs> | undefined,
-  decks: R<typeof s.deck>[], budgets: R<typeof s.budget>[], lines: R<typeof s.budgetLine>[],
+  decks: R<typeof s.deck>[],
 ): T.Support {
   return {
     tiers: [...tiers].sort((a, b) => a.sort - b.sort).map((t) => ({ id: t.id, name: t.name, amount: t.amount, benefits: t.benefits })),
@@ -80,10 +80,6 @@ export function mapSupport(
     decks: Object.fromEntries(decks.filter((d) => d.file).map((d) => [d.season_id, d.file as string])),
     contract: docs?.contract ?? null,
     contractText: docs?.contract_text ?? { en: '', ro: '' },
-    budgets: budgets.map((b) => ({
-      season: b.season_id, remaining: b.remaining,
-      categories: lines.filter((l) => l.season_id === b.season_id).sort((x, y) => x.sort - y.sort).map((l) => ({ id: l.id, name: l.name, amount: l.amount })),
-    })),
   };
 }
 

@@ -103,14 +103,14 @@ isOneToOne: false
                   ]
                 },"blog_posts": {
                   Row: {
-                    "body": NonNullable<Json>,"cover": string | null,"created_at": string,"created_by": string | null,"excerpt": NonNullable<Json>,"id": string,"projects": (string)[],"publish_at": string | null,"published_at": string | null,"season_id": string | null,"seo": NonNullable<Json>,"slug": string,"status": string,"title": NonNullable<Json>,"topics": (string)[],"updated_at": string,"updated_by": string | null
+                    "body": NonNullable<Json>,"cover": string | null,"created_at": string,"created_by": string | null,"excerpt": NonNullable<Json>,"id": string,"post_date": string | null,"projects": (string)[],"publish_at": string | null,"published_at": string | null,"season_id": string | null,"seo": NonNullable<Json>,"slug": string,"status": string,"title": NonNullable<Json>,"topics": (string)[],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: NonNullable<Json>,"cover"?: string | null,"created_at"?: string,"created_by"?: string | null,"excerpt": NonNullable<Json>,"id"?: string,"projects"?: (string)[],"publish_at"?: string | null,"published_at"?: string | null,"season_id"?: string | null,"seo"?: NonNullable<Json>,"slug": string,"status"?: string,"title": NonNullable<Json>,"topics"?: (string)[],"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: NonNullable<Json>,"cover"?: string | null,"created_at"?: string,"created_by"?: string | null,"excerpt": NonNullable<Json>,"id"?: string,"post_date"?: string | null,"projects"?: (string)[],"publish_at"?: string | null,"published_at"?: string | null,"season_id"?: string | null,"seo"?: NonNullable<Json>,"slug": string,"status"?: string,"title": NonNullable<Json>,"topics"?: (string)[],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "body"?: NonNullable<Json>,"cover"?: string | null,"created_at"?: string,"created_by"?: string | null,"excerpt"?: NonNullable<Json>,"id"?: string,"projects"?: (string)[],"publish_at"?: string | null,"published_at"?: string | null,"season_id"?: string | null,"seo"?: NonNullable<Json>,"slug"?: string,"status"?: string,"title"?: NonNullable<Json>,"topics"?: (string)[],"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: NonNullable<Json>,"cover"?: string | null,"created_at"?: string,"created_by"?: string | null,"excerpt"?: NonNullable<Json>,"id"?: string,"post_date"?: string | null,"projects"?: (string)[],"publish_at"?: string | null,"published_at"?: string | null,"season_id"?: string | null,"seo"?: NonNullable<Json>,"slug"?: string,"status"?: string,"title"?: NonNullable<Json>,"topics"?: (string)[],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -159,38 +159,6 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     },{
       foreignKeyName: "blog_topics_updated_by_fkey"
-      columns: ["updated_by"]
-isOneToOne: false
-      referencedRelation: "members"
-      referencedColumns: ["user_id"]
-    }
-                  ]
-                },"budget_lines": {
-                  Row: {
-                    "amount": number,"created_at": string,"created_by": string | null,"id": string,"name": NonNullable<Json>,"season_id": string,"sort": number,"updated_at": string,"updated_by": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": NonNullable<Json>,"season_id": string,"sort"?: number,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Update: {
-                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: NonNullable<Json>,"season_id"?: string,"sort"?: number,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "budget_lines_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "members"
-      referencedColumns: ["user_id"]
-    },{
-      foreignKeyName: "budget_lines_season_id_fkey"
-      columns: ["season_id"]
-isOneToOne: false
-      referencedRelation: "season_budgets"
-      referencedColumns: ["season_id"]
-    },{
-      foreignKeyName: "budget_lines_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "members"
@@ -576,44 +544,6 @@ isOneToOne: false
                   }
                   Relationships: [
                     
-                  ]
-                },"season_budgets": {
-                  Row: {
-                    "created_at": string,"created_by": string | null,"remaining": number,"season_id": string,"updated_at": string,"updated_by": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"remaining"?: number,"season_id": string,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Update: {
-                    "created_at"?: string,"created_by"?: string | null,"remaining"?: number,"season_id"?: string,"updated_at"?: string,"updated_by"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "season_budgets_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "members"
-      referencedColumns: ["user_id"]
-    },{
-      foreignKeyName: "season_budgets_season_id_fkey"
-      columns: ["season_id"]
-isOneToOne: true
-      referencedRelation: "season_summaries"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "season_budgets_season_id_fkey"
-      columns: ["season_id"]
-isOneToOne: true
-      referencedRelation: "seasons"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "season_budgets_updated_by_fkey"
-      columns: ["updated_by"]
-isOneToOne: false
-      referencedRelation: "members"
-      referencedColumns: ["user_id"]
-    }
                   ]
                 },"season_event_overrides": {
                   Row: {
