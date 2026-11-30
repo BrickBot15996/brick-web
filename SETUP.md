@@ -108,6 +108,14 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 - [ ] **Secure email change.** Supabase → Authentication → Sign In / Providers → Email: turn **Secure email change** ON and **Confirm email** ON.
 - [ ] **R2 CORS allowed headers** must stay `*` (or include `content-type` and `content-disposition`), since SVG uploads now send `Content-Disposition`.
 
+### Stock (parts inventory)
+The app is `apps/stock` (code in progress; details in `apps/stock/PRODUCT.md` and `docs/backend.md` "Stock").
+- [ ] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables).
+- [ ] **Workers Builds.** Create the Worker `brickbot-stock` (Workers & Pages → *Create* → *Import a repository*): root directory `apps/stock`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `stock.brickbot.ro`.
+- [ ] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`.
+- [ ] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
+- [ ] **Grant access.** Once it is deployed, give members the `stock` permission in the CMS → Admin → Permissions page.
+
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").
 - [ ] **Deploy hooks.** Workers & Pages → the project (`brickbot-website`, then `brickbot-links`) → Settings → Build → *Deploy Hooks* → add one for branch `main`. Copy each URL into the root `.env` as `DEPLOY_HOOK_WEBSITE` and `DEPLOY_HOOK_LINKS`.

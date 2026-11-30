@@ -5,10 +5,12 @@ import { Heading } from '../components/form';
 import { Arrow } from '../components/icons';
 
 const CMS = import.meta.env.VITE_CMS_URL;
+const STOCK = import.meta.env.VITE_STOCK_URL;
 
 /** Apps a member may open, from their permissions. New team apps add an entry here with the permissions that unlock it. */
 const APPS = [
   { name: 'Content manager', note: 'Website, linktree and team settings', href: CMS, allows: (p: string[]) => p.some((x) => x.startsWith('cms.') || x === 'admin') },
+  { name: 'Parts inventory', note: 'What the team has, where it is, and who changed it', href: STOCK, allows: (p: string[]) => p.includes('stock') },
 ];
 
 export function Apps() {
@@ -30,9 +32,11 @@ export function Apps() {
       <div className="form">
         {apps.length === 0 && <p className="fine">Your account has no apps yet. Ask a team admin for access.</p>}
         {apps.map((a) => (
-          <a key={a.name} className="btn btn--primary" href={a.href}>{a.name}<Arrow /></a>
+          <div key={a.name} className="app-entry">
+            <a className="btn btn--primary" href={a.href}>{a.name}<Arrow /></a>
+            <p className="fine">{a.note}</p>
+          </div>
         ))}
-        {apps.map((a) => <p key={a.name} className="fine">{a.note}</p>)}
         <button type="button" className="btn btn--ghost" onClick={out}>Sign out</button>
       </div>
     </div>

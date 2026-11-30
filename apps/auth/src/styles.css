@@ -105,6 +105,7 @@
 
   /* ───────── form ───────── */
   .form { margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
+  .app-entry { display: flex; flex-direction: column; gap: 8px; }
   .field { display: flex; flex-direction: column; gap: 8px; }
   .field__label { font-weight: 700; font-size: 0.86rem; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-2); }
   .field__hint { color: var(--color-ink-3); font-size: 0.95rem; }

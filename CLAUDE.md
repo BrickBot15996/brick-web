@@ -16,6 +16,7 @@ Monorepo for every web platform of BrickBot, the FIRST Tech Challenge robotics t
 | 2 | `apps/links` | links.brickbot.ro | Custom link-in-bio page, EN only |
 | 3 | `apps/cms` | cms.brickbot.ro | Manages all content of the website and the linktree, plus team members, their permissions and the audit log (the **Admin** section, §5) |
 | 4 | `apps/auth` | auth.brickbot.ro | Team member accounts: login, invites, password reset, account settings, app launcher |
+| 5 | `apps/stock` | stock.brickbot.ro | Parts inventory: what the team has, where it is, its status, and who changed it |
 
 There is no separate admin app: user and permission management is a section of the CMS (§5).
 
@@ -46,7 +47,7 @@ Both public sites (website, links) read **all CMS-managed content and media from
 
 ```
 apps/
-  website/  links/  cms/  auth/
+  website/  links/  cms/  auth/  stock/
   scheduler/          tiny Cloudflare Worker with a Cron Trigger (see §7)
 packages/
   ui/                 shared design foundation: CSS (Arena Lights) + generic React components
@@ -67,6 +68,7 @@ docs/
   - `cms.website`: edit website content in the CMS
   - `cms.links`: edit the linktree and short URLs in the CMS
   - `admin`: access the CMS's Admin section (users, permissions, audit log). It does not imply `cms.*`; an admin who also edits content holds those permissions too.
+  - `stock`: full access to the parts inventory (`apps/stock`)
 - A Supabase **custom access token hook** copies the user's permissions into the JWT. SPAs read them for UI gating; **RLS policies enforce them**.
 - **Privileged operations** run in Edge Functions that check the caller's JWT for `admin`: inviting, deactivating and deleting users, changing permissions.
 - Deactivated users are banned in Supabase Auth, not deleted, so authorship history is preserved.
@@ -316,6 +318,14 @@ English only. Its audience is people who arrive from social media.
 
 ---
 
+## 4b. Stock (stock.brickbot.ro)
+English only. Permission `stock` gives full access (there are no finer roles). Phone-first: members use it standing at the shelves.
+- Changes are live: no publish step. Every change is recorded in an in-app history and in the CMS audit log.
+- CSV import is recorded as shipments.
+- Replaces the standalone `brick-stock` repo. Product brief: `apps/stock/PRODUCT.md`; backend: `docs/backend.md` "Stock".
+
+---
+
 ## 5. CMS (cms.brickbot.ro)
 Modules, each gated by a permission. The sidebar shows only the modules the user's permissions allow; the Admin modules are grouped in their own section. A user with `admin` alone (no `cms.*`) sees only that section.
 
@@ -349,7 +359,7 @@ English only. No registration anywhere (owner, 2026-11-27).
 - accept invite / set password
 - forgot / reset password
 - **No account settings** (no display name, avatar or change-password screen); members use "Forgot password".
-- **app launcher** showing only the apps the user has permission for (currently just the CMS; it exists so future team apps can be added)
+- **app launcher** showing only the apps the user has permission for (currently the CMS and Stock; future team apps are added to it)
 - **Auth emails** (invite, reset, magic link) use Resend SMTP, branded for BrickBot.
 
 User and permission management lives in the CMS (§5, Admin modules).

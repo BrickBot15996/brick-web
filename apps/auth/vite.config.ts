@@ -56,6 +56,7 @@ export default defineConfig(({ mode, command }) => {
   const supabaseUrl = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY ? env.SUPABASE_DEV_URL : env.SUPABASE_URL;
   const supabaseKey = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY ? env.SUPABASE_DEV_ANON_KEY : env.SUPABASE_ANON_KEY;
   const cmsUrl = dev ? 'http://127.0.0.1:5173' : env.CMS_URL;
+  const stockUrl = dev ? 'http://127.0.0.1:5175' : env.STOCK_URL;
   return {
     plugins: [react(), tailwindcss(), securityHeaders(env)],
     envDir: false,
@@ -80,6 +81,7 @@ export default defineConfig(({ mode, command }) => {
       // Until the owner uploads docs/cdn-manifest.md, media is served from public/preview at the same keys.
       'import.meta.env.VITE_CDN_PREVIEW': pub(env.CDN_PREVIEW, 'true'),
       'import.meta.env.VITE_CMS_URL': pub(cmsUrl, 'https://cms.brickbot.ro'),
+      'import.meta.env.VITE_STOCK_URL': pub(stockUrl, 'https://stock.brickbot.ro'),
       // Same rule as the CMS: `vite dev` defaults to the in-memory preview (it admits any password) unless AUTH_PREVIEW=false;
       // a build only previews when AUTH_PREVIEW=true is set (src/lib/auth.ts).
       'import.meta.env.VITE_AUTH_PREVIEW': pub(env.AUTH_PREVIEW || undefined, dev ? 'true' : 'false'),
