@@ -75,7 +75,10 @@ a { color: inherit; text-decoration: none; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: var(--r-sm); background: var(--black); font-size: 0.8rem; line-height: 1.2; }
 .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
 .pin__t { font-size: 1.5rem; line-height: 1.06; font-weight: 800; font-stretch: 114%; max-width: 11em; text-wrap: balance; }
-.pin__s { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--ink-2); font-size: 0.95rem; }
+/* the title sits on the arrow's row at the bottom; a long title grows upward and the arrow stays on its last line */
+.pin__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.pin__s { margin-bottom: 8px; color: var(--ink-2); font-size: 0.95rem; }
+.pin__row .arr { margin-bottom: 2px; }
 .arr { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
 .pin .arr { color: var(--yellow); }
 a:hover > .arr, a:hover .arr { transform: translateX(4px); }

@@ -60,7 +60,9 @@
   .lt-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--lt-yellow); box-shadow: 0 0 8px var(--lt-yellow); corner-shape: round; }
   .lt-pin__chip { align-self: flex-start; margin-bottom: 12px; }
   .lt-pin__t { font-size: 1.5rem; line-height: 1.06; font-weight: 800; font-stretch: 114%; max-width: 11em; text-wrap: balance; }
-  .lt-pin__s { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--lt-ink-2); font-size: 0.95rem; }
+  .lt-pin__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .lt-pin__s { margin-bottom: 8px; color: var(--lt-ink-2); font-size: 0.95rem; }
+  .lt-pin__row .lt-arr { margin-bottom: 2px; }
   .lt-arr { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .lt-arr--pin { color: var(--lt-yellow); }
   .lt-rows { margin-top: 32px; border-top: 1px solid var(--lt-rule); display: grid; }

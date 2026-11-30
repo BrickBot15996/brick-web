@@ -58,8 +58,11 @@ export function PhonePreview({ form }: { form: FormApi<LinktreeForm> }) {
                   <li key={c.k} className="lt-pin">
                     {c.image && <img className="lt-pin__img" src={mediaUrl(c.image, 960)} alt="" style={c.position ? { objectPosition: c.position } : undefined} />}
                     {c.end && <span className="lt-chip lt-pin__chip"><i aria-hidden="true" />{`Until ${endLabel(c.end)}`}</span>}
-                    <p className="lt-pin__t">{c.title}</p>
-                    <p className="lt-pin__s"><span>{c.note}</span><Arrow className="lt-arr lt-arr--pin" /></p>
+                    {c.note && <p className="lt-pin__s">{c.note}</p>}
+                    <div className="lt-pin__row">
+                      <p className="lt-pin__t">{c.title}</p>
+                      <Arrow className="lt-arr lt-arr--pin" />
+                    </div>
                   </li>
                 ))}
               </ul>

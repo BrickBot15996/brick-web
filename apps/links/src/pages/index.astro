@@ -66,8 +66,11 @@ const site = Astro.site ?? new URL('https://links.brickbot.ro');
             <a class="pin" href={l.href} rel="noopener" target="_blank" data-start={l.start} data-end={l.end}>
               {l.image && <img class="pin__img" src={l.image.src} srcset={l.image.srcset} sizes="(min-width: 520px) 520px, 100vw" alt="" loading="eager" decoding="async" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />}
               {chipOf(l) && <span class="chip pin__chip"><i aria-hidden="true"></i>{chipOf(l)}</span>}
-              <p class="pin__t">{l.title}</p>
-              <p class="pin__s"><span>{l.note ?? ''}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></p>
+              {l.note && <p class="pin__s">{l.note}</p>}
+              <div class="pin__row">
+                <p class="pin__t">{l.title}</p>
+                <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </div>
             </a>
           ))}
         </section>
