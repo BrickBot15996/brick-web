@@ -4,7 +4,7 @@ import { useSeasonRecords } from './data/hooks';
 import { AppLink } from '../../components/AppLink';
 import { EditorEmpty, ListPane, MasterDetail, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
-import { Tag } from '../../components/Tag';
+import { Tag } from '@brickbot/ui';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 

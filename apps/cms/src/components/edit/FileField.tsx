@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FileKind } from '../../lib/cdn';
 import { getPath, useForm } from '../../lib/form';
-import { fid } from './field-base';
+import { fid } from '@brickbot/ui';
 import { FilePreview } from './FilePreview';
 import { MediaPicker } from './MediaPicker';
 

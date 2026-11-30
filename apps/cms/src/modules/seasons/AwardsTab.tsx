@@ -8,10 +8,9 @@ import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
 import { BilingualField, DataTable, SelectField } from '../../components/edit';
 import type { Column } from '../../components/edit';
-import { Icon } from '../../components/icons';
+import { Icon, Tag } from '@brickbot/ui';
 import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog, FormDialog } from './ui';
-import { Tag } from '../../components/Tag';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 

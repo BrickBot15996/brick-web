@@ -5,7 +5,7 @@ import type { PublishTarget } from '../lib/data';
 import { can, hasCms } from '../lib/modules';
 import { elapsed, publishedWhen } from '../lib/format';
 import { useShell } from '../lib/shell';
-import { Icon } from './icons';
+import { Icon } from '@brickbot/ui';
 
 const TARGETS: { id: PublishTarget; label: string; site: string; needs: 'cms.website' | 'cms.links' }[] = [
   { id: 'website', label: 'Website', site: 'brickbot.ro', needs: 'cms.website' },

@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useProjects, useReorderProjects, projectKeys } from './data/hooks';
 import type { Project } from './data/types';
 import { AppLink } from '../../components/AppLink';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { EditorEmpty, ListPane, ListRow, MasterDetail, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 

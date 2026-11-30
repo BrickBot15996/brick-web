@@ -1,0 +1,105 @@
+/* The app frame: rail (icons only, expands on hover or focus), account popover, popovers, page header row, lamps, phone top bar and menu sheet, boot screen. */
+@layer components {
+  .skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 12px 18px; background: var(--color-yellow); color: var(--color-black); font-weight: 700; border-radius: var(--r-sm); text-decoration: none; }
+  .skip:focus { top: 12px; }
+
+  .app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100svh; }
+  .main { position: relative; min-width: 0; outline: none; }
+
+  /* ───────── rail: icons only, expanding over the page on hover or keyboard focus ───────── */
+  .rail { position: sticky; top: 0; z-index: 50; width: var(--rail); height: 100svh; min-width: 0; display: flex; flex-direction: column; padding: 18px 12px 16px; border-right: 1px solid var(--rule); background: var(--color-black); transition: width 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+  /* peek: collapsed, it widens over the page on hover or keyboard focus; its grid column keeps its width, so nothing beneath moves */
+  .rail[data-peek] { width: var(--rail-open); box-shadow: 28px 0 60px -28px rgb(0 0 0 / 0.95); }
+  @media (prefers-reduced-motion: reduce) { .rail { transition: none; } }
+  /* peeking, the separators stay under the icons instead of centring in the wider rail */
+  .rail[data-peek] .sep { margin-left: calc((var(--rail) - 48px) / 2); margin-right: auto; }
+  .rail__brand { display: flex; align-items: center; gap: 12px; flex: none; margin-bottom: 18px; padding-left: 3px; overflow: hidden; }
+  .rail__brand:focus-visible, .topbar__mark:focus-visible { outline-offset: 6px; }
+  .rail__mark { display: block; width: 38px; flex: none; }
+  /* the wordmark's box reaches up and right while its letters sit low and left, so it is nudged optically (CLAUDE.md §12) */
+  .rail__word { display: block; width: 118px; flex: none; translate: 0 -13.8%; }
+  .rail__nav, .rail__admin { display: flex; flex-direction: column; gap: 2px; }
+  .rail__nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin-inline: -4px; padding: 4px; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+  .rail__nav::-webkit-scrollbar { display: none; }
+  .rail__bot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; flex: none; }
+  .sep { width: 24px; height: 1px; background: var(--rule); margin: 7px auto; flex: none; }
+  .rail__cap { display: none; }
+
+  .ri { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; flex: none; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; border-radius: var(--r-sm); color: var(--color-ink-3); text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+  .ri__label { font-weight: 700; font-stretch: 104%; font-size: 1rem; color: var(--color-ink-2); transition: color 0.2s; }
+  .ri:hover { color: var(--color-ink); background: var(--color-surface); }
+  .ri:hover .ri__label { color: var(--color-ink); }
+  .ri[aria-current='page'] { background: var(--color-surface-2); color: var(--color-yellow); }
+  .ri[aria-current='page'] .ri__label { color: var(--color-ink); }
+  .ri:focus-visible { outline-offset: 1px; }
+
+  .tile { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--color-surface-2); color: var(--color-yellow); font-weight: 800; font-stretch: 112%; font-size: 0.84rem; border: 0; font-family: inherit; transition: background-color 0.2s, color 0.2s; }
+  .tile--me { width: 38px; height: 38px; font-size: 0.86rem; }
+
+  .acct { position: relative; margin-top: 7px; }
+  /* collapsed: the button is just the initials tile; open: a row (tile + email) with its own hover fill, and the tile nests in it */
+  .acct__btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 0 0 3px; border: 0; border-radius: 0; background: none; color: var(--color-ink-2); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: background-color 0.2s; }
+  .acct__mail { flex: 1; min-width: 0; padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
+  .acct__btn:hover .tile, .acct__btn[aria-expanded='true'] .tile { background: var(--color-yellow); color: var(--color-black); }
+  .rail[data-peek] .acct__btn { --ro: var(--r-row); --pad: 3px; border-radius: var(--ro); }
+  .rail[data-peek] .acct__btn .tile { border-radius: var(--ri); }
+  .rail[data-peek] .acct__btn:hover, .rail[data-peek] .acct__btn[aria-expanded='true'] { background: var(--color-surface); color: var(--color-ink); }
+
+  /* popovers: the container sets --ro and --pad (padding + border); the rows and the button inside take --ri */
+  .pop { position: absolute; z-index: 50; min-width: 240px; padding: 6px; --ro: var(--r-pop); --pad: 7px; border-radius: var(--ro); background: var(--color-surface); border: 1px solid var(--line); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85); animation: rise 0.18s var(--ease) both; }
+  .pop__opt, .acct__item, .pop .btn { border-radius: var(--ri); }
+  .acct__menu { left: calc(100% + 24px); bottom: 0; width: 272px; }
+  .acct__email { padding: 8px 10px 10px; color: var(--color-ink-2); font-size: 0.95rem; overflow-wrap: anywhere; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+  .acct__item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--color-ink); font: inherit; font-size: 0.98rem; text-align: left; text-decoration: none; cursor: pointer; }
+  .acct__item .i { color: var(--color-ink-3); width: 18px; height: 18px; }
+  .acct__item:hover { background: var(--color-surface-2); }
+  .acct__item:hover .i { color: var(--color-yellow); }
+
+  /* the page header row: module name + sub line at left, the page's actions, then publish status and button (desktop) */
+  .phead { container: phead / inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; min-height: var(--phead-h); padding: 16px 40px; }
+  .phead__id { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .phead__title { font-size: 1.7rem; font-weight: 800; font-stretch: 116%; line-height: 1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .phead__sub { color: var(--color-ink-3); font-size: 0.95rem; line-height: 1.3; min-height: 1.3em; }
+  .phead__sub b { color: var(--color-ink-2); font-weight: 700; overflow-wrap: anywhere; }
+  .phead__sub:empty { display: none; }
+  .phead__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  .phead__actions:empty { display: none; }
+  /* Publish is the one solid yellow in the header row: the page's own actions (New, Invite, Upload) read as secondary */
+  .phead__actions .btn.btn--primary { background: none; color: var(--color-ink); border: 1.5px solid rgb(244 241 232 / 0.62); box-shadow: none; }
+  .phead__actions .btn.btn--primary:hover:not(:disabled) { color: var(--color-yellow); border-color: var(--color-yellow); box-shadow: none; }
+  .phead__actions .btn.btn--primary:disabled { background: none; color: var(--color-ink-3); border-color: var(--rule); }
+  .led { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0 6px var(--color-yellow); }
+  .led--busy { animation: pulse 1s ease-in-out infinite; }
+  /* lit solid = live; yellow ring = changes waiting; ink-3 solid = saved and idle. Doubled class so these beat .led whatever the file order. */
+  .led.led--dirty { background: none; box-shadow: inset 0 0 0 2px var(--color-yellow); }
+  .led.led--idle { background: var(--color-ink-3); box-shadow: none; }
+  .boot { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; color: var(--color-ink-2); }
+  .boot__mark { width: 64px; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 12px 0 16px; background: var(--color-black); border-bottom: 1px solid var(--rule); }
+  .topbar__mark { display: block; width: 36px; flex: none; }
+  .topbar__mark .mark { display: block; }
+  .topbar__space { flex: 1; }
+  .iconbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--color-ink-2); cursor: pointer; }
+  .iconbtn:hover { color: var(--color-yellow); background: var(--color-surface); }
+  .sheet { position: fixed; inset: 0; z-index: 80; background: var(--color-black); display: flex; flex-direction: column; animation: rise 0.18s var(--ease) both; }
+  .sheet__head { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--rule); flex: none; }
+  .sheet__mark { width: 36px; }
+  .sheet__body { flex: 1; overflow-y: auto; padding: 8px 16px 28px; display: flex; flex-direction: column; }
+  .sheet__group { margin: 18px 0 4px; }
+  .sheet__link { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: var(--r-sm); border: 0; background: none; color: var(--color-ink-2); font: inherit; font-size: 1.05rem; text-decoration: none; text-align: left; cursor: pointer; }
+  .sheet__link .i { color: var(--color-ink-3); }
+  .sheet__link:hover { background: var(--color-surface); }
+  .sheet__link[aria-current='page'] { background: var(--color-surface-2); color: var(--color-ink); }
+  .sheet__link[aria-current='page'] .i { color: var(--color-yellow); }
+  .sheet__acct { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .sheet__me { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; min-width: 0; }
+  .sheet__email { color: var(--color-ink); overflow-wrap: anywhere; min-width: 0; }
+}
+
+@media (max-width: 899px) {
+  .app { display: block; }
+  .phead { min-height: 0; padding: 12px 16px 0; gap: 10px 16px; }
+  .phead__title { font-size: 1.5rem; }
+  .phead__id { flex-basis: 140px; }
+  .phead[data-bare] { display: none; }
+}

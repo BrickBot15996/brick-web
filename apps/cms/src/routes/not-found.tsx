@@ -1,5 +1,5 @@
 import { AppLink } from '../components/AppLink';
-import { Icon } from '../components/icons';
+import { Icon } from '@brickbot/ui';
 
 /** The route points nowhere in the CMS. */
 export function NotFound() {

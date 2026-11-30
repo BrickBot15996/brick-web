@@ -1,4 +1,4 @@
-import type { IconName } from '../components/icons';
+import type { IconName } from '@brickbot/ui';
 
 export type Permission = 'cms.website' | 'cms.links' | 'admin';
 /** What a module asks for: one permission, "any cms.*", or "any" (every signed-in member). */

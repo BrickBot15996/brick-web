@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSession } from '../../lib/data/hooks';
-import { Tag } from '../../components/Tag';
-import { Icon } from '../../components/icons';
+import { Icon, Tag } from '@brickbot/ui';
 import { Dialog, TablePage } from '../../components/edit';
 import { useAdminUsers, useCatalog, useSetPermissions } from '../users/data/hooks';
 import type { AdminUser, PermissionDef } from '../users/data/types';

@@ -1,13 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Tag } from '../Tag';
+import { AutoTextarea, FieldShell, Icon, Tag, describe, fid } from '@brickbot/ui';
 import type { ReactNode } from 'react';
 import { getPath, missingIn, setPath, useForm } from '../../lib/form';
 import type { Bilingual } from '../../lib/data';
-import { Icon } from '../icons';
-import { AutoTextarea, describe, FieldShell, fid } from './field-base';
 
 export { ImageField } from './FileField';
-export { fid } from './field-base';
+export { fid } from '@brickbot/ui';
 
 /**
  * The field set of the list → edit pattern. Each field takes a dotted `name` ("name.en", "stats.0.value") and reads

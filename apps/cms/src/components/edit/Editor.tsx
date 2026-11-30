@@ -6,9 +6,8 @@ import type { FormApi } from '../../lib/form';
 import { editedWhen } from '../../lib/format';
 import { useShell } from '../../lib/shell';
 import { AppLink } from '../AppLink';
-import { Icon } from '../icons';
+import { Dialog, Icon } from '@brickbot/ui';
 import { PageHeader } from '../PageHeader';
-import { Dialog } from './Dialog';
 
 /**
  * The right half of the list → edit pattern. Wrap a module's fields in it and pass the form from `useEditForm`:

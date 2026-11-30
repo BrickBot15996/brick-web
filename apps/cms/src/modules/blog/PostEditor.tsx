@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Tag } from '../../components/Tag';
+import { Icon, Tag } from '@brickbot/ui';
 import { useParams, useRouter } from '@tanstack/react-router';
 import { useCreatePost, useDeletePost, usePosts, useTopics, useUpdatePost } from './data/hooks';
 import { emptyDoc, isEmptyDoc, readingMinutes } from './data/doc';
@@ -13,7 +13,6 @@ import { useShell } from '../../lib/shell';
 import { getPath, useEditForm, useForm } from '../../lib/form';
 import type { Errors } from '../../lib/form';
 import { isSlug, slugify } from '../../lib/slug';
-import { Icon } from '../../components/icons';
 import { BilingualField, Callout, DateTimeField, EditorFrame, EditorMissing, EditorSkeleton, fid, ImageField, Section, SelectField, SlugField, TagPicker } from '../../components/edit';
 
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;

@@ -49,7 +49,7 @@ apps/
   website/  links/  cms/  auth/
   scheduler/          tiny Cloudflare Worker with a Cron Trigger (see §7)
 packages/
-  ui/                 shared React components (usable in the SPAs and in Astro islands)
+  ui/                 shared design foundation: CSS (Arena Lights) + generic React components
   supabase/           typed client, generated DB types, shared cross-subdomain session handling
   content/            build-time queries + zod schemas used by website and links
   config/             shared tsconfig / eslint / tailwind presets

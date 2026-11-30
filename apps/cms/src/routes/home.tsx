@@ -4,10 +4,9 @@ import type { ActivityItem } from '../lib/data';
 import { chipModules, modulesFor } from '../lib/modules';
 import { dayGroup, initials, relativeTime } from '../lib/format';
 import type { DayGroup } from '../lib/format';
-import { useMedia } from '../lib/media';
+import { Icon, useMedia } from '@brickbot/ui';
 import { useShell } from '../lib/shell';
 import { AppLink } from '../components/AppLink';
-import { Icon } from '../components/icons';
 import { JumpCombobox } from '../components/JumpCombobox';
 
 export function Home() {

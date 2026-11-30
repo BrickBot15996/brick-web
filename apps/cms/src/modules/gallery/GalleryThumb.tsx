@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { videoPoster } from '../../lib/cdn';
 import { mediaUrl } from '../../lib/data/media';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { LIcon } from '../media/icons';
 import type { GalleryItem } from './data/types';
 import { ytThumb } from './youtube';

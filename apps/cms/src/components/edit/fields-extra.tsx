@@ -2,8 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { getPath, useForm } from '../../lib/form';
 import { inputToIso, isoToInput, ZONE } from '../../lib/dates';
-import { Icon } from '../icons';
-import { describe, FieldShell, fid } from './field-base';
+import { FieldShell, Icon, describe, fid } from '@brickbot/ui';
 
 /**
  * More fields for the same editors. Like the ones in fields.tsx they take a dotted `name`, read and write the

@@ -3,7 +3,7 @@ import type { FileKind } from '../../lib/cdn';
 import { fileLeaf, useMediaFiles } from '../../lib/data/media';
 import { acceptedWords, useUploader } from '../../lib/data/media-upload';
 import { FilePreview } from './FilePreview';
-import { Dialog } from './Dialog';
+import { Dialog } from '@brickbot/ui';
 import { UploadQueue, UploadZone } from './UploadZone';
 
 /**

@@ -9,9 +9,8 @@ import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
 import { BilingualField, Callout, DataTable, NumberField, Section, TextField } from '../../components/edit';
 import type { Column } from '../../components/edit';
-import { Icon } from '../../components/icons';
+import { Icon, Tag } from '@brickbot/ui';
 import { ConfirmDialog, FormDialog } from './ui';
-import { Tag } from '../../components/Tag';
 
 const FTC_EVENTS = 'https://ftc-events.firstinspires.org';
 const startYear = (years: string) => Number(years.slice(0, 4));

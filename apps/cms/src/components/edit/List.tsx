@@ -3,7 +3,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { mediaUrl } from '../../lib/data/media';
 import { PageHeader } from '../PageHeader';
 import { AppLink } from '../AppLink';
-import { Icon } from '../icons';
+import { Icon } from '@brickbot/ui';
 
 /**
  * The left half of the list → edit pattern: a list column (heading, search, filters, "New", rows) and, beside it, the

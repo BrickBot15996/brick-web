@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { videoPoster } from '../../lib/cdn';
 import { mediaKind, mediaUrl } from '../../lib/data/media';
-import { Icon } from '../icons';
-import type { IconName } from '../icons';
+import { Icon } from '@brickbot/ui';
+import type { IconName } from '@brickbot/ui';
 
 /**
  * A file's preview tile: the image itself, a video's poster, or an icon for a PDF. Falls back to an icon if the file is

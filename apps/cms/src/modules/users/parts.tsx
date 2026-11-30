@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Icon } from '../../components/icons';
-import { Tag } from '../../components/Tag';
+import { Icon, Tag } from '@brickbot/ui';
 import type { UserStatus } from './data/types';
 
 const STATUS: Record<UserStatus, string> = { active: 'Active', invited: 'Invited', deactivated: 'Deactivated' };

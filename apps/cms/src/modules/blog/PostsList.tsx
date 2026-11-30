@@ -6,7 +6,7 @@ import type { Post, PostStatus } from './data/types';
 import { shortDate, shortDateTime } from './dates';
 import { useSeasons } from '../../lib/data/hooks';
 import { AppLink } from '../../components/AppLink';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { EditorEmpty, ListPane, ListRow, MasterDetail, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 

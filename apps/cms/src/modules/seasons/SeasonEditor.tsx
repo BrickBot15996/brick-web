@@ -8,7 +8,7 @@ import { useEditForm } from '../../lib/form';
 import { EditorFrame, EditorMissing, EditorSkeleton, FileField, NumberField, Section, TextField } from '../../components/edit';
 import { EventsSection } from './EventsSection';
 import { ConfirmDialog } from './ui';
-import { Tag } from '../../components/Tag';
+import { Tag } from '@brickbot/ui';
 
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 

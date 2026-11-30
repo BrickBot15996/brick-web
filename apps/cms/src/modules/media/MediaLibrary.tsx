@@ -7,11 +7,10 @@ import { fileLeaf, folderOf, formatBytes, isVariantBase, mediaApi, mediaKeys, me
 import type { MediaFile } from '../../lib/data/media';
 import { useUploader } from '../../lib/data/media-upload';
 import { editedWhen } from '../../lib/format';
-import { WIDE, useMedia } from '../../lib/media';
+import { Icon, WIDE, useMedia } from '@brickbot/ui';
 import { useShell } from '../../lib/shell';
 import { Dialog, FilePreview, UploadQueue, UploadZone } from '../../components/edit';
 import { PageHeader } from '../../components/PageHeader';
-import { Icon } from '../../components/icons';
 import { useContentMutation } from '../../lib/data/hooks';
 import { buildTree, CANONICAL_FOLDERS, visibleNodes } from './folders';
 import { ancestors } from './folders';

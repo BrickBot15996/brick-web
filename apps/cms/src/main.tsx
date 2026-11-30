@@ -7,7 +7,6 @@ import './styles.css';
 import './styles/shell.css';
 import './styles/jump.css';
 import './styles/home.css';
-import './styles/kit.css';
 import { router } from './router';
 
 const queries = new QueryClient({ defaultOptions: { mutations: { retry: false } } });

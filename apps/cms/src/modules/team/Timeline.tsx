@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-router';
 import { AppLink } from '../../components/AppLink';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { BilingualField, BilingualMarkdownField, EditorEmpty, EditorFrame, EditorMissing, EditorSkeleton, ImageField, ListPane, ListRow, MasterDetail, Section, TextField, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 import type { Errors } from '../../lib/form';

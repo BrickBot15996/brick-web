@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { getPath, useForm } from '../../lib/form';
 import { mediaUrl } from '../../lib/data/media';
-import { fid } from '../../components/edit/field-base';
+import { fid } from '@brickbot/ui';
 import { parsePosition } from './status';
 
 /**

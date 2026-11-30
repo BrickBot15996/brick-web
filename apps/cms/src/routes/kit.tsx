@@ -3,7 +3,7 @@ import { useEditForm } from '../lib/form';
 import type { Errors } from '../lib/form';
 import { formatDate, formatDateTime } from '../lib/dates';
 import { AppLink } from '../components/AppLink';
-import { Icon } from '../components/icons';
+import { Icon } from '@brickbot/ui';
 import {
   BilingualField, BilingualMarkdownField, DataTable, DateField, DateTimeField, FileField, NumberField, Section, SelectField, SettingsPage, TabbedModule, TabLater, TablePage,
   TagPicker, TextField, ToggleField,

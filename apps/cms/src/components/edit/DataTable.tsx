@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppLink } from '../AppLink';
 import { PageHeader } from '../PageHeader';
-import { Icon } from '../icons';
+import { Icon } from '@brickbot/ui';
 
 export interface Column<T> {
   /** Stable id (sort state, keys). */

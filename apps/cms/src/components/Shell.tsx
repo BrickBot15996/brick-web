@@ -7,13 +7,11 @@ import type { Session } from '../lib/data';
 import { GROUP_LABEL, hasCms, moduleForPath, modulesFor } from '../lib/modules';
 import type { CmsModule, ModuleGroup } from '../lib/modules';
 import { initials } from '../lib/format';
-import { useMedia, WIDE } from '../lib/media';
+import { Icon, Tag, WIDE, useMedia } from '@brickbot/ui';
 import { ShellContext, useShell } from '../lib/shell';
 import { AppLink } from './AppLink';
-import { Icon } from './icons';
 import { JumpPalette } from './JumpPalette';
 import { PublishControl, PublishStatus } from './Publish';
-import { Tag } from './Tag';
 
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 const LINKS = import.meta.env.VITE_LINKS_URL;

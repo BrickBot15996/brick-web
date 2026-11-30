@@ -1,0 +1,38 @@
+@theme {
+  --color-black: #000;
+  --color-diode: #050505;
+  --color-surface: #121210;
+  --color-surface-2: #1c1b18;
+  --color-unlit: #1b1a17;
+  --color-ink: #f4f1e8;
+  --color-ink-2: #bdb9ad;
+  --color-ink-3: #8e8b81;
+  --color-yellow: #ffec17;
+  --color-spark: #fffbd6;
+  --color-alarm: #ff7b8e;
+  --font-sans: 'Anek Latin', 'Anek Latin Fallback', system-ui, sans-serif;
+}
+
+:root {
+  --rule: rgb(244 241 232 / 0.14);
+  --line: rgb(244 241 232 / 0.24);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rail: 68px;
+  --phead-h: 92px;
+  --rail-open: 240px;
+
+  /* Corners. Plain radii here; squircles below. Same rule as apps/website: a rounded element inset by --pad inside a
+     container of radius --ro gets --ri = max(--ro - k * --pad, k * 4px); k is 1 for plain radii and 2 for squircles
+     (they run about twice a circular arc). A container sets --ro and --pad (padding plus border); its rounded
+     children use border-radius: var(--ri). A child that sits deeper sets its own --pad. */
+  --k: 1;
+  --r-btn: 12px; --r-sm: 10px; --r-md: 12px; --r-tile: 10px; --r-row: 12px; --r-pop: 12px;
+  --ro: 0px; --pad: 0px;
+}
+@supports (corner-shape: squircle) {
+  :root { --k: 2; --r-btn: 22px; --r-sm: 18px; --r-md: 24px; --r-tile: 16px; --r-row: 18px; --r-pop: 24px; }
+  /* One corner shape everywhere, so an inner and its outer always match. Circles keep the round shape. */
+  * { corner-shape: squircle; }
+  .led, .spin, .ml__bar, .upl__bar { corner-shape: round; }
+}
+* { --ri: max(calc(var(--ro) - var(--k) * var(--pad)), calc(var(--k) * 4px)); }

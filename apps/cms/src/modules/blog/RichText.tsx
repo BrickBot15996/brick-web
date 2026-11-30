@@ -8,7 +8,7 @@ import Image from '@tiptap/extension-image';
 import { mediaUrl } from '../../lib/data/media';
 import { isUrl } from '../../lib/format';
 import { getPath, useForm } from '../../lib/form';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { Dialog, fid, MediaPicker } from '../../components/edit';
 import { emptyDoc } from './data/doc';
 import type { RichDoc } from './data/doc';

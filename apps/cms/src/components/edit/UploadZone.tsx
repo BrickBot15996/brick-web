@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { FileKind } from '../../lib/cdn';
 import { formatBytes } from '../../lib/data/media';
 import type { UploadItem } from '../../lib/data/media-upload';
-import { Icon } from '../icons';
+import { Icon } from '@brickbot/ui';
 
 const ACCEPT: Record<FileKind, string> = {
   image: 'image/png,image/jpeg,image/webp,image/gif,image/avif', svg: '.svg,image/svg+xml', pdf: '.pdf,application/pdf', video: '.mp4,video/mp4', other: '',

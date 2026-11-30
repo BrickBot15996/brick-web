@@ -5,7 +5,7 @@ import type { ShortUrl } from './data/types';
 import { AppLink } from '../../components/AppLink';
 import { Callout, DataTable, Dialog, TablePage, TextField } from '../../components/edit';
 import type { Column } from '../../components/edit';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { formatDateTime } from '../../lib/dates';
 import type { Errors } from '../../lib/form';
 import { FieldError, FormContext, useEditForm } from '../../lib/form';

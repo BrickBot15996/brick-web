@@ -6,7 +6,7 @@ import type { Network, SiteSettings } from '../settings/data/types';
 import { networkLabel } from '../settings/networks';
 import { AppLink } from '../../components/AppLink';
 import { Callout, DateField, FileField, ImageField, Repeater, Section, SettingsError, SettingsPage, SettingsSkeleton, TextField, ToggleField } from '../../components/edit';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { formatDate } from '../../lib/dates';
 import type { Errors } from '../../lib/form';
 import { setPath, uid, useEditForm, useForm } from '../../lib/form';

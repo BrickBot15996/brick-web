@@ -1,7 +1,7 @@
 import { useTierPlan, useSaveTierPlan } from './data/hooks';
 import type { TierPlan, TierPlanInput } from './data/types';
 import { Callout, BilingualField, NumberField, Repeater, Section, SettingsError, SettingsPage, SettingsSkeleton } from '../../components/edit';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import type { Errors } from '../../lib/form';
 import { uid, useEditForm, useForm } from '../../lib/form';
 import { slugify } from '../../lib/slug';

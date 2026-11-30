@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppLink } from '../../components/AppLink';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { BilingualField, BilingualMarkdownField, EditorEmpty, EditorFrame, EditorMissing, EditorSkeleton, ListPane, ListRow, MasterDetail, Section } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 import type { Errors } from '../../lib/form';

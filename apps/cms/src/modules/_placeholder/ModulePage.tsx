@@ -1,7 +1,7 @@
 import { can, moduleById } from '../../lib/modules';
 import { useShell } from '../../lib/shell';
 import { AppLink } from '../../components/AppLink';
-import { Icon } from '../../components/icons';
+import { Icon } from '@brickbot/ui';
 import { NotFound } from '../../routes/not-found';
 
 /** Stand-in for a module whose screens are not built yet. Replace per module as the screens arrive. */

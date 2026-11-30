@@ -4,9 +4,8 @@ import { useSearch } from '../lib/data/search';
 import { hasCms, moduleById, modulesFor } from '../lib/modules';
 import type { Session } from '../lib/data';
 import { useGo } from '../lib/nav';
-import { useMedia, WIDE } from '../lib/media';
-import { Icon } from './icons';
-import type { IconName } from './icons';
+import { Icon, WIDE, useMedia } from '@brickbot/ui';
+import type { IconName } from '@brickbot/ui';
 
 interface Option { id: string; label: string; hint: string; icon: IconName; href?: string; action?: 'publish' }
 interface Group { id: string; label: string; options: Option[] }
