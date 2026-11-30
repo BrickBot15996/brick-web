@@ -9,6 +9,7 @@ export const catalog: PermissionDef[] = [
   { id: 'cms.website', label: 'Website content', description: 'Edit the website’s content: posts, seasons, gallery, projects, sponsors, press kit and settings.' },
   { id: 'cms.links', label: 'Linktree and short URLs', description: 'Edit the linktree cards and the brickbot.ro short URLs.' },
   { id: 'admin', label: 'Admin', description: 'Manage members, permissions and the audit log. It does not allow editing content.' },
+  { id: 'stock', label: 'Parts inventory', description: 'See and change the parts inventory at stock.brickbot.ro.' },
 ];
 
 const W = 'cms.website', L = 'cms.links', A = 'admin';
