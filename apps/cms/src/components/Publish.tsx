@@ -155,7 +155,9 @@ function PublishPopover() {
         Publish
       </button>
       {publishOpen && (
-        <div className="pop" id={id} role="group" aria-label="Publish">
+        // tabIndex -1: pressing the label text (not the box) would otherwise move focus up to <main>, which is outside this
+        // wrapper, and the onBlur above would close the popover before the click toggles anything.
+        <div className="pop" id={id} role="group" aria-label="Publish" tabIndex={-1}>
           <p className="pop__title">What goes live</p>
           {available.map((t, i) => (
             <label key={t.id} className="pop__opt">
