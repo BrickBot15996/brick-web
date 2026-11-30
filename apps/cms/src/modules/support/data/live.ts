@@ -4,7 +4,7 @@ import { rankSearch } from '../../../lib/data/search';
 import { slugify } from '../../../lib/slug';
 import type { Edited } from '../../../lib/data';
 import type { SupportApi } from './api';
-import type { Benefit, BudgetCategory, Sponsor, SupportDocs, TierDef, TierPlan } from './types';
+import type { Benefit, Sponsor, SupportDocs, TierDef, TierPlan } from './types';
 
 type Ed = { updated_at: string; editor?: { email: string } | null };
 const SELECT = `*, ${EDITED_BY}` as const;
@@ -22,11 +22,6 @@ const mapSponsor = (r: SponsorRow): Sponsor =>
 
 const sponsorRow = (i: { name: string; logo: string | null; website: string; season: string; tier: string }) =>
   ({ name: i.name, logo: i.logo, website: i.website, season_id: i.season, tier_id: i.tier });
-
-async function seasonYears(season: string): Promise<string> {
-  const rows = await unwrap(sb().from('season_summaries').select('id, years'));
-  return rows.find((x) => x.id === season)?.years ?? season;
-}
 
 async function listSponsors(): Promise<Sponsor[]> {
   return (await unwrap(sb().from('sponsors').select(SELECT).order('name'))).map(mapSponsor);
@@ -54,18 +49,6 @@ async function loadDocs(): Promise<SupportDocs> {
     contract: doc.contract,
     contractText: bilingual(doc.contract_text),
     ...latest([doc], decks),
-  };
-}
-
-async function loadBudget(season: string) {
-  const head = await unwrap(sb().from('season_budgets').select(SELECT).eq('season_id', season).maybeSingle());
-  if (!head) return null;
-  const lines = await unwrap(sb().from('budget_lines').select(SELECT).eq('season_id', season).order('sort'));
-  return {
-    season,
-    remaining: Number(head.remaining),
-    categories: lines.map((l): BudgetCategory => ({ id: l.id, name: bilingual(l.name), amount: Number(l.amount) })),
-    ...latest([head], lines),
   };
 }
 
@@ -135,23 +118,6 @@ export const liveSupport: SupportApi = {
     return loadDocs();
   },
 
-  getBudget: loadBudget,
-  async saveBudget(season, input) {
-    await unwrap(sb().from('season_budgets').upsert({ season_id: season, remaining: input.remaining }));
-    const old = await unwrap(sb().from('budget_lines').select('id').eq('season_id', season));
-    const oldIds = new Set(old.map((l) => l.id));
-    const keep = new Set(input.categories.map((c) => c.id));
-    const goneIds = old.map((l) => l.id).filter((i) => !keep.has(i));
-    if (goneIds.length) await unwrap(sb().from('budget_lines').delete().in('id', goneIds));
-    for (const [sort, c] of input.categories.entries()) {
-      const row = { season_id: season, name: c.name, amount: c.amount, sort };
-      if (oldIds.has(c.id)) await unwrap(sb().from('budget_lines').update(row).eq('id', c.id));
-      else await unwrap(sb().from('budget_lines').insert(row));
-    }
-    logActivity({ action: 'edited budget of', targetLabel: await seasonYears(season), module: 'Support', href: `/support/budget/${season}` });
-    return (await loadBudget(season))!;
-  },
-
   async search(query) {
     const [sponsors, plan, seasons] = await Promise.all([
       listSponsors(), loadPlan(), unwrap(sb().from('season_summaries').select('id, years')),
@@ -166,7 +132,6 @@ export const liveSupport: SupportApi = {
         text: `${t.name.en} ${t.name.ro} tier tiers pachet sponsorship`,
       })),
       { item: { id: 'docs', label: 'Sponsor deck and sample contract', hint: 'Support · Documents', href: '/support/documents' }, text: 'sponsor deck sample contract documents pdf how contracts work' },
-      { item: { id: 'budget', label: 'Budget', hint: 'Support · Spending by season', href: '/support/budget' }, text: 'budget spending categories remaining money eur' },
     ]);
   },
 };

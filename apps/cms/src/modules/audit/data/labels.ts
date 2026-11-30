@@ -25,8 +25,6 @@ const TABLES: Record<string, string> = {
   sponsor_tiers: 'Sponsor tiers',
   sponsor_benefits: 'Sponsor benefits',
   sponsor_decks: 'Sponsor decks',
-  season_budgets: 'Season budgets',
-  budget_lines: 'Budget lines',
   team_page: 'Team page',
   join_page: 'Join page',
   impact_numbers: 'Impact numbers',

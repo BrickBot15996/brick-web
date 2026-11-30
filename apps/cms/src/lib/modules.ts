@@ -24,7 +24,7 @@ export const MODULES: CmsModule[] = [
   { id: 'team', label: 'Team & story', path: '/team', icon: 'team', requires: 'cms.website', group: 'website', blurb: 'Timeline, mission, impact numbers, Join page.' },
   { id: 'gallery', label: 'Gallery', path: '/gallery', icon: 'gallery', requires: 'cms.website', group: 'website', blurb: 'Photos, clips and YouTube embeds.' },
   { id: 'projects', label: 'Projects', path: '/projects', icon: 'projects', requires: 'cms.website', group: 'website', blurb: 'Project pages and BrickLog project tags.' },
-  { id: 'support', label: 'Support', path: '/support', icon: 'support', requires: 'cms.website', group: 'website', blurb: 'Sponsors, tiers, deck, budget.' },
+  { id: 'support', label: 'Support', path: '/support', icon: 'support', requires: 'cms.website', group: 'website', blurb: 'Sponsors, tiers, documents.' },
   { id: 'home-faq', label: 'Home & FAQ', path: '/home-faq', icon: 'faq', requires: 'cms.website', group: 'website', blurb: 'Hero media, FAQ, Form 230 dates.' },
   { id: 'press', label: 'Press kit', path: '/press', icon: 'press', requires: 'cms.website', group: 'website', blurb: 'Logos, photos and descriptions for press.' },
   { id: 'settings', label: 'Site settings', path: '/settings', icon: 'settings', requires: 'cms.website', group: 'website', blurb: 'Contact, address, association details, socials.' },

@@ -1,6 +1,6 @@
 /** SAMPLE DATA for the preview. Sponsors mirror docs/legacy-content/data/sponsor-data.tsx (2025–26); editors and dates are invented. */
 import { daysAgo, minsAgo } from '../../../lib/data/preview-kit';
-import type { Benefit, SeasonBudget, Sponsor, SupportDocs, TierDef } from './types';
+import type { Benefit, Sponsor, SupportDocs, TierDef } from './types';
 
 const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro', ioana = 'ioana.radu@brickbot.ro', vlad = 'vlad.stan@brickbot.ro';
 
@@ -67,17 +67,3 @@ export const docs: SupportDocs = {
   },
   editedBy: 'ioana.radu@brickbot.ro', editedAt: daysAgo(12, 16),
 };
-
-/** SAMPLE DATA: invented categories and amounts so the Budget tab has something to show. DECODE has no budget yet (the accounts are still closing). */
-export const budgets: SeasonBudget[] = [
-  {
-    season: 'into-the-deep', remaining: 1180, editedBy: 'ana.popescu@brickbot.ro', editedAt: daysAgo(190, 14),
-    categories: [
-      { id: 'robot-parts', name: { en: 'Robot parts and tools', ro: 'Piese și unelte pentru robot' }, amount: 4350 },
-      { id: 'travel', name: { en: 'Travel and accommodation', ro: 'Transport și cazare' }, amount: 3920 },
-      { id: 'registration', name: { en: 'Event and registration fees', ro: 'Taxe de eveniment și înscriere' }, amount: 1640 },
-      { id: 'outreach', name: { en: 'Outreach and workshops', ro: 'Activități și ateliere pentru comunitate' }, amount: 980 },
-      { id: 'merch', name: { en: 'Team shirts and merch', ro: 'Tricouri și merch' }, amount: 720 },
-    ],
-  },
-];

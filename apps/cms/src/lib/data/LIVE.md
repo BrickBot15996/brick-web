@@ -15,7 +15,7 @@ Read `docs/backend.md` §8 for the table, column and type mapping of your module
 | `toEdited(row)`, `createdBy(row)` | Read those embeds: `Edited` (`editedBy`, `editedAt`) and the creator email. |
 | `bilingual(json)` | A jsonb `{en, ro}` as `Bilingual`, empty strings when malformed. |
 
-A record built from several rows (tier plan, budget, socials) uses the latest `updated_at` among its rows for `Edited`.
+A record built from several rows (tier plan, socials) uses the latest `updated_at` among its rows for `Edited`.
 
 ## Worked example: short URLs (`short_urls`, permission `cms.links`)
 
@@ -72,7 +72,7 @@ export const liveShortUrls: ShortUrlsApi = {
 - **Errors.** Wrap every query in `unwrap`; do not read `error.message` yourself. A rule the database enforces (reserved slug, one current season, post rules) comes back as a safe message. Pass `names` for any unique constraint a user can hit.
 - **Typing.** `unwrap` returns the row for `.single()`, `Row | null` for `.maybeSingle()` and the array for a list query. Use it directly: no local `one`/`maybe` helpers, no `as unknown as Row` casts. `Json`, `Tables` and friends come from `@brickbot/supabase`.
 - **Single-row tables** (`site_settings`, `home_hero`...): `.eq('id', 1).single()` to read, `.upsert({ id: 1, ... })` to save.
-- **Replace-the-children saves** (departments, budget lines, link cards, socials) are several statements, not a transaction: delete the removed ids, upsert the rest, then re-read.
+- **Replace-the-children saves** (departments, link cards, socials) are several statements, not a transaction: delete the removed ids, upsert the rest, then re-read.
 - **Search.** There is no server search: load the list (`list()`), then `rankSearch(query, ...)` exactly like the preview. The lists are small.
 - **Order.** Ask the database for the order the screen needs (`.order('sort')`); do not sort in the client unless the preview does.
 - `numeric` columns arrive as numbers; `date` columns as `YYYY-MM-DD`; `timestamptz` as ISO strings.

@@ -5,7 +5,7 @@ import { AppLink } from '../AppLink';
 export interface ModuleTab { href: string; label: string }
 
 /**
- * A module split into sub-sections that are routes (Support: Sponsors / Tiers / Documents / Budget). It draws the tab
+ * A module split into sub-sections that are routes (Support: Sponsors / Tiers / Documents). It draws the tab
  * row and an Outlet for the active tab's screen, and highlights the tab whose path the URL is under. Use it as the
  * component of the module's layout route; each tab is a child route of that layout (a list → edit tab brings its own
  * MasterDetail, a table tab brings TablePage). `label` names the tab row for screen readers.

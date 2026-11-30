@@ -28,7 +28,7 @@ const doc = z.object({ type: z.literal('doc') }).passthrough();
 export const post = z.object({
   id: z.string(), slug: z.string(), title: bi, excerpt: bi, body: z.object({ en: doc, ro: doc }), cover: key,
   topics: arr(z.string()), projects: arr(z.string()), season_id: z.string().nullable(),
-  status: z.enum(['draft', 'scheduled', 'published']), publish_at: z.string().nullable(), published_at: z.string().nullable(),
+  status: z.enum(['draft', 'scheduled', 'published']), publish_at: z.string().nullable(), published_at: z.string().nullable(), post_date: z.string().nullable(),
   seo: z.object({ title: bi, description: bi }), updated_at: z.string(),
 });
 
@@ -48,8 +48,6 @@ export const benefit = z.object({ id: z.string(), text: bi, sort: z.number() });
 export const sponsor = z.object({ id: z.string(), name: z.string(), logo: key, website: z.string(), season_id: z.string() });
 export const supportDocs = z.object({ id: z.literal(1), contract: key, contract_text: bi });
 export const deck = z.object({ season_id: z.string(), file: key });
-export const budget = z.object({ season_id: z.string(), remaining: z.number() });
-export const budgetLine = z.object({ id: z.string(), season_id: z.string(), name: bi, amount: z.number(), sort: z.number() });
 
 export const hero = z.object({ id: z.literal(1), tagline: bi, intro: bi, media_type: z.enum(['image', 'video']), media: key, poster: key });
 export const faq = z.object({ id: z.string(), question: bi, answer: bi, sort: z.number() });
@@ -84,7 +82,7 @@ export const columns = {
   awards: 'id, season_id, name, event, event_code, extra_id, type',
   projects: 'id, slug, name, summary, logo, icon, external, stats, body, facts, photos, partners, sort',
   blog_topics: 'id, slug, name, sort',
-  blog_posts: 'id, slug, title, excerpt, body, cover, topics, projects, season_id, status, publish_at, published_at, seo, updated_at',
+  blog_posts: 'id, slug, title, excerpt, body, cover, topics, projects, season_id, status, publish_at, published_at, post_date, seo, updated_at',
   timeline_milestones: 'id, occurred_on, title, text, image',
   team_page: 'id, mission, drive, values, students_do, team_photo',
   impact_numbers: 'id, value, suffix, label, sort',
@@ -96,8 +94,6 @@ export const columns = {
   sponsors: 'id, name, logo, website, season_id',
   support_docs: 'id, contract, contract_text',
   sponsor_decks: 'season_id, file',
-  season_budgets: 'season_id, remaining',
-  budget_lines: 'id, season_id, name, amount, sort',
   home_hero: 'id, tagline, intro, media_type, media, poster',
   faq_items: 'id, question, answer, sort',
   form230_callout: 'id, starts_on, ends_on, text, link',

@@ -152,7 +152,6 @@ The CMS Publish button needs these steps (the code is ready; details in `docs/ba
 - [ ] Mission / "what drives us" text
 - [ ] Impact numbers: years active, total awards, people reached, outreach events
 - [ ] Onshape links for each robot
-- [ ] Last season's budget (categories + amounts in EUR + remaining)
 - [ ] Sponsor deck PDF
 - [ ] Press kit assets and descriptions (EN + RO)
 - [ ] Event results from before 2019

@@ -38,7 +38,6 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .rows p { color: var(--ink-2); max-width: 56ch; }
 .rows--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; border-bottom: 0; }
 .rows--two > li { border-top: 1px solid var(--rule); }
-.rows__after { margin-top: 24px; }
 /* icon tiles: yellow glyph on a raised dark squircle, beside the text of an enumeration */
 .ico { width: 24px; height: 24px; flex: none; }
 .tile { display: grid; place-items: center; width: 46px; height: 46px; flex: none; background: var(--surface-2); color: var(--yellow); border-radius: var(--r-sm); border: 1px solid var(--unlit); background-clip: padding-box; }

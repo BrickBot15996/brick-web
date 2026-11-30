@@ -103,7 +103,7 @@ export function createContent(env: ContentEnv) {
     loadSponsors: () => once('sponsors', async () => map.mapSponsors(await rows('sponsors', s.sponsor), await loadMedia())),
     loadSupport: () => once('support', async () => map.mapSupport(
       await rows('sponsor_tiers', s.tier, 'sort'), await rows('sponsor_benefits', s.benefit, 'sort'), await one('support_docs', s.supportDocs),
-      await rows('sponsor_decks', s.deck), await rows('season_budgets', s.budget), await rows('budget_lines', s.budgetLine, 'sort'))),
+      await rows('sponsor_decks', s.deck))),
     /** Our Story timeline, the Team page copy, impact numbers and the Join page. */
     loadTeam: () => once('team', async () => map.mapTeam(
       await rows('timeline_milestones', s.milestone), await one('team_page', s.teamPage), await rows('impact_numbers', s.impact, 'sort'),

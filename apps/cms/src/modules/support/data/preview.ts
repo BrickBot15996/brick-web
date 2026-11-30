@@ -4,8 +4,8 @@ import { rankSearch } from '../../../lib/data/search';
 import { addPreviewMedia, nowIso, PREVIEW_ME as ME, previewDelay, previewFailSave } from '../../../lib/data/preview-kit';
 import { slugify } from '../../../lib/slug';
 import type { SupportApi } from './api';
-import { benefits as seedBenefits, budgets as seedBudgets, docs as seedDocs, sponsors as seedSponsors, tierDefs, tierPlanEdit } from './seed';
-import type { SeasonBudget, Sponsor, SupportDocs, TierPlan } from './types';
+import { benefits as seedBenefits, docs as seedDocs, sponsors as seedSponsors, tierDefs, tierPlanEdit } from './seed';
+import type { Sponsor, SupportDocs, TierPlan } from './types';
 
 // The preview database. It lives in memory, so a reload starts again from the seed.
 let sponsors: Sponsor[] = seedSponsors.map((x) => ({ ...x }));
@@ -13,8 +13,6 @@ addPreviewMedia(seedSponsors.map((s) => s.logo));
 addPreviewMedia(['documents/sponsor-deck-2025-26.pdf']);
 let plan: TierPlan = { tiers: tierDefs.map((t) => ({ ...t, name: { ...t.name } })), benefits: seedBenefits.map((b) => ({ text: { ...b.text } })), ...tierPlanEdit };
 let docs: SupportDocs = { ...seedDocs, decks: seedDocs.decks.map((d) => ({ ...d })) };
-let budgets: SeasonBudget[] = seedBudgets.map((b) => ({ ...b, categories: b.categories.map((c) => ({ ...c })) }));
-const yearsOf = (season: string) => seasons.find((x) => x.id === season)?.years ?? season;
 
 export const previewSupport: SupportApi = {
   async listSponsors() { await previewDelay(); return [...sponsors]; },
@@ -67,15 +65,6 @@ export const previewSupport: SupportApi = {
     logActivity({ action: 'edited', targetLabel: 'sponsor documents', module: 'Support', href: '/support/documents' });
     return docs;
   },
-  async getBudget(season) { await previewDelay(); return budgets.find((b) => b.season === season) ?? null; },
-  async saveBudget(season, input) {
-    await previewDelay();
-    previewFailSave();
-    const b: SeasonBudget = { ...input, season, editedBy: ME, editedAt: nowIso() };
-    budgets = [...budgets.filter((x) => x.season !== season), b];
-    logActivity({ action: 'edited budget of', targetLabel: yearsOf(season), module: 'Support', href: `/support/budget/${season}` });
-    return b;
-  },
 
   async search(query) {
     await previewDelay(60);
@@ -89,7 +78,6 @@ export const previewSupport: SupportApi = {
         text: `${t.name.en} ${t.name.ro} tier tiers pachet sponsorship`,
       })),
       { item: { id: 'docs', label: 'Sponsor deck and sample contract', hint: 'Support · Documents', href: '/support/documents' }, text: 'sponsor deck sample contract documents pdf how contracts work' },
-      { item: { id: 'budget', label: 'Budget', hint: 'Support · Spending by season', href: '/support/budget' }, text: 'budget spending categories remaining money eur' },
     ]);
   },
 };

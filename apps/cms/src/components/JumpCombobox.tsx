@@ -22,7 +22,7 @@ const ALIASES: Record<string, string[]> = {
   team: ['team', 'story', 'timeline', 'mission', 'impact', 'join'],
   gallery: ['photos', 'videos', 'clips'],
   projects: ['project tags'],
-  support: ['sponsors', 'tiers', 'budget', 'deck', 'contract'],
+  support: ['sponsors', 'tiers', 'deck', 'contract'],
   'home-faq': ['hero', 'faq', 'form 230'],
   press: ['press', 'logos'],
   settings: ['contact', 'address', 'iban', 'socials'],

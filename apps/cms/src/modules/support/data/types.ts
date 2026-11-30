@@ -36,9 +36,3 @@ export interface SupportDocs extends Edited {
   contractText: Bilingual;
 }
 export type SupportDocsInput = Omit<SupportDocs, keyof Edited>;
-
-// ───────── Budget tab ─────────
-export interface BudgetCategory { id: string; name: Bilingual; /** EUR spent */ amount: number }
-/** The spending of one season, in EUR. `remaining` is the money left at the end. */
-export interface SeasonBudget extends Edited { season: string; categories: BudgetCategory[]; remaining: number }
-export type SeasonBudgetInput = Omit<SeasonBudget, 'season' | keyof Edited>;

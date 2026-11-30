@@ -208,7 +208,6 @@ Photos and videos showing the **fun, human side** of the team and of competition
     - Benefits are cumulative, in this order: social media post → logo in Engineering Notebook → logo on website → logo on roll-up → logo on robot → logo on team shirt → merch with your logo. Bronze gets the first 2, Silver 3, Gold 4, Diamond 5, Ultimate all 7.
   - **Downloadable sponsor deck (PDF)**, uploaded via the CMS.
   - **How sponsorship contracts work**, with a sample contract PDF.
-  - **Previous season's budget breakdown:** spending only, in **EUR**, with categories defined in the CMS (no preset categories), including a **remaining money** section.
   - A contact CTA that opens the contact form with Sponsorships preselected.
 - **Donate**, for individuals:
   - **Redirect 3.5% of income tax via Form 230.** Romanian citizens, from the start of the year until **25 May**. Link: `formular230.ro/asociatia-brickbot`.
@@ -336,7 +335,7 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 | Team & story | `cms.website` | Timeline milestones, mission text, impact numbers, team photo, Join page content (departments, photos) |
 | Gallery | `cms.website` | Photos, video clips, YouTube embeds, captions, season, featured |
 | Projects | `cms.website` | Projects (name, slug, summary, logo, optional external URL, impact numbers, longer copy, at-a-glance facts, photos, partners, order); they double as the BrickLog project tags |
-| Support | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract, budget (categories + amounts in EUR + remaining) |
+| Support | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract |
 | Home & FAQ | `cms.website` | Hero media, FAQ items, Form 230 callout dates |
 | Press kit | `cms.website` | Assets and descriptions |
 | Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the Nație prin Educație footer logo bar |

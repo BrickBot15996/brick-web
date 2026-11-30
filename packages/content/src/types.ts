@@ -62,7 +62,7 @@ export interface Post {
   excerpt: Bilingual;
   /** Tiptap bodies rendered to HTML. */
   html: Bilingual;
-  /** ISO instant: published_at, or publish_at for a scheduled post whose time has come. */
+  /** post_date (YYYY-MM-DD) when the editor set one, else the ISO instant of published_at (or publish_at for a scheduled post whose time has come). */
   date: string;
   updated: string;
   topics: string[];
@@ -96,8 +96,6 @@ export interface GalleryItem {
 export interface Sponsor { id: string; name: string; logo: ImageRef | null; href?: string; season: string }
 export interface Tier { id: string; name: Bilingual; /** EUR */ amount: number; /** The first N benefits are included. */ benefits: number }
 export interface Benefit { id: string; text: Bilingual }
-export interface BudgetCategory { id: string; name: Bilingual; amount: number }
-export interface SeasonBudget { season: string; remaining: number; categories: BudgetCategory[] }
 export interface Support {
   tiers: Tier[];
   benefits: Benefit[];
@@ -106,7 +104,6 @@ export interface Support {
   /** Sample contract PDF CDN key. */
   contract: string | null;
   contractText: Bilingual;
-  budgets: SeasonBudget[];
 }
 
 // ───────── team & story, join ─────────

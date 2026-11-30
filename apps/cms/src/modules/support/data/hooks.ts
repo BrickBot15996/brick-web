@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useContentMutation } from '../../../lib/data/hooks';
 import { supportApi } from './api';
-import type { SeasonBudgetInput, SponsorInput, SupportDocsInput, TierPlanInput } from './types';
+import type { SponsorInput, SupportDocsInput, TierPlanInput } from './types';
 
 /** This module's query keys, so its mutations know what to refresh. */
 export const supportKeys = {
@@ -10,7 +10,6 @@ export const supportKeys = {
   tiers: ['support', 'tiers'] as const,
   tierPlan: ['support', 'tier-plan'] as const,
   docs: ['support', 'docs'] as const,
-  budget: (season: string) => ['support', 'budget', season] as const,
 };
 
 export function useSponsors() {
@@ -24,9 +23,6 @@ export function useTierPlan() {
 }
 export function useSupportDocs() {
   return useQuery({ queryKey: supportKeys.docs, queryFn: () => supportApi.getDocs() });
-}
-export function useBudget(season: string) {
-  return useQuery({ queryKey: supportKeys.budget(season), queryFn: () => supportApi.getBudget(season) });
 }
 
 export function useCreateSponsor() {
@@ -44,7 +40,4 @@ export function useSaveTierPlan() {
 }
 export function useSaveDocs() {
   return useContentMutation((input: SupportDocsInput) => supportApi.saveDocs(input), supportKeys.docs);
-}
-export function useSaveBudget() {
-  return useContentMutation((a: { season: string; input: SeasonBudgetInput }) => supportApi.saveBudget(a.season, a.input), supportKeys.all);
 }

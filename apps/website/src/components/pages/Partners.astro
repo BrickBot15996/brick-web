@@ -25,9 +25,6 @@ const tiers = support.tiers;
 // The sponsor deck of the current season, else of the newest season that has one.
 const cur = currentSeasonOf(seasons);
 const deckKey = [cur, ...seasons].map((s) => support.decks[s.slug]).find(Boolean);
-// The newest season with a budget (the previous season's spending: categories, then what is left).
-const budget = seasons.map((s) => support.budgets.find((x) => x.season === s.slug)).find((b) => b && (b.categories.length || b.remaining));
-const budgetYears = budget ? seasons.find((s) => s.slug === budget.season)?.years : undefined;
 const how = steps(support.contractText[locale]);
 
 const t = {
@@ -48,11 +45,6 @@ const t = {
     from: 'from', benefit: 'Benefit', included: 'Included', notIncluded: 'Not included',
     howH: 'How a sponsorship works',
     sample: 'Download a sponsorship contract',
-    budgetH: 'Where last season’s money went',
-    budgetEmpty: 'We’re closing the 2025⁠–⁠26 accounts. The full breakdown, in euros and by category, goes up here as soon as it’s done.',
-    budgetLed: 'Coming soon',
-    budgetCat: 'Category', budgetAmt: 'Spent', budgetLeft: 'Remaining',
-    budgetAsk: 'Want last season’s spending, category by category? Ask us',
     boardH: `${sponsors.length} partners are already on the board.`, boardLink: 'Meet our sponsors',
     reachH: 'Not here to fund us?',
     reachP: 'Partner with us on outreach instead. We bring the robot and the team to schools, fairs and company events, and we’re always looking for workshops, mentors and venues.',
@@ -76,11 +68,6 @@ const t = {
     from: 'de la', benefit: 'Beneficiu', included: 'Inclus', notIncluded: 'Neinclus',
     howH: 'Cum funcționează o sponsorizare',
     sample: 'Descarcă un contract de sponsorizare',
-    budgetH: 'Pe ce s-au dus banii sezonul trecut',
-    budgetEmpty: 'Închidem acum socotelile pentru 2025⁠–⁠26. Defalcarea completă, în euro și pe categorii, apare aici imediat ce e gata.',
-    budgetLed: 'În curând',
-    budgetCat: 'Categorie', budgetAmt: 'Cheltuit', budgetLeft: 'Rămas',
-    budgetAsk: 'Vrei cheltuielile sezonului trecut, pe categorii? Întreabă-ne',
     boardH: `${sponsors.length} de parteneri sunt deja pe tabelă.`, boardLink: 'Vezi sponsorii noștri',
     reachH: 'Nu vrei să ne finanțezi?',
     reachP: 'Fii partenerul nostru în proiectele de outreach. Venim cu robotul și echipa în școli, la târguri și la evenimente de firmă și căutăm mereu ateliere, mentori și spații.',
@@ -107,7 +94,6 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
       <ul class="rows rows--icons">
         {t.why.map((w, i) => <li><span class="tile"><Icon name={whyIcons[i]} /></span><h3>{w.t}</h3><p>{w.d}</p></li>)}
       </ul>
-      <a class="link rows__after" href={contact('sponsorships')}>{t.budgetAsk}<Arrow /></a>
     </div>
   </div>
 </section>
@@ -171,24 +157,6 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
   </div>
 </section>
 
-
-{budget && (
-  <section class="sec" aria-labelledby="budget-h">
-    <div class="wrap">
-      <SecHead id="budget-h" title={t.budgetH} lede={budgetYears} />
-      <div class="board scoretable">
-        <table class="stable">
-          <caption class="sr-only">{t.budgetH} {budgetYears}</caption>
-          <thead><tr><th scope="col">{t.budgetCat}</th><th scope="col">{t.budgetAmt}</th></tr></thead>
-          <tbody>
-            {budget.categories.map((c) => <tr><th scope="row">{c.name[locale]}</th><td class="stable__res">{euro(c.amount)}</td></tr>)}
-            <tr class="is-hi"><th scope="row">{t.budgetLeft}</th><td class="stable__res">{euro(budget.remaining)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-)}
 
 <section class="sec" aria-labelledby="reach-h">
   <div class="wrap feature">
