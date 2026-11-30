@@ -24,6 +24,12 @@
   .lp__empty-t { color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.1rem; }
   .lp .notice { margin-top: 18px; }
   .lrow-skel { height: 64px; margin: 6px 0; }
+  /* Reorder mode of a list column (Projects, Topics, FAQ): the toggle and the rows that carry move buttons */
+  .lp__mode { display: inline-flex; align-items: center; gap: 8px; }
+  .lp__mode .i { width: 16px; height: 16px; }
+  .lrow--order { padding-right: 4px; }
+  .lrow--order .iconbtn { --pad: 4px; border-radius: var(--ri); }
+  .lrow--order:hover { background: none; }
 
   .lrow { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 12px; margin: 0 -12px; --ro: var(--r-row); --pad: 10px; border-radius: var(--ro); color: var(--color-ink-2); text-decoration: none; transition: background-color 0.2s; }
   .lrow:hover { background: var(--color-surface); }

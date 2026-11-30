@@ -9,7 +9,7 @@ import { useUploader } from '../../lib/data/media-upload';
 import { editedWhen } from '../../lib/format';
 import { Icon, WIDE, useMedia } from '@brickbot/ui';
 import { useShell } from '../../lib/shell';
-import { Dialog, FilePreview, UploadQueue, UploadZone } from '../../components/edit';
+import { ConfirmDialog, Dialog, FilePreview, UploadQueue, UploadZone } from '../../components/edit';
 import { PageHeader } from '../../components/PageHeader';
 import { useContentMutation } from '../../lib/data/hooks';
 import { buildTree, CANONICAL_FOLDERS, visibleNodes } from './folders';
@@ -79,15 +79,7 @@ function DeleteDialog({ file, onClose, onDeleted }: { file: MediaFile; onClose: 
     try { await del.mutateAsync(file.key); onDeleted(); } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); }
   };
   return (
-    <Dialog role="alertdialog" title={`Delete ${fileLeaf(file.key)}?`} onClose={() => { if (!del.isPending) onClose(); }} initialFocus="[data-keep]"
-      actions={
-        <>
-          <button type="button" className="btn btn--ghost" data-keep disabled={del.isPending} onClick={onClose}>Keep file</button>
-          <button type="button" className="btn btn--primary" disabled={del.isPending} onClick={() => void go()}>
-            {del.isPending ? <><span className="spin" aria-hidden="true" />Deleting</> : 'Delete file'}
-          </button>
-        </>
-      }>
+    <ConfirmDialog title={`Delete ${fileLeaf(file.key)}?`} keep="Keep file" confirm="Delete file" busyLabel="Deleting" busy={del.isPending} error={error} errorLead="Couldn’t delete it." onCancel={onClose} onConfirm={() => void go()}>
       <p>This removes <b>{file.key}</b>{file.widths && file.widths.length > 1 ? ` and its ${file.widths.length} sizes` : ''} from the bucket for good. It can’t be undone.</p>
       {usage.isPending && <p className="dlg__note">Checking where it is used…</p>}
       {usage.isError && <p className="dlg__note">Couldn’t check where it is used. Be sure before you delete.</p>}
@@ -98,8 +90,7 @@ function DeleteDialog({ file, onClose, onDeleted }: { file: MediaFile; onClose: 
         </div>
       )}
       {usage.isSuccess && usage.data.length === 0 && <p className="dlg__note">Nothing in the CMS is known to use it.</p>}
-      {error && <p className="field__error" role="alert">Couldn’t delete it. {error}</p>}
-    </Dialog>
+    </ConfirmDialog>
   );
 }
 
@@ -305,7 +296,7 @@ export function MediaLibrary() {
 
           {subfolders.length > 0 && (
             <ul className="ml__subs" aria-label="Folders in this folder">
-              {subfolders.map((n) => <li key={n.path}><button type="button" className="ml__sub" onClick={() => go(n.path)}><LIcon name="folder" /><span>{n.name}</span><span className="tnum ml__fcount" data-zero={n.count === 0 || undefined}>{n.count}</span></button></li>)}
+              {subfolders.map((n) => <li key={n.path}><button type="button" className="btn btn--ghost btn--sm" onClick={() => go(n.path)}><LIcon name="folder" /><span>{n.name}</span><span className="tnum ml__fcount" data-zero={n.count === 0 || undefined}>{n.count}</span></button></li>)}
             </ul>
           )}
 

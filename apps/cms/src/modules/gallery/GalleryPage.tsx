@@ -8,7 +8,7 @@ import { useUploader } from '../../lib/data/media-upload';
 import { dateLabel } from './dates';
 import { AppLink } from '../../components/AppLink';
 import { Icon, Tag } from '@brickbot/ui';
-import { Dialog, EditorEmpty, UploadQueue, UploadZone } from '../../components/edit';
+import { ConfirmDialog, Dialog, EditorEmpty, UploadQueue, UploadZone } from '../../components/edit';
 import { PageHeader } from '../../components/PageHeader';
 import { LIcon } from '../media/icons';
 import { GalleryThumb } from './GalleryThumb';
@@ -226,11 +226,10 @@ export function GalleryLayout() {
       {dialog === 'upload' && <UploadDialog initialSeason={uploadSeason} onClose={() => setDialog(null)} />}
       {dialog === 'youtube' && <YouTubeDialog initialSeason={uploadSeason} taken={all.flatMap((i) => (i.youtubeId ? [i.youtubeId] : []))} onClose={() => setDialog(null)} />}
       {dialog === 'delete' && (
-        <Dialog role="alertdialog" title={`Delete ${sel.length} ${sel.length === 1 ? 'item' : 'items'}?`} onClose={() => setDialog(null)} initialFocus="[data-keep]"
-          actions={<><button type="button" className="btn btn--ghost" data-keep onClick={() => setDialog(null)}>Keep items</button>
-            <button type="button" className="btn btn--primary" disabled={delMany.isPending} onClick={() => void run(async () => { await delMany.mutateAsync(sel); setPicked(new Set()); setDialog(null); }, 'Items deleted.')}>{delMany.isPending ? <><span className="spin" aria-hidden="true" />Deleting</> : 'Delete items'}</button></>}>
+        <ConfirmDialog title={`Delete ${sel.length} ${sel.length === 1 ? 'item' : 'items'}?`} keep="Keep items" confirm="Delete items" busyLabel="Deleting" busy={delMany.isPending}
+          onCancel={() => setDialog(null)} onConfirm={() => void run(async () => { await delMany.mutateAsync(sel); setPicked(new Set()); setDialog(null); }, 'Items deleted.')}>
           <p>They leave the Gallery page on the next Publish. The files stay in the Media library. It can’t be undone.</p>
-        </Dialog>
+        </ConfirmDialog>
       )}
     </ActionsCtx.Provider>
   );

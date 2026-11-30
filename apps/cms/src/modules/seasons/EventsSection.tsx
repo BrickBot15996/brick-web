@@ -7,10 +7,10 @@ import { PREVIEW } from '../../lib/data';
 import { isUrl } from '../../lib/format';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
-import { BilingualField, Callout, DataTable, NumberField, Section, TextField } from '../../components/edit';
+import { BilingualField, Callout, ConfirmDialog, DataTable, NumberField, Section, TextField } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { Icon, Tag } from '@brickbot/ui';
-import { ConfirmDialog, FormDialog } from './ui';
+import { FormDialog } from './ui';
 
 const FTC_EVENTS = 'https://ftc-events.firstinspires.org';
 const startYear = (years: string) => Number(years.slice(0, 4));
@@ -70,13 +70,13 @@ export function EventsSection({ season }: { season: SeasonRecord }) {
     <>
       {r.imported && (
         <>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOverride(r)}>{r.override ? 'Edit result' : 'Custom result'}</button>
+          <button type="button" className="link" onClick={() => setOverride(r)}>{r.override ? 'Edit result' : 'Custom result'}</button>
           <a className="iconbtn iconbtn--sm" href={r.imported.url} target="_blank" rel="noreferrer" aria-label={`${r.name} on FTC Events (opens in a new tab)`}><Icon name="external" /></a>
         </>
       )}
       {r.extra && (
         <>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setExtra({ row: r.extra! })}>Edit<span className="sr-only"> {r.name}</span></button>
+          <button type="button" className="link" onClick={() => setExtra({ row: r.extra! })}>Edit<span className="sr-only"> {r.name}</span></button>
           <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete ${r.name}`} onClick={() => setDel(r.extra!)}><Icon name="trash" /></button>
         </>
       )}
@@ -201,8 +201,9 @@ function DeleteExtra({ row, onClose }: { row: ExtraEvent; onClose: () => void })
   const rm = useRemoveExtra();
   const [err, setErr] = useState<string | null>(null);
   return (
-    <ConfirmDialog title={`Delete ${row.name.en}?`} confirm="Delete event" danger busy={rm.isPending} error={err} onCancel={onClose}
-      body={<p>This removes the event and its result from the website on the next Publish. Awards won there stay in the Awards tab, just no longer linked to it.</p>}
-      onConfirm={() => rm.mutate(row.id, { onSuccess: onClose, onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })} />
+    <ConfirmDialog portal title={`Delete ${row.name.en}?`} keep="Keep event" confirm="Delete event" busyLabel="Deleting" busy={rm.isPending} error={err} errorLead="Couldn’t delete it." onCancel={onClose}
+      onConfirm={() => rm.mutate(row.id, { onSuccess: onClose, onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })}>
+      <p>This removes the event and its result from the website on the next Publish. Awards won there stay in the Awards tab, just no longer linked to it.</p>
+    </ConfirmDialog>
   );
 }

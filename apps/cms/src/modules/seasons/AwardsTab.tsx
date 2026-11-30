@@ -6,11 +6,11 @@ import type { Award, SeasonRecord } from './data/types';
 import { missingIn } from '../../lib/form';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
-import { BilingualField, DataTable, SelectField } from '../../components/edit';
+import { BilingualField, ConfirmDialog, DataTable, SelectField } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { Icon, Tag } from '@brickbot/ui';
 import { PageHeader } from '../../components/PageHeader';
-import { ConfirmDialog, FormDialog } from './ui';
+import { FormDialog } from './ui';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -88,7 +88,7 @@ export function AwardsPage() {
           actionsLabel="Edit or delete"
           actions={(a) => (
             <>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing({ award: a })}>Edit<span className="sr-only"> {a.name.en}</span></button>
+              <button type="button" className="link" onClick={() => setEditing({ award: a })}>Edit<span className="sr-only"> {a.name.en}</span></button>
               <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete ${a.name.en}`} onClick={() => setDel(a)}><Icon name="trash" /></button>
             </>
           )}
@@ -168,8 +168,9 @@ function DeleteAward({ award, season, onClose }: { award: Award; season: string;
   const rm = useRemoveAward();
   const [err, setErr] = useState<string | null>(null);
   return (
-    <ConfirmDialog title={`Delete ${award.name.en}?`} confirm="Delete award" danger busy={rm.isPending} error={err} onCancel={onClose}
-      body={<p>This removes the award from {season} and from the Team page on the next Publish. It can’t be undone.</p>}
-      onConfirm={() => rm.mutate(award.id, { onSuccess: onClose, onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })} />
+    <ConfirmDialog portal title={`Delete ${award.name.en}?`} keep="Keep award" confirm="Delete award" busyLabel="Deleting" busy={rm.isPending} error={err} errorLead="Couldn’t delete it." onCancel={onClose}
+      onConfirm={() => rm.mutate(award.id, { onSuccess: onClose, onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })}>
+      <p>This removes the award from {season} and from the Team page on the next Publish. It can’t be undone.</p>
+    </ConfirmDialog>
   );
 }

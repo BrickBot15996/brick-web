@@ -80,7 +80,7 @@ export function AuditPage() {
           defaultSort={{ id: 'when', dir: 'desc' }}
           selectedKey={open?.id}
           actionsLabel="Details"
-          actions={(e) => <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(e)} aria-label={`See what changed: ${ACTION[e.action]} ${e.item}, ${formatDateTime(e.at)}`}>Changes</button>}
+          actions={(e) => <button type="button" className="link" onClick={() => setOpen(e)} aria-label={`See what changed: ${ACTION[e.action]} ${e.item}, ${formatDateTime(e.at)}`}>Changes</button>}
         />
         {!log.isPending && !log.isError && rows.length > 0 && (
           <div className="aud-more">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSession } from '../../lib/data/hooks';
 import { Icon, Tag } from '@brickbot/ui';
-import { Dialog, TablePage } from '../../components/edit';
+import { ConfirmDialog, TablePage } from '../../components/edit';
 import { useAdminUsers, useCatalog, useSetPermissions } from '../users/data/hooks';
 import type { AdminUser, PermissionDef } from '../users/data/types';
 import { activeAdmins } from '../users/guards';
@@ -168,18 +168,10 @@ export function PermissionsPage() {
       </div>
 
       {confirmSelf && (
-        <Dialog role="alertdialog" title="Remove your own admin access?" onClose={() => { if (!save.isPending) setConfirmSelf(false); }} initialFocus="[data-keep]"
-          actions={
-            <>
-              <button type="button" className="btn btn--ghost" data-keep disabled={save.isPending} onClick={() => setConfirmSelf(false)}>Keep admin</button>
-              <button type="button" className="btn btn--primary" disabled={save.isPending} onClick={() => void commit()}>
-                {save.isPending ? <><span className="spin" aria-hidden="true" />Saving</> : 'Remove my admin access'}
-              </button>
-            </>
-          }>
+        <ConfirmDialog title="Remove your own admin access?" keep="Keep admin" confirm="Remove my admin access" busyLabel="Saving" busy={save.isPending} onCancel={() => setConfirmSelf(false)} onConfirm={() => void commit()}>
           <p>You are about to remove <b>admin</b> from <b>{me}</b>. After you save, you can no longer open Users, Permissions or the Audit log. Another admin would have to give it back.</p>
           <p>The other changes in this batch are saved too.</p>
-        </Dialog>
+        </ConfirmDialog>
       )}
     </div>
   );

@@ -97,6 +97,10 @@
   /* clear of the table's rounded corner, so the action buttons are not nested in it */
   .dt__td--act { padding-right: 28px; }
   .dt__acts { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 2px; }
+  /* a text action in a row is the link style, quiet at rest; the confirm dialog carries the weight */
+  .dt__acts .link { min-height: 40px; padding: 0 10px; color: var(--color-ink-2); }
+  .dt__acts .link:hover:not(:disabled) { color: var(--color-yellow); }
+  .dt__acts .link:disabled { color: var(--color-ink-3); text-decoration: none; cursor: not-allowed; }
   .dt__skel td { padding: 11px 16px; border-bottom: 1px solid var(--rule); }
   .dt__empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 28px 0; color: var(--color-ink-2); max-width: 44ch; }
   .dt__empty .btn { margin-top: 10px; }

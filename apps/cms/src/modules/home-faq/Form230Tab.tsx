@@ -51,7 +51,7 @@ function Form230Editor({ data }: { data: Form230 }) {
   return (
     <SettingsPage form={form} title="Form 230 callout" edited={{ by: data.editedBy, at: data.editedAt }} viewHref={`${WEBSITE}/en`}>
       <Section title="Visibility" note="The callout shows on the home page only between these days, both included. The legal deadline is 25 May; set new dates each year.">
-        <p className={`hf-status ${s.on ? 'hf-status--on' : ''}`} role="status"><span className="hf-status__dot" aria-hidden="true" /><span>{s.text}</span></p>
+        <p className={`hf-status ${s.on ? 'hf-status--on' : ''}`} role="status"><span className={`led${s.on ? '' : ' led--idle'}`} aria-hidden="true" /><span>{s.text}</span></p>
         <DateField name="start" label="First day" />
         <DateField name="end" label="Last day" />
       </Section>

@@ -4,7 +4,7 @@ import { useSession } from '../../lib/data/hooks';
 import { formatDate } from '../../lib/dates';
 import { editedWhen } from '../../lib/format';
 import { Icon, Tag } from '@brickbot/ui';
-import { Dialog, DataTable, TablePage } from '../../components/edit';
+import { ConfirmDialog, DataTable, TablePage } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { useAdminUsers, useCatalog, useDeactivate, useReactivate, useResendInvite } from './data/hooks';
 import type { AdminUser, UserStatus } from './data/types';
@@ -126,18 +126,9 @@ function DeactivateDialog({ user, onClose, onDone }: { user: AdminUser; onClose:
   };
   const busy = deactivate.isPending;
   return (
-    <Dialog role="alertdialog" title={`Deactivate ${user.email}?`} onClose={() => { if (!busy) onClose(); }} initialFocus="[data-keep]"
-      actions={
-        <>
-          <button type="button" className="btn btn--ghost" data-keep disabled={busy} onClick={onClose}>Keep active</button>
-          <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void go()}>
-            {busy ? <><span className="spin" aria-hidden="true" />Deactivating</> : 'Deactivate'}
-          </button>
-        </>
-      }>
+    <ConfirmDialog title={`Deactivate ${user.email}?`} keep="Keep active" confirm="Deactivate" busyLabel="Deactivating" busy={busy} error={error} errorLead="Couldn’t deactivate it." onCancel={onClose} onConfirm={() => void go()}>
       <p>This blocks <b>{user.email}</b> from signing in. The account is not deleted, so what they wrote and changed stays credited to them.</p>
       <p>You can reactivate it any time.</p>
-      {error && <p className="field__error" role="alert">Couldn’t deactivate it. {error}</p>}
-    </Dialog>
+    </ConfirmDialog>
   );
 }

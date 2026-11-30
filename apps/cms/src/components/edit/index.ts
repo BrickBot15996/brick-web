@@ -1,5 +1,6 @@
 /** Everything a module needs to build its screens. Import from here: `from '../../components/edit'`. */
 export { EditorFrame, SaveBar } from './Editor';
+export { ConfirmDialog } from './ConfirmDialog';
 export { AutoTextarea, Dialog, FieldShell, describe, fid } from '@brickbot/ui';
 export { BilingualField, BilingualMarkdownField, Callout, ImageField, Repeater, Section, SelectField, SlugField, TextField } from './fields';
 export { DateField, DateTimeField, NumberField, TagPicker, ToggleField } from './fields-extra';

@@ -1,7 +1,6 @@
 /* Audit log. Prefix .aud-. Shared pieces live in ../users/users.css. */
 @layer components {
   .aud-filters { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: start; gap: 12px 14px; }
-  .aud-filters .input { height: 44px; }
   .aud-clear { justify-self: start; align-self: center; margin-top: 22px; }
   .aud-when b { color: var(--color-ink); font-weight: 700; font-stretch: 100%; }
   .aud-item { color: var(--color-ink); overflow-wrap: anywhere; }

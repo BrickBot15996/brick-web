@@ -5,9 +5,8 @@ import type { SeasonInput, SeasonRecord } from './data/types';
 import { isUrl } from '../../lib/format';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
-import { EditorFrame, EditorMissing, EditorSkeleton, FileField, NumberField, Section, TextField } from '../../components/edit';
+import { ConfirmDialog, EditorFrame, EditorMissing, EditorSkeleton, FileField, NumberField, Section, TextField } from '../../components/edit';
 import { EventsSection } from './EventsSection';
-import { ConfirmDialog } from './ui';
 import { Tag } from '@brickbot/ui';
 
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
@@ -96,13 +95,11 @@ function SeasonEditor({ season, others }: { season: SeasonRecord; others: Season
       <EventsSection season={season} />
 
       {askCurrent && (
-        <ConfirmDialog
-          title={`Make ${season.game} the current season?`}
-          body={<p>{was ? <><b>{was.game} {was.years}</b> stops being current. </> : null}The website’s Seasons page, the home snapshot and the next event follow the current season from the next Publish. Only one season can be current.</p>}
-          confirm="Make current" busy={setCurrent.isPending} error={err}
+        <ConfirmDialog portal title={`Make ${season.game} the current season?`} keep="Keep as is" confirm="Make current" busyLabel="Saving" busy={setCurrent.isPending} error={err}
           onCancel={() => setAskCurrent(false)}
-          onConfirm={() => setCurrent.mutate(season.id, { onSuccess: () => setAskCurrent(false), onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })}
-        />
+          onConfirm={() => setCurrent.mutate(season.id, { onSuccess: () => setAskCurrent(false), onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })}>
+          <p>{was ? <><b>{was.game} {was.years}</b> stops being current. </> : null}The website’s Seasons page, the home snapshot and the next event follow the current season from the next Publish. Only one season can be current.</p>
+        </ConfirmDialog>
       )}
     </EditorFrame>
   );

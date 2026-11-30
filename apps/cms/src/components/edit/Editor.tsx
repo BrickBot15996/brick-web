@@ -7,6 +7,7 @@ import { editedWhen } from '../../lib/format';
 import { useShell } from '../../lib/shell';
 import { AppLink } from '../AppLink';
 import { Dialog, Icon } from '@brickbot/ui';
+import { ConfirmDialog } from './ConfirmDialog';
 import { PageHeader } from '../PageHeader';
 
 /**
@@ -109,18 +110,9 @@ function DeleteDialog({ noun, name, onCancel, onConfirm }: { noun: string; name:
     try { await onConfirm(); } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); setBusy(false); }
   };
   return (
-    <Dialog role="alertdialog" title={`Delete ${name}?`} onClose={() => { if (!busy) onCancel(); }} initialFocus="[data-keep]"
-      actions={
-        <>
-          <button type="button" className="btn btn--ghost" data-keep disabled={busy} onClick={onCancel}>Keep {noun}</button>
-          <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void go()}>
-            {busy ? <><span className="spin" aria-hidden="true" />Deleting</> : `Delete ${noun}`}
-          </button>
-        </>
-      }>
+    <ConfirmDialog title={`Delete ${name}?`} keep={`Keep ${noun}`} confirm={`Delete ${noun}`} busyLabel="Deleting" busy={busy} error={error} errorLead="Couldn’t delete it." onCancel={onCancel} onConfirm={() => void go()}>
       <p>This removes <b>{name}</b> from the CMS. It leaves the website on the next Publish. It can’t be undone.</p>
-      {error && <p className="field__error" role="alert">Couldn’t delete it. {error}</p>}
-    </Dialog>
+    </ConfirmDialog>
   );
 }
 

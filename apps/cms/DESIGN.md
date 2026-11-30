@@ -377,10 +377,10 @@ A container declares its own radius (`--ro`) and its inset (`--pad`, padding plu
 - **Save bar:** sticky at the editor's foot, opaque black with a hairline above. At left a lamp and the state ("All changes saved", "Unsaved changes", "Saving…"), any missing-translation note, and an alarm error line; at right Save (⌘S / Ctrl+S). The list → editor swap fades in over 200ms.
 
 ### Data table
-Black body inside a 1px `rule` border with a medium squircle; a sticky Board header row (44px, Caption type, sortable columns with a yellow arrow when sorted); 12px 16px cells divided by hairlines; whole-row links that turn yellow on hover; Board hover, Raised Board for the current row. Under a 760px box it stacks into cards with Condensed captions per cell, and their action buttons nest concentrically.
+Black body inside a 1px `rule` border with a medium squircle; a sticky Board header row (44px, Caption type, sortable columns with a yellow arrow when sorted); 12px 16px cells divided by hairlines; whole-row links that turn yellow on hover; Board hover, Raised Board for the current row. Under a 760px box it stacks into cards with Condensed captions per cell, and their action buttons nest concentrically. A row's text action (Edit, Changes, Deactivate) is always the quiet Link style; an icon action (delete, open) is a small icon button; a table never carries ghost buttons in its rows.
 
 ### Dialogs
-A 460px (640px wide) Board panel over a black 0.74 scrim, 1px `line` border, medium squircle, dialog shadow; title in Expanded 800 1.4rem, body in ink-muted, actions right-aligned, buttons nested concentrically. It rises 8px over 200ms; the scrim fades over 160ms. Actions share the width under 520px.
+A 460px (640px wide) Board panel over a black 0.74 scrim, 1px `line` border, medium squircle, dialog shadow; title in Expanded 800 1.4rem, body in ink-muted, actions right-aligned, buttons nested concentrically. It rises 8px over 200ms; the scrim fades over 160ms. Actions share the width under 520px. Every confirm (delete, deactivate, make current) is the one `ConfirmDialog`: ghost "Keep …" first and focused, the step itself as the primary on the right.
 
 ### Repeaters
 Each item is a Board panel (6px 16px 18px padding) with a bar holding its Condensed number and move / remove icon buttons; inputs and buttons inside take the concentric inner radius. "Add" sits after the list.

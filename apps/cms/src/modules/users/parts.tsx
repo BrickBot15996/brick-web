@@ -8,7 +8,7 @@ export const statusLabel = (s: UserStatus) => STATUS[s];
 
 /** A status as a small lamp plus a word, so colour is never the only signal. */
 export function StatusBadge({ status }: { status: UserStatus }) {
-  return <span className="adm-status" data-status={status}><span className="adm-lamp" aria-hidden="true" />{STATUS[status]}</span>;
+  return <span className="adm-status" data-status={status}><span className={`led${status === 'invited' ? ' led--dirty' : status === 'deactivated' ? ' led--idle' : ''}`} aria-hidden="true" />{STATUS[status]}</span>;
 }
 
 /** A permission id as a Condensed tag. */

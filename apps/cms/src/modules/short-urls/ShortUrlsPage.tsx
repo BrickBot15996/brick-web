@@ -3,7 +3,7 @@ import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-ro
 import { useCreateShortUrl, useDeleteShortUrl, useShortUrls, useUpdateShortUrl } from './data/hooks';
 import type { ShortUrl } from './data/types';
 import { AppLink } from '../../components/AppLink';
-import { Callout, DataTable, Dialog, TablePage, TextField } from '../../components/edit';
+import { Callout, ConfirmDialog, DataTable, Dialog, TablePage, TextField } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { Icon } from '@brickbot/ui';
 import { formatDateTime } from '../../lib/dates';
@@ -76,18 +76,9 @@ function DeleteConfirm({ slug, busy, onCancel, onConfirm }: { slug: string; busy
   const [error, setError] = useState<string | null>(null);
   const go = async () => { setError(null); try { await onConfirm(); } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); } };
   return (
-    <Dialog role="alertdialog" title={`Delete /${slug}?`} onClose={() => { if (!busy) onCancel(); }} initialFocus="[data-keep]"
-      actions={
-        <>
-          <button type="button" className="btn btn--ghost" data-keep disabled={busy} onClick={onCancel}>Keep short URL</button>
-          <button type="button" className="btn btn--primary" disabled={busy} onClick={() => void go()}>
-            {busy ? <><span className="spin" aria-hidden="true" />Deleting</> : 'Delete short URL'}
-          </button>
-        </>
-      }>
+    <ConfirmDialog title={`Delete /${slug}?`} keep="Keep short URL" confirm="Delete short URL" busyLabel="Deleting" busy={busy} error={error} errorLead="Couldn’t delete it." onCancel={onCancel} onConfirm={() => void go()}>
       <p>People who open <b>brickbot.ro/{slug}</b> will get a “not found” page after the next Publish. Links already shared will stop working. It can’t be undone.</p>
-      {error && <p className="field__error" role="alert">Couldn’t delete it. {error}</p>}
-    </Dialog>
+    </ConfirmDialog>
   );
 }
 

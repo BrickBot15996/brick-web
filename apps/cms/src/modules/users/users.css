@@ -2,20 +2,13 @@
 @layer components {
   /* Condensed permission / action tags, same family as .langtag */
   .adm-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-  /* row actions: quiet text actions in the link style; the confirm dialog carries the weight */
-  .dt__acts .link { min-height: 40px; padding: 0 10px; color: var(--color-ink-2); }
-  .dt__acts .link:hover:not(:disabled) { color: var(--color-yellow); }
-  .dt__acts .link:disabled { color: var(--color-ink-3); text-decoration: none; cursor: not-allowed; }
   .adm-none { color: var(--color-ink-3); }
 
   .adm-email { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--color-ink); font-weight: 700; font-stretch: 106%; overflow-wrap: anywhere; }
   .dt .adm-email { min-width: 230px; overflow-wrap: normal; }
 
   .adm-status { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink); font-weight: 700; font-stretch: 100%; white-space: nowrap; }
-  .adm-lamp { width: 8px; height: 8px; flex: none; border-radius: 50%; corner-shape: round; background: var(--color-yellow); box-shadow: 0 0 6px var(--color-yellow); }
-  .adm-status[data-status='invited'] .adm-lamp { background: none; box-shadow: inset 0 0 0 2px var(--color-yellow); }
   .adm-status[data-status='deactivated'] { color: var(--color-ink-3); font-weight: 400; }
-  .adm-status[data-status='deactivated'] .adm-lamp { background: var(--color-ink-3); box-shadow: none; }
 
   .tp__tools .lp__filter .input--sm { height: 48px; }
   .adm-note { margin-top: 18px; max-width: 70ch; }

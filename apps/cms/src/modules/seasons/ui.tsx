@@ -43,24 +43,3 @@ export function FormDialog<T>({ title, form, onClose, submit, extra, children }:
     </Modal>
   );
 }
-
-/** Confirms a destructive or far-reaching step; `body` says what happens. */
-export function ConfirmDialog({ title, body, confirm, danger, busy, error, onCancel, onConfirm }: {
-  title: string; body: ReactNode; confirm: string; danger?: boolean; busy?: boolean; error?: string | null; onCancel: () => void; onConfirm: () => void;
-}) {
-  return (
-    <Modal role="alertdialog" title={title} onClose={() => { if (!busy) onCancel(); }} initialFocus="[data-keep]"
-      actions={
-        <>
-          <button type="button" className="btn btn--ghost" data-keep disabled={busy} onClick={onCancel}>Cancel</button>
-          <button type="button" className={danger ? 'btn btn--ghost' : 'btn btn--primary'} disabled={busy} onClick={onConfirm}>
-            {busy ? <><span className="spin" aria-hidden="true" />Working</> : confirm}
-          </button>
-        </>
-      }>
-      {body}
-      {error && <p className="field__error" role="alert">Couldn’t do that. {error}</p>}
-    </Modal>
-  );
-}
-
