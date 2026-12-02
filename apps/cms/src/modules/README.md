@@ -74,7 +74,7 @@ All from `components/edit` (`import { … } from '../../components/edit'`). Fiel
 | `SlugField` | string | `prefix`, `onManualEdit` |
 | `SelectField` | string | `options: {value,label}[]`, `placeholder` |
 | `NumberField` | number or null | `unit` ("€"), `min`, `max`, `step`, `integer`, `placeholder`. min/max guide only; range rules go in `validate` |
-| `DateField` | "YYYY-MM-DD" or "" | `min`, `max` |
+| `DateField` | "YYYY-MM-DD" or "" | `min`, `max`. Typed and shown as DD/MM/YYYY with a calendar button (`lib/dates`: `maskDmy`, `dateFromDmy`) |
 | `DateTimeField` | ISO instant (UTC) or "" | `min`, `max`. Typed and shown in Europe/Bucharest (`lib/dates`: `isoToInput`, `inputToIso`, `formatDate`, `formatDateTime`) |
 | `ToggleField` | boolean | switch, space/enter toggles |
 | `TagPicker` | string[] of option values | `options: {value,label}[]`, `max`, `placeholder`, `emptyText` |

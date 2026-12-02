@@ -51,3 +51,49 @@ export function formatDateTime(iso: string): string {
   if (Number.isNaN(ms)) return iso;
   return new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms)).replace(',', ',');
 }
+
+// ───────── typed day-first dates (DD/MM/YYYY) ─────────
+// The browser's own date control follows the browser's language (MM/DD/YYYY on an American-English one), so the CMS
+// types dates itself, always day first, and keeps the same stored values as before.
+
+/** Keeps digits only and lays them out as "DD/MM/YYYY" (or "DD/MM/YYYY HH:mm" with `time`) while typing. */
+export function maskDmy(raw: string, time = false): string {
+  const d = raw.replace(/\D/g, '').slice(0, time ? 12 : 8);
+  let out = d.slice(0, 2);
+  if (d.length > 2) out += '/' + d.slice(2, 4);
+  if (d.length > 4) out += '/' + d.slice(4, 8);
+  if (time && d.length > 8) out += ' ' + d.slice(8, 10);
+  if (time && d.length > 10) out += ':' + d.slice(10, 12);
+  return out;
+}
+
+const realDay = (y: number, mo: number, d: number) => {
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return y >= 1000 && t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+};
+
+/** "YYYY-MM-DD" → "DD/MM/YYYY"; '' for an empty or bad value. */
+export function dmyFromDate(date: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/** "DD/MM/YYYY" → "YYYY-MM-DD", or null when it is not a real calendar day. */
+export function dateFromDmy(text: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!m || !realDay(+m[3], +m[2], +m[1])) return null;
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+/** "YYYY-MM-DDTHH:mm" (a datetime-local value) → "DD/MM/YYYY HH:mm"; '' when empty. */
+export function dmyFromLocal(local: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : '';
+}
+
+/** "DD/MM/YYYY HH:mm" → "YYYY-MM-DDTHH:mm", or null when it is not a real day and time. */
+export function localFromDmy(text: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(text.trim());
+  if (!m || !realDay(+m[3], +m[2], +m[1]) || +m[4] > 23 || +m[5] > 59) return null;
+  return `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { getPath, useForm } from '../../lib/form';
-import { inputToIso, isoToInput, ZONE } from '../../lib/dates';
+import { dateFromDmy, dmyFromDate, dmyFromLocal, inputToIso, isoToInput, localFromDmy, maskDmy, ZONE } from '../../lib/dates';
 import { FieldShell, Icon, describe, fid } from '@brickbot/ui';
 
 /**
@@ -61,25 +61,65 @@ export function NumberField({ name, label, hint, optional, unit, min, max, step 
 
 // ───────── dates ─────────
 
-/** A calendar date ("YYYY-MM-DD", no time zone). The browser's own date control, styled to the system. */
+/**
+ * The typed, day-first control behind DateField and DateTimeField: "DD/MM/YYYY" (plus " HH:mm" with `time`), with a calendar
+ * button that opens the browser's own picker. `value` and `onValue` use the native formats ("YYYY-MM-DD" or
+ * "YYYY-MM-DDTHH:mm"); a half-typed or impossible date is not written to the form and says so on blur.
+ */
+function DmyInput({ id, value, onValue, time, min, max, invalid, describedBy, onBlur }: {
+  id: string; value: string; onValue: (v: string) => void; time?: boolean; min?: string; max?: string;
+  invalid: boolean; describedBy?: string; onBlur: () => void;
+}) {
+  const toText = time ? dmyFromLocal : dmyFromDate;
+  const parse = time ? localFromDmy : dateFromDmy;
+  const [text, setText] = useState(toText(value));
+  const native = useRef<HTMLInputElement>(null);
+  // Follow the form when it changes under us (discard, reset, picker), but not while the typed text already means this value.
+  useEffect(() => { if ((parse(text) ?? '') !== value) setText(toText(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <span className="dtf">
+      <input id={id} className="input input--date tnum" type="text" inputMode="numeric" autoComplete="off" spellCheck={false}
+        placeholder={time ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY'} value={text} aria-invalid={invalid ? true : undefined} aria-describedby={describedBy}
+        onChange={(e) => {
+          const next = maskDmy(e.target.value, time);
+          setText(next);
+          if (next === '') onValue('');
+          else { const v = parse(next); if (v) onValue(v); }
+        }}
+        onBlur={onBlur} />
+      <button type="button" className="iconbtn dtf__pick" aria-label="Open calendar" onClick={() => { try { native.current?.showPicker(); } catch { native.current?.focus(); } }}>
+        <Icon name="calendar" />
+      </button>
+      <input ref={native} className="dtf__native" type={time ? 'datetime-local' : 'date'} min={min} max={max} value={value} tabIndex={-1} aria-hidden="true"
+        onChange={(e) => { onValue(e.target.value); setText(toText(e.target.value)); }} />
+    </span>
+  );
+}
+
+/** What a half-typed date means for the reader, shown under the field once the editor leaves it. */
+const typedError = (text: string, time?: boolean) => (time ? localFromDmy(text) : dateFromDmy(text)) ? null : `Use ${time ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY'}, for example ${time ? '14/03/2026 10:00' : '14/03/2026'}.`;
+
+/** A calendar date ("YYYY-MM-DD", no time zone), typed and shown as DD/MM/YYYY. */
 export function DateField({ name, label, hint, optional, min, max }: {
   name: string; label: string; hint?: ReactNode; optional?: boolean; min?: string; max?: string;
 }) {
   const form = useForm();
   const id = fid(name);
   const value = (getPath(form.values, name) as string | undefined) ?? '';
-  const error = form.errors[name];
+  const [typed, setTyped] = useState<string | null>(null);
+  const error = form.errors[name] ?? typed ?? undefined;
   return (
     <FieldShell id={id} label={label} optional={optional} hint={hint} error={error}>
-      <input id={id} className="input input--date" type="date" min={min} max={max} value={value} aria-invalid={error ? true : undefined} aria-describedby={describe(id, hint, error)}
-        onChange={(e) => form.set(name, e.target.value)} onBlur={() => form.blur(name)} />
+      <DmyInput id={id} value={value} min={min} max={max} invalid={Boolean(error)} describedBy={describe(id, hint, error)}
+        onValue={(v) => { setTyped(null); form.set(name, v); }}
+        onBlur={() => { const t = (document.getElementById(id) as HTMLInputElement | null)?.value ?? ''; setTyped(t === '' ? null : typedError(t)); form.blur(name); }} />
     </FieldShell>
   );
 }
 
 /**
- * A date and time, always read and written as Bucharest time (Europe/Bucharest, EET/EEST) whatever the browser's zone.
- * Stores an ISO instant in UTC; empty stores ''. A small note under the field says which zone applies.
+ * A date and time typed as DD/MM/YYYY HH:mm, always read and written as Bucharest time (Europe/Bucharest, EET/EEST) whatever
+ * the browser's zone. Stores an ISO instant in UTC; empty stores ''. A small note under the field says which zone applies.
  */
 export function DateTimeField({ name, label, hint, optional, min, max }: {
   name: string; label: string; hint?: ReactNode; optional?: boolean; min?: string; max?: string;
@@ -87,12 +127,14 @@ export function DateTimeField({ name, label, hint, optional, min, max }: {
   const form = useForm();
   const id = fid(name);
   const iso = (getPath(form.values, name) as string | undefined) ?? '';
-  const error = form.errors[name];
+  const [typed, setTyped] = useState<string | null>(null);
+  const error = form.errors[name] ?? typed ?? undefined;
   const note = <>{hint ? <>{hint} </> : null}<span className="field__zone">Bucharest time ({ZONE.replace('_', ' ')}).</span></>;
   return (
     <FieldShell id={id} label={label} optional={optional} hint={note} error={error}>
-      <input id={id} className="input input--date" type="datetime-local" min={min} max={max} value={isoToInput(iso)} aria-invalid={error ? true : undefined} aria-describedby={describe(id, true, error)}
-        onChange={(e) => form.set(name, inputToIso(e.target.value))} onBlur={() => form.blur(name)} />
+      <DmyInput id={id} time value={isoToInput(iso)} min={min} max={max} invalid={Boolean(error)} describedBy={describe(id, true, error)}
+        onValue={(v) => { setTyped(null); form.set(name, v === '' ? '' : inputToIso(v)); }}
+        onBlur={() => { const t = (document.getElementById(id) as HTMLInputElement | null)?.value ?? ''; setTyped(t === '' ? null : typedError(t, true)); form.blur(name); }} />
     </FieldShell>
   );
 }

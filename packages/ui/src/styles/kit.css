@@ -5,6 +5,11 @@
   .field__zone { color: var(--color-ink-3); }
   .input--long { min-height: 168px; }
   .input--date { color-scheme: dark; font-variant-numeric: tabular-nums; }
+  /* typed DD/MM/YYYY with a calendar button; the native control only supplies the popup and is kept out of sight */
+  .dtf { position: relative; display: block; }
+  .dtf .input { padding-right: 52px; }
+  .dtf__pick { position: absolute; right: 4px; top: 50%; translate: 0 -50%; }
+  .dtf__native { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; color-scheme: dark; }
   .input--date::-webkit-calendar-picker-indicator { filter: invert(0.8); cursor: pointer; }
   .imgf__tile, .mp__tile { align-content: center; gap: 2px; }
   .fprev__ext, .mp__ext { font-weight: 700; font-size: 0.7rem; font-stretch: 78%; letter-spacing: 0.14em; color: var(--color-ink-3); }
