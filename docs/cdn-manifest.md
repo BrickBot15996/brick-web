@@ -7,6 +7,7 @@ Files managed in the CMS are not listed here; upload those through the CMS. This
 | Path | Description | Format / size | Status |
 |---|---|---|---|
 | `brand/logo.svg` | Primary logo mark (bolt in brick ring). Drawn as a CSS mask in #FFEC17, so any single fill works. Used by: website nav, footer, favicon and the project-logo fallback; links header and favicon; CMS sidebar and project list; auth shell | SVG, 326×232 | uploaded |
+| `brand/logo-icon.svg` | The logo icon on its own (bolt in brick ring, tall). Drawn as a CSS mask in #FFEC17. Used by: the website's LED strips as the separator between phrases | SVG, 178×272 | uploaded |
 | `brand/wordmark.svg` | BRICKBOT wordmark. Drawn as a CSS mask. Used by: website nav, footer and hero; links header; CMS sidebar and linktree preview; auth shell | SVG, 1115×217 | uploaded |
 | `brand/email-lockup.png` | Horizontal lockup (mark left, wordmark right, both exact #FFEC17, wordmark nudged per CLAUDE.md §12) on a transparent background, for email clients that can't render SVG. Used by: auth emails (invite, password reset) and the sign-in code email. Regenerate from `brand/logo.svg` + `brand/wordmark.svg` if the logo changes | PNG, 410×100 (shown at 205×50) | requested |
 | `brand/lockup.svg` | Logo and wordmark together, offered for download on the Press kit page (website `/press`) | SVG, 1115×217 | requested |

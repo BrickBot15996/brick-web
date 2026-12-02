@@ -234,9 +234,9 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 }
 .led__track b { color: var(--yellow); font-weight: 800; margin-right: 0.35em; }
 .led__sep {
-  width: 30px; height: 21px; margin: 0 30px; flex: none;
+  width: 17px; height: 26px; margin: 0 30px; flex: none;   /* logo-icon.svg is 178 × 272 */
   background: var(--yellow);
-  -webkit-mask: var(--logomark) center / contain no-repeat; mask: var(--logomark) center / contain no-repeat;
+  -webkit-mask: var(--logoicon) center / contain no-repeat; mask: var(--logoicon) center / contain no-repeat;
 }
 /* marquees: draggable (site.ts drives the transform); vertical page scroll still works on touch */
 [data-marquee] { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
@@ -626,7 +626,7 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
   :lang(ro) .hero__motto { font-stretch: 96%; }
   .hero__actions .btn { padding: 0 20px; }
   .led__track li { font-size: 20px; }
-  .led__sep { margin: 0 22px; width: 26px; }
+  .led__sep { margin: 0 22px; width: 15px; height: 23px; }
   .intro__text, .intro__ftc, .intro__photo { grid-column: 1 / -1; grid-row: auto; }
   .reach__a, .reach__b { grid-column: 1 / -1; }
   .support__grid { grid-template-columns: 1fr; }
