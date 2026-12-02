@@ -51,7 +51,7 @@ const en = {
       { k: 'Competing since', v: '2016' },
       { k: 'Based in', v: 'Focșani, Vrancea' },
     ],
-    photoAlt: 'The BrickBot team with their robot and a Romanian flag in front of the FIRST Tech Challenge stage at the 2026 FIRST Championship',
+    photoAlt: 'The BrickBot team and their alliance partners with their robots and a Romanian flag in front of the FIRST Tech Challenge stage at the 2026 FIRST Championship',
   },
   season: {
     heading: '2025⁠–⁠26, our best season yet.',
@@ -173,7 +173,7 @@ const ro: Copy = {
       { k: 'Concurăm din', v: '2016' },
       { k: 'Suntem din', v: 'Focșani, Vrancea' },
     ],
-    photoAlt: 'Echipa BrickBot cu robotul și un steag al României în fața scenei FIRST Tech Challenge, la Campionatul Mondial FIRST 2026',
+    photoAlt: 'Echipa BrickBot și partenerii lor de alianță, cu roboții și un steag al României, în fața scenei FIRST Tech Challenge, la Campionatul Mondial FIRST 2026',
   },
   season: {
     heading: '2025⁠–⁠26, cel mai bun sezon al nostru de până acum.',
