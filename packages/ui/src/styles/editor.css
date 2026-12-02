@@ -46,7 +46,8 @@
   /* ───────── tabbed modules (components/edit/TabbedModule) ───────── */
   .tabs { display: flex; gap: 4px; padding: 0 var(--gut, 40px); overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
-  .tabs__tab { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: var(--r-tile); color: var(--color-ink-2); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; text-decoration: none; white-space: nowrap; transition: color 0.2s, background-color 0.2s; }
+  .tabs__tab { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: var(--r-tile); color: var(--color-ink-2); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; text-decoration: none; white-space: nowrap; transition: color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
+  .tabs__tab:active { scale: 0.97; }
   .tabs__tab:hover { color: var(--color-ink); background: var(--color-surface); }
   .tabs__tab[aria-current='page'] { background: var(--color-surface-2); color: var(--color-yellow); }
   .tabs__tab:focus-visible { outline-offset: 0; }

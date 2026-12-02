@@ -1,7 +1,8 @@
 @layer components {
   .chips { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--r-tile); background: var(--color-surface); color: var(--color-ink-2); font: inherit; font-size: 1rem; text-decoration: none; border: 0; cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--r-tile); background: var(--color-surface); color: var(--color-ink-2); font: inherit; font-size: 1rem; text-decoration: none; border: 0; cursor: pointer; transition: color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
   .chip .i { width: 18px; height: 18px; color: var(--color-yellow); }
+  .chip:active { scale: 0.97; }
   .chip:hover { background: var(--color-surface-2); color: var(--color-ink); }
   .chip--more { background: none; border: 1.5px solid var(--line); }
   .chip--more:hover { border-color: var(--color-ink-3); }

@@ -15,6 +15,10 @@
   .rail[data-peek] .sep { margin-left: calc((var(--rail) - 48px) / 2); margin-right: auto; }
   .rail__brand { display: flex; align-items: center; gap: 12px; flex: none; margin-bottom: 18px; padding-left: 3px; overflow: hidden; }
   .rail__brand:focus-visible, .topbar__mark:focus-visible { outline-offset: 6px; }
+  /* the mark breathes on hover and presses in on click */
+  .rail__brand .mark, .topbar__mark .mark { transition: scale 0.35s var(--ease); transform-origin: left center; }
+  .rail__brand:hover .mark, .rail__brand:focus-visible .mark, .topbar__mark:hover .mark, .topbar__mark:focus-visible .mark { scale: 1.08; }
+  .rail__brand:active .mark, .topbar__mark:active .mark { scale: 0.97; }
   .rail__mark { display: block; width: 38px; flex: none; }
   /* the wordmark's box reaches up and right while its letters sit low and left, so it is nudged optically (CLAUDE.md §12) */
   .rail__word { display: block; width: 118px; flex: none; translate: 0 -13.8%; }
@@ -79,7 +83,8 @@
   .topbar__mark { display: block; width: 36px; flex: none; }
   .topbar__mark .mark { display: block; }
   .topbar__space { flex: 1; }
-  .iconbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--color-ink-2); cursor: pointer; }
+  .iconbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--color-ink-2); cursor: pointer; transition: color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
+  .iconbtn:active:not(:disabled) { scale: 0.97; }
   .iconbtn:hover { color: var(--color-yellow); background: var(--color-surface); }
   .sheet { position: fixed; inset: 0; z-index: 80; background: var(--color-black); display: flex; flex-direction: column; animation: rise 0.18s var(--ease) both; }
   .sheet__head { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--rule); flex: none; }

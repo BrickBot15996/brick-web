@@ -47,8 +47,9 @@ a { color: inherit; text-decoration: none; }
 
 /* head: mark over wordmark. Both are masks over the exact brand yellow. */
 .head { display: flex; flex-direction: column; align-items: center; }
-.head__link { display: flex; flex-direction: column; align-items: center; gap: 12px; transition: opacity 0.2s; }
+.head__link { display: flex; flex-direction: column; align-items: center; gap: 12px; transition: opacity 0.2s, scale 0.25s var(--ease); }
 .head__link:hover { opacity: 0.8; }
+.head__link:active { scale: 0.97; }
 .head__mark { width: 72px; aspect-ratio: 325.6 / 231.89; background: var(--yellow); -webkit-mask: var(--logomark) center / contain no-repeat; mask: var(--logomark) center / contain no-repeat; }
 /* the wordmark's box reaches up and right for the bolt over the I and the arm of the T, and its letters sit low and left of it:
    nudge the box up and right to centre the letters under the mark (CLAUDE.md §12) */
@@ -58,7 +59,8 @@ a { color: inherit; text-decoration: none; }
 .socials { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 30px auto 0; width: 100%; max-width: 392px; }
 .ico { width: 100%; max-width: 54px; margin: 0 auto; aspect-ratio: 1; height: auto; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
 .ico:hover { color: var(--yellow); background: var(--surface); }
-.ico svg { width: 25px; height: 25px; }
+.ico svg { width: 25px; height: 25px; transition: scale 0.25s var(--ease); }
+.ico:active svg { scale: 0.9; }
 
 .pins { display: grid; gap: 14px; margin-top: 40px; }
 .pin {
@@ -70,6 +72,8 @@ a { color: inherit; text-decoration: none; }
 /* the hairline and the hover ring are a real border: an inset box-shadow comes out half as thick at squircle corners */
 .pin::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--rule); transition: border-color 0.3s; pointer-events: none; }
 .pin:hover .pin__img { transform: scale(1.04); }
+.pin { transition: scale 0.25s var(--ease); }
+.pin:active { scale: 0.98; }
 .pin:hover::after, .pin:focus-visible::after { border-color: var(--yellow); }
 .pin__chip { align-self: flex-start; margin-bottom: 12px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: var(--r-sm); background: var(--black); font-size: 0.8rem; line-height: 1.2; }
@@ -84,8 +88,9 @@ a { color: inherit; text-decoration: none; }
 a:hover > .arr, a:hover .arr { transform: translateX(4px); }
 
 .rows { margin-top: 32px; border-top: 1px solid var(--rule); display: grid; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 2px; border-bottom: 1px solid var(--rule); font-weight: 700; font-stretch: 110%; font-size: 1.14rem; transition: color 0.2s, padding 0.3s var(--ease); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 2px; border-bottom: 1px solid var(--rule); font-weight: 700; font-stretch: 110%; font-size: 1.14rem; transition: color 0.2s, scale 0.25s var(--ease), padding 0.3s var(--ease); }
 .row:hover { color: var(--yellow); padding-left: 8px; }
+.row:active { scale: 0.985; }
 .row small { display: block; font-weight: 400; font-stretch: 100%; font-size: 0.85rem; color: var(--ink-3); margin-top: 2px; }
 
 .foot { margin-top: auto; padding-top: 36px; text-align: center; color: var(--ink-3); font-size: 0.9rem; }

@@ -148,6 +148,9 @@ p { text-wrap: pretty; }
   color: var(--yellow);
   text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.32em;
 }
+.link { transition: color 0.2s, text-underline-offset 0.3s var(--ease), scale 0.25s var(--ease); }
+.link:hover, .link:focus-visible { color: var(--spark); text-underline-offset: 0.5em; }
+.link:active { scale: 0.97; }
 .link:hover .arr { transform: translateX(4px); }
 
 /* ───────── buttons: current runs the edge on hover / focus ───────── */
@@ -160,7 +163,7 @@ p { text-wrap: pretty; }
   transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.25s var(--ease);
 }
 .btn:hover .arr, .way:hover .btn .arr { transform: translateX(4px); }
-.btn:active { transform: translateY(1px); }
+.btn:active { transform: scale(0.97); }
 .btn:focus-visible { outline-offset: 4px; }
 
 .btn--primary { background: var(--yellow); color: var(--black); }
@@ -258,6 +261,11 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 /* the wordmark's box reaches up and right for the bolt over the I and the arm of the T;
    its letters sit low and slightly left, so nudge the box to centre the letters optically */
 .brand__word { width: 136px; translate: 0 -13.8%; aspect-ratio: 1114.99 / 217.14; background: var(--yellow); -webkit-mask: var(--wordmark) center / contain no-repeat; mask: var(--wordmark) center / contain no-repeat; }
+.brand__mark, .brand__word { transition: scale 0.35s var(--ease); }
+.brand__mark { transform-origin: right center; }
+.brand__word { transform-origin: left center; }
+.brand:hover .brand__mark, .brand:hover .brand__word, .brand:focus-visible .brand__mark, .brand:focus-visible .brand__word { scale: 1.06; }
+.brand:active .brand__mark, .brand:active .brand__word { scale: 0.97; }
 .brand--lg .brand__mark { width: 54px; }
 .brand--lg .brand__word { width: 168px; }
 .nav__links > ul { display: flex; gap: 2px; list-style: none; padding: 0; }
@@ -542,7 +550,9 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 }
 .close__h { font-size: clamp(2rem, 4.5vw, 4.1rem); line-height: 1; font-stretch: 116%; max-width: 11em; }
 .close__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.close__mail { font-weight: 700; font-stretch: 108%; font-size: 1.1rem; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1.5px; }
+.close__mail { display: inline-block; font-weight: 700; font-stretch: 108%; font-size: 1.1rem; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1.5px; transition: color 0.2s, text-underline-offset 0.3s var(--ease), scale 0.25s var(--ease); }
+.close__mail:hover, .close__mail:focus-visible { color: var(--yellow); text-underline-offset: 0.5em; }
+.close__mail:active { scale: 0.97; }
 .close__mail:focus-visible { outline-color: var(--yellow); }
 
 .footer { border-top: 1px solid var(--rule); }
@@ -559,6 +569,11 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 .footer__cols a:hover { color: var(--yellow); }
 .footer__marks { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px; border-top: 1px solid var(--rule); }
 .footer__natie img { height: 38px; width: auto; }
+/* logo links in the footer: the picture lifts and brightens on hover, presses in on click */
+.footer__natie img, .footer__anpc img { transition: scale 0.35s var(--ease), filter 0.25s; }
+.footer__natie img { transform-origin: left center; }
+.footer__natie:hover img, .footer__natie:focus-visible img, .footer__anpc a:hover img, .footer__anpc a:focus-visible img { scale: 1.05; filter: brightness(1.15); }
+.footer__natie:active img, .footer__anpc a:active img { scale: 0.97; }
 .footer__anpc { display: flex; flex-wrap: wrap; gap: 12px; }
 .footer__anpc img { height: 46px; width: auto; }
 .footer__legal { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 20px 40px; color: var(--ink-3); font-size: 0.98rem; }

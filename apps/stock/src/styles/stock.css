@@ -93,7 +93,7 @@
   .step { display: inline-flex; flex: none; gap: 4px; padding: 4px; --ro: var(--r-row); --pad: 4px; border-radius: var(--ro); }
   .step__b { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--ri); background: var(--color-surface-2); color: var(--color-ink); cursor: pointer; transition: color 0.2s, background-color 0.2s, transform 0.2s var(--ease); }
   .step__b:hover:not(:disabled) { color: var(--color-yellow); }
-  .step__b:active:not(:disabled) { transform: scale(0.96); }
+  .step__b:active:not(:disabled) { transform: scale(0.97); }
   .step__b:disabled { opacity: 0.32; cursor: default; }
   .step__b:focus-visible { outline-offset: 1px; }
   .pe__acts { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 14px; padding-bottom: 18px; }
