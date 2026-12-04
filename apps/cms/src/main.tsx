@@ -9,6 +9,8 @@ import './styles/jump.css';
 import './styles/home.css';
 import { router } from './router';
 
+document.addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); }); // no image dragging
+
 const queries = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
 
 createRoot(document.getElementById('root')!).render(

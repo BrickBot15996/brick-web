@@ -102,6 +102,7 @@ body {
 }
 ::selection { background: var(--yellow); color: var(--black); }
 img, svg { display: block; max-width: 100%; }
+img { -webkit-user-drag: none; user-drag: none; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
@@ -455,7 +456,7 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 .reach { padding: 0 0 var(--sec); }
 .reach__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 24px; align-items: start; }
 .reach__a { grid-column: 1 / span 7; grid-row: 1; aspect-ratio: 4 / 3; background: var(--surface); }
-.reach__b { grid-column: 3 / span 5; grid-row: 2; aspect-ratio: 3 / 2; background: var(--surface); }
+.reach__b { grid-column: 1 / span 7; grid-row: 2; aspect-ratio: 4 / 3; background: var(--surface); }
 .reach__text { grid-column: 9 / span 4; grid-row: 1 / span 2; position: sticky; top: calc(var(--nav) + 32px); }
 .reach__text .lead { margin: 22px 0 8px; color: var(--ink-2); }
 .reach__list { list-style: none; padding: 0; margin: 20px 0 0; }
@@ -622,8 +623,7 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
   .intro__photo { grid-column: 7 / span 6; }
   .score__text { grid-column: 1 / -1; position: static; }
   .score__board { grid-column: 1 / -1; }
-  .reach__a { grid-column: 1 / span 8; }
-  .reach__b { grid-column: 5 / span 8; }
+  .reach__a, .reach__b { grid-column: 1 / span 8; }
   .reach__text { grid-column: 1 / -1; grid-row: auto; position: static; margin-top: 24px; }
   .support__head h2, .support__head .lead { grid-column: 1 / -1; }
   .faq__h { grid-column: 1 / -1; position: static; max-width: none; }

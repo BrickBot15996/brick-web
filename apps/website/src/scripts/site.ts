@@ -312,6 +312,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
   });
 });
 
+document.addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); }); // no image dragging
+
 // Lightbox: any <button data-lightbox> wrapping an <img> opens it full and uncropped.
 // Triggers inside the same [data-lightbox-group] are stepped through with the arrows; others stand alone.
 const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
@@ -362,24 +364,82 @@ if (dialog) {
     cap.textContent = trigger.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
     steps.forEach((s) => (s.hidden = list.length < 2));
   };
+  // The photo grows out of its place on the page to the middle of the screen, and shrinks back on close.
+  // Only transform and clip-path animate; the clip reproduces the thumbnail's crop so the picture doesn't squash.
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fly = (thumb: HTMLImageElement, full: HTMLElement, opening: boolean) => {
+    const from = thumb.getBoundingClientRect();
+    const to = full.getBoundingClientRect();
+    if (!from.width || !to.width) return null;
+    const s = Math.max(from.width / to.width, from.height / to.height);
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const cx = Math.max(0, (to.width - from.width / s) / 2);
+    const cy = Math.max(0, (to.height - from.height / s) / 2);
+    const small = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${cy}px ${cx}px round ${8 / s}px)` };
+    const big = { transform: 'translate(0, 0) scale(1)', clipPath: 'inset(0px 0px round 0px)' };
+    return full.animate(opening ? [small, big] : [big, small], { duration: opening ? 420 : 300, easing: EASE, fill: 'both' });
+  };
+  const chrome = () => [...dialog.querySelectorAll<HTMLElement>('.lightbox__btn:not([hidden]), figcaption')];
+  const fade = (to: number, ms: number) => {
+    const o = to ? [0, 1] : [1, 0];
+    chrome().forEach((el) => el.animate({ opacity: o }, { duration: ms, easing: 'ease-out', fill: 'both' }));
+    try { return dialog.animate({ opacity: [o[0], o[1]] }, { duration: ms, easing: 'ease-out', pseudoElement: '::backdrop', fill: 'both' } as KeyframeAnimationOptions); } catch { return null; }
+  };
+  let closing = false;
+  const open = async (b: HTMLButtonElement) => {
+    const thumb = b.querySelector<HTMLImageElement>('img');
+    const img = media.querySelector('img');
+    dialog.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    if (!thumb || !img || still()) return;
+    img.style.visibility = 'hidden';
+    chrome().forEach((el) => (el.style.opacity = '0'));
+    // wait for the picture (briefly), so its final size is known
+    await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]);
+    if (!dialog.open) return;
+    const a = fly(thumb, img, true);
+    if (!a) { img.style.visibility = ''; chrome().forEach((el) => (el.style.opacity = '')); return; }
+    img.style.visibility = '';
+    thumb.style.visibility = 'hidden';
+    fade(1, 320);
+    chrome().forEach((el) => (el.style.opacity = ''));
+    a.finished.catch(() => {}).then(() => { a.commitStyles?.(); a.cancel(); thumb.style.visibility = ''; });
+  };
+  const dismiss = () => {
+    if (closing) return;
+    const img = media.querySelector('img');
+    const thumb = list[at]?.querySelector<HTMLImageElement>('img');
+    const r = thumb?.getBoundingClientRect();
+    const onScreen = r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    if (!img || !thumb || !onScreen || still()) { dialog.close(); return; }
+    closing = true;
+    const a = fly(thumb, img, false);
+    if (!a) { closing = false; dialog.close(); return; }
+    thumb.style.visibility = 'hidden';
+    fade(0, 260);
+    a.finished.catch(() => {}).then(() => { closing = false; dialog.close(); thumb.style.visibility = ''; });
+  };
   document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lightbox]');
     if (!b || !(b.querySelector('img') || b.dataset.youtube)) return;
     opener = b; list = groupOf(b); show(list.indexOf(b));
     byKeyboard = e.detail === 0; // a click with no pointer behind it came from Enter or Space
-    dialog.showModal();
-    document.documentElement.style.overflow = 'hidden';
+    open(b);
   });
-  dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); dismiss(); }); // Esc
+  dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', dismiss);
   steps.forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.lightboxStep))));
   dialog.addEventListener('keydown', (e) => {
     if (list.length < 2) return;
     if (e.key === 'ArrowRight') show(at + 1);
     if (e.key === 'ArrowLeft') show(at - 1);
   });
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dismiss(); });
   dialog.addEventListener('close', () => {
     document.documentElement.style.overflow = '';
+    dialog.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     media.replaceChildren();
     const back = list[at] ?? opener;
     if (!back) return;

@@ -66,7 +66,7 @@ const en = {
       { event: 'Bucharest Twin Cup', result: 'Finalist alliance' },
     ],
     link: 'See the full season',
-    photoAlt: 'The BrickBot robot on a practice field at the 2026 FIRST Championship while the team watches from the edge',
+    photoAlt: 'The BrickBot robot on the field at the 2026 FIRST Championship',
   },
   outreach: {
     heading: 'FIRST is about more than robots.',
@@ -78,8 +78,8 @@ const en = {
     ],
     ask: 'Running a school program, a fair or a company event? Bring us along.',
     cta: 'Plan something with us',
-    photoA: 'BrickBot members with a class of students and their teacher, showing a robot in a school classroom',
-    photoB: 'Children trying out BrickBot’s robots at the team’s outdoor stand during a public event in Focșani',
+    photoA: 'Children interacting with BrickBot at the team’s stand during a public event in Focșani',
+    photoB: 'BrickBot team members on the match field in Bălcescu Park',
   },
   support: {
     heading: 'Put your name on the board.',
@@ -188,7 +188,7 @@ const ro: Copy = {
       { event: 'Bucharest Twin Cup', result: 'Alianța finalistă' },
     ],
     link: 'Vezi tot sezonul',
-    photoAlt: 'Robotul BrickBot pe un teren de antrenament la Campionatul Mondial FIRST 2026, cu echipa privind de pe margine',
+    photoAlt: 'Robotul BrickBot pe teren la Campionatul Mondial FIRST 2026',
   },
   outreach: {
     heading: 'FIRST înseamnă mai mult decât roboți.',
@@ -200,8 +200,8 @@ const ro: Copy = {
     ],
     ask: 'Organizezi un program școlar, un târg sau un eveniment de firmă? Ia-ne cu tine.',
     cta: 'Hai să plănuim ceva',
-    photoA: 'Membri BrickBot alături de o clasă de elevi și profesoara lor, prezentând un robot într-o sală de clasă',
-    photoB: 'Copii încercând roboții BrickBot la standul echipei, în aer liber, la un eveniment public din Focșani',
+    photoA: 'Copii care interacționează cu echipa BrickBot la standul nostru, la un eveniment public din Focșani',
+    photoB: 'Membri ai echipei BrickBot pe terenul de concurs din Parcul Bălcescu',
   },
   support: {
     heading: 'Pune-ți numele pe tabelă.',

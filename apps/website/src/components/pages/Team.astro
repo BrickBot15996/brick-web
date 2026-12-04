@@ -41,9 +41,12 @@ const t = {
     joinCta: 'Alătură-te BrickBot',
   },
 }[locale];
+// The top photo is the newest season's team photo (seasons come newest first); the team's own photo is the fallback.
+const latest = withPhotos[0];
+const heroPhoto = latest ? { key: latest.teamPhoto!, alt: t.photoOf(latest.years), position: '50% 28%', tall: true } : team.teamPhoto ? { key: team.teamPhoto, alt: t.photoAlt, position: '50% 28%', tall: true } : undefined;
 ---
 <PageHead locale={locale} title={t.title} lede={team.drive[locale]}
-          photo={team.teamPhoto ? { key: team.teamPhoto, alt: t.photoAlt, position: '50% 28%' } : undefined} />
+          photo={heroPhoto} />
 
 <section class="sec" aria-labelledby="drive-h">
   <div class="wrap split">

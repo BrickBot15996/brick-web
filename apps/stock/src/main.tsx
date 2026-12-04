@@ -6,6 +6,8 @@ import './styles.css';
 import { ToastProvider } from './lib/toast';
 import { router } from './router';
 
+document.addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); }); // no image dragging
+
 const queries = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
 
 createRoot(document.getElementById('root')!).render(

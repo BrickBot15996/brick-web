@@ -5,6 +5,7 @@
   :focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 3px; }
   html { scroll-padding-bottom: 112px; }
   h1, h2 { font-weight: 800; text-wrap: balance; }
+  img { -webkit-user-drag: none; user-drag: none; }
   p { text-wrap: pretty; }
   input { caret-color: var(--color-yellow); }
   input[type='checkbox'], input[type='radio'] { accent-color: var(--color-yellow); }

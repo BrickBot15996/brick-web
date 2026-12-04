@@ -97,3 +97,5 @@ a:hover > .arr, a:hover .arr { transform: translateX(4px); }
 
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.001ms !important; } }
+
+img { -webkit-user-drag: none; user-drag: none; }

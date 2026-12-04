@@ -16,7 +16,9 @@ Files managed in the CMS are not listed here; upload those through the CMS. This
 | `external/first.svg` | FIRST logo, shown beside the FIRST paragraph on Our story | SVG, 167×101 | uploaded |
 | `external/anpc-sal.webp` | ANPC SAL badge (website footer, mandatory) | WebP, 510×127 (SVG preferred) | requested |
 | `external/anpc-sol.webp` | EU ODR / SOL badge (website footer, mandatory) | WebP, 509×126 (SVG preferred) | requested |
-| `gallery/decode/worlds-practice-field.webp` | Robot on a practice field at the 2026 FIRST Championship. Used by: website home (season scoreboard) and Join page, and the auth login screen | WebP, 1600×1069 | requested |
+| `gallery/robot-on-field.webp` | Robot on the field at the 2026 FIRST Championship. Used by: website home (season scoreboard, "Top 10 in the world") | WebP, 1600×1069 | requested |
+| `gallery/balcescu-pit.webp` | Children interacting with BrickBot at the team's stand during a public event in Focșani. Used by: website home ("FIRST is about more than robots") | WebP, 1280×960 | requested |
+| `gallery/balcescu-field.webp` | BrickBot team members on the match field in Bălcescu Park. Used by: website home ("FIRST is about more than robots") | WebP, 1680×1120 | requested |
 | `gallery/worlds-alliance.webp` | BrickBot and their alliance partners with their robots and a Romanian flag in front of the FIRST Tech Challenge stage, 2026 FIRST Championship. Used by: website home ("Putting Focșani on the World Map") | WebP, 1616×1080 | uploaded |
 | `seasons/decode/team-photo.webp` | DECODE team photo at the 2026 FIRST Championship stage. Used by: the Partner with us header | WebP, 960×640 (≥1600 wide preferred) | requested |
 | `seasons/biobuzz/team-photo.webp` | 2026–27 team on the steps of “Unirea” National College. Used by: Our Story (school section) | WebP, 1600×1066 | requested |
