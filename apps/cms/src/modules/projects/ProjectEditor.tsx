@@ -174,7 +174,8 @@ function ProjectEditor({ project }: { project?: Project }) {
       </Section>
 
       <Section title="Photos" off={external} offNote={off} note="A mosaic on the project page that opens in the lightbox, in this order. Captions are optional.">
-        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add a photo" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: blankPair(), caption: blankPair() })}>
+        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: blankPair(), caption: blankPair() })}
+          pick={{ folders: [`projects/${form.values.slug || 'project'}/`, 'projects/'], make: (file) => ({ k: uid(), file, alt: blankPair(), caption: blankPair() }) }}>
           {(i) => (
             <>
               <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={[`projects/${form.values.slug || 'project'}/`, 'projects/']} compact />

@@ -2,8 +2,10 @@ import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FileKind } from '../../lib/cdn';
 import { getPath, useForm } from '../../lib/form';
-import { fid } from '@brickbot/ui';
+import { fileLeaf } from '../../lib/data/media';
+import { fid, Icon } from '@brickbot/ui';
 import { FilePreview } from './FilePreview';
+import { canView, ImageViewer } from './ImageViewer';
 import { MediaPicker } from './MediaPicker';
 
 /** What a FileField accepts: a raster image or SVG ("image"), only SVG, a PDF, a video, or anything. */
@@ -30,22 +32,27 @@ export function FileField({ name, label, hint, folders, kind = 'any', tile = 'da
   const id = fid(name);
   const value = (getPath(form.values, name) as string | null | undefined) ?? null;
   const [open, setOpen] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const text = chooseLabel ?? CHOOSE[kind];
   return (
     <div className={`field imgf ${compact ? 'imgf--compact' : ''}`} role="group" aria-labelledby={`${id}-label`}>
       <span className="field__label" id={`${id}-label`}>{label}{optional && <span className="field__opt"> Optional</span>}</span>
       <div className="imgf__row">
-        <span className={`imgf__tile imgf__tile--${tile}`}><FilePreview value={value} tile={tile} empty={kind === 'pdf' || kind === 'any' ? 'file' : kind === 'video' ? 'video' : 'gallery'} /></span>
+        {canView(value)
+          ? <button type="button" className={`imgf__tile imgf__tile--${tile} imgf__tile--btn`} aria-label={`View ${fileLeaf(value)} larger`} onClick={() => setViewing(true)}><FilePreview value={value} tile={tile} /><span className="imgf__zoom" aria-hidden="true"><Icon name="zoom" /></span></button>
+          : <span className={`imgf__tile imgf__tile--${tile}`}><FilePreview value={value} tile={tile} empty={kind === 'pdf' || kind === 'any' ? 'file' : kind === 'video' ? 'video' : 'gallery'} /></span>}
         <div className="imgf__side">
           <p className="imgf__key" id={`${id}-key`}>{value ?? 'No file chosen'}</p>
           <div className="imgf__btns">
             <button ref={btn} id={id} type="button" className="btn btn--ghost btn--sm" aria-label={`${text}: ${label}`} aria-describedby={`${id}-key`} onClick={() => setOpen(true)}>{text}</button>
+            {canView(value) && <button type="button" className="link imgf__rm" onClick={() => setViewing(true)}>View larger</button>}
             {value && <button type="button" className="link imgf__rm" onClick={() => form.set(name, null)}>Remove</button>}
           </div>
         </div>
       </div>
       {hint && <p className="field__hint">{hint}</p>}
+      {viewing && canView(value) && <ImageViewer value={value} onClose={() => setViewing(false)} />}
       {open && <MediaPicker prefixes={folders} kinds={KIND_FILTER[kind]} current={value} tile={tile} onClose={() => setOpen(false)} onPick={(k) => { form.set(name, k); setOpen(false); }} />}
     </div>
   );

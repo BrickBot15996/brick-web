@@ -72,7 +72,8 @@ function PressEditor({ kit }: { kit: PressKit }) {
         </div>
       </Section>
       <Section title="Approved photos" note="Team and robot photos the press may use. Every photo needs alt text in both languages.">
-        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add a photo" empty="No photos yet." blank={() => ({ k: uid(), id: `photo-${uid()}`, kind: 'team', file: null, alt: pair() })}>
+        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." blank={() => ({ k: uid(), id: `photo-${uid()}`, kind: 'team', file: null, alt: pair() })}
+          pick={{ folders: ['press/photos/'], make: (file) => ({ k: uid(), id: `photo-${uid()}`, kind: 'team', file, alt: pair() }) }}>
           {(i) => (
             <>
               <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={['press/photos/']} compact />

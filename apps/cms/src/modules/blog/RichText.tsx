@@ -108,10 +108,13 @@ export function RichText({ name, label, folders }: { name: string; label: string
       <EditorContent editor={editor} />
       {linkOpen && createPortal(<LinkDialog editor={editor} onClose={() => { setLinkOpen(false); editor.commands.focus(); }} />, document.body)}
       {pickOpen && createPortal(
-        <MediaPicker prefixes={folders} kinds={['image', 'svg']} current={null} tile="dark" onClose={() => setPickOpen(false)}
-          onPick={(key) => {
-            const alt = (key.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_.]+/g, ' ');
-            editor.chain().focus().insertContent({ type: 'image', attrs: { src: mediaUrl(key), alt, key } }).run();
+        <MediaPicker multiple prefixes={folders} kinds={['image', 'svg']} current={null} tile="dark" onClose={() => setPickOpen(false)}
+          onPick={(keys) => {
+            const nodes = keys.map((key) => {
+              const alt = (key.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '').replace(/[-_.]+/g, ' ');
+              return { type: 'image', attrs: { src: mediaUrl(key), alt, key } };
+            });
+            editor.chain().focus().insertContent(nodes).run();
             setPickOpen(false);
           }} />, document.body)}
     </div>

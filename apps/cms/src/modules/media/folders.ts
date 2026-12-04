@@ -18,9 +18,10 @@ const ancestors = (path: string): string[] => {
   return parts.map((_, i) => `${parts.slice(0, i + 1).join('/')}/`);
 };
 
-/** Builds the folder tree from the canonical list plus every folder a file lives in. `count` is files inside, subfolders included. */
-export function buildTree(files: MediaFile[]): FolderNode[] {
+/** Builds the folder tree from the canonical list, `extra` folders (e.g. a picker's suggested one that holds no file yet) and every folder a file lives in. `count` is files inside, subfolders included. */
+export function buildTree(files: MediaFile[], extra: string[] = []): FolderNode[] {
   const paths = new Set<string>();
+  for (const p of extra) if (p) ancestors(p).forEach((a) => paths.add(a));
   for (const p of CANONICAL_FOLDERS) ancestors(p).forEach((a) => paths.add(a));
   for (const f of files) { const d = folderOf(f.key); if (d) ancestors(d).forEach((a) => paths.add(a)); }
   const order = new Map(CANONICAL_FOLDERS.map((p, i) => [p, i]));

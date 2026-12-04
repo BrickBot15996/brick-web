@@ -1,77 +1,124 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { FileKind } from '../../lib/cdn';
-import { fileLeaf, useMediaFiles } from '../../lib/data/media';
+import { fileLeaf, folderOf, useMediaFiles } from '../../lib/data/media';
 import { acceptedWords, useUploader } from '../../lib/data/media-upload';
+import { ancestors, buildTree } from '../../modules/media/folders';
 import { FilePreview } from './FilePreview';
-import { Dialog } from '@brickbot/ui';
+import { FolderTree } from './FolderTree';
+import { canView, ImageViewer } from './ImageViewer';
+import { Dialog, Icon } from '@brickbot/ui';
 import { UploadQueue, UploadZone } from './UploadZone';
 
-/**
- * Pick a file from the media library, optionally only of some kinds (images, a PDF, a video), or upload a new one into
- * one of the folders (raster images are resized to WebP variants in the browser; the new file is selected when done).
- */
-export function MediaPicker({ prefixes, kinds, current, tile, onPick, onClose }: {
+type Common = {
+  /** Folders the section suggests; the first is where the picker opens. The whole library can still be browsed. */
   prefixes: string[];
   /** Only these kinds of file; undefined lists everything. */
   kinds?: FileKind[];
   current: string | null;
   tile: 'light' | 'dark';
-  onPick: (key: string) => void;
   onClose: () => void;
-}) {
-  const files = useMediaFiles(prefixes, kinds);
-  const [chosen, setChosen] = useState<string | null>(current);
-  const folders = prefixes.map((p) => p.replace(/\/$/, '')).join(', ');
-  const [target, setTarget] = useState(prefixes[0]);
-  const up = useUploader({ folder: target, allow: kinds, onDone: (f) => setChosen(f.key) });
-  const empty = files.isSuccess && files.data.length === 0;
+};
+export type MediaPickerProps = Common & (
+  | { multiple?: false; onPick: (key: string) => void }
+  | { multiple: true; onPick: (keys: string[]) => void }
+);
+
+const openFor = (path: string) => new Set(ancestors(path));
+
+/**
+ * Pick a file from anywhere in the media library, or several with `multiple`. A folder tree browses the whole
+ * library and opens on the section's suggested folder. Files uploaded here go into the folder being shown (raster
+ * images are resized to WebP variants in the browser) and are selected when done.
+ */
+export function MediaPicker(props: MediaPickerProps) {
+  const { prefixes, kinds, current, tile, onClose } = props;
+  const multiple = props.multiple === true;
+  const files = useMediaFiles([''], kinds);
+  const suggested = prefixes.map((p) => (p && !p.endsWith('/') ? `${p}/` : p)).filter(Boolean);
+  const start = (current && folderOf(current)) || suggested[0] || 'brand/';
+  const [folder, setFolder] = useState(start);
+  const [open, setOpen] = useState<Set<string>>(() => openFor(start));
+  const [chosen, setChosen] = useState<string[]>(current ? [current] : []);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const all = files.data ?? [];
+  const tree = useMemo(() => buildTree(all, [...suggested, start]), [all, suggested.join(','), start]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => all.filter((f) => folderOf(f.key) === folder).sort((a, b) => fileLeaf(a.key).localeCompare(fileLeaf(b.key))), [all, folder]);
+  const where = folder.replace(/\/$/, '');
+
+  const up = useUploader({
+    folder, allow: kinds,
+    onDone: (f) => setChosen((c) => (multiple ? (c.includes(f.key) ? c : [...c, f.key]) : [f.key])),
+  });
+  const toggleOpen = (p: string) => setOpen((o) => { const n = new Set(o); if (n.has(p)) n.delete(p); else n.add(p); return n; });
+  const go = (p: string) => { setFolder(p); setOpen((o) => new Set([...o, ...openFor(p)])); };
+  const toggleKey = (k: string) => setChosen((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]));
+  const confirm = (keys: string[]) => {
+    if (props.multiple) props.onPick(keys);
+    else if (keys[0]) props.onPick(keys[0]);
+  };
+
+  const noun = kinds && kinds.every((k) => k === 'image' || k === 'svg') ? 'photo' : 'file';
+  const n = chosen.length;
+  const useLabel = !multiple ? 'Use this file' : n ? `Use ${n} ${noun}${n === 1 ? '' : 's'}` : `Use selected ${noun}s`;
+  const empty = files.isSuccess && shown.length === 0;
 
   return (
-    <Dialog
-      wide
-      title="Choose from media library"
-      onClose={onClose}
-      initialFocus="input:checked, input[type=radio]"
-      actions={
-        <>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
-          <button type="button" className="btn btn--primary" disabled={!chosen || up.busy} onClick={() => chosen && onPick(chosen)}>Use this file</button>
-        </>
-      }
-    >
-      <p className="dlg__note">Showing {kinds ? `${acceptedWords(kinds)} ` : 'files '}in {folders}.</p>
-      <UploadZone
-        kinds={kinds}
-        onFiles={(f) => up.add(f)}
-        buttonLabel="Upload new"
-        hint={<>Goes into <b>{target.replace(/\/$/, '')}</b>. Images are resized to WebP in your browser first.</>}
+    <>
+      {createPortal(<Dialog
+        wide
+        title="Choose from media library"
+        onClose={onClose}
+        initialFocus=".mp__railtoggle, .mp__fold[aria-current='true']"
+        actions={
+          <>
+            <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
+            <button type="button" className="btn btn--primary" disabled={!n || up.busy} onClick={() => confirm(chosen)}>{useLabel}</button>
+          </>
+        }
       >
-        {prefixes.length > 1 && (
-          <label className="upl__target"><span className="label">Upload to</span>
-            <select className="input input--select input--sm" value={target} onChange={(e) => setTarget(e.target.value)}>
-              {prefixes.map((p) => <option key={p} value={p}>{p.replace(/\/$/, '')}</option>)}
-            </select>
-          </label>
-        )}
-      </UploadZone>
-      <UploadQueue items={up.items} onRetry={up.retry} onDismiss={up.dismiss} />
-      {files.isPending && <div className="mp__grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton mp__skel" />)}</div>}
-      {files.isError && <p className="notice" role="alert">Couldn’t load the files. <button type="button" className="link" onClick={() => void files.refetch()}>Try again</button></p>}
-      {empty && <p className="empty">No files in {folders} yet. Upload one above.</p>}
-      {files.isSuccess && files.data.length > 0 && (
-        <fieldset className="mp">
-          <legend className="sr-only">Files</legend>
-          <div className="mp__grid">
-            {files.data.map(({ key: k }) => (
-              <label key={k} className="mp__opt">
-                <input type="radio" name="media" className="sr-only" checked={chosen === k} onChange={() => setChosen(k)} onDoubleClick={() => onPick(k)} />
-                <span className={`mp__tile mp__tile--${tile}`}><FilePreview value={k} tile={tile} /></span>
-                <span className="mp__name">{fileLeaf(k)}</span>
-              </label>
-            ))}
+        <div className="mp__layout">
+          <FolderTree roots={tree} open={open} onToggle={toggleOpen} selected={folder} onSelect={go} />
+          <div className="mp__main">
+            <p className="dlg__note mp__where">Showing {kinds ? `${acceptedWords(kinds)} ` : 'files '}in <b>{where}</b>.{multiple && n > 0 && <> <span className="tnum">{n}</span> selected.</>}</p>
+            <UploadZone
+              kinds={kinds}
+              onFiles={(f) => up.add(f)}
+              buttonLabel="Upload new"
+              hint={<>Goes into <b>{where}</b>. Pick several files at once if you like. Images are resized to WebP in your browser first.</>}
+            />
+            <UploadQueue items={up.items} onRetry={up.retry} onDismiss={up.dismiss} />
+            {files.isPending && <div className="mp__grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton mp__skel" />)}</div>}
+            {files.isError && <p className="notice" role="alert">Couldn’t load the files. <button type="button" className="link" onClick={() => void files.refetch()}>Try again</button></p>}
+            {empty && <p className="empty">Nothing in {where} yet. Upload above, or pick another folder.</p>}
+            {files.isSuccess && shown.length > 0 && (
+              <fieldset className="mp">
+                <legend className="sr-only">Files in {where}</legend>
+                <div className="mp__grid">
+                  {shown.map(({ key: k }) => (
+                    <div key={k} className="mp__cell">
+                      <label className="mp__opt">
+                        <input
+                          type={multiple ? 'checkbox' : 'radio'} name="media" className="sr-only"
+                          checked={chosen.includes(k)}
+                          onChange={() => (multiple ? toggleKey(k) : setChosen([k]))}
+                          onDoubleClick={multiple ? undefined : () => confirm([k])}
+                        />
+                        <span className={`mp__tile mp__tile--${tile}`}><FilePreview value={k} tile={tile} /></span>
+                        <span className="mp__name">{fileLeaf(k)}</span>
+                      </label>
+                      {canView(k) && (
+                        <button type="button" className="iconbtn mp__zoom" aria-label={`View ${fileLeaf(k)} larger`} onClick={() => setViewing(k)}><Icon name="zoom" /></button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            )}
           </div>
-        </fieldset>
-      )}
-    </Dialog>
+        </div>
+      </Dialog>, document.body)}
+      {viewing && <ImageViewer value={viewing} onClose={() => setViewing(null)} />}
+    </>
   );
 }

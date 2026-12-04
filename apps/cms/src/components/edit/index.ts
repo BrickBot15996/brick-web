@@ -8,6 +8,7 @@ export { FileField, KIND_FILTER } from './FileField';
 export type { FileFieldKind } from './FileField';
 export { FilePreview } from './FilePreview';
 export { MediaPicker } from './MediaPicker';
+export { canView, ImageViewer } from './ImageViewer';
 export { EditorEmpty, EditorMissing, EditorSkeleton, ListPane, ListRow, MasterDetail, Thumb } from './List';
 export type { ListState } from './List';
 export { DataTable, TablePage } from './DataTable';

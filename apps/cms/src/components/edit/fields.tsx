@@ -4,6 +4,10 @@ import type { ReactNode } from 'react';
 import { getPath, missingIn, setPath, useForm } from '../../lib/form';
 import type { Bilingual } from '../../lib/data';
 
+import { KIND_FILTER } from './FileField';
+import type { FileFieldKind } from './FileField';
+import { MediaPicker } from './MediaPicker';
+
 export { ImageField } from './FileField';
 export { fid } from '@brickbot/ui';
 
@@ -127,9 +131,14 @@ export function BilingualMarkdownField(props: Omit<React.ComponentProps<typeof B
 }
 
 /** A repeatable group: add, remove, move up and down. Items need a stable `k` (see `uid`). */
-export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, blank, children }: {
+export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, blank, pick, children }: {
   name: string; label: string; hint?: ReactNode; itemLabel: string; addLabel: string; max?: number; empty: string;
   blank: () => { k: string };
+  /**
+   * For a list of photos: the add button opens the media picker (several at once) instead of adding an empty row, and
+   * each chosen file becomes a row built by `make`. Cancelling adds nothing.
+   */
+  pick?: { folders: string[]; make: (key: string) => { k: string }; kind?: FileFieldKind; tile?: 'light' | 'dark' };
   children: (index: number) => ReactNode;
 }) {
   const form = useForm();
@@ -139,6 +148,7 @@ export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, b
   const focusNext = useRef<string | null>(null);
   const id = useId();
   const full = max !== undefined && items.length >= max;
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     if (!focusNext.current) return;
@@ -187,10 +197,19 @@ export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, b
           </li>
         ))}
       </ol>
-      <button type="button" className="btn btn--ghost btn--sm rep__add" data-act="add" disabled={full} onClick={() => { form.update((v) => setPath(v, name, [...((getPath(v, name) as unknown[]) ?? []), blank()])); }}>
+      <button type="button" className="btn btn--ghost btn--sm rep__add" data-act="add" disabled={full} onClick={() => { if (pick) setPicking(true); else form.update((v) => setPath(v, name, [...((getPath(v, name) as unknown[]) ?? []), blank()])); }}>
         <Icon name="plus" />{full ? `Up to ${max} ${label.toLowerCase()}` : addLabel}
       </button>
       <p className="sr-only" role="status">{note}</p>
+      {pick && picking && (
+        <MediaPicker multiple prefixes={pick.folders} kinds={KIND_FILTER[pick.kind ?? 'image']} current={null} tile={pick.tile ?? 'dark'} onClose={() => setPicking(false)}
+          onPick={(keys) => {
+            const room = max === undefined ? keys.length : Math.max(0, max - items.length);
+            form.update((v) => setPath(v, name, [...((getPath(v, name) as unknown[]) ?? []), ...keys.slice(0, room).map(pick.make)]));
+            setNote(`${Math.min(room, keys.length)} added.`);
+            setPicking(false);
+          }} />
+      )}
     </div>
   );
 }

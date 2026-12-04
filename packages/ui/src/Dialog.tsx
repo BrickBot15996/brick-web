@@ -22,8 +22,9 @@ export function Dialog({ title, onClose, children, actions, wide, role = 'dialog
   useEffect(() => {
     from.current = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
-    const target = (initialFocus && box.current?.querySelector<HTMLElement>(initialFocus)) || box.current?.querySelector<HTMLElement>('button, input, select, a[href]');
-    target?.focus();
+    // Try each candidate until one takes focus (a control hidden at this width, e.g. display: none, refuses it).
+    const candidates = [...(initialFocus ? box.current?.querySelectorAll<HTMLElement>(initialFocus) ?? [] : []), ...(box.current?.querySelectorAll<HTMLElement>('button, input, select, a[href]') ?? [])];
+    for (const el of candidates) { el.focus(); if (document.activeElement === el) break; }
     return () => {
       document.body.style.overflow = '';
       const el = from.current;

@@ -67,7 +67,8 @@ function JoinEditor({ join }: { join: JoinPage }) {
             <>
               <BilingualField name={`departments.${i}.name`} label="Name" />
               <BilingualField name={`departments.${i}.description`} label="Description" multiline />
-              <Repeater name={`departments.${i}.photos`} label="Photos" itemLabel="Photo" addLabel="Add a photo" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: pair() })}>
+              <Repeater name={`departments.${i}.photos`} label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: pair() })}
+                pick={{ folders: [`site/join/${form.values.departments[i]?.id ?? ''}/`, 'site/join/'], make: (file) => ({ k: uid(), file, alt: pair() }) }}>
                 {(j) => (
                   <>
                     <ImageField name={`departments.${i}.photos.${j}.file`} label="Photo" tile="dark" folders={[`site/join/${form.values.departments[i]?.id ?? ''}/`, 'site/join/']} compact />

@@ -9,7 +9,7 @@ import { useUploader } from '../../lib/data/media-upload';
 import { editedWhen } from '../../lib/format';
 import { Icon, WIDE, useMedia } from '@brickbot/ui';
 import { useShell } from '../../lib/shell';
-import { ConfirmDialog, Dialog, FilePreview, UploadQueue, UploadZone } from '../../components/edit';
+import { canView, ConfirmDialog, Dialog, FilePreview, ImageViewer, UploadQueue, UploadZone } from '../../components/edit';
 import { PageHeader } from '../../components/PageHeader';
 import { useContentMutation } from '../../lib/data/hooks';
 import { buildTree, CANONICAL_FOLDERS, visibleNodes } from './folders';
@@ -101,7 +101,8 @@ function Inspector({ file, onDelete }: { file: MediaFile; onDelete: () => void }
   const { done, copy } = useCopy();
   const usage = useQuery({ queryKey: [...mediaKeys.all, 'usage', file.key], queryFn: () => mediaApi.usage(file.key) });
   const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [file.key]);
+  const [viewing, setViewing] = useState(false);
+  useEffect(() => { setBroken(false); setViewing(false); }, [file.key]);
   const url = publicUrl(file);
   const by = file.uploadedBy ? (file.uploadedBy === session.email ? 'You' : file.uploadedBy) : null;
   const rows: [string, string | undefined][] = [
@@ -127,10 +128,12 @@ function Inspector({ file, onDelete }: { file: MediaFile; onDelete: () => void }
       <div className="ml__acts">
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => void copy(file.key, 'key')}><LIcon name="copy" />{done === 'key' ? 'Copied' : 'Copy key'}</button>
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => void copy(url, 'url')}><LIcon name="copy" />{done === 'url' ? 'Copied' : 'Copy URL'}</button>
+        {canView(file.key) && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setViewing(true)}><Icon name="zoom" />View larger</button>}
         <a className="btn btn--ghost btn--sm" href={openUrl(file)} target="_blank" rel="noreferrer">Open<Icon name="external" /><span className="sr-only"> (opens in a new tab)</span></a>
         <button type="button" className="btn btn--ghost btn--sm" onClick={onDelete}><Icon name="trash" />Delete</button>
       </div>
       <p className="sr-only" role="status">{done ? 'Copied to the clipboard.' : ''}</p>
+      {viewing && <ImageViewer value={file.key} onClose={() => setViewing(false)} />}
       <dl className="ml__dl">
         {rows.filter((r) => r[1]).map(([k, v]) => <div key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}
         <div><dt className="label">Key</dt><dd className="ml__code">{file.key}</dd></div>
