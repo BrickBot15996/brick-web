@@ -12,7 +12,7 @@ import type { MediaFile, PreparedUpload } from './media';
  * the network: the prepared objects go through `mediaApi.upload`.
  */
 
-export const VARIANT_WIDTHS = [480, 960, 1600, 2560] as const;
+export const VARIANT_WIDTHS = [480, 960, 1600] as const; // no 2560: it loaded too slowly on the sites (owner, 2026-12-05)
 export const MAX_LONG_EDGE = 2560;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const WEBP_QUALITY = 0.85;
@@ -97,7 +97,7 @@ function drawScaled(src: CanvasImageSource, w: number, h: number): Canvas {
 }
 
 /**
- * Widths to generate: 480 / 960 / 1600 / 2560, only those no wider than the original (and whose long edge stays
+ * Widths to generate: 480 / 960 / 1600, only those no wider than the original (and whose long edge stays
  * within 2560). An original smaller than 480 px still gets one variant, at its own size, so there is something to serve.
  */
 export function variantWidths(w: number, h: number): number[] {

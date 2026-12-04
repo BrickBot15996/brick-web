@@ -20,7 +20,7 @@ export function ImageViewer({ value, onClose }: { value: string; onClose: () => 
   const close = useRef<HTMLButtonElement>(null);
   const from = useRef<HTMLElement | null>(null);
   const [broken, setBroken] = useState(false);
-  const src = mediaUrl(value, 99999);
+  const src = mediaUrl(value, 1600); // the 2560 variant loads too slowly for a quick look
   const name = fileLeaf(value);
 
   useEffect(() => {

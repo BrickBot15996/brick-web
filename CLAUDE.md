@@ -450,7 +450,7 @@ The bucket is rebuilt from scratch with this structure.
   - Image components must handle this case: no variants means no `srcset`, just the single file.
 - **Files uploaded by the CMS:**
   - They get a 6-character random id, e.g. `team-photo.k3f9a2`.
-  - **Raster images** are resized in the browser into WebP variants named `{name}.{id}-{width}.webp`, for widths **480 / 960 / 1600 / 2560**. Only widths no larger than the original are generated. Example: `seasons/decode/team-photo.k3f9a2-960.webp`.
+  - **Raster images** are resized in the browser into WebP variants named `{name}.{id}-{width}.webp`, for widths **480 / 960 / 1600** (no 2560: it loaded too slowly; owner, 2026-12-05). Only widths no larger than the original are generated. Example: `seasons/decode/team-photo.k3f9a2-960.webp`.
   - The database stores the base key (`seasons/decode/team-photo.k3f9a2`), the generated widths and the original's dimensions. Sites build `srcset` from them.
   - SVG, PDF and video files are stored once, as `{name}.{id}.{ext}`.
   - Replacing a file always creates new keys; the database is updated and the old objects are deleted.

@@ -37,6 +37,9 @@ export function middleWidth(widths: number[]): number {
   return fit.length ? fit[fit.length - 1] : sorted[0];
 }
 
+/** The widest variant the sites ever request. */
+const MAX_SERVED_WIDTH = 1600;
+
 export class MediaIndex {
   readonly #rows = new Map<string, MediaRow>();
   readonly #cdn: string;
@@ -60,7 +63,10 @@ export class MediaIndex {
     const row = this.#rows.get(key);
     const dims = row?.width && row.height ? { width: row.width, height: row.height } : {};
     if (row?.kind === 'image' && row.widths?.length) {
-      const ws = [...row.widths].sort((a, b) => a - b);
+      // The 2560 variant is never served: it loads too slowly, and 1600 is sharp enough for the page and the lightbox.
+      const sorted = [...row.widths].sort((a, b) => a - b);
+      const capped = sorted.filter((w) => w <= MAX_SERVED_WIDTH);
+      const ws = capped.length ? capped : sorted.slice(0, 1);
       return {
         key, ...dims,
         src: this.url(`${key}-${middleWidth(ws)}.webp`),

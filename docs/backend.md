@@ -343,7 +343,7 @@ All three functions have `verify_jwt = true`; the guard then re-checks the user 
   upload must send that header (`media-live.ts` does). SVGs still render in `<img>`. Then insert the `media` row.
 - `public.media` rows are checked by the `media_guard` trigger (`media_row_valid`): allowed top folder, lowercase kebab segments, no `..`/empty/
   absolute segments, the 6-character CMS id; `image` rows need 1 to 4 distinct `widths` in 1..2560 (the CMS also emits one small width for an
-  original under 480 px, so the set {480, 960, 1600, 2560} is a subset, not the rule), `svg`/`pdf`/`video` rows have none, a `poster` is only
+  original under 480 px, so the set {480, 960, 1600} is a subset, not the rule; the CMS stopped making 2560 on 2026-12-05, the guard still allows it), `svg`/`pdf`/`video` rows have none, a `poster` is only
   allowed on a video and must be its own `{name}.{id}.poster.webp`; kind `other` is refused. Hand-uploaded placeholders never get rows.
 - `r2.ts` refuses (`assertSafeKey`) any key with `..`, `//`, a leading `/`, a backslash, `%`, control characters, `?`, `#` or a `.` segment
   before signing or deleting, whatever the caller validated.
