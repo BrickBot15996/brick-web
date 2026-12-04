@@ -314,6 +314,33 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
 
 document.addEventListener('dragstart', (e) => { if (e.target instanceof HTMLImageElement) e.preventDefault(); }); // no image dragging
 
+// Download buttons: browsers ignore `download` on links to another origin (the CDN) and just open the file, so fetch it
+// (the CDN allows the site origins through CORS) and save it under a readable name. If the fetch fails, open it as before.
+document.addEventListener('click', async (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[download]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin === location.origin) return;
+  e.preventDefault();
+  // "press/photos/team.k3f9a2-1600.webp" -> "brickbot-team.webp"
+  const leaf = url.pathname.split('/').pop() ?? 'file';
+  const clean = leaf.replace(/\.[a-z0-9]{6}(-\d+)?(\.[a-z0-9]+)$/, '$2');
+  const name = a.getAttribute('download') || (clean.startsWith('brickbot') ? clean : `brickbot-${clean}`);
+  a.setAttribute('aria-busy', 'true');
+  try {
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) throw new Error(String(res.status));
+    const blob = URL.createObjectURL(await res.blob());
+    const tmp = Object.assign(document.createElement('a'), { href: blob, download: name });
+    document.body.append(tmp); tmp.click(); tmp.remove();
+    setTimeout(() => URL.revokeObjectURL(blob), 10000);
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  } finally {
+    a.removeAttribute('aria-busy');
+  }
+});
+
 // Lightbox: any <button data-lightbox> wrapping an <img> opens it full and uncropped.
 // Triggers inside the same [data-lightbox-group] are stepped through with the arrows; others stand alone.
 const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
