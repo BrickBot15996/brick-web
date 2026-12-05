@@ -1,15 +1,19 @@
 ---
 /**
  * The live arc: a thin yellow line with one zigzag; a pulse of current travels along it.
- * Built from a straight CSS line plus a fixed-size SVG zigzag, so it never distorts at any width.
+ * One SVG draws all of it (same rasteriser, so the joins line up exactly): a line up to `at`, then a nested
+ * fixed-size zigzag that runs on flat to the right edge, where the outer SVG clips it (it reaches 2px above and below the box so the peak isn't clipped). It never distorts at any width.
  * `at` is the zigzag's position along the line, in percent.
  */
 interface Props { class?: string; at?: number }
 const { class: cls, at = 64 } = Astro.props;
 ---
-<div class:list={['arc', cls]} style={`--at:${at}%`} aria-hidden="true">
-  <i class="arc__pulse"></i>
-  <svg class="arc__zig" viewBox="0 0 40 14" width="40" height="14" focusable="false">
-    <path d="M0 11 l9 -7 l5 6 l6 -10 l6 9 l7 -5 l5 7" />
+<div class:list={['arc', cls]} aria-hidden="true">
+  <svg class="arc__wire" width="100%" height="18" focusable="false">
+    <line x1="0" y1="13" x2={`${at}%`} y2="13" />
+    <svg x={`${at}%`} y="2" width="4000" height="14" overflow="visible">
+      <path d="M0 11 h4 l9 -7 l5 6 l6 -10 l6 9 l7 -5 l5 7 h4000" />
+    </svg>
   </svg>
+  <i class="arc__pulse"></i>
 </div>

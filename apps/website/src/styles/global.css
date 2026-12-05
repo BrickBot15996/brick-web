@@ -196,14 +196,9 @@ a.board.way--donate:hover { border-color: var(--yellow); }
 figure.board img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ───────── the arc of current ───────── */
-.arc { position: relative; width: 100%; height: 14px; pointer-events: none; --zw: 38px; }
-.arc::before, .arc::after {   /* the straight line either side of the zigzag */
-  content: ''; position: absolute; top: 10.25px; height: 1.5px; background: var(--yellow); opacity: 0.8;
-}
-.arc::before { left: 0; width: var(--at); }
-.arc::after { left: calc(var(--at) + var(--zw)); right: 0; }
-.arc__zig { position: absolute; left: var(--at); top: 0; overflow: visible; }
-.arc__zig path { fill: none; stroke: var(--yellow); stroke-width: 1.5; stroke-linejoin: bevel; opacity: 0.8; }
+.arc { position: relative; width: 100%; height: 14px; pointer-events: none; }
+.arc__wire { position: absolute; left: 0; top: -2px; display: block; overflow: hidden; }
+.arc__wire :is(line, path) { fill: none; stroke: var(--yellow); stroke-width: 1.5; stroke-linejoin: bevel; opacity: 0.8; }
 .arc__pulse {
   position: absolute; top: 9.5px; left: 0; width: 64px; height: 3px; border-radius: 3px;
   background: linear-gradient(90deg, transparent, var(--spark));

@@ -12,7 +12,7 @@ Files managed in the CMS are not listed here; upload those through the CMS. This
 | `brand/email-lockup.png` | Horizontal lockup (mark left, wordmark right, both exact #FFEC17, wordmark nudged per CLAUDE.md §12) on a transparent background, for email clients that can't render SVG. Used by: auth emails (invite, password reset) and the sign-in code email. Regenerate from `brand/logo.svg` + `brand/wordmark.svg` if the logo changes | PNG, 410×100 (shown at 205×50) | requested |
 | `brand/lockup.svg` | Logo and wordmark together, offered for download on the Press kit page (website `/press`) | SVG, 1545×272 | uploaded |
 | `brand/logo.png`, `brand/wordmark.png`, `brand/lockup.png` | Transparent PNG versions (exact #FFEC17) of the logo, wordmark and lockup, offered next to the SVGs on the Press kit page. The page shows a PNG button only once the file exists | PNG, 1304×928, 2230×434 and 3090×544 | uploaded |
-| `brand/og-default.jpg` | Default social preview. Used by every website page without its own image, and the links page | JPG, 1200×630 | requested |
+| `brand/og-default.jpg` | Default social preview: the logo and wordmark over the darkened home hero photo, with an LED strip (FTC Team #15996 · Focșani, Romania · Top 10 in the world). Used by every website page without its own image, and the links page. The photo is baked in, so remake it if the home hero changes | JPG, 1200×630 | uploaded |
 | `external/first.svg` | FIRST logo, shown beside the FIRST paragraph on Our story | SVG, 167×101 | uploaded |
 | `external/anpc-sal.webp` | ANPC SAL badge (website footer, mandatory) | WebP, 510×127 (SVG preferred) | requested |
 | `external/anpc-sol.webp` | EU ODR / SOL badge (website footer, mandatory) | WebP, 509×126 (SVG preferred) | requested |
