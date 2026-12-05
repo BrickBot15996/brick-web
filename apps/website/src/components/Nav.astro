@@ -1,5 +1,6 @@
 ---
 import Brand from './Brand.astro';
+import Icon, { type IconName } from './Icon.astro';
 import type { ImageRef } from '@brickbot/content';
 import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
@@ -15,19 +16,19 @@ const c = copy[locale];
 const r = (id: RouteId) => routes[id][locale];
 const other: Locale = locale === 'en' ? 'ro' : 'en';
 const cur = (ids: RouteId[]) => (ids.includes(route) ? 'page' : undefined);
-interface Item { label: string; sub?: string; href: string; logo?: ImageRef; external?: boolean }
-interface Group { id: string; label: string; href: string; ids: RouteId[]; items?: Item[]; grid?: boolean; cls?: string }
+interface Item { label: string; sub?: string; href: string; logo?: ImageRef; icon?: IconName; external?: boolean }
+interface Group { id: string; label: string; href: string; ids: RouteId[]; items?: Item[]; grid?: boolean }
 const groups: Group[] = [
   { id: 'about', label: t.about, href: r('about'), ids: ['about', 'team', 'gallery'],
-    items: [{ label: t.story, href: r('about') }, { label: t.team, href: r('team') }, { label: t.gallery, href: r('gallery') }] },
-  { id: 'seasons', label: t.seasons, href: `${r('seasons')}${currentSeasonOf(seasons).slug}/`, ids: ['seasons'], grid: true, cls: 'nav__menu--seasons',
+    items: [{ label: t.story, href: r('about'), icon: 'flag' }, { label: t.team, href: r('team'), icon: 'users' }, { label: t.gallery, href: r('gallery'), icon: 'camera' }] },
+  { id: 'seasons', label: t.seasons, href: `${r('seasons')}${currentSeasonOf(seasons).slug}/`, ids: ['seasons'], grid: true,
     items: seasons.map((s) => ({ label: s.name, sub: s.years, href: `${r('seasons')}${s.slug}/`, logo: s.gameLogo ?? media.img('brand/logo.svg') })) },
   { id: 'projects', label: t.projects, href: r('projects'), ids: ['projects'], grid: true,
     items: projects.map((p) => ({ label: p.name[locale], href: p.external ?? `${r('projects')}${p.slug}/`, logo: projectIcon(p, media), external: !!p.external })) },
   { id: 'blog', label: t.blog, href: r('blog'), ids: ['blog'] },
   { id: 'join', label: t.join, href: r('join'), ids: ['join'] },
   { id: 'support', label: t.support, href: r('partners'), ids: ['partners', 'donate', 'sponsors', 'press'],
-    items: [{ label: t.partners, href: r('partners') }, { label: t.donate, href: r('donate') }, { label: t.sponsors, href: r('sponsors') }, { label: t.press, href: r('press') }] },
+    items: [{ label: t.partners, href: r('partners'), icon: 'coin' }, { label: t.donate, href: r('donate'), icon: 'heart' }, { label: t.sponsors, href: r('sponsors'), icon: 'star' }, { label: t.press, href: r('press'), icon: 'megaphone' }] },
   { id: 'contact', label: t.contact, href: r('contact'), ids: ['contact'] },
 ];
 const ext = (it: Item) => (it.external ? { rel: 'noopener', target: '_blank' } : {});
@@ -48,10 +49,11 @@ const rootCount = groups.length;
               {g.items && <Fragment set:html={chev} />}
             </a>
             {g.items && (
-              <ul class:list={['nav__menu', g.grid && 'nav__menu--grid', g.cls]}>
+              <ul class:list={['nav__menu', g.grid && 'nav__menu--grid']}>
                 {g.items.map((it, i) => (
-                  <li style={`--i:${i}`}><a href={it.href} class:list={[it.logo && 'nav__proj']} {...ext(it)}>
+                  <li style={`--i:${i}`}><a href={it.href} class:list={[(it.logo || it.icon) && 'nav__proj']} {...ext(it)}>
                     {it.logo && <span class="nav__plogo"><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
+                    {it.icon && <span class="nav__plogo nav__plogo--icon"><Icon name={it.icon} /></span>}
                     <span>{it.label}{it.sub && <small class="nav__sub">{it.sub}</small>}</span>
                     {it.external && <Fragment set:html={out} />}
                   </a></li>
@@ -90,14 +92,15 @@ const rootCount = groups.length;
         </div>
       </nav>
       {sub.map((g) => (
-        <nav class:list={['mmenu__panel', g.cls]} id={`mpanel-${g.id}`} data-panel={g.id} aria-label={g.label} hidden>
+        <nav class="mmenu__panel" id={`mpanel-${g.id}`} data-panel={g.id} aria-label={g.label} hidden>
           <button class="mmenu__back" type="button" data-back style="--i:0">
             <svg class="mmenu__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" /></svg>{c.menu.back}
           </button>
           <p class="mmenu__title" style="--i:1">{g.label}</p>
           {g.items!.map((it, i) => (
-            <a class:list={['mmenu__link mmenu__link--top', it.logo && 'mmenu__proj']} href={it.href} style={`--i:${i + 2}`} {...ext(it)}>
+            <a class:list={['mmenu__link mmenu__link--top', (it.logo || it.icon) && 'mmenu__proj']} href={it.href} style={`--i:${i + 2}`} {...ext(it)}>
               {it.logo && <span class="nav__plogo"><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
+                    {it.icon && <span class="nav__plogo nav__plogo--icon"><Icon name={it.icon} /></span>}
               <span>{it.label}{it.sub && <small class="nav__sub">{it.sub}</small>}</span>
               {it.external && <Fragment set:html={out} />}
             </a>

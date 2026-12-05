@@ -126,7 +126,7 @@ p { text-wrap: pretty; }
 /* squircle corners where supported; the radii grow because a squircle reads smaller than a circle arc */
 @supports (corner-shape: squircle) {
   :root { --r-board: 44px; --r-btn: 22px; --r-sm: 18px; --r-inner: 16px; --k: 2; }
-  a.board::after, .board, .nav__menu, .nav__plogo, .btn, .nav__toggle, .score__screen, .score__readout,
+  a.board::after, .board, .nav__menu, .btn, .nav__toggle, .score__screen, .score__readout,
   .way__led, .socials a, .skip-link, .nav__menu a, .nav__link { corner-shape: squircle; }
 }
 @media (max-width: 760px) { @supports (corner-shape: squircle) { :root { --r-board: 34px; } } }
@@ -300,12 +300,13 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 .nav__menu a:focus-visible { outline-offset: -2px; border-radius: var(--r-sm); }
 /* Projects: two columns of logo + name; the Projects link itself opens the projects page */
 .nav__menu--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: max-content; min-width: 0; max-width: min(600px, calc(100vw - 2 * var(--gut))); }
-.nav__menu a.nav__proj { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
-.nav__plogo { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: calc(var(--r-sm) - 4px); background: var(--diode); }
-.nav__plogo img { width: 26px; height: 26px; object-fit: contain; }
+.nav__menu a.nav__proj { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; }
+.nav__plogo { display: grid; place-items: center; width: 34px; height: 34px; flex: none; }
+/* line icons for the pages without a logo: muted, lit with the label on hover */
+.nav__plogo--icon .ico { width: 26px; height: 26px; color: var(--ink-2); transition: color 0.2s; }
+a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { color: var(--yellow); }
+.nav__plogo img { width: 34px; height: 34px; object-fit: contain; }
 /* Seasons: the years under the game's name */
-/* game logos are wide wordmarks with fine detail: they get most of the tile */
-.nav__menu--seasons .nav__plogo img { width: 34px; height: 34px; }
 .nav__sub { display: block; margin-top: 1px; font-size: 0.8em; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .nav__out { width: 14px; height: 14px; flex: none; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 .nav__actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
@@ -367,7 +368,7 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 }
 .mmenu__back:hover { color: var(--yellow); }
 .mmenu__title { padding: 6px 0 14px; border-bottom: 1px solid var(--rule); font-weight: 800; font-size: clamp(2rem, 9vw, 2.6rem); line-height: 1; font-stretch: 114%; }
-.mmenu__proj { font-size: 1.2rem; }
+.mmenu__proj { gap: 10px; font-size: 1.2rem; }
 .mmenu__link .nav__out { margin-left: auto; }
 .mmenu__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 28px; }
 
