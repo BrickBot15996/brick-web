@@ -303,6 +303,10 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 .nav__menu a.nav__proj { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
 .nav__plogo { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: calc(var(--r-sm) - 4px); background: var(--diode); }
 .nav__plogo img { width: 26px; height: 26px; object-fit: contain; }
+/* Seasons: the years under the game's name */
+/* game logos are wide wordmarks with fine detail: they get most of the tile */
+.nav__menu--seasons .nav__plogo img { width: 34px; height: 34px; }
+.nav__sub { display: block; margin-top: 1px; font-size: 0.8em; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .nav__out { width: 14px; height: 14px; flex: none; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 .nav__actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .nav__lang {

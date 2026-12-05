@@ -9,7 +9,7 @@ export const GET: APIRoute = async ({ site }) => {
   const abs = (p: string) => new URL(p, base).href;
   // lastmod only where the date is real: a post's last edit. Static pages and seasons carry none rather than the build time.
   const pairs: { en: string; ro: string; lastmod?: string }[] = [
-    // /seasons/ is left out: it shows the current season, whose permalink below is its canonical address.
+    // /seasons/ is left out: it only redirects to the current season, whose permalink is listed below.
     // The BrickLog is left out (and noindex) until its first post: until then it is an "under construction" panel.
     ...Object.entries(routes).filter(([id]) => id !== 'seasons' && (id !== 'blog' || blog.posts.length > 0)).map(([, r]) => r),
     ...seasons.map((s) => ({ en: `${routes.seasons.en}${s.slug}/`, ro: `${routes.seasons.ro}${s.slug}/` })),

@@ -3,8 +3,9 @@
  * (302, so editors can change or delete them) and the redirect of every external project's page to its destination.
  * Rendered at build time by src/pages/redirects.txt.ts; astro.config.mjs renames it to `_redirects` once the build is done.
  */
-import type { Project, ShortUrl } from '@brickbot/content';
+import type { Project, Season, ShortUrl } from '@brickbot/content';
 import { routes } from './site';
+import { currentSeasonOf } from './seasons';
 
 /** Old addresses that stay in force (CLAUDE.md §3.12). */
 export const LEGACY_REDIRECTS: [from: string, to: string][] = [
@@ -45,7 +46,7 @@ function reservedSlugs(): Set<string> {
 const okUrl = (to: string) => /^https?:\/\/\S+$/.test(to);
 
 /** Renders the file. Short URLs that collide or point nowhere valid are skipped with a build warning. */
-export function renderRedirects(shorts: ShortUrl[], projects: Project[], warn: (msg: string) => void = console.warn): string {
+export function renderRedirects(shorts: ShortUrl[], projects: Project[], seasons: Season[], warn: (msg: string) => void = console.warn): string {
   const reserved = reservedSlugs();
   const lines: string[] = ['# Legacy URLs (CLAUDE.md §3.12), permanent'];
   for (const [from, to] of LEGACY_REDIRECTS) lines.push(`${from}  ${to}  301`);
@@ -53,7 +54,14 @@ export function renderRedirects(shorts: ShortUrl[], projects: Project[], warn: (
   // Pages are folders ("/en/contact/"). Without these, Workers answers the slashless form with a 307 (temporary);
   // the old site's URLs were all slashless, so they get a permanent redirect instead (SEO-REVIEW.md M2).
   lines.push('', '# Slashless page addresses, permanent');
-  for (const r of Object.values(routes)) for (const path of [r.en, r.ro]) lines.push(`${path.slice(0, -1)}  ${path}  301`);
+  for (const r of Object.values(routes)) if (r !== routes.seasons) for (const path of [r.en, r.ro]) lines.push(`${path.slice(0, -1)}  ${path}  301`);
+
+  // There is no seasons index page: /seasons/ opens the current season. Temporary, since the current season changes each year.
+  const current = seasons.length ? currentSeasonOf(seasons) : undefined;
+  if (current) {
+    lines.push('', '# Seasons: the current season');
+    for (const path of [routes.seasons.en, routes.seasons.ro]) lines.push(`${path.slice(0, -1)}  ${path}${current.slug}/  302`, `${path}  ${path}${current.slug}/  302`);
+  }
 
   lines.push('', '# Project pages of the old site, permanent');
   const withPage = new Set(projects.filter((p) => !(p.external && okUrl(p.external))).map((p) => p.slug));

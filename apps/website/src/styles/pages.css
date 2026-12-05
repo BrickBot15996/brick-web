@@ -36,6 +36,9 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .rows h3 { font-size: clamp(1.25rem, 1.8vw, 1.55rem); font-stretch: 110%; line-height: 1.15; margin-bottom: 8px; }
 .rows h3 a { text-decoration: none; }
 .rows h3 a:hover { color: var(--yellow); }
+/* a title that leaves the site: the out-arrow follows the last word */
+.rows__ext svg { display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.3em; vertical-align: 0.12em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; transition: opacity 0.2s, translate 0.2s var(--ease); }
+.rows__ext:hover svg, .rows__ext:focus-visible svg { opacity: 1; translate: 1px -1px; }
 .rows p { color: var(--ink-2); max-width: 56ch; }
 .rows--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; border-bottom: 0; }
 .rows--two > li { border-top: 1px solid var(--rule); }

@@ -17,7 +17,7 @@ const t = {
     title: 'Join BrickBot.',
     lede: 'Build a robot that competes at the world championship, and learn more in one season than in a year of classes. No experience needed.',
     apply: 'Apply now',
-    photoAlt: 'BrickBot members cheering in front of the SparkHope Robotics Cup stage',
+    photoAlt: 'BrickBot members in yellow jerseys high-fiving another team’s drivers at the edge of a competition field',
     whyH: 'Why join',
     why: [
       { t: 'You build real things', d: 'Parts you designed, on a robot you helped build, playing in front of judges and a full hall.' },
@@ -34,7 +34,7 @@ const t = {
     title: 'Alătură-te BrickBot.',
     lede: 'Construiește un robot care concurează la Campionatul Mondial și învață într-un sezon mai mult decât într-un an de ore. Nu ai nevoie de experiență.',
     apply: 'Aplică acum',
-    photoAlt: 'Membri BrickBot aclamând în fața scenei SparkHope Robotics Cup',
+    photoAlt: 'Membri BrickBot în tricouri galbene bătând palma cu piloții altei echipe, la marginea terenului de competiție',
     whyH: 'De ce să intri',
     why: [
       { t: 'Construiești lucruri reale', d: 'Piese proiectate de tine, pe un robot la care ai lucrat, jucând în fața jurizării și a unei săli pline.' },
@@ -50,7 +50,7 @@ const t = {
 }[locale];
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede}
-          photo={{ key: 'site/join/sparkhope-2025.webp', width: 1280, height: 851, alt: t.photoAlt, position: '50% 40%' }}>
+          photo={{ key: 'gallery/load-robotics.webp', width: 2048, height: 1366, alt: t.photoAlt, position: '50% 35%' }}>
   <Fragment slot="actions"><a class="btn btn--primary" href={site.links.apply} rel="noopener" target="_blank">{t.apply}<Arrow /></a></Fragment>
 </PageHead>
 
@@ -74,7 +74,7 @@ const t = {
 <section class="sec" aria-labelledby="req-h">
   <div class="wrap feature">
     <figure class="feature__photo board">
-      <Img src="gallery/decode/worlds-practice-field.webp" width={1600} height={1069} alt="" sizes="(min-width: 1020px) 58vw, 100vw" zoom />
+      <Img src="gallery/working-on-robot.webp" width={6000} height={4000} alt="" sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="req-h" class="h-lg" data-reveal>{t.reqH}</h2>

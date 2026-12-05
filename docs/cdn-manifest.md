@@ -26,4 +26,5 @@ Files managed in the CMS are not listed here; upload those through the CMS. This
 | `gallery/made-at-cnu.webp` | Photo for the "Made at “Unirea” National College" section on Our Story. Used by: website Our Story | WebP, 1600×1066 | requested |
 | `site/home/schools-classroom.webp` | BrickBot in Schools: team members with a class and their teacher. Used by: website home (outreach) | WebP, 1280×960 | requested |
 | `site/home/joy-in-motion.webp` | Outdoor event stand in Focșani with kids trying the robot. Used by: no page now (project sample data only) | WebP, 1680×1120 | requested |
-| `site/join/sparkhope-2025.webp` | Team cheering at the SparkHope Robotics Cup, Aug 2025. Used by: Join page header | WebP, 1280×851 (≥1600 wide preferred) | requested |
+| `gallery/load-robotics.webp` | BrickBot drivers high-fiving another team at the edge of a competition field. Used by: website Join header | WebP, 2048×1366 (owner's file is ~850 KB; ≤300 KB preferred) | uploaded |
+| `gallery/working-on-robot.webp` | Team members working on the robot by phone light in the pits. Used by: website Join ("Who can apply") | WebP, 6000×4000 as uploaded (≤1600 wide, ≤300 KB preferred) | uploaded |
