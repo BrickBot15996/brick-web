@@ -6,7 +6,7 @@ import { isUrl } from '../../lib/format';
 import type { Errors } from '../../lib/form';
 import { uid, useEditForm } from '../../lib/form';
 import { isSlug, slugify } from '../../lib/slug';
-import { EditorFrame, BilingualField, Callout, EditorMissing, EditorSkeleton, ImageField, Repeater, Section, SlugField, TextField } from '../../components/edit';
+import { EditorFrame, BilingualField, Callout, DateField, EditorMissing, EditorSkeleton, ImageField, Repeater, Section, SlugField, TextField } from '../../components/edit';
 
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 const host = (u: string) => { try { return new URL(u).host; } catch { return u; } };
@@ -25,12 +25,13 @@ interface ProjectForm {
   facts: { k: string; label: { en: string; ro: string }; value: { en: string; ro: string } }[];
   photos: { k: string; file: string | null; alt: { en: string; ro: string }; caption: { en: string; ro: string } }[];
   partners: { k: string; name: string; logo: string | null; href: string }[];
+  nextEdition: string;
 }
 
 const blankPair = () => ({ en: '', ro: '' });
 
 function toForm(p?: Project): ProjectForm {
-  if (!p) return { name: blankPair(), slug: '', summary: blankPair(), logo: null, icon: null, external: '', stats: [], body: blankPair(), facts: [], photos: [], partners: [] };
+  if (!p) return { name: blankPair(), slug: '', summary: blankPair(), logo: null, icon: null, external: '', stats: [], body: blankPair(), facts: [], photos: [], partners: [], nextEdition: '' };
   return {
     name: { ...p.name }, slug: p.slug, summary: { ...p.summary }, logo: p.logo, icon: p.icon, external: p.external ?? '',
     stats: p.stats.map((s) => ({ k: uid(), value: s.value, label: { ...s.label } })),
@@ -38,6 +39,7 @@ function toForm(p?: Project): ProjectForm {
     facts: p.facts.map((f) => ({ k: uid(), label: { ...f.label }, value: { ...f.value } })),
     photos: p.photos.map((x) => ({ k: uid(), file: x.key, alt: { ...x.alt }, caption: { en: x.caption?.en ?? '', ro: x.caption?.ro ?? '' } })),
     partners: p.partners.map((x) => ({ k: uid(), name: x.name, logo: x.logo ?? null, href: x.href ?? '' })),
+    nextEdition: p.nextEdition ?? '',
   };
 }
 
@@ -68,6 +70,7 @@ function fromForm(f: ProjectForm, saved: Project['photos']): ProjectInput {
     facts: f.facts.map((x) => ({ label: { en: x.label.en.trim(), ro: x.label.ro.trim() }, value: { en: x.value.en.trim(), ro: x.value.ro.trim() } })),
     photos,
     partners: f.partners.map((x) => ({ name: x.name.trim(), ...(x.logo ? { logo: x.logo } : {}), ...(x.href.trim() ? { href: x.href.trim() } : {}) })),
+    nextEdition: f.nextEdition || null,
   };
 }
 
@@ -163,6 +166,7 @@ function ProjectEditor({ project }: { project?: Project }) {
 
       <Section title="About" off={external} offNote={off}>
         <BilingualField name="body" label="Description" multiline optional hint="Separate paragraphs with a blank line." />
+        <DateField name="nextEdition" label="Next edition" optional hint="For a project that happens on a date, like a competition. The page lists it under At a glance until the day passes." />
         <Repeater name="facts" label="At a glance" itemLabel="Fact" addLabel="Add a fact" empty="No facts yet. Good ones: Started, How often, Who it’s for, Where." blank={() => ({ k: uid(), label: blankPair(), value: blankPair() })}>
           {(i) => (
             <>

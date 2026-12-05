@@ -50,6 +50,8 @@ export interface Project {
   facts: Fact[];
   photos: ProjectPhoto[];
   partners: Partner[];
+  /** YYYY-MM-DD of the next edition, for projects that happen on a date (Focșani Tech Challenge). */
+  nextEdition?: string;
 }
 
 // ───────── blog ─────────

@@ -6,7 +6,7 @@ import type { Locale } from './site';
 
 const en = {
   meta: {
-    title: 'BrickBot · FTC team #15996 from Focșani, Romania',
+    title: 'BrickBot · FTC Robotics Team #15996, Focșani, Romania',
     description:
       'BrickBot is a FIRST Tech Challenge robotics team of high-school students from Focșani, Romania, top 10 in the world in 2025⁠–⁠26. Sponsor or partner with our next season.',
   },
@@ -128,7 +128,7 @@ type Copy = typeof en;
 
 const ro: Copy = {
   meta: {
-    title: 'BrickBot · Echipa FTC #15996 din Focșani',
+    title: 'Echipa de robotică BrickBot din Focșani · FTC #15996',
     description:
       'BrickBot este o echipă de robotică FIRST Tech Challenge formată din elevi din Focșani, în top 10 mondial în sezonul 2025⁠–⁠26. Sponsorizează sau devino partenerul următorului nostru sezon.',
   },

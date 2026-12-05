@@ -487,14 +487,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "body": NonNullable<Json>,"created_at": string,"created_by": string | null,"external": string | null,"facts": NonNullable<Json>,"icon": string | null,"id": string,"logo": string | null,"name": NonNullable<Json>,"partners": NonNullable<Json>,"photos": NonNullable<Json>,"slug": string,"sort": number,"stats": NonNullable<Json>,"summary": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                    "body": NonNullable<Json>,"created_at": string,"created_by": string | null,"external": string | null,"facts": NonNullable<Json>,"icon": string | null,"id": string,"logo": string | null,"name": NonNullable<Json>,"next_edition": string | null,"partners": NonNullable<Json>,"photos": NonNullable<Json>,"slug": string,"sort": number,"stats": NonNullable<Json>,"summary": NonNullable<Json>,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"icon"?: string | null,"id": string,"logo"?: string | null,"name": NonNullable<Json>,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug": string,"sort"?: number,"stats"?: NonNullable<Json>,"summary": NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"icon"?: string | null,"id": string,"logo"?: string | null,"name": NonNullable<Json>,"next_edition"?: string | null,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug": string,"sort"?: number,"stats"?: NonNullable<Json>,"summary": NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"logo"?: string | null,"name"?: NonNullable<Json>,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug"?: string,"sort"?: number,"stats"?: NonNullable<Json>,"summary"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                    "body"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"external"?: string | null,"facts"?: NonNullable<Json>,"icon"?: string | null,"id"?: string,"logo"?: string | null,"name"?: NonNullable<Json>,"next_edition"?: string | null,"partners"?: NonNullable<Json>,"photos"?: NonNullable<Json>,"slug"?: string,"sort"?: number,"stats"?: NonNullable<Json>,"summary"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

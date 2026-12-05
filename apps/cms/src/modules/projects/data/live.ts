@@ -13,7 +13,7 @@ const NAMES = { projects_pkey: 'slug', projects_slug_key: 'slug', slug: 'slug' }
 
 type Row = {
   id: string; slug: string; name: unknown; summary: unknown; logo: string | null; icon: string | null; external: string | null;
-  stats: unknown; body: unknown; facts: unknown; photos: unknown; partners: unknown; sort: number;
+  stats: unknown; body: unknown; facts: unknown; photos: unknown; partners: unknown; next_edition: string | null; sort: number;
   updated_at: string; editor?: { email: string } | null;
 };
 
@@ -24,13 +24,13 @@ const map = (r: Row): Project => {
     id: r.id, slug: r.slug, name: bilingual(r.name), summary: bilingual(r.summary), logo: r.logo, icon: r.icon, external: r.external,
     stats: r.stats as Project['stats'], body: { en: strings(body.en), ro: strings(body.ro) },
     facts: r.facts as Project['facts'], photos: r.photos as Project['photos'], partners: r.partners as Project['partners'],
-    order: r.sort, ...toEdited(r),
+    nextEdition: r.next_edition, order: r.sort, ...toEdited(r),
   };
 };
 const columns = (i: ProjectInput) => ({
   slug: i.slug, name: i.name as unknown as J, summary: i.summary as unknown as J, logo: i.logo, icon: i.icon, external: i.external,
   stats: i.stats as unknown as J, body: i.body as unknown as J, facts: i.facts as unknown as J,
-  photos: i.photos as unknown as J, partners: i.partners as unknown as J,
+  photos: i.photos as unknown as J, partners: i.partners as unknown as J, next_edition: i.nextEdition,
 });
 
 async function list(): Promise<Project[]> {

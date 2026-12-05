@@ -8,7 +8,8 @@ export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL('https://brickbot.ro');
   const abs = (p: string) => new URL(p, base).href;
   const pairs: { en: string; ro: string }[] = [
-    ...Object.values(routes),
+    // /seasons/ is left out: it shows the current season, whose permalink below is its canonical address
+    ...Object.entries(routes).filter(([id]) => id !== 'seasons').map(([, r]) => r),
     ...seasons.map((s) => ({ en: `${routes.seasons.en}${s.slug}/`, ro: `${routes.seasons.ro}${s.slug}/` })),
     ...projectPagesOf(projects).map((p) => ({ en: `${routes.projects.en}${p.slug}/`, ro: `${routes.projects.ro}${p.slug}/` })),
     ...blog.posts.map((p) => ({ en: `${routes.blog.en}${p.slug.en}/`, ro: `${routes.blog.ro}${p.slug.ro}/` })),

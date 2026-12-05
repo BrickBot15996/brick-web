@@ -26,4 +26,4 @@ const projectRows: ProjectSeed[] = [
     summary: { en: 'Our documentation platform, where we collect everything we know.', ro: 'Platforma noastră de documentație, unde adunăm tot ce știm.' } },
 ];
 // apps/website/src/lib/projects.ts has no stats, body, facts, photos or partners yet (its sample content is dev-only), so none are seeded.
-export const projects: Project[] = projectRows.map((p, order) => ({ ...p, slug: p.id, logo: null, icon: null, stats: [], body: { en: [], ro: [] }, facts: [], photos: [], partners: [], order }));
+export const projects: Project[] = projectRows.map((p, order) => ({ ...p, slug: p.id, logo: null, icon: null, stats: [], body: { en: [], ro: [] }, facts: [], photos: [], partners: [], nextEdition: null, order }));

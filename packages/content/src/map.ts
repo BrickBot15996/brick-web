@@ -36,7 +36,7 @@ export function mapSeasons(
 export function mapProjects(rows: R<typeof s.project>[], m: MediaIndex): T.Project[] {
   return [...rows].sort((a, b) => a.sort - b.sort).map((r): T.Project => ({
     id: r.id, slug: r.slug, name: r.name, summary: r.summary, logo: m.maybe(r.logo), icon: m.maybe(r.icon), external: r.external ?? undefined,
-    stats: r.stats, body: r.body, facts: r.facts,
+    stats: r.stats, body: r.body, facts: r.facts, nextEdition: r.next_edition ?? undefined,
     photos: r.photos.map((p) => ({ image: m.img(p.key), alt: p.alt, caption: p.caption?.en || p.caption?.ro ? p.caption : undefined })),
     partners: r.partners.map((p) => ({ name: p.name, logo: p.logo ? m.img(p.logo) : undefined, href: p.href || undefined })),
   }));

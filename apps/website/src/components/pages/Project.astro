@@ -5,13 +5,21 @@ import Arrow from '../Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 import { projectLogo, withSample, type Project } from '../../lib/projects';
+import { editionNode, jsonLd } from '../../lib/schema';
 interface Props { locale: Locale; project: Project }
 const { locale } = Astro.props;
 const [projects, { posts }, media] = await Promise.all([content.loadProjects(), content.loadBlog(), content.loadMedia()]);
 const p = withSample(Astro.props.project, media);
 const stats = p.stats.slice(0, 4);
 const body = p.body[locale];
-const facts = p.facts;
+// The next edition (CMS "Next edition") leads the facts while it is today or later, and is described to search engines as an event.
+const today = new Date().toISOString().slice(0, 10);
+const next = p.nextEdition && p.nextEdition >= today ? p.nextEdition : undefined;
+const nextLabel = { en: 'Next edition', ro: 'Următoarea ediție' }[locale];
+const nextText = next ? new Date(next + 'T12:00:00').toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const facts = [...(next ? [{ label: { en: nextLabel, ro: nextLabel }, value: { en: nextText, ro: nextText } }] : []), ...p.facts];
+const origin = (Astro.site ?? new URL('https://brickbot.ro')).origin;
+const nextLd = next ? jsonLd([editionNode(origin, locale, p, next, `${routes.projects[locale]}${p.slug}/`)]) : null;
 const photos = p.photos;
 const partners = p.partners;
 const related = posts.filter((x) => x.projects.includes(p.id));
@@ -58,6 +66,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
   </div>
 </div>
 
+{nextLd && <script type="application/ld+json" set:html={nextLd} />}
 {(body.length > 0 || facts.length > 0) && (
   <section class="sec" aria-labelledby="about-h">
     <div class="wrap split pabout">

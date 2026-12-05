@@ -25,6 +25,8 @@ export interface Project extends Edited {
   facts: ProjectFact[];
   photos: ProjectPhoto[];
   partners: ProjectPartner[];
+  /** YYYY-MM-DD of the next edition, for projects that happen on a date; null for the rest. */
+  nextEdition: string | null;
   /** Position in the Projects grid, 0 first. */
   order: number;
 }

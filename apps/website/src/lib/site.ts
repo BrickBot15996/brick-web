@@ -28,6 +28,7 @@ export const site = {
   founded: 2016,
   legalName: 'Asociația BrickBot',
   locality: 'Focșani',
+  postalCode: '620167',
   region: 'Vrancea',
   country: 'RO',
   /** External destinations (the short URLs in §3.12 point at the same places). */
@@ -36,6 +37,7 @@ export const site = {
     stripe: 'https://donate.stripe.com/00w6oI2wK5wBfQT0Sw5J602',
     natie: 'https://natieprineducatie.ro',
     first: 'https://www.firstinspires.org/robotics/ftc',
+    school: 'https://cnu.lufo.ro',
   },
 } as const;
 

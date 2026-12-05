@@ -10,7 +10,7 @@ export async function getStaticPaths() {
 }
 const { project } = Astro.props as { project: P };
 const paths = { en: `${routes.projects.en}${project.slug}/`, ro: `${routes.projects.ro}${project.slug}/` };
-const title = `${project.name.ro} · Proiecte · BrickBot`;
+const title = `${project.name.ro} · proiect BrickBot, Focșani`;
 const crumbs = [{ name: copy.ro.nav.projects, path: routes.projects.ro }, { name: project.name.ro, path: paths.ro }];
 ---
 <Base locale="ro" route="projects" paths={paths} title={title} description={project.summary.ro} crumbs={crumbs}>

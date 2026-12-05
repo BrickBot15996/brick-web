@@ -4,9 +4,12 @@ import Season from '../../../components/pages/Season.astro';
 import { meta } from '../../../lib/meta';
 import { content } from '../../../lib/content';
 import { currentSeasonOf } from '../../../lib/seasons';
+import { routes } from '../../../lib/site';
 const currentSeason = currentSeasonOf(await content.loadSeasons());
 const m = meta.seasons!.ro;
+// The same page as the current season's permalink, so that permalink is the canonical one (SEO-REVIEW.md H5).
+const paths = { en: `${routes.seasons.en}${currentSeason.slug}/`, ro: `${routes.seasons.ro}${currentSeason.slug}/` };
 ---
-<Base locale="ro" route="seasons" title={m.title} description={m.description}>
+<Base locale="ro" route="seasons" paths={paths} title={m.title} description={m.description}>
   <Season locale="ro" season={currentSeason} />
 </Base>

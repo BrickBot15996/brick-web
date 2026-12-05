@@ -16,7 +16,10 @@ const paths = { en: `${routes.blog.en}${post.slug.en}/`, ro: `${routes.blog.ro}$
 const cover = post.cover ? fullSrc(post.cover) : undefined;
 const crumbs = [{ name: copy.ro.nav.blog, path: routes.blog.ro }, { name: post.title.ro, path: paths.ro }];
 const origin = (Astro.site ?? new URL('https://brickbot.ro')).origin;
+// the CMS's per-post SEO fields win over the defaults (title · BrickLog, the excerpt)
+const title = post.seo.title.ro.trim() || `${post.title.ro} · BrickLog`;
+const description = post.seo.description.ro.trim() || post.excerpt.ro;
 ---
-<Base locale="ro" route="blog" paths={paths} title={`${post.title.ro} · BrickLog`} description={post.excerpt.ro} image={cover} crumbs={crumbs} schema={[postNode(origin, 'ro', post, paths.ro, cover)]}>
+<Base locale="ro" route="blog" paths={paths} title={title} description={description} article={{ published: post.date, modified: post.updated || undefined }} image={cover} crumbs={crumbs} schema={[postNode(origin, 'ro', post, paths.ro, cover)]}>
   <PostPage locale="ro" post={post} />
 </Base>

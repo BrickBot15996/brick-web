@@ -17,8 +17,10 @@ interface Props {
   crumbs?: { name: string; path: string }[];
   /** Extra JSON-LD nodes for this page (a blog post, an event…). */
   schema?: Record<string, unknown>[];
+  /** A blog post is shared as an article, with its dates (ISO). */
+  article?: { published: string; modified?: string };
 }
-const { locale, route, title, description, paths: pathsProp, image, noindex, crumbs, schema } = Astro.props;
+const { locale, route, title, description, paths: pathsProp, image, noindex, crumbs, schema, article } = Astro.props;
 const paths = pathsProp ?? routes[route];
 const t = copy[locale];
 const site = Astro.site ?? new URL('https://brickbot.ro');
@@ -54,7 +56,9 @@ const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the 
     <link rel="icon" href={cdn('brand/logo.svg')} type="image/svg+xml" />
     <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-latin-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
     <meta property="og:site_name" content="BrickBot" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />

@@ -21,6 +21,7 @@ export const project = z.object({
   facts: arr(z.object({ label: bi, value: bi })),
   photos: arr(z.object({ key: z.string(), width: z.number().optional(), height: z.number().optional(), alt: bi, caption: bi.optional() })),
   partners: arr(z.object({ name: z.string(), logo: z.string().nullish(), href: z.string().nullish() })),
+  next_edition: z.string().nullable(),
   sort: z.number(),
 });
 export const topic = z.object({ id: z.string(), slug: z.string(), name: bi, sort: z.number() });
@@ -80,7 +81,7 @@ export const columns = {
   season_event_overrides: 'season_id, code, rank, result, note',
   season_events: 'id, season_id, name, date, place, place_url, result',
   awards: 'id, season_id, name, event, event_code, extra_id, type',
-  projects: 'id, slug, name, summary, logo, icon, external, stats, body, facts, photos, partners, sort',
+  projects: 'id, slug, name, summary, logo, icon, external, stats, body, facts, photos, partners, next_edition, sort',
   blog_topics: 'id, slug, name, sort',
   blog_posts: 'id, slug, title, excerpt, body, cover, topics, projects, season_id, status, publish_at, published_at, post_date, seo, updated_at',
   timeline_milestones: 'id, occurred_on, title, text, image',

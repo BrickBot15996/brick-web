@@ -29,7 +29,7 @@ const t = {
     <p class="lead article__lede">{post.excerpt[locale]}</p>
   </header>
   {post.cover && (
-    <div class="wrap"><figure class="article__cover board"><Img src={post.cover} alt="" sizes="(min-width: 1440px) 1440px, 100vw" zoom loading="eager" fetchpriority="high" /></figure></div>
+    <div class="wrap"><figure class="article__cover board"><Img src={post.cover} alt={post.title[locale]} sizes="(min-width: 1440px) 1440px, 100vw" zoom loading="eager" fetchpriority="high" /></figure></div>
   )}
   <div class="wrap"><div class="prose article__body" set:html={post.html[locale]} /></div>
 </article>

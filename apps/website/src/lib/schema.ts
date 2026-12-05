@@ -4,7 +4,7 @@
  * The nodes point at each other by `@id`, so search engines read them as one entity, not as unrelated copies.
  * All facts come from the CMS (site settings) or from `site` in site.ts; nothing here is typed twice.
  */
-import type { Post, SiteSettings } from '@brickbot/content';
+import type { Post, Project, SiteSettings } from '@brickbot/content';
 import { site, routes, type Locale } from './site';
 import { cdn } from './cdn';
 
@@ -28,6 +28,7 @@ export function identityNodes(settings: SiteSettings, origin: string, locale: Lo
     '@type': 'PostalAddress',
     streetAddress: settings.address.ro.split(',')[0].trim(),
     addressLocality: site.locality,
+    postalCode: site.postalCode,
     addressRegion: site.region,
     addressCountry: site.country,
   };
@@ -67,6 +68,7 @@ export function identityNodes(settings: SiteSettings, origin: string, locale: Lo
       '@id': id.school,
       name: 'Colegiul Național „Unirea” Focșani',
       alternateName: '“Unirea” National College Focșani',
+      url: site.links.school,
       address: { '@type': 'PostalAddress', addressLocality: site.locality, addressRegion: site.region, addressCountry: site.country },
     },
     {
@@ -125,6 +127,24 @@ export function eventNode(origin: string, e: { name: string; start: string; end:
     url: e.url,
     sport: 'FIRST Tech Challenge robotics',
     competitor: { '@id': id.team },
+  };
+}
+
+/** The next edition of a project we organise (Focșani Tech Challenge), held in our town. `day` is YYYY-MM-DD. */
+export function editionNode(origin: string, locale: Locale, p: Project, day: string, path: string): Node {
+  const id = ids(origin);
+  return {
+    '@type': 'SportsEvent',
+    name: `${p.name[locale]} ${day.slice(0, 4)}`,
+    description: p.summary[locale],
+    startDate: day,
+    endDate: day,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: site.locality, address: { '@type': 'PostalAddress', addressLocality: site.locality, addressRegion: site.region, addressCountry: site.country } },
+    url: abs(origin, path),
+    sport: 'FIRST Tech Challenge robotics',
+    organizer: [{ '@id': id.association }, { '@id': id.team }],
   };
 }
 

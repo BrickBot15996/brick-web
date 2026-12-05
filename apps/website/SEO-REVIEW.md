@@ -20,7 +20,7 @@ The main risks are around **launch**:
 1. ~~**Legacy redirects are incomplete.** Several URLs that the live site's sitemap lists today will return 404 once the new site replaces it.~~ Done (C1).
 2. ~~**The default OG image does not exist**, so every share on social media and messaging apps has no preview.~~ Done (C2).
 3. ~~**There is no structured data anywhere.**~~ Done (H1).
-4. **The `/` Accept-Language Worker was never built.** The root is a meta-refresh to `/en/`, so Romanian sponsors land on English.
+4. ~~**The `/` Accept-Language Worker was never built.**~~ Done (H2). The root is a meta-refresh to `/en/`, so Romanian sponsors land on English.
 
 Below that, titles and descriptions under-target the Romanian keywords that matter for sponsors and students. The CMS's blog SEO overrides are loaded but never used. `/seasons/` duplicates the current season's permalink.
 
@@ -87,7 +87,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
   - **The Focșani Tech Challenge project page and upcoming events on the current season:** `Event` (name, `startDate`, `location`, `organizer`) where the team organises or attends.
   - **FAQ:** `FAQPage` on the home FAQ is fine to add, but Google has limited FAQ rich results to government and health sites since 2023. Expect no SERP feature from it.
 
-### H2. The root `/` is a meta-refresh to `/en/`, not the Accept-Language Worker CLAUDE.md asks for
+### H2. The root `/` is a meta-refresh to `/en/`, not the Accept-Language Worker CLAUDE.md asks for ✅ Done (2026-12-05)
+- **Resolution:** `apps/website/worker/index.ts` answers `/` only (`run_worker_first: ["/"]`) with a 302 to `/ro/` or `/en/` by `Accept-Language` (highest q wins; no header → `/en/`), keeping the query string, with `Vary: Accept-Language` and `Cache-Control: private, no-store`. No cookies. `x-default` stays `/en/`.
 - **What's wrong:** `wrangler.jsonc` defines static assets only (no `main`). No Worker exists anywhere in the repo: a grep for `accept-language` finds only `CLAUDE.md` and this page's comment. `/` serves a 200 HTML page with `<meta http-equiv="refresh" content="0; url=/en/">` and a canonical to `/en/`.
 - **Evidence:**
   - `apps/website/src/pages/index.astro:2-8`
@@ -100,7 +101,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
   - Add `main` to `wrangler.jsonc` with a Worker that handles only `/`. It should return a 302 to `/ro/` when `Accept-Language` prefers `ro`, otherwise to `/en/`, with `Vary: Accept-Language`, and fall through to `env.ASSETS.fetch` for everything else. Set `run_worker_first: ["/"]` so only `/` invocations count against the 100k/day limit.
   - Keep `x-default` → `/en/` (as now) or point it at `/`. Both are valid once `/` is a real language selector.
 
-### H3. Title tags are short and miss the keywords sponsors and students search for, especially in Romanian
+### H3. Title tags are short and miss the keywords sponsors and students search for, especially in Romanian ✅ Done (2026-12-05)
+- **Resolution:** every title in `apps/website/src/lib/meta.ts` and both home titles in `copy.ts` are rewritten whole, under 60 characters, leading with robotics / robotică, Focșani, the school, sponsorship or Formularul 230 (the suggestions below, plus the remaining pages). Season permalinks read "{Game} {years} · FTC season · BrickBot #15996" (word joiners stripped), project pages "{Project} · a BrickBot project, Focșani". H1s are unchanged.
 - **What's wrong:** Inner titles are `{Page} · BrickBot`, for example "Our story · BrickBot" (20 characters), "Join · BrickBot", "Devino partener · BrickBot" and "Echipa · BrickBot".
   - The Romanian home title "BrickBot · Echipa FTC #15996 din Focșani" leaves out *robotică*.
   - No inner title mentions Focșani, robotics/robotică, the school or sponsorship terms.
@@ -123,7 +125,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 
   The H1s can keep their voice; the `<title>` carries the keywords.
 
-### H4. The CMS's per-post SEO overrides are ignored; post metadata is generic
+### H4. The CMS's per-post SEO overrides are ignored; post metadata is generic ✅ Done (2026-12-05)
+- **Resolution:** post pages use the CMS SEO title and description when set (else "{title} · BrickLog" and the excerpt); `Base` takes an `article` prop, so posts get `og:type` `article` with `article:published_time` and `article:modified_time`; the cover on the post page has the post title as alt text. The cover thumbnails on the BrickLog list keep `alt=""`, since each sits beside its own linked title and would only repeat it to screen readers. Unverified on a live post: none is published yet.
 - **What's wrong:**
   - The blog schema loads `seo: { title, description }` per post, but nothing in `apps/website/src` reads it. Post pages always use `"{title} · BrickLog"` and the excerpt.
   - `og:type` is hard-coded to `website` on every page, posts included.
@@ -140,7 +143,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
   - Add an `ogType` prop to `Base` and pass `article` plus the published and modified times from post pages.
   - Give the cover an alt text: a CMS field, or fall back to the post title.
 
-### H5. `/seasons/` duplicates the current season's permalink
+### H5. `/seasons/` duplicates the current season's permalink ✅ Done (2026-12-05)
+- **Resolution:** option (a). `/en/seasons/` and `/ro/sezoane/` keep showing the current season, but their canonical, hreflang and `og:url` point at its permalink, and they are left out of the sitemap (60 URLs now).
 - **What's wrong:** `/en/seasons/` renders exactly the same component and content as `/en/seasons/{current}/`, and both are self-canonical and both are in the sitemap. The same holds for `/ro/sezoane/`.
 - **Evidence:**
   - `apps/website/src/pages/en/seasons/index.astro:7-11`
