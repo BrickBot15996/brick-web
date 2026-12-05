@@ -4,6 +4,7 @@ import Season from '../../../components/pages/Season.astro';
 import { content } from '../../../lib/content';
 import type { Season as S } from '../../../lib/seasons';
 import { routes } from '../../../lib/site';
+import { copy } from '../../../lib/copy';
 export async function getStaticPaths() {
   return (await content.loadSeasons()).map((season) => ({ params: { season: season.slug }, props: { season } }));
 }
@@ -11,7 +12,8 @@ const { season } = Astro.props as { season: S };
 const paths = { en: `${routes.seasons.en}${season.slug}/`, ro: `${routes.seasons.ro}${season.slug}/` };
 const title = { en: `${season.name} ${season.years} · Seasons · BrickBot`, ro: `${season.name} ${season.years} · Sezoane · BrickBot` }.en;
 const description = { en: `BrickBot in ${season.name} (${season.years}): events, results and awards.`, ro: `BrickBot în ${season.name} (${season.years}): competiții, rezultate și premii.` }.en;
+const crumbs = [{ name: copy.en.nav.seasons, path: routes.seasons.en }, { name: `${season.name} ${season.years}`.replace(/\u2060/g, ''), path: paths.en }];
 ---
-<Base locale="en" route="seasons" paths={paths} title={title} description={description}>
+<Base locale="en" route="seasons" paths={paths} title={title} description={description} crumbs={crumbs}>
   <Season locale="en" season={season} />
 </Base>

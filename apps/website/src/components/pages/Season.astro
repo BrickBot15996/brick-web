@@ -11,6 +11,7 @@ import { routes, site, type Locale } from '../../lib/site';
 import { type Season } from '../../lib/seasons';
 import { content } from '../../lib/content';
 import { teamEvents, type ScoutEvent } from '../../lib/ftcscout';
+import { eventNode, jsonLd } from '../../lib/schema';
 interface Props { locale: Locale; season: Season }
 const { locale, season } = Astro.props;
 const [seasons, gallery, { posts }, media] = await Promise.all([content.loadSeasons(), content.loadGallery(), content.loadBlog(), content.loadMedia()]);
@@ -24,6 +25,8 @@ const override = (code: string) => season.eventOverrides.find((o) => o.code === 
 // unless we hold an award or an alliance result for them. Upcoming events always stay.
 const shown = events.filter((e) => e.end >= today || e.rank || e.played || e.alliance || matched(e.code).length || override(e.code));
 const next = season.current ? shown.find((e) => e.end >= today) : undefined;
+// the next competition as a schema.org SportsEvent, so search can show it with its date and place
+const nextLd = next ? jsonLd([eventNode((Astro.site ?? new URL('https://brickbot.ro')).origin, next)]) : null;
 const photos = gallery.filter((g) => g.kind === 'photo' && g.image && g.season === season.slug && g.image.key !== season.teamPhoto?.key);
 const related = posts.filter((p) => p.season === season.slug);
 
@@ -157,6 +160,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
       )}
     </div>
   </div>
+  {nextLd && <script type="application/ld+json" set:html={nextLd} />}
   {next && (
     <div class="phead__strip">
       <Arc class="phead__arc" at={30} />

@@ -8,9 +8,17 @@ import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
 import { isProduction } from '../lib/indexing';
+import { content } from '../lib/content';
+import { identityNodes, breadcrumbNode, jsonLd } from '../lib/schema';
 
-interface Props { locale: Locale; route: RouteId; title?: string; description?: string; paths?: Record<Locale, string>; image?: string; noindex?: boolean }
-const { locale, route, title, description, paths: pathsProp, image, noindex } = Astro.props;
+interface Props {
+  locale: Locale; route: RouteId; title?: string; description?: string; paths?: Record<Locale, string>; image?: string; noindex?: boolean;
+  /** Breadcrumb trail after Home, ending with this page (deep pages only). */
+  crumbs?: { name: string; path: string }[];
+  /** Extra JSON-LD nodes for this page (a blog post, an event…). */
+  schema?: Record<string, unknown>[];
+}
+const { locale, route, title, description, paths: pathsProp, image, noindex, crumbs, schema } = Astro.props;
 const paths = pathsProp ?? routes[route];
 const t = copy[locale];
 const site = Astro.site ?? new URL('https://brickbot.ro');
@@ -19,6 +27,13 @@ const other: Locale = locale === 'en' ? 'ro' : 'en';
 const pageTitle = title ?? t.meta.title;
 const pageDesc = description ?? t.meta.description;
 const og = abs(cdn(image ?? 'brand/og-default.jpg'));
+// structured data (lib/schema.ts): who we are on every indexable page, plus this page's own nodes
+const origin = site.origin;
+const ld = noindex ? null : jsonLd([
+  ...identityNodes(await content.loadSiteSettings(), origin, locale),
+  ...(crumbs?.length ? [breadcrumbNode(origin, locale, crumbs)] : []),
+  ...(schema ?? []),
+]);
 // the default card (brand/og-default.jpg) is 1200×630; page images pass their own and carry no fixed size
 const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
 ---
@@ -51,6 +66,7 @@ const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the 
     <meta property="og:locale" content={locale === 'en' ? 'en_GB' : 'ro_RO'} />
     <meta property="og:locale:alternate" content={other === 'en' ? 'en_GB' : 'ro_RO'} />
     <meta name="twitter:card" content="summary_large_image" />
+    {ld && <script type="application/ld+json" set:html={ld} />}
     <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
   </head>
   <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')}); --logoicon: url(${cdn('brand/logo-icon.svg')})`}>

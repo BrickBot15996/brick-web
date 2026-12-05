@@ -4,13 +4,15 @@ import Project from '../../../components/pages/Project.astro';
 import { content } from '../../../lib/content';
 import { projectPagesOf, type Project as P } from '../../../lib/projects';
 import { routes } from '../../../lib/site';
+import { copy } from '../../../lib/copy';
 export async function getStaticPaths() {
   return projectPagesOf(await content.loadProjects()).map((project) => ({ params: { project: project.slug }, props: { project } }));
 }
 const { project } = Astro.props as { project: P };
 const paths = { en: `${routes.projects.en}${project.slug}/`, ro: `${routes.projects.ro}${project.slug}/` };
 const title = `${project.name.en} · Projects · BrickBot`;
+const crumbs = [{ name: copy.en.nav.projects, path: routes.projects.en }, { name: project.name.en, path: paths.en }];
 ---
-<Base locale="en" route="projects" paths={paths} title={title} description={project.summary.en}>
+<Base locale="en" route="projects" paths={paths} title={title} description={project.summary.en} crumbs={crumbs}>
   <Project locale="en" project={project} />
 </Base>

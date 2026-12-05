@@ -19,7 +19,7 @@ The technical foundation is sound:
 The main risks are around **launch**:
 1. ~~**Legacy redirects are incomplete.** Several URLs that the live site's sitemap lists today will return 404 once the new site replaces it.~~ Done (C1).
 2. ~~**The default OG image does not exist**, so every share on social media and messaging apps has no preview.~~ Done (C2).
-3. **There is no structured data anywhere.**
+3. ~~**There is no structured data anywhere.**~~ Done (H1).
 4. **The `/` Accept-Language Worker was never built.** The root is a meta-refresh to `/en/`, so Romanian sponsors land on English.
 
 Below that, titles and descriptions under-target the Romanian keywords that matter for sponsors and students. The CMS's blog SEO overrides are loaded but never used. `/seasons/` duplicates the current season's permalink.
@@ -68,7 +68,13 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 
 ## High
 
-### H1. No structured data at all
+### H1. No structured data at all ✅ Done (2026-12-05)
+- **Resolution:** `apps/website/src/lib/schema.ts` builds the JSON-LD and `Base.astro` emits it on every indexable page (404 pages excluded):
+  - on every page, one linked graph: `NGO` (Asociația BrickBot: CIF as `taxID`, street address, email, logo, `hasMap` and `sameAs` = CMS socials plus the Maps link), `SportsTeam` (BrickBot, FTC Team 15996, founded 2016, `parentOrganization` the NGO, `memberOf` the school), `HighSchool` (Colegiul Național „Unirea” Focșani) and `WebSite`
+  - `BreadcrumbList` on season, project and blog post pages
+  - `BlogPosting` on post pages (the association is the author and publisher)
+  - `SportsEvent` for the next competition on the current season's page
+- **Not done:** `Event` for the Focșani Tech Challenge (the CMS has no date for it), `FAQPage` (no rich result for non-government sites), the postal code (not in the CMS address) and the school's own URL.
 - **What's wrong:** There is no JSON-LD anywhere in `apps/website/src` (a grep for `ld+json` or `schema.org` finds nothing).
 - **Why it matters:** Structured data gives the entity (a team run by an NGO, at a school, in Focșani) a machine-readable identity, which helps the knowledge panel and local results. It also makes blog posts eligible for article enhancements.
 - **Fix:** Emit JSON-LD from `Base.astro` and the page components. All values below already exist in `site.ts` or `loadSiteSettings()`.
