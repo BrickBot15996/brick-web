@@ -1,5 +1,6 @@
 ---
-// In production a small Worker answers "/" by Accept-Language (CLAUDE.md §3). This static page is the fallback.
+// The Worker (worker/index.ts) answers "/" by Accept-Language before this page is reached. It only shows in
+// `astro dev` / `astro preview`, which do not run the Worker.
 import { isProduction } from '../lib/indexing';
 const canonical = new URL('/en/', Astro.site ?? 'https://brickbot.ro').href;
 ---
