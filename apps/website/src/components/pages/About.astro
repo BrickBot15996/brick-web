@@ -4,17 +4,16 @@ import SecHead from '../SecHead.astro';
 import Img from '../Img.astro';
 import Arrow from '../Arrow.astro';
 import Icon from '../Icon.astro';
-import Impact from '../Impact.astro';
 import { routes, site, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const firstIcons = ['trophy', 'flag'] as const;
+const firstIcons = ['globe', 'trophy', 'flag'] as const;
 const t = {
   en: {
     title: 'Our story.',
     lede: 'In 2016 a handful of students in Focșani started the first FIRST Tech Challenge team in Vrancea county. Ten seasons later, we were division finalists at the world championship.',
-    photoAlt: 'The BrickBot team cheering in front of the SparkHope Robotics Cup stage in August 2025',
+    photoAlt: 'The BrickBot team with a yellow BRICKBOT banner, a Romanian flag and their robot at a FIRST competition',
     firstH: 'What we compete in',
     first: [
       { t: 'FIRST', d: 'A non-profit founded in the United States that gets young people into science and engineering through robotics competitions, from primary school to the end of high school.' },
@@ -27,13 +26,13 @@ const t = {
     seasonLink: 'See every season',
     schoolH: 'Made at “Unirea” National College',
     schoolP: 'Most BrickBot members are students at “Unirea” National College in Focșani. The team started there in 2016 and the school has been home ever since: it’s where we build, test and break things, and where the next generation of members comes from.',
-    schoolAlt: 'The 2026⁠–⁠27 BrickBot team in yellow shirts on the front steps of “Unirea” National College',
+    schoolAlt: 'The BrickBot team on stage at “Unirea” National College with their awards and a yellow BRICKBOT banner',
     teamCta: 'Meet the team',
   },
   ro: {
     title: 'Povestea noastră.',
     lede: 'În 2016, câțiva elevi din Focșani au pornit prima echipă FIRST Tech Challenge din județul Vrancea. Zece sezoane mai târziu, am ajuns finaliști de divizie la Campionatul Mondial.',
-    photoAlt: 'Echipa BrickBot aclamând în fața scenei SparkHope Robotics Cup, în august 2025',
+    photoAlt: 'Echipa BrickBot cu un banner galben BRICKBOT, un steag al României și robotul, la o competiție FIRST',
     firstH: 'În ce concurăm',
     first: [
       { t: 'FIRST', d: 'O organizație non-profit fondată în Statele Unite, care îi aduce pe tineri spre știință și inginerie prin competiții de robotică, de la școala primară până la finalul liceului.' },
@@ -46,43 +45,37 @@ const t = {
     seasonLink: 'Vezi toate sezoanele',
     schoolH: 'Făcut la Colegiul Național „Unirea”',
     schoolP: 'Majoritatea membrilor BrickBot sunt elevi ai Colegiul Național „Unirea” din Focșani. Echipa s-a născut acolo în 2016, iar școala a rămas casa noastră de atunci: acolo construim, testăm și stricăm lucruri și tot de acolo vin membrii generației următoare.',
-    schoolAlt: 'Echipa BrickBot 2026⁠–⁠27, în tricouri galbene, pe treptele Colegiului Național „Unirea”',
+    schoolAlt: 'Echipa BrickBot pe scena Colegiului Național „Unirea”, cu premiile și un banner galben BRICKBOT',
     teamCta: 'Cunoaște echipa',
   },
 }[locale];
 
 // Timeline milestones (CMS "Team & story").
-const { milestones, impact } = await content.loadTeam();
-const { natieBar } = await content.loadSiteSettings();
+const { milestones } = await content.loadTeam();
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede}
-          photo={{ key: 'site/join/sparkhope-2025.webp', width: 1280, height: 851, alt: t.photoAlt, position: '50% 40%' }} />
+          photo={{ key: 'gallery/our-story.webp', width: 1280, height: 851, alt: t.photoAlt, position: '50% 40%' }} />
 
 <section class="sec" aria-labelledby="first-h">
   <div class="wrap split">
     <SecHead id="first-h" title={t.firstH}>
-      <a class="natie" href={site.links.natie} rel="noopener" target="_blank">
-        {natieBar && <Img src={natieBar} alt="" width={642} height={51} />}
-        <span>{t.natie}<Arrow /></span>
-      </a>
+      <a class="link" href={site.links.natie} rel="noopener" target="_blank">{t.natie}<Arrow /></a>
     </SecHead>
     <ul class="rows rows--icons">
-      {t.first.map((f, i) => <li><span class="tile">{i === 0 ? <Img src="external/first.svg" width={167} height={101} alt="" class="tile__img" /> : <Icon name={firstIcons[i - 1]} />}</span><h3>{f.t}</h3><p>{f.d}</p></li>)}
+      {t.first.map((f, i) => <li><span class="tile"><Icon name={firstIcons[i]} /></span><h3>{f.t}</h3><p>{f.d}</p></li>)}
     </ul>
   </div>
 </section>
-
-<Impact numbers={impact} locale={locale} />
 
 <section class="sec" aria-labelledby="time-h">
   <div class="wrap split">
     <SecHead id="time-h" title={t.timeH} lede={t.timeLede}>
       <a class="link" href={routes.seasons[locale]}>{t.seasonLink}<Arrow /></a>
     </SecHead>
-    <ol class="timeline">
+    <ol class="timeline" data-lightbox-group>
       {milestones.map((m) => (
         <li><span class="timeline__when">{m.when}</span><div><h3>{m.title[locale]}</h3><p>{m.text[locale]}</p>
-          {m.image && <figure class="timeline__img board"><Img src={m.image} alt="" sizes="(min-width: 760px) 420px, 100vw" /></figure>}</div></li>
+          {m.image && <figure class="timeline__img board"><Img src={m.image} alt="" sizes="(min-width: 760px) 420px, 100vw" zoom /></figure>}</div></li>
       ))}
     </ol>
   </div>
@@ -91,7 +84,7 @@ const { natieBar } = await content.loadSiteSettings();
 <section class="sec" aria-labelledby="school-h">
   <div class="wrap feature feature--flip">
     <figure class="feature__photo board">
-      <Img src="seasons/biobuzz/team-photo.webp" width={1600} height={1066} alt={t.schoolAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
+      <Img src="gallery/made-at-cnu.webp" width={1600} height={1066} alt={t.schoolAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="school-h" class="h-lg" data-reveal>{t.schoolH}</h2>

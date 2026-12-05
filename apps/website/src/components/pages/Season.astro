@@ -49,8 +49,7 @@ const t = {
     alliance: { winner: 'Winning alliance', finalist: 'Finalist alliance', 'division-winner': 'Division winners', 'division-finalist': 'Division finalists' },
     upcoming: 'Upcoming', took: 'Took part',
     noEvents: 'No official events for this season yet.',
-    preReg: 'Romanian teams weren’t registered with FIRST’s results system before 2020, so this season’s events aren’t online. The awards below are from our own record.',
-    awardsH: 'Awards', noAwards: season.current ? 'The season has just started. Awards show up here as we win them.' : 'No awards on record for this season.',
+    awardsH: 'Awards',
     photosH: 'Gallery', postsH: 'From the BrickLog',
     supportH: season.current ? 'Help us build this season’s robot.' : null,
     support: 'Support us',
@@ -68,8 +67,7 @@ const t = {
     alliance: { winner: 'Alianța câștigătoare', finalist: 'Alianța finalistă', 'division-winner': 'Câștigătorii diviziei', 'division-finalist': 'Finaliști de divizie' },
     upcoming: 'Urmează', took: 'Participare',
     noEvents: 'Încă nu există competiții oficiale în acest sezon.',
-    preReg: 'Echipele din România nu erau înregistrate în sistemul de rezultate FIRST înainte de 2020, așa că acest sezon nu are competițiile online. Premiile de mai jos sunt din evidența noastră.',
-    awardsH: 'Premii', noAwards: season.current ? 'Sezonul abia a început. Premiile apar aici pe măsură ce le câștigăm.' : 'Nu avem premii înregistrate pentru acest sezon.',
+    awardsH: 'Premii',
     photosH: 'Galerie', postsH: 'Din BrickLog',
     supportH: season.current ? 'Ajută-ne să construim robotul din acest sezon.' : null,
     support: 'Susține-ne',
@@ -124,7 +122,28 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
           const nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
           if (cr.left < nr.left || cr.right > nr.right) nav.scrollLeft += cr.left - nr.left - (nr.width - cr.width) / 2;
         }
-        nav.addEventListener('click', () => { try { sessionStorage.setItem(KEY, String(nav.scrollLeft)); } catch { /* ignore */ } });
+        nav.addEventListener('click', (e) => {
+          // a drag ends in a click on the link under the pointer: that click is not a navigation
+          if (nav.dataset.moved) { e.preventDefault(); e.stopPropagation(); delete nav.dataset.moved; return; }
+          try { sessionStorage.setItem(KEY, String(nav.scrollLeft)); } catch { /* ignore */ }
+        }, true);
+        // Mouse drag to scroll. Touch keeps its native scrolling.
+        let down = null;
+        nav.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          down = { x: e.clientX, left: nav.scrollLeft };
+        });
+        nav.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          const dx = e.clientX - down.x;
+          if (!nav.dataset.dragging) { if (Math.abs(dx) < 5) return; nav.dataset.dragging = '1'; nav.dataset.moved = '1'; }
+          nav.scrollLeft = down.left - dx;
+        });
+        const stop = () => { down = null; delete nav.dataset.dragging; };
+        nav.addEventListener('pointerup', stop);
+        nav.addEventListener('pointercancel', stop);
+        nav.addEventListener('pointerleave', stop);
+        nav.addEventListener('dragstart', (e) => e.preventDefault());
       })();
     </script>
     <div class="shead__grid">
@@ -183,14 +202,12 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
   </div>
 </section>}
 
-{!season.ftc && <section class="sec" aria-labelledby="aw-h">
+{!season.ftc && season.awards.length > 0 && <section class="sec" aria-labelledby="aw-h">
   <div class="wrap">
-    <div class="sechead"><h2 id="aw-h" class="h-lg sechead__h">{t.awardsH}</h2>{season.start < 2020 && <p class="lead sechead__lede">{t.preReg}</p>}</div>
-    {season.awards.length ? (
-      <ul class="awards">
-        {season.awards.map((a) => <li><span class="awards__what">{a.award[locale]}</span><span class="awards__where">{a.event[locale]}</span></li>)}
-      </ul>
-    ) : <p class="muted">{t.noAwards}</p>}
+    <div class="sechead"><h2 id="aw-h" class="h-lg sechead__h">{t.awardsH}</h2></div>
+    <ul class="awards">
+      {season.awards.map((a) => <li><span class="awards__what">{a.award[locale]}</span><span class="awards__where">{a.event[locale]}</span></li>)}
+    </ul>
   </div>
 </section>}
 

@@ -8,7 +8,7 @@ import Led from './Led.astro';
 import Arc from './Arc.astro';
 import type { ImageRef } from '@brickbot/content';
 import type { Locale } from '../lib/site';
-interface Photo { key: string | ImageRef; width?: number; height?: number; alt: string; position?: string; tall?: boolean }
+interface Photo { key: string | ImageRef; width?: number; height?: number; alt: string; position?: string; tall?: boolean; ratio?: string }
 interface Props {
   locale: Locale; title: string; lede?: string; photo?: Photo;
   strip?: { hi?: string; text: string }[]; stripPlain?: string; compact?: boolean;
@@ -27,7 +27,7 @@ const { locale, title, lede, photo, strip, stripPlain, compact } = Astro.props;
   </div>
   {photo && (
     <div class="wrap">
-      <figure class:list={["phead__photo", "board", photo.tall && "phead__photo--tall"]}>
+      <figure class:list={["phead__photo", "board", photo.tall && "phead__photo--tall"]} style={photo.ratio ? `--ratio:${photo.ratio}` : undefined}>
         <Img src={photo.key} width={photo.width} height={photo.height} alt={photo.alt} zoom loading="eager" fetchpriority="high" sizes="(min-width: 1440px) 1440px, 100vw"
              style={photo.position ? `object-position:${photo.position}` : undefined} />
       </figure>

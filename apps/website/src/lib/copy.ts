@@ -79,7 +79,7 @@ const en = {
     ask: 'Running a school program, a fair or a company event? Bring us along.',
     cta: 'Plan something with us',
     photoA: 'Children interacting with BrickBot at the team’s stand during a public event in Focșani',
-    photoB: 'BrickBot team members on the match field in Bălcescu Park',
+    photoB: 'Students and visitors gathered around a red game element at Bălcescu Park, some in BrickBot yellow shirts',
   },
   support: {
     heading: 'Put your name on the board.',
@@ -87,7 +87,7 @@ const en = {
     board: 'Your logo here',
     sponsor: {
       title: 'Sponsor a season',
-      body: 'Packages from €200 to €3,000. Your logo goes on our social media and in our engineering portfolio; from €2,000 it goes on the robot, and at €3,000 on our team shirts too. Every sponsorship is a contract with Asociația BrickBot.',
+      body: 'Sponsorships are contracts with Asociația BrickBot. The amount you give sets your benefits, from social media posts at €200 up to our team shirts at €3,000.',
       cta: 'See sponsorship packages',
     },
     donate: {
@@ -201,7 +201,7 @@ const ro: Copy = {
     ask: 'Organizezi un program școlar, un târg sau un eveniment de firmă? Ia-ne cu tine.',
     cta: 'Hai să plănuim ceva',
     photoA: 'Copii care interacționează cu echipa BrickBot la standul nostru, la un eveniment public din Focșani',
-    photoB: 'Membri ai echipei BrickBot pe terenul de concurs din Parcul Bălcescu',
+    photoB: 'Elevi și vizitatori adunați în jurul unui element roșu de joc din Parcul Bălcescu, unii în tricouri BrickBot',
   },
   support: {
     heading: 'Pune-ți numele pe tabelă.',
@@ -209,7 +209,7 @@ const ro: Copy = {
     board: 'Logo-ul tău aici',
     sponsor: {
       title: 'Sponsorizează un sezon',
-      body: 'Pachete între 200 € și 3.000 €. Logo-ul tău apare pe rețelele noastre și în portofoliul de inginerie; de la 2.000 € ajunge pe robot, iar la 3.000 € și pe tricourile echipei. Fiecare sponsorizare are la bază un contract cu Asociația BrickBot.',
+      body: 'Sponsorizările sunt contracte cu Asociația BrickBot. Suma pe care o dai stabilește beneficiile, de la postări pe rețelele sociale la 200 € până la tricourile echipei la 3.000 €.',
       cta: 'Vezi pachetele de sponsorizare',
     },
     donate: {

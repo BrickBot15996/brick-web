@@ -13,7 +13,7 @@
 .phead__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .phead__photo { margin-top: clamp(40px, 5vw, 72px); aspect-ratio: 21 / 9; background: var(--surface); }
 .phead__photo img { width: 100%; height: 100%; object-fit: cover; }
-.phead__photo--tall { aspect-ratio: 2 / 1; }
+.phead__photo--tall { aspect-ratio: var(--ratio, 2 / 1); }
 .phead__strip { position: relative; margin-top: clamp(28px, 3.4vw, 48px); }
 .phead--photo .phead__strip { margin-top: 20px; }
 .phead__arc { position: absolute; left: 0; right: 0; top: -12px; }
@@ -259,7 +259,10 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 
 /* seasons */
 .shead { padding-top: calc(var(--nav) + clamp(28px, 3.4vw, 48px)); }
-.seasonnav { margin-bottom: clamp(36px, 5vw, 72px); overflow-x: auto; scrollbar-width: thin; -webkit-mask: linear-gradient(90deg, #000 92%, transparent); mask: linear-gradient(90deg, #000 92%, transparent); }
+.seasonnav { margin-bottom: clamp(36px, 5vw, 72px); overflow-x: auto; scrollbar-width: none; cursor: grab; -webkit-mask: linear-gradient(90deg, #000 92%, transparent); mask: linear-gradient(90deg, #000 92%, transparent); }
+.seasonnav::-webkit-scrollbar { display: none; }
+.seasonnav[data-dragging] { cursor: grabbing; user-select: none; }
+.seasonnav[data-dragging] a { pointer-events: none; }
 .seasonnav ul { list-style: none; padding: 0 40px 8px 0; display: flex; gap: 8px; width: max-content; }
 .seasonnav a {
   display: flex; flex-direction: column; gap: 2px; min-width: 120px; padding: 12px 16px; border-radius: var(--r-sm);

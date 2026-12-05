@@ -10,7 +10,7 @@ import { inline, listItems } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const { join } = await content.loadTeam();
-const whyIcons = ['cube', 'users'] as const;
+const whyIcons = ['cube', 'users', 'bulb'] as const;
 const deptIcons = ['cube', 'code', 'calendar', 'share', 'pen', 'camera', 'coin'] as const;
 const t = {
   en: {
@@ -22,6 +22,7 @@ const t = {
     why: [
       { t: 'You build real things', d: 'Parts you designed, on a robot you helped build, playing in front of judges and a full hall.' },
       { t: 'You learn from people your age', d: 'Older members teach newer ones. You start as a recruit and get brought up to speed in your department.' },
+      { t: 'No experience needed', d: 'Pick the area you want to learn, and the team teaches you the rest.' },
     ],
     deptH: 'Pick your department',
     deptLede: 'Most members end up helping in more than one.',
@@ -38,6 +39,7 @@ const t = {
     why: [
       { t: 'Construiești lucruri reale', d: 'Piese proiectate de tine, pe un robot la care ai lucrat, jucând în fața jurizării și a unei săli pline.' },
       { t: 'Înveți de la colegi de vârsta ta', d: 'Cei mai vechi îi învață pe cei noi. Începi ca recrut și ești adus la zi în departamentul tău.' },
+      { t: 'Nu ai nevoie de experiență', d: 'Alegi domeniul pe care vrei să-l înveți, iar echipa te ajută cu restul.' },
     ],
     deptH: 'Alege-ți departamentul',
     deptLede: 'Cei mai mulți membri ajung să ajute în mai multe.',

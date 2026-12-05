@@ -173,7 +173,7 @@ const r = (id: RouteId) => routes[id][locale];
     <h2 id="faq-h" class="h-lg faq__h">{t.faq.heading}</h2>
     <div class="faq__list">
       {home.faq.map((it, i) => (
-        <details class={`faq__item${i === 0 ? ' is-open' : ''}`} open={i === 0}>
+        <details class="faq__item">
           <summary><span>{it.question[locale]}</span><span class="faq__icon" aria-hidden="true"></span></summary>
           <p set:html={inlineParagraphs(it.answer[locale])} />
         </details>

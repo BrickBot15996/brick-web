@@ -32,8 +32,7 @@ const t = {
     title: 'Partner with us.',
     lede: 'Back a team of teenagers that finished the 2025⁠–⁠26 season in the world’s top 10, and put your name in front of everyone who follows them.',
     primary: 'Talk sponsorship', deck: 'Download the sponsor deck',
-    photoAlt: 'The BrickBot team with their robot and a Romanian flag in front of the FIRST Tech Challenge stage at the 2026 FIRST Championship',
-    strip: [{ hi: 'Top 10 in the world', text: 'in the 2025⁠–⁠26 season' }, { text: 'FIRST Championship division finalists' }, { text: 'Contracts with Asociația BrickBot' }],
+    photoAlt: 'Guests watch a BrickBot robot demonstration in the Mihai Eminescu hall, beside a blue game field',
     whyH: 'Why put your name on this team?',
     why: [
       { t: 'Your logo travels with us', d: 'We compete across Romania and abroad: the FIRST Championship in Houston, the Italy Championship, offseason cups in Bucharest. Depending on your package, your brand shows up in our posts, the portfolio, the website, the roll-up, on the robot and on the team shirts.' },
@@ -49,14 +48,13 @@ const t = {
     reachH: 'Not here to fund us?',
     reachP: 'Partner with us on outreach instead. We bring the robot and the team to schools, fairs and company events, and we’re always looking for workshops, mentors and venues.',
     reachCta: 'Plan something with us',
-    reachAlt: 'Children trying out BrickBot’s robots at the team’s outdoor stand during a public event in Focșani',
+    reachAlt: 'BrickBot members with their robots and awards at an exhibition booth',
   },
   ro: {
     title: 'Devino partenerul nostru.',
     lede: 'Susține o echipă de adolescenți care a încheiat sezonul 2025⁠–⁠26 în top 10 mondial și pune-ți numele în fața tuturor celor care o urmăresc.',
     primary: 'Hai să vorbim', deck: 'Descarcă prezentarea pentru sponsori',
-    photoAlt: 'Echipa BrickBot cu robotul și un steag al României în fața scenei FIRST Tech Challenge, la Campionatul Mondial FIRST 2026',
-    strip: [{ hi: 'Top 10 mondial', text: 'în sezonul 2025⁠–⁠26' }, { text: 'Finaliști de divizie la Campionatul Mondial FIRST' }, { text: 'Contracte cu Asociația BrickBot' }],
+    photoAlt: 'Oaspeți urmăresc o demonstrație a robotului BrickBot în Aula Mihai Eminescu, lângă un teren albastru',
     whyH: 'De ce să-ți pui numele pe echipa asta?',
     why: [
       { t: 'Logo-ul tău călătorește cu noi', d: 'Concurăm în toată țara și în străinătate: Campionatul Mondial FIRST din Houston, Campionatul Italiei, cupe offseason la București. În funcție de pachet, brandul tău apare în postările noastre, în portofoliu, pe site, pe roll-up, pe robot și pe tricourile echipei.' },
@@ -72,13 +70,13 @@ const t = {
     reachH: 'Nu vrei să ne finanțezi?',
     reachP: 'Fii partenerul nostru în proiectele de outreach. Venim cu robotul și echipa în școli, la târguri și la evenimente de firmă și căutăm mereu ateliere, mentori și spații.',
     reachCta: 'Hai să plănuim ceva',
-    reachAlt: 'Copii încercând roboții BrickBot la standul echipei, în aer liber, la un eveniment public din Focșani',
+    reachAlt: 'Membri BrickBot cu roboții și premiile lor, la un stand de expoziție',
   },
 }[locale];
 const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>';
 ---
-<PageHead locale={locale} title={t.title} lede={t.lede} strip={t.strip}
-          photo={{ key: 'seasons/decode/team-photo.webp', width: 960, height: 640, alt: t.photoAlt, position: '50% 62%' }}>
+<PageHead locale={locale} title={t.title} lede={t.lede}
+          photo={{ key: 'gallery/sponsors-day.webp', width: 960, height: 640, alt: t.photoAlt, position: '50% 62%', tall: true, ratio: '3 / 2' }}>
   <Fragment slot="actions">
     <a class="btn btn--primary" href={contact('sponsorships')}>{t.primary}<Arrow /></a>
     {/* Download buttons appear only once the file is uploaded (the CMS "Support" module). Until then they are
@@ -161,7 +159,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
 <section class="sec" aria-labelledby="reach-h">
   <div class="wrap feature">
     <figure class="feature__photo board">
-      <Img src="site/home/joy-in-motion.webp" width={1680} height={1120} alt={t.reachAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
+      <Img src="gallery/june-first.webp" width={1600} height={1067} alt={t.reachAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="reach-h" class="h-lg" data-reveal>{t.reachH}</h2>
