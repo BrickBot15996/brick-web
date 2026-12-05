@@ -109,7 +109,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
         {partners.map((s) => (
           <li class="logos__item board">
             {s.href
-              ? <a href={s.href} rel="noopener" target="_blank">{s.logo && <img {...partnerLogo(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
+              ? <a href={s.href} rel="sponsored noopener" target="_blank">{s.logo && <img {...partnerLogo(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
               : <div>{s.logo && <img {...partnerLogo(s.logo)} alt="" loading="lazy" decoding="async" />}<span class="logos__name">{s.name}</span></div>}
           </li>
         ))}

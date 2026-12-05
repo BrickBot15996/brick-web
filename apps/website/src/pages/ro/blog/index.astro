@@ -2,8 +2,11 @@
 import Base from '../../../layouts/Base.astro';
 import Page from '../../../components/pages/Blog.astro';
 import { meta } from '../../../lib/meta';
+import { content } from '../../../lib/content';
 const m = meta.blog!.ro;
+// While nothing is published the page is an "under construction" panel: keep it out of search until the first post.
+const empty = (await content.loadBlog()).posts.length === 0;
 ---
-<Base locale="ro" route="blog" title={m.title} description={m.description}>
+<Base locale="ro" route="blog" title={m.title} description={m.description} noindex={empty}>
   <Page locale="ro" />
 </Base>

@@ -12,7 +12,7 @@ const t = copy[locale];
 const n = t.nav;
 const f = t.footer;
 const r = (id: RouteId) => routes[id][locale];
-const { email, natieBar } = await content.loadSiteSettings();
+const { email, natieBar, address, mapsLink } = await content.loadSiteSettings();
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
@@ -30,7 +30,8 @@ const year = new Date().getFullYear();
       <div><h2>{f.cols.support}</h2><ul>
         <li><a href={r('partners')}>{n.partners}</a></li><li><a href={r('donate')}>{n.donate}</a></li><li><a href={r('sponsors')}>{n.sponsors}</a></li><li><a href={r('press')}>{n.press}</a></li></ul></div>
       <div><h2>{f.cols.contact}</h2><ul>
-        <li><a href={`mailto:${email}`}>{email}</a></li><li><a href={r('contact')}>{f.form}</a></li></ul></div>
+        <li><a href={`mailto:${email}`}>{email}</a></li><li><a href={r('contact')}>{f.form}</a></li>
+        <li><a class="footer__addr" href={mapsLink || r('contact')} rel={mapsLink ? 'noopener' : undefined} target={mapsLink ? '_blank' : undefined}><address>{address[locale]}</address></a></li></ul></div>
     </nav>
   </div>
   <div class="wrap footer__marks">

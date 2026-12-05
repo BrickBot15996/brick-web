@@ -563,6 +563,7 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 .footer__cols ul { list-style: none; padding: 0; }
 .footer__cols a { display: inline-block; padding: 6px 0; color: var(--ink-2); text-decoration: none; font-size: 1.02rem; overflow-wrap: anywhere; }
 .footer__cols a:hover { color: var(--yellow); }
+.footer__addr address { font-style: normal; }   /* the address, linked to Google Maps (NAP on every page) */
 .footer__marks { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px; border-top: 1px solid var(--rule); }
 .footer__natie img { height: 38px; width: auto; }
 /* logo links in the footer: the picture lifts and brightens on hover, presses in on click */

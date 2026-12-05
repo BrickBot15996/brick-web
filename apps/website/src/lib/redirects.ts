@@ -50,6 +50,11 @@ export function renderRedirects(shorts: ShortUrl[], projects: Project[], warn: (
   const lines: string[] = ['# Legacy URLs (CLAUDE.md §3.12), permanent'];
   for (const [from, to] of LEGACY_REDIRECTS) lines.push(`${from}  ${to}  301`);
 
+  // Pages are folders ("/en/contact/"). Without these, Workers answers the slashless form with a 307 (temporary);
+  // the old site's URLs were all slashless, so they get a permanent redirect instead (SEO-REVIEW.md M2).
+  lines.push('', '# Slashless page addresses, permanent');
+  for (const r of Object.values(routes)) for (const path of [r.en, r.ro]) lines.push(`${path.slice(0, -1)}  ${path}  301`);
+
   lines.push('', '# Project pages of the old site, permanent');
   const withPage = new Set(projects.filter((p) => !(p.external && okUrl(p.external))).map((p) => p.slug));
   for (const [old, successor] of LEGACY_PROJECTS) {

@@ -25,7 +25,7 @@ const t = {
     invalid: 'Please fill in every field with a valid email address.',
     directH: 'Or reach us directly',
     emailK: 'Email', socialK: 'Social', addressK: 'Address',
-    mapTitle: 'Map showing BrickBot’s address in Focșani',
+    mapTitle: 'Map showing BrickBot’s address in Focșani', mapsOpen: 'Open in Google Maps',
     assocK: 'Association',
   },
   ro: {
@@ -40,7 +40,7 @@ const t = {
     invalid: 'Completează toate câmpurile, cu o adresă de e-mail validă.',
     directH: 'Sau găsește-ne direct',
     emailK: 'E-mail', socialK: 'Social', addressK: 'Adresă',
-    mapTitle: 'Hartă cu adresa BrickBot din Focșani',
+    mapTitle: 'Hartă cu adresa BrickBot din Focșani', mapsOpen: 'Deschide în Google Maps',
     assocK: 'Asociație',
   },
 }[locale];
@@ -82,6 +82,7 @@ const t = {
       <figure class="map board">
         <iframe src={settings.mapsEmbed.includes('output=embed') ? `${settings.mapsEmbed}&hl=${locale}` : settings.mapsEmbed.replaceAll('!1sro!2sro', `!1s${locale}!2sro`)} title={t.mapTitle} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </figure>
+      {settings.mapsLink && <a class="link" href={settings.mapsLink} rel="noopener" target="_blank">{t.mapsOpen}<Arrow /></a>}
     </aside>
   </div>
 </section>

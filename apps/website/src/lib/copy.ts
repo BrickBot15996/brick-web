@@ -8,7 +8,7 @@ const en = {
   meta: {
     title: 'BrickBot · FTC Robotics Team #15996, Focșani, Romania',
     description:
-      'BrickBot is a FIRST Tech Challenge robotics team of high-school students from Focșani, Romania, top 10 in the world in 2025⁠–⁠26. Sponsor or partner with our next season.',
+      'BrickBot is FTC robotics team #15996 from Focșani, Romania: high-school students in the world’s top 10 in 2025–26. Sponsor or partner with our next season.',
   },
   skip: 'Skip to content',
   menu: { open: 'Open menu', close: 'Close menu', back: 'Back' },
@@ -130,7 +130,7 @@ const ro: Copy = {
   meta: {
     title: 'Echipa de robotică BrickBot din Focșani · FTC #15996',
     description:
-      'BrickBot este o echipă de robotică FIRST Tech Challenge formată din elevi din Focșani, în top 10 mondial în sezonul 2025⁠–⁠26. Sponsorizează sau devino partenerul următorului nostru sezon.',
+      'BrickBot, echipa de robotică FTC #15996 din Focșani: elevi de liceu în top 10 mondial în 2025–26. Sponsorizează sau devino partenerul sezonului următor.',
   },
   skip: 'Sari la conținut',
   menu: { open: 'Deschide meniul', close: 'Închide meniul', back: 'Înapoi' },

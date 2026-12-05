@@ -161,7 +161,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 
 ## Medium
 
-### M1. Meta descriptions: home ones are too long, season ones are templated and thin
+### M1. Meta descriptions: home ones are too long, season ones are templated and thin ✅ Done (2026-12-05)
+- **Resolution:** home descriptions are 155 (EN) and 152 (RO) characters; every page description in `meta.ts` is rewritten to 120–155; season descriptions come from `seasonDescription()` in `lib/seasons.ts` (award count, robot CAD, portfolio, results; 105–158); `Base.astro` strips U+2060 from every title and description.
 - **What's wrong:**
   - The EN home description is about 170 characters and the RO one about 188. Google truncates around 155–160 on desktop, so the RO call to action ("Sponsorizează sau devino partenerul…") gets cut.
   - All 22 season pages share one template: "BrickBot in {Name} ({years}): events, results and awards."
@@ -177,7 +178,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
   - Expand the short descriptions to 120–155 characters.
   - Strip U+2060 from meta strings; keep it only in visible copy.
 
-### M2. Old slashless URLs get a 307, not a 301
+### M2. Old slashless URLs get a 307, not a 301 ✅ Done (2026-12-05)
+- **Resolution:** `_redirects` gets a 301 from the slashless form of every page route, both languages (`/en` → `/en/`, `/ro/contact` → `/ro/contact/`…), checked with `wrangler dev`.
 - **What's wrong:** The new site uses `build.format: 'directory'`, so Workers static assets answer `/en/contact` with a **307** to `/en/contact/`; Cloudflare documents 307 for `auto-trailing-slash`. Every URL the old site indexed is slashless: `/en`, `/ro`, `/en/blog`, `/ro/blog`, `/en/projects`, `/ro/proiecte`, `/en/contact`, `/ro/contact`, `/ro/termeni-si-conditii`, `/ro/politica-de-confidentialitate`.
 - **Evidence:**
   - `apps/website/astro.config.mjs:52`
@@ -186,7 +188,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 - **Why it matters:** A 307 is a temporary signal. Google usually consolidates anyway thanks to the canonical, but an explicit 301 transfers signals faster and more reliably.
 - **Fix:** Add exact-match 301 rules to `LEGACY_REDIRECTS` for those ten paths, e.g. `/en  /en/  301` and `/ro/contact  /ro/contact/  301`. `_redirects` rules are evaluated before assets.
 
-### M3. Sponsor outbound links are followed, but the links are a paid sponsorship benefit
+### M3. Sponsor outbound links are followed, but the links are a paid sponsorship benefit ✅ Done (2026-12-05)
+- **Resolution:** sponsor and project partner links carry `rel="sponsored noopener"`.
 - **What's wrong:** Sponsor logos link out with `rel="noopener"` only, and "logo on website" is an explicit paid tier benefit (Gold and up). The same applies to project partners.
 - **Evidence:**
   - `apps/website/src/components/pages/Sponsors.astro:39`
@@ -195,7 +198,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 - **Why it matters:** Google's link-spam policy asks that links given in exchange for money carry `rel="sponsored"`. Without it the site risks a manual action on outbound links.
 - **Fix:** Use `rel="sponsored noopener"` on sponsor links. Use it on project partner links too, unless a partner is purely editorial.
 
-### M4. Local SEO: missing Maps link, a map that isn't the Google Business Profile, and no address outside the Contact page
+### M4. Local SEO: missing Maps link, a map that isn't the Google Business Profile, and no address outside the Contact page ✅ Done (2026-12-05)
+- **Resolution:** Contact shows "Open in Google Maps" under the map; the footer's Contact column lists the address (an `<address>` linked to the Maps profile) on every page; the CMS address now includes the postal code (620167, added by the owner); the Maps link is the Google Business Profile (owner confirmed) and is in the Organization `sameAs`.
 - **What's wrong:**
   - **No "Open in Google Maps" link.** `mapsLink` is loaded but never rendered, although CLAUDE.md §3.9 requires one.
   - **The map is an address search, not the Business Profile.** The seeded embed is a plain query (`maps?q=Strada Cezar Bolliac 15…&output=embed`), not the team's Google Business Profile, which §3.9 asks for. The production value is unverified.
@@ -214,7 +218,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
   - Add a compact address line to the footer, and add the GBP URL to the Organization `sameAs` (H1).
   - Make sure the GBP name, address and website (`https://brickbot.ro/ro/`) match the site exactly.
 
-### M5. Images: no CDN preconnect, single-file LCP images, and blog body images without dimensions
+### M5. Images: no CDN preconnect, single-file LCP images, and blog body images without dimensions ✅ Done (2026-12-05)
+- **Resolution:** `Base.astro` preconnects to the CDN (with and without CORS, for photos and the logo masks); BrickLog body images resolve their CMS key in the media index and get `srcset`, `sizes`, `width` and `height` (`packages/content/src/richtext.ts`). **Still open:** replacing the hand-uploaded placeholder photos with CMS uploads (owner, content).
 - **What's wrong:**
   - Every page's LCP image lives on another origin (`cdn-next.brickbot.ro`, later `cdn.brickbot.ro`), and there is no `<link rel="preconnect">` to it.
   - The hand-uploaded placeholders carry no `srcset`, so mobile downloads the full file. For example, `gallery/our-story.webp` is a 251 KB file, used eager with high fetch priority as the Our Story header.
@@ -232,7 +237,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
   - Replace the placeholders with CMS uploads (480/960/1600 variants) before launch.
   - Have the CMS image node store `width`/`height`/`srcset` (or the media key) and emit them in `richtext.ts`.
 
-### M6. The empty BrickLog page is indexable and in the sitemap
+### M6. The empty BrickLog page is indexable and in the sitemap ✅ Done (2026-12-05)
+- **Resolution:** while no post is published, `/en/blog/` and `/ro/blog/` are `noindex` and left out of the sitemap; both lift with the first post.
 - **What's wrong:** With no posts, `/en/blog/` and `/ro/blog/` show an "under construction" panel but stay indexable and listed in the sitemap.
 - **Evidence:**
   - `apps/website/src/components/pages/Blog.astro:82-90`
@@ -241,7 +247,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 - **Why it matters:** These are thin "coming soon" pages, and the live site already has `/en/blog` indexed with whatever it shows today.
 - **Fix:** While `posts.length === 0`, pass `noindex` to `Base` and skip the blog route in the sitemap. Both lift automatically with the first post.
 
-### M7. The home page hard-codes the season link and the season copy
+### M7. The home page hard-codes the season link and the season copy ⏭️ Won't do
+- **Won't do (owner, 2026-12-05):** the block deliberately showcases the best season, not the current one.
 - **What's wrong:** The home scoreboard links to `/seasons/decode/` and its rows and heading ("2025–26, our best season yet.") come from `copy.ts`. Meanwhile the current season in the CMS is BioBuzz 2026–27 (`dist/en/seasons/biobuzz/`).
 - **Evidence:**
   - `apps/website/src/components/home/Home.astro:84,90-102`
@@ -249,13 +256,15 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 - **Why it matters:** Content goes stale on the strongest page. A hard-coded internal link from the home page also sends link equity to a past season rather than the current one.
 - **Fix:** Drive the block from `currentSeasonOf()` (or a CMS "featured season"), or make it explicit that it showcases the best season and label it that way.
 
-### M8. Hashed assets are not cached long-term
+### M8. Hashed assets are not cached long-term ⏸️ Deferred
+- **Deferred (owner, 2026-12-05):** no long cache lifetimes while the site is in development.
 - **What's wrong:** `_headers` sets a one-year immutable cache only for `/fonts/*`. Hashed bundles under `/_astro/*` (CSS and JS) fall back to Workers' default revalidation.
 - **Evidence:** `apps/website/public/_headers:1-4`
 - **Why it matters:** Repeat visits revalidate the render-blocking CSS on every navigation.
 - **Fix:** Add a `/_astro/*` rule with `Cache-Control: public, max-age=31536000, immutable`.
 
-### M9. The sitemap has no `lastmod`
+### M9. The sitemap has no `lastmod` ✅ Done (2026-12-05)
+- **Resolution:** blog posts carry `lastmod` (their `updated_at`). Projects and seasons have none: their `updated_at` is not readable by `anon` (column grants), so they would need a migration first; static pages stay without one by design.
 - **What's wrong:** No `<url>` has a `<lastmod>`.
 - **Evidence:** `apps/website/src/pages/sitemap.xml.ts:18`
 - **Why it matters:** Once posts start, `lastmod` helps Google recrawl only what changed. The scheduler rebuilds daily.

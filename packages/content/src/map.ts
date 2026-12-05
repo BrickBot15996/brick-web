@@ -49,7 +49,7 @@ export function mapBlog(topics: R<typeof s.topic>[], projects: T.Project[], post
     projects: projects.map((p) => ({ id: p.id, label: p.name })),
     posts: live.map((p): T.Post => ({
       id: p.id, slug: { en: p.slug, ro: p.slug }, title: p.title, excerpt: p.excerpt,
-      html: { en: renderRichText(p.body.en as RichNode), ro: renderRichText(p.body.ro as RichNode) },
+      html: { en: renderRichText(p.body.en as RichNode, (k) => m.maybe(k)), ro: renderRichText(p.body.ro as RichNode, (k) => m.maybe(k)) },
       date: (p.post_date ?? p.published_at ?? p.publish_at) as string, updated: p.updated_at,
       topics: p.topics, season: p.season_id ?? undefined, projects: p.projects, cover: m.maybe(p.cover) ?? undefined, seo: p.seo,
     })).sort((a, b) => b.date.localeCompare(a.date)),

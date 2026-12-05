@@ -36,7 +36,7 @@ const t = {
       {sponsors.map((s) => (
         <li class="logos__item board">
           {s.href
-            ? <a href={s.href} rel="noopener" target="_blank"><img {...logo(s)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
+            ? <a href={s.href} rel="sponsored noopener" target="_blank"><img {...logo(s)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}<span class="sr-only"> ({t.visit})</span></span></a>
             : <div><img {...logo(s)} alt="" loading="lazy" decoding="async" /><span class="logos__name">{s.name}</span></div>}
         </li>
       ))}

@@ -7,15 +7,17 @@ export const GET: APIRoute = async ({ site }) => {
   const [seasons, projects, blog] = await Promise.all([content.loadSeasons(), content.loadProjects(), content.loadBlog()]);
   const base = site ?? new URL('https://brickbot.ro');
   const abs = (p: string) => new URL(p, base).href;
-  const pairs: { en: string; ro: string }[] = [
-    // /seasons/ is left out: it shows the current season, whose permalink below is its canonical address
-    ...Object.entries(routes).filter(([id]) => id !== 'seasons').map(([, r]) => r),
+  // lastmod only where the date is real: a post's last edit. Static pages and seasons carry none rather than the build time.
+  const pairs: { en: string; ro: string; lastmod?: string }[] = [
+    // /seasons/ is left out: it shows the current season, whose permalink below is its canonical address.
+    // The BrickLog is left out (and noindex) until its first post: until then it is an "under construction" panel.
+    ...Object.entries(routes).filter(([id]) => id !== 'seasons' && (id !== 'blog' || blog.posts.length > 0)).map(([, r]) => r),
     ...seasons.map((s) => ({ en: `${routes.seasons.en}${s.slug}/`, ro: `${routes.seasons.ro}${s.slug}/` })),
     ...projectPagesOf(projects).map((p) => ({ en: `${routes.projects.en}${p.slug}/`, ro: `${routes.projects.ro}${p.slug}/` })),
-    ...blog.posts.map((p) => ({ en: `${routes.blog.en}${p.slug.en}/`, ro: `${routes.blog.ro}${p.slug.ro}/` })),
+    ...blog.posts.map((p) => ({ en: `${routes.blog.en}${p.slug.en}/`, ro: `${routes.blog.ro}${p.slug.ro}/`, lastmod: p.updated ? p.updated.slice(0, 10) : undefined })),
   ];
   const alt = (p: { en: string; ro: string }) =>
     `<xhtml:link rel="alternate" hreflang="en" href="${abs(p.en)}"/><xhtml:link rel="alternate" hreflang="ro" href="${abs(p.ro)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${abs(p.en)}"/>`;
-  const urls = pairs.flatMap((p) => [p.en, p.ro].map((loc) => `<url><loc>${abs(loc)}</loc>${alt(p)}</url>`)).join('\n');
+  const urls = pairs.flatMap((p) => [p.en, p.ro].map((loc) => `<url><loc>${abs(loc)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}${alt(p)}</url>`)).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 };

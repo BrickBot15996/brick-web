@@ -1,4 +1,8 @@
 /** Tiptap JSON (StarterKit + Image, as the CMS blog editor stores it) to HTML. No editor needed; escapes all text. */
+import type { ImageRef } from './media.ts';
+
+/** Looks an image node's CDN key up in the media index, for its variants and size. */
+export type ImageLookup = (key: string) => ImageRef | null;
 export interface RichNode {
   type: string;
   attrs?: Record<string, unknown>;
@@ -26,8 +30,8 @@ function mark(html: string, m: { type: string; attrs?: Record<string, unknown> }
   }
 }
 
-function node(n: RichNode): string {
-  const kids = () => (n.content ?? []).map(node).join('');
+function node(n: RichNode, img?: ImageLookup): string {
+  const kids = () => (n.content ?? []).map((c) => node(c, img)).join('');
   switch (n.type) {
     case 'text': return (n.marks ?? []).reduce((h, m) => mark(h, m), esc(n.text ?? ''));
     case 'paragraph': return `<p>${kids()}</p>`;
@@ -40,14 +44,22 @@ function node(n: RichNode): string {
     case 'horizontalRule': return '<hr>';
     case 'hardBreak': return '<br>';
     case 'image': {
+      // The CMS stores the CDN key next to the src: with it the image gets its variants and its size (no layout shift).
+      const alt = esc(String(n.attrs?.alt ?? ''));
+      const ref = typeof n.attrs?.key === 'string' && img ? img(n.attrs.key) : null;
+      if (ref) {
+        const size = ref.width && ref.height ? ` width="${ref.width}" height="${ref.height}"` : '';
+        const set = ref.srcset ? ` srcset="${esc(ref.srcset)}" sizes="(min-width: 860px) 760px, 100vw"` : '';
+        return `<img src="${esc(ref.src)}"${set}${size} alt="${alt}" loading="lazy" decoding="async">`;
+      }
       const src = safeHref(n.attrs?.src);
-      return src ? `<img src="${esc(src)}" alt="${esc(String(n.attrs?.alt ?? ''))}" loading="lazy" decoding="async">` : '';
+      return src ? `<img src="${esc(src)}" alt="${alt}" loading="lazy" decoding="async">` : '';
     }
     default: return kids();
   }
 }
 
 /** Renders a Tiptap document. Headings start at h2 (the page title is the h1). */
-export function renderRichText(doc: RichNode | null | undefined): string {
-  return doc ? (doc.content ?? []).map(node).join('') : '';
+export function renderRichText(doc: RichNode | null | undefined, img?: ImageLookup): string {
+  return doc ? (doc.content ?? []).map((n) => node(n, img)).join('') : '';
 }

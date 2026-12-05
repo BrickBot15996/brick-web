@@ -22,3 +22,24 @@ export function sponsorsShown(seasons: Season[], sponsors: Sponsor[]): { season:
   }
   return { season: undefined, sponsors: [] };
 }
+
+/**
+ * The meta description of a season page, built from what the season actually has (SEO-REVIEW.md M1): its awards,
+ * the robot's CAD, the engineering portfolio and, from 2019 on, the event results. About 100 to 155 characters.
+ */
+export function seasonDescription(season: Season, locale: 'en' | 'ro'): string {
+  const years = season.years.replace(/\u2060/g, '');
+  const n = season.awards.length + season.extraEvents.length;
+  const en = locale === 'en';
+  const parts = [
+    n ? (en ? `${n} award${n === 1 ? '' : 's'}` : n === 1 ? 'un premiu' : `${n} premii`) : '',
+    season.robot && season.onshape ? (en ? 'robot CAD' : 'CAD-ul robotului') : season.robot ? (en ? 'the robot' : 'robotul') : '',
+    season.portfolio ? (en ? 'engineering portfolio' : 'portofoliul') : '',
+    season.start >= 2019 ? (en ? 'results' : 'rezultatele') : '',
+  ].filter(Boolean);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${en ? 'and' : 'și'} ${parts.at(-1)}` : parts[0] ?? '';
+  const head = en
+    ? `${season.name} ${years}, a FIRST Tech Challenge season of BrickBot, robotics team #15996 from Focșani, Romania`
+    : `${season.name} ${years}, un sezon FIRST Tech Challenge al echipei de robotică BrickBot #15996 din Focșani`;
+  return list ? `${head}: ${list}.` : `${head}.`;
+}

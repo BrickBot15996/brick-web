@@ -26,9 +26,11 @@ const t = copy[locale];
 const site = Astro.site ?? new URL('https://brickbot.ro');
 const abs = (p: string) => new URL(p, site).href;
 const other: Locale = locale === 'en' ? 'ro' : 'en';
-const pageTitle = title ?? t.meta.title;
-const pageDesc = description ?? t.meta.description;
+// U+2060 word joiners keep "2025–26" on one line in visible text; search results and shares get the plain string
+const pageTitle = (title ?? t.meta.title).replace(/\u2060/g, '');
+const pageDesc = (description ?? t.meta.description).replace(/\u2060/g, '');
 const og = abs(cdn(image ?? 'brand/og-default.jpg'));
+const cdnOrigin = new URL(cdn('brand/logo.svg')).origin;
 // structured data (lib/schema.ts): who we are on every indexable page, plus this page's own nodes
 const origin = site.origin;
 const ld = noindex ? null : jsonLd([
@@ -53,6 +55,9 @@ const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the 
     <link rel="alternate" hreflang="x-default" href={abs(paths.en)} />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
+    {/* the LCP photo and the logo masks come from the CDN: open both connection kinds early (masks fetch with CORS) */}
+    <link rel="preconnect" href={cdnOrigin} />
+    <link rel="preconnect" href={cdnOrigin} crossorigin />
     <link rel="icon" href={cdn('brand/logo.svg')} type="image/svg+xml" />
     <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-latin-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
