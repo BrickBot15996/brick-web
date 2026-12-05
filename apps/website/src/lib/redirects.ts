@@ -20,10 +20,18 @@ export const LEGACY_REDIRECTS: [from: string, to: string][] = [
   ['/ro/sustine-ne/', '/ro/parteneri/'],
   ['/en/privacy-policy', '/en/privacy/'],
   ['/en/privacy-policy/', '/en/privacy/'],
+  ['/en/terms-and-conditions', '/en/terms/'],
+  ['/en/terms-and-conditions/', '/en/terms/'],
   ['/projects', '/en/projects/'],
   ['/projects/*', '/en/projects/'],
   ['/ro/projects/*', '/ro/proiecte/'],
 ];
+
+/**
+ * Project pages of the old site (its sitemap listed them under /en/projects/ and /ro/proiecte/). The Vault and Checkpoint
+ * have no successor, so they go to the projects page; Sparks goes to FTC Sparks while that project has a page of its own.
+ */
+const LEGACY_PROJECTS: [oldSlug: string, successor?: string][] = [['the-vault'], ['checkpoint'], ['sparks', 'ftc-sparks']];
 
 /** Top-level names a short URL must not take: the language prefixes, the page slugs, the legacy addresses and files the build writes. */
 function reservedSlugs(): Set<string> {
@@ -41,6 +49,16 @@ export function renderRedirects(shorts: ShortUrl[], projects: Project[], warn: (
   const reserved = reservedSlugs();
   const lines: string[] = ['# Legacy URLs (CLAUDE.md §3.12), permanent'];
   for (const [from, to] of LEGACY_REDIRECTS) lines.push(`${from}  ${to}  301`);
+
+  lines.push('', '# Project pages of the old site, permanent');
+  const withPage = new Set(projects.filter((p) => !(p.external && okUrl(p.external))).map((p) => p.slug));
+  for (const [old, successor] of LEGACY_PROJECTS) {
+    if (withPage.has(old)) continue;   // a current project took the name: its page wins
+    for (const base of [routes.projects.en, routes.projects.ro]) {
+      const to = successor && withPage.has(successor) ? `${base}${successor}/` : base;
+      lines.push(`${base}${old}  ${to}  301`, `${base}${old}/  ${to}  301`);
+    }
+  }
 
   const external = projects.filter((p) => p.external && okUrl(p.external));
   if (external.length) {

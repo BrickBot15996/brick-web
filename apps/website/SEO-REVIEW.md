@@ -17,8 +17,8 @@ The technical foundation is sound:
 - fonts are self-hosted with metric-matched fallbacks
 
 The main risks are around **launch**:
-1. **Legacy redirects are incomplete.** Several URLs that the live site's sitemap lists today will return 404 once the new site replaces it.
-2. **The default OG image does not exist**, so every share on social media and messaging apps has no preview.
+1. ~~**Legacy redirects are incomplete.** Several URLs that the live site's sitemap lists today will return 404 once the new site replaces it.~~ Done (C1).
+2. ~~**The default OG image does not exist**, so every share on social media and messaging apps has no preview.~~ Done (C2).
 3. **There is no structured data anywhere.**
 4. **The `/` Accept-Language Worker was never built.** The root is a meta-refresh to `/en/`, so Romanian sponsors land on English.
 
@@ -28,7 +28,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 
 ## Critical
 
-### C1. Legacy URLs indexed today will 404 after launch
+### C1. Legacy URLs indexed today will 404 after launch ✅ Done (2026-12-05)
+- **Resolution:** `/en/terms-and-conditions` now gets a 301 to `/en/terms/`. The old project pages (`the-vault`, `checkpoint`, `sparks`, under both `/en/projects/` and `/ro/proiecte/`, with and without the trailing slash) get a 301 to the projects page. Sparks goes to `ftc-sparks` automatically once that project has a published page (`apps/website/src/lib/redirects.ts`). The old site's full URL list (sitemap plus a Search Console export) still needs diffing against `dist/` before launch.
 - **What's wrong:** The live site's sitemap and footer expose URLs that `LEGACY_REDIRECTS` does not cover, and that no new page answers:
   - `/en/terms-and-conditions` (the new page is `/en/terms/`)
   - `/en/projects/the-vault`, `/en/projects/checkpoint`, `/en/projects/sparks`
@@ -50,7 +51,8 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 
   Before launch, crawl the old site's full URL list once (sitemap plus GSC "Pages" export) and diff it against `dist/`.
 
-### C2. The default social image is a 404 on every page
+### C2. The default social image is a 404 on every page ✅ Done (2026-12-05)
+- **Resolution:** `brand/og-default.jpg` (1200×630) is uploaded and served. The website and the links page emit `og:image:width`, `og:image:height` and `og:image:alt` for it. Page-specific images (seasons, projects, The Team) and `twitter:image` are not done yet.
 - **What's wrong:** Every page without its own image points `og:image` at `brand/og-default.jpg`. The manifest still lists that file as `requested`, and `https://cdn-next.brickbot.ro/brand/og-default.jpg` returned **HTTP 404**. Only blog posts pass their own image.
 - **Evidence:**
   - `apps/website/src/layouts/Base.astro:21,45`
