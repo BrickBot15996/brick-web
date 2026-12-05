@@ -99,3 +99,15 @@
   .imgf__tile--btn:hover .imgf__zoom, .imgf__tile--btn:focus-visible .imgf__zoom { opacity: 1; }
   @media (hover: none) { .imgf__zoom { opacity: 1; } }
 }
+
+/* Alt text: "Suggest from photo" sits in the label row (fields.tsx, useAltSuggest) */
+@layer components {
+  .field__suggest {
+    margin-left: 12px; padding: 2px 0; border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: 0.92rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; text-transform: none;
+    color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-ink-3); text-underline-offset: 3px;
+  }
+  .field__suggest:hover { text-decoration-color: currentColor; }
+  .field__suggest:disabled { cursor: progress; color: var(--color-ink-2); text-decoration: none; }
+  .field__ai--err { color: var(--color-alarm); }
+}

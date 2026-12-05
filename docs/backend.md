@@ -335,7 +335,12 @@ All three functions have `verify_jwt = true`; the guard then re-checks the user 
 |---|---|---|---|
 | `sign` | `{ objects: [{ key, contentType, size }] }` (1 to 12) | `{ urls: [{ key, url }] }` | 400 `invalid-key` (message names the problem) |
 | `delete` | `{ key }` (the `media` row's key) | `{ deleted: true }` | 404 `not-found` (no row), 502 `storage-failed` (nothing deleted) |
+| `describe` | `{ key }` (a `media` row of kind `image`) | `{ alt: { en, ro } }` | 503 `not-configured` (no Workers AI secrets), 404 `not-found`, 400 `not-a-photo` / `too-large` (over 4 MB), 502 `ai-failed` |
 
+- `describe` reads the photo's smallest generated width (or the single file) from R2 through a 60-second signed GET, so only library
+  files can be sent, and asks Cloudflare Workers AI (`_shared/describe.ts`, Llama 3.2 11B Vision; secrets `CLOUDFLARE_ACCOUNT_ID`,
+  `CLOUDFLARE_AI_TOKEN`) for one alt sentence per language. Nothing is stored: the CMS fills empty alt fields with it when a photo is
+  picked, and editors can ask again with "Suggest from photo".
 - `sign` returns SigV4 presigned **PUT** URLs for `${R2_S3_ENDPOINT}/${R2_BUCKET_NAME}/<key>`, valid 10 minutes, with `content-type` and
   `content-length` in the signed headers: the browser must PUT with exactly that `Content-Type`, and R2 refuses a body whose length differs
   from the declared `size` (the browser sets Content-Length from the Blob). For `image/svg+xml` the URL also signs

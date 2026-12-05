@@ -130,6 +130,17 @@ The CMS Publish button needs these steps (the code is ready; details in `docs/ba
 
 ---
 
+### Alt text suggestions (CMS)
+
+The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Workers AI (model `@cf/meta/llama-3.2-11b-vision-instruct`, free allowance 10,000 neurons a day). Cloudflare keeps no inputs or outputs and doesn't train on them.
+- [ ] **Workers AI token.** Cloudflare dashboard → AI → Workers AI → *Use REST API* → *Create a Workers AI API Token* → *Create API Token*. Copy the token (it's shown once) into the root `.env` as `CLOUDFLARE_AI_TOKEN`. The account ID on the same page is `CLOUDFLARE_ACCOUNT_ID` (already in `.env` if you did "Account ID" above).
+- [ ] **Accept the Llama licence** (once per account; the model refuses requests until you do):
+  ```sh
+  curl https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/meta/llama-3.2-11b-vision-instruct \
+    -H "Authorization: Bearer $CLOUDFLARE_AI_TOKEN" -d '{"prompt":"agree"}'
+  ```
+- [ ] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
+
 ## 3. At launch
 - [ ] **Cache Rule for the CDN.** Go to Rules → Cache Rules → *Create rule*.
   - Match: hostname equals `cdn.brickbot.ro`.

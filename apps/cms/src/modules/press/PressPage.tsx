@@ -78,7 +78,7 @@ function PressEditor({ kit }: { kit: PressKit }) {
             <>
               <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={['press/photos/']} compact />
               <SelectField name={`photos.${i}.kind`} label="Shows" options={[{ value: 'team', label: 'The team' }, { value: 'robot', label: 'The robot' }]} />
-              <BilingualField name={`photos.${i}.alt`} label="Alt text" />
+              <BilingualField name={`photos.${i}.alt`} label="Alt text" image={form.values.photos[i]?.file} />
             </>
           )}
         </Repeater>

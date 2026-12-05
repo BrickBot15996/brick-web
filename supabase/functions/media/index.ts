@@ -4,10 +4,12 @@ import { guard } from '../_shared/guard.ts';
 import { validateObject, KeyError, type ObjectSpec } from '../_shared/keys.ts';
 import { validatedObjectsOf, type MediaRow } from '../_shared/keys.ts';
 import { deleteObject, presign, r2Config } from '../_shared/r2.ts';
+import { aiConfig, describeSource, parseAlt, runVision } from '../_shared/describe.ts';
 
 const MAX_OBJECTS = 12; // 4 widths and a poster fit comfortably
 const EXPIRES = 600;
 const SVG_DISPOSITION = 'attachment';
+const MAX_DESCRIBE_BYTES = 4 * 1024 * 1024;
 
 async function sign(body: Record<string, unknown>) {
   const list = body.objects;
@@ -50,11 +52,37 @@ async function remove(c: Awaited<ReturnType<typeof guard>>, body: Record<string,
   return { deleted: true };
 }
 
+/** Suggests alt text in both languages for a library photo. The CMS fills empty fields with it; editors check it. */
+async function describe(c: Awaited<ReturnType<typeof guard>>, body: Record<string, unknown>) {
+  const cfg = aiConfig();
+  if (!cfg) throw new HttpError(503, 'not-configured', 'Alt text suggestions aren’t set up yet.');
+  if (typeof body.key !== 'string' || !body.key) throw bad('Say which file.');
+  const { data, error } = await c.admin.from('media').select('key, kind, widths').eq('key', body.key).maybeSingle();
+  if (error) throw new Error('media lookup failed');
+  if (!data) throw new HttpError(404, 'not-found', 'That file isn’t in the library.');
+  const src = describeSource(data as { key: string; kind: string; widths: number[] | null });
+  if (!src) throw bad('Only photos can be described.', 'not-a-photo');
+  // Read straight from R2 with a short-lived signed GET, so only library files can be sent (never an arbitrary URL).
+  const file = await fetch(await presign(r2Config(), src, { method: 'GET', expiresSeconds: 60 }));
+  if (!file.ok) throw new HttpError(502, 'storage-failed', 'The photo couldn’t be read from storage.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes.length > MAX_DESCRIBE_BYTES) throw bad('That photo is too large to describe.', 'too-large');
+  let text: string;
+  try { text = await runVision(cfg, bytes); } catch (e) {
+    console.error('describe:', e instanceof Error ? e.message : 'failed');
+    throw new HttpError(502, 'ai-failed', 'No suggestion this time. Try again, or write it yourself.');
+  }
+  const alt = parseAlt(text);
+  if (!alt) throw new HttpError(502, 'ai-failed', 'No usable suggestion this time. Try again, or write it yourself.');
+  return { alt };
+}
+
 Deno.serve(handle(async (req, body) => {
   const c = await guard(req, 'cms');
   switch (body.action) {
     case 'sign': return sign(body);
     case 'delete': return remove(c, body);
+    case 'describe': return describe(c, body);
     default: throw bad('Unknown action.');
   }
 }));

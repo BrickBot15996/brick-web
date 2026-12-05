@@ -90,7 +90,7 @@ function Editor({ item, others }: { item: GalleryItem; others: string[] }) {
       </Section>
       <Section title="Details">
         <BilingualField name="caption" label="Caption" optional multiline softMax={140} hint="Shown with the picture in the Gallery. Both languages are needed for the Romanian site." />
-        <BilingualField name="alt" label="Alt text" optional multiline hint="Describes the picture for screen readers. Without it the website uses the caption." />
+        <BilingualField name="alt" label="Alt text" optional multiline image={item.kind === 'photo' ? v.key : null} hint="Describes the picture for screen readers. Without it the website uses the caption." />
         <SelectField name="season" label="Season" options={[{ value: '', label: 'General (no season)' }, ...seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}` }))]} />
         <DateField name="date" label="Date" optional hint="The website shows the month and year." />
         <ToggleField name="featured" label="Featured" hint="Featured items can be picked first on the Home and Gallery pages." />

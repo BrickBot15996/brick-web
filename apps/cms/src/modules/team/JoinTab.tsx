@@ -72,7 +72,7 @@ function JoinEditor({ join }: { join: JoinPage }) {
                 {(j) => (
                   <>
                     <ImageField name={`departments.${i}.photos.${j}.file`} label="Photo" tile="dark" folders={[`site/join/${form.values.departments[i]?.id ?? ''}/`, 'site/join/']} compact />
-                    <BilingualField name={`departments.${i}.photos.${j}.alt`} label="Alt text" />
+                    <BilingualField name={`departments.${i}.photos.${j}.alt`} label="Alt text" image={form.values.departments[i]?.photos[j]?.file} />
                   </>
                 )}
               </Repeater>

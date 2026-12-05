@@ -1,3 +1,4 @@
+import { markPicked } from '../../lib/data/alt';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FileKind } from '../../lib/cdn';
@@ -54,6 +55,7 @@ export function MediaPicker(props: MediaPickerProps) {
   const go = (p: string) => { setFolder(p); setOpen((o) => new Set([...o, ...openFor(p)])); };
   const toggleKey = (k: string) => setChosen((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]));
   const confirm = (keys: string[]) => {
+    markPicked(keys);
     if (props.multiple) props.onPick(keys);
     else if (keys[0]) props.onPick(keys[0]);
   };

@@ -7,6 +7,8 @@ import type { Bilingual } from '../../lib/data';
 import { KIND_FILTER } from './FileField';
 import type { FileFieldKind } from './FileField';
 import { MediaPicker } from './MediaPicker';
+import { suggestAlt, takePicked } from '../../lib/data/alt';
+import { fileKind } from '../../lib/cdn';
 
 export { ImageField } from './FileField';
 export { fid } from '@brickbot/ui';
@@ -71,8 +73,10 @@ export function SelectField({ name, label, hint, options, placeholder, optional 
 }
 
 /** EN | RO side by side under one label; a missing language is flagged on its own column. Phones stack EN above RO. */
-export function BilingualField({ name, label, hint, optional, multiline, softMax, placeholder, markdown }: {
+export function BilingualField({ name, label, hint, optional, multiline, softMax, placeholder, markdown, image }: {
   name: string; label: string; hint?: ReactNode; optional?: boolean; multiline?: boolean;
+  /** Alt text fields: the photo's library key. Adds a Suggest button, and a photo just picked is described on its own. */
+  image?: string | null;
   /** A soft character count: it informs, it never blocks. */
   softMax?: number; placeholder?: string;
   /** Long copy written in Markdown (use BilingualMarkdownField). */
@@ -84,9 +88,11 @@ export function BilingualField({ name, label, hint, optional, multiline, softMax
   const pair = (getPath(form.values, name) as Bilingual | undefined) ?? { en: '', ro: '' };
   // The gap is read from the settled values: it appears after the typing pause, on blur or on save, never mid-word.
   const gap = missingIn((getPath(form.settled, name) as Bilingual | undefined) ?? pair);
+  const ai = useAltSuggest(name, image);
   return (
     <div className="field field--bi" role="group" aria-labelledby={labelId} aria-describedby={hint ? `${base}-hint` : undefined}>
-      <span className="field__label" id={labelId}>{label}{optional && <span className="field__opt"> Optional</span>}{markdown && <Tag className="field__md">Markdown</Tag>}</span>
+      <span className="field__label" id={labelId}>{label}{optional && <span className="field__opt"> Optional</span>}{markdown && <Tag className="field__md">Markdown</Tag>}
+        {ai.can && <button type="button" className="field__suggest" onClick={ai.run} disabled={ai.busy} aria-describedby={ai.note ? `${base}-ai` : undefined}>{ai.busy ? 'Describing…' : pair.en.trim() || pair.ro.trim() ? 'Replace with a suggestion' : 'Suggest from photo'}</button>}</span>
       <div className="bi">
         {(['en', 'ro'] as const).map((lang) => {
           const path = `${name}.${lang}`;
@@ -117,9 +123,42 @@ export function BilingualField({ name, label, hint, optional, multiline, softMax
           );
         })}
       </div>
+      {ai.note && <p className={`field__hint${ai.failed ? ' field__ai--err' : ''}`} id={`${base}-ai`} role="status">{ai.note}</p>}
       {hint && <p className="field__hint" id={`${base}-hint`}>{hint}</p>}
     </div>
   );
+}
+
+/** Alt text suggestions for one BilingualField (lib/data/alt.ts). */
+function useAltSuggest(name: string, image: string | null | undefined) {
+  const form = useForm();
+  const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState<Bilingual | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const can = !!image && fileKind(image) !== 'svg' && fileKind(image) !== 'video' && fileKind(image) !== 'pdf';
+  const run = async (onlyIfEmpty = false) => {
+    if (!image) return;
+    setBusy(true); setFailed(null);
+    try {
+      const alt = await suggestAlt(image);
+      const now = (form.get(name) as Bilingual | undefined) ?? { en: '', ro: '' };
+      // A suggestion that arrives after the editor started typing never overwrites them.
+      if (onlyIfEmpty && (now.en.trim() || now.ro.trim())) return;
+      form.set(name, alt);
+      setShown(alt);
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : 'No suggestion this time.');
+    } finally { setBusy(false); }
+  };
+  useEffect(() => {
+    if (!can || !image || !takePicked(image)) return;
+    const now = (form.get(name) as Bilingual | undefined) ?? { en: '', ro: '' };
+    if (!now.en.trim() && !now.ro.trim()) void run(true);
+  }, [image]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cur = (form.get(name) as Bilingual | undefined) ?? { en: '', ro: '' };
+  const untouched = shown && cur.en === shown.en && cur.ro === shown.ro;
+  const note = failed ?? (untouched ? 'Suggested from the photo. Check it says what matters before saving.' : null);
+  return { can, busy, run: () => void run(), note, failed: !!failed };
 }
 
 /**

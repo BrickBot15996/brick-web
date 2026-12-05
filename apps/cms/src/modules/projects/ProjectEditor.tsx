@@ -183,7 +183,7 @@ function ProjectEditor({ project }: { project?: Project }) {
           {(i) => (
             <>
               <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={[`projects/${form.values.slug || 'project'}/`, 'projects/']} compact />
-              <BilingualField name={`photos.${i}.alt`} label="Alt text" />
+              <BilingualField name={`photos.${i}.alt`} label="Alt text" image={form.values.photos[i]?.file} />
               <BilingualField name={`photos.${i}.caption`} label="Caption" optional />
             </>
           )}
