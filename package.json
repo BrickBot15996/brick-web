@@ -8,6 +8,8 @@
     "share:links": "node scripts/share.mjs links"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "turbo": "^2.5.0"
   }
 }
