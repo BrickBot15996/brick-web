@@ -83,8 +83,16 @@ async function toWebp(c: Canvas, quality = WEBP_QUALITY): Promise<Blob> {
   const blob = c instanceof HTMLCanvasElement
     ? await new Promise<Blob | null>((res) => c.toBlob(res, 'image/webp', quality))
     : await c.convertToBlob({ type: 'image/webp', quality });
-  if (!blob || blob.type !== 'image/webp') throw new UploadError('This browser can’t make WebP images. Use a current Chrome, Firefox or Safari.');
-  return blob;
+  if (blob?.type === 'image/webp') return blob;
+  // Safari decodes WebP but its canvas can't encode it (it returns a PNG): encode with libwebp (Wasm), loaded only here.
+  try {
+    const ctx = c.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+    const { default: encode } = await import('@jsquash/webp/encode');
+    const buf = await encode(ctx.getImageData(0, 0, c.width, c.height), { quality: Math.round(quality * 100) });
+    return new Blob([buf], { type: 'image/webp' });
+  } catch {
+    throw new UploadError('This browser couldn’t make WebP images. Try again in a current Chrome, Firefox or Safari.');
+  }
 }
 function drawScaled(src: CanvasImageSource, w: number, h: number): Canvas {
   const c = makeCanvas(w, h);

@@ -18,7 +18,8 @@ function securityHeaders(env: Record<string, string | undefined>): Plugin {
       const supabase = origin(env.SUPABASE_URL);
       const csp = [
         "default-src 'self'",
-        "script-src 'self'",
+        // wasm-unsafe-eval: Safari encodes WebP with a Wasm libwebp (lib/data/media-upload.ts); it allows Wasm only, not eval.
+        "script-src 'self' 'wasm-unsafe-eval'",
         "style-src 'self' 'unsafe-inline'",
         `img-src 'self' data: blob: ${cdn} https://i.ytimg.com`,
         `media-src 'self' blob: ${cdn}`,
@@ -61,6 +62,8 @@ export default defineConfig(({ mode, command }) => {
   return {
     plugins: [react(), tailwindcss(), securityHeaders(env)],
     envDir: false,
+    // Pre-bundling would break the codec's `new URL('…wasm', import.meta.url)` lookup in dev.
+    optimizeDeps: { exclude: ['@jsquash/webp'] },
     build: {
       rollupOptions: {
         output: {

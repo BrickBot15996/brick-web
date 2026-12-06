@@ -11,6 +11,7 @@
   "dependencies": {
     "@brickbot/supabase": "workspace:*",
     "@brickbot/ui": "workspace:*",
+    "@jsquash/webp": "^1.5.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
