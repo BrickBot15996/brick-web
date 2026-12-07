@@ -6,6 +6,10 @@ Deno.test('parseAlt reads the JSON even with text around it', () => {
   assertEquals(parseAlt('```json\n{"en":"  A  robot ","ro":"Un robot"}\n```'), { en: 'A robot', ro: 'Un robot' });
 });
 
+Deno.test('parseAlt fixes cedilla Romanian letters', () => {
+  assertEquals(parseAlt('{"en": "Arms raised", "ro": "Braţele ridicate, şase elevi"}')?.ro, 'Brațele ridicate, șase elevi');
+});
+
 Deno.test('parseAlt refuses missing languages and non-JSON', () => {
   assertEquals(parseAlt('{"en": "A robot", "ro": ""}'), null);
   assertEquals(parseAlt('A robot on a field.'), null);

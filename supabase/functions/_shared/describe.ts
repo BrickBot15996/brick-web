@@ -27,7 +27,9 @@ export function parseAlt(text: string): AltPair | null {
   if (!m) return null;
   try {
     const o = JSON.parse(m[0]) as Record<string, unknown>;
-    const pair = { en: clean(o.en), ro: clean(o.ro) };
+    // Models often write Romanian with cedilla ş ţ (Turkish letters); the correct ones have a comma below: ș ț.
+    const ro = clean(o.ro).replace(/ş/g, 'ș').replace(/Ş/g, 'Ș').replace(/ţ/g, 'ț').replace(/Ţ/g, 'Ț');
+    const pair = { en: clean(o.en), ro };
     return pair.en && pair.ro ? pair : null;
   } catch {
     return null;
@@ -50,8 +52,11 @@ export async function runVision(cfg: AiConfig, image: Uint8Array): Promise<strin
     body: JSON.stringify({ prompt: PROMPT, image: Array.from(image), max_tokens: 300, temperature: 0.2 }),
   });
   const out = await res.json().catch(() => null) as { success?: boolean; result?: { response?: unknown }; errors?: { message?: string }[] } | null;
-  if (!res.ok || !out?.success || typeof out.result?.response !== 'string') {
-    throw new Error(`workers ai ${res.status}: ${out?.errors?.map((e) => e.message).join('; ') ?? 'no body'}`);
+  const r = out?.result?.response;
+  // Workers AI returns a reply that is pure JSON already parsed, as an object; text otherwise.
+  const text = typeof r === 'string' ? r : r && typeof r === 'object' ? JSON.stringify(r) : null;
+  if (!res.ok || !out?.success || text === null) {
+    throw new Error(`workers ai ${res.status}: ${out?.errors?.map((e) => e.message).join('; ') || `response is ${r === null ? 'null' : typeof r}`}`);
   }
-  return out.result.response;
+  return text;
 }
