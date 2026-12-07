@@ -4,7 +4,7 @@ import { guard } from '../_shared/guard.ts';
 import { validateObject, KeyError, type ObjectSpec } from '../_shared/keys.ts';
 import { validatedObjectsOf, type MediaRow } from '../_shared/keys.ts';
 import { deleteObject, presign, r2Config } from '../_shared/r2.ts';
-import { aiConfig, describeSource, parseAlt, runVision } from '../_shared/describe.ts';
+import { aiConfig, describeSource, parseAlt, placeOf, promptFor, runVision } from '../_shared/describe.ts';
 
 const MAX_OBJECTS = 12; // 4 widths and a poster fit comfortably
 const EXPIRES = 600;
@@ -52,6 +52,21 @@ async function remove(c: Awaited<ReturnType<typeof guard>>, body: Record<string,
   return { deleted: true };
 }
 
+/** What the library knows about a photo from its folder: the season's game and years, or the project's name. Best effort. */
+async function photoContext(c: Awaited<ReturnType<typeof guard>>, key: string): Promise<string[]> {
+  const { season, project } = placeOf(key);
+  if (season) {
+    const { data } = await c.admin.from('seasons').select('game, years').eq('id', season).maybeSingle();
+    if (data) return [`It is from BrickBot's ${data.years} FTC season, whose game is called ${data.game}.`];
+  }
+  if (project) {
+    const { data } = await c.admin.from('projects').select('name, summary').eq('id', project).maybeSingle();
+    const name = (data?.name as { en?: string } | null)?.en, what = (data?.summary as { en?: string } | null)?.en;
+    if (name) return [`It is from ${name}, a BrickBot project${what ? `: ${what}` : '.'}`];
+  }
+  return [];
+}
+
 /** Suggests alt text in both languages for a library photo. The CMS fills empty fields with it; editors check it. */
 async function describe(c: Awaited<ReturnType<typeof guard>>, body: Record<string, unknown>) {
   const cfg = aiConfig();
@@ -68,7 +83,7 @@ async function describe(c: Awaited<ReturnType<typeof guard>>, body: Record<strin
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes.length > MAX_DESCRIBE_BYTES) throw bad('That photo is too large to describe.', 'too-large');
   let text: string;
-  try { text = await runVision(cfg, bytes); } catch (e) {
+  try { text = await runVision(cfg, bytes, promptFor(await photoContext(c, body.key))); } catch (e) {
     console.error('describe:', e instanceof Error ? e.message : 'failed');
     throw new HttpError(502, 'ai-failed', 'No suggestion this time. Try again, or write it yourself.');
   }
