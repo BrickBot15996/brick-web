@@ -4,11 +4,11 @@ import { useBulkGallery, useCreateGalleryItem, useCreateGalleryItems, useDeleteG
 import type { GalleryInput } from './data/types';
 import { itemLabel } from './data/preview';
 import { useSeasons } from '../../lib/data/hooks';
-import { useUploader } from '../../lib/data/media-upload';
+import { mediaApi } from '../../lib/data/media';
 import { dateLabel } from './dates';
 import { AppLink } from '../../components/AppLink';
 import { Icon, Tag } from '@brickbot/ui';
-import { ConfirmDialog, Dialog, EditorEmpty, UploadQueue, UploadZone } from '../../components/edit';
+import { ConfirmDialog, Dialog, EditorEmpty, MediaPicker } from '../../components/edit';
 import { PageHeader } from '../../components/PageHeader';
 import { LIcon } from '../media/icons';
 import { GalleryThumb } from './GalleryThumb';
@@ -37,34 +37,6 @@ function SeasonSelect({ value, onChange, label = 'Season' }: { value: string; on
         {seasons.map((s) => <option key={s.id} value={s.id}>{s.game} {s.years}</option>)}
       </select>
     </label>
-  );
-}
-
-function UploadDialog({ initialSeason, onClose }: { initialSeason: string; onClose: () => void }) {
-  const [season, setSeason] = useState(initialSeason);
-  const create = useCreateGalleryItems();
-  const [added, setAdded] = useState(0);
-  const up = useUploader({
-    folder: `gallery/${season}/`, allow: ['image', 'video'],
-    onDone: (f, it) => {
-      const s = it.folder.split('/')[1];
-      const input: GalleryInput = {
-        kind: f.kind === 'video' ? 'video' : 'photo', key: f.key, youtubeId: null, width: f.width ?? 0, height: f.height ?? 0,
-        season: s === 'general' ? null : s, date: null, featured: false, alt: { en: '', ro: '' }, caption: { en: '', ro: '' },
-      };
-      create.mutateAsync([input]).then(() => setAdded((n) => n + 1), () => undefined);
-    },
-  });
-  return (
-    <Dialog wide title="Upload to the gallery" onClose={onClose} actions={<button type="button" className="btn btn--primary" disabled={up.busy} onClick={onClose}>Done</button>}>
-      <p className="dlg__note">Photos are resized to WebP and clips stay under 50 MB. Each file becomes a gallery item you can caption afterwards.</p>
-      <UploadZone kinds={['image', 'video']} onFiles={(f) => up.add(f, `gallery/${season}/`)} hint={<>Goes into <b>gallery/{season}</b>.</>}>
-        <SeasonSelect value={season} onChange={setSeason} />
-      </UploadZone>
-      <UploadQueue items={up.items} onRetry={up.retry} onDismiss={up.dismiss} />
-      {added > 0 && <p role="status" className="gal__added">{added} {added === 1 ? 'item' : 'items'} added to the gallery.</p>}
-      {create.isError && <p className="field__error" role="alert">Couldn’t add an item. {create.error instanceof Error ? create.error.message : ''}</p>}
-    </Dialog>
   );
 }
 
@@ -118,6 +90,7 @@ export function GalleryLayout() {
   const [note, setNote] = useState('');
   const bulk = useBulkGallery();
   const delMany = useDeleteGalleryItems();
+  const create = useCreateGalleryItems();
   const [error, setError] = useState<string | null>(null);
 
   const all = q.data ?? [];
@@ -138,6 +111,27 @@ export function GalleryLayout() {
   const run = async (fn: () => Promise<unknown>, done: string) => {
     setError(null);
     try { await fn(); setNote(done); } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); }
+  };
+  // Files picked in the media library become gallery items; the season comes from a gallery/<season>/ folder.
+  const addFromLibrary = async (keys: string[]) => {
+    setDialog(null);
+    setError(null);
+    try {
+      const have = new Set(all.map((i) => i.key));
+      const files = new Map((await mediaApi.list({ prefixes: [''], kinds: ['image', 'video'] })).map((f) => [f.key, f]));
+      const inputs: GalleryInput[] = keys.filter((k) => !have.has(k)).flatMap((k) => {
+        const f = files.get(k);
+        if (!f) return [];
+        const [top, s] = k.split('/');
+        return [{
+          kind: f.kind === 'video' ? 'video' : 'photo', key: k, youtubeId: null, width: f.width ?? 0, height: f.height ?? 0,
+          season: top === 'gallery' && seasons.some((x) => x.id === s) ? s : null, date: null, featured: false, alt: { en: '', ro: '' }, caption: { en: '', ro: '' },
+        } satisfies GalleryInput];
+      });
+      if (inputs.length) await create.mutateAsync(inputs);
+      const skipped = keys.length - inputs.length;
+      setNote(!inputs.length ? 'Those are already in the gallery.' : `${inputs.length} ${inputs.length === 1 ? 'item' : 'items'} added to the gallery.${skipped ? ` ${skipped} already in it.` : ''}`);
+    } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); }
   };
   const actions: Actions = { upload: () => setDialog('upload'), youtube: () => setDialog('youtube') };
   const seasonName = (id: string | null) => (id ? seasons.find((s) => s.id === id)?.years ?? id : 'General');
@@ -223,7 +217,7 @@ export function GalleryLayout() {
         <div className="gal__side"><Outlet /></div>
       </div>
 
-      {dialog === 'upload' && <UploadDialog initialSeason={uploadSeason} onClose={() => setDialog(null)} />}
+      {dialog === 'upload' && <MediaPicker multiple prefixes={[`gallery/${uploadSeason}/`]} kinds={['image', 'video']} current={null} tile="dark" onClose={() => setDialog(null)} onPick={(keys) => void addFromLibrary(keys)} />}
       {dialog === 'youtube' && <YouTubeDialog initialSeason={uploadSeason} taken={all.flatMap((i) => (i.youtubeId ? [i.youtubeId] : []))} onClose={() => setDialog(null)} />}
       {dialog === 'delete' && (
         <ConfirmDialog title={`Delete ${sel.length} ${sel.length === 1 ? 'item' : 'items'}?`} keep="Keep items" confirm="Delete items" busyLabel="Deleting" busy={delMany.isPending}
