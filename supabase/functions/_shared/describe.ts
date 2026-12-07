@@ -9,7 +9,7 @@ const TEAM = [
   'Describe this photo for a blind visitor of the website of BrickBot, a high-school robotics team (FIRST Tech Challenge) from Focșani, Romania.',
   'Describe only what you can actually see. Never invent an event, a competition, a place, a year or an activity.',
   'How to name what you see, only when you see it:',
-  '- Young people in matching team T-shirts (bright yellow, or burgundy/dark red with a round logo): "BrickBot team members" (or "the BrickBot team"), not "people in yellow shirts".',
+  '- Young people in matching team T-shirts (bright yellow, burgundy, or a brownish burgundy, often with a round logo): "BrickBot team members" (or "the BrickBot team"), not "people in yellow shirts".',
   '- The number 15996 on a robot, banner or shirt means BrickBot.',
   '- A square arena with grey foam floor tiles and low clear walls: "a competition field". Not a table, a mat or a floor.',
   '- A small wheeled machine with metal parts, motors and wires: "a robot", or "their robot" when team members are working on it or holding it.',
