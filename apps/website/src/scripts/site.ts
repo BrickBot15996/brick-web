@@ -386,6 +386,10 @@ if (dialog) {
     } else if (src) {
       const img = document.createElement('img');
       img.src = src.dataset.full || src.currentSrc || src.src; img.alt = src.alt;
+      // Scale to fill the viewer whatever the file's pixel size (pages.css), from the original's proportions on the page.
+      const ar = (w: number, h: number) => { if (w && h) img.style.setProperty('--ar', String(w / h)); };
+      ar(Number(src.getAttribute('width')), Number(src.getAttribute('height')));
+      if (!img.style.getPropertyValue('--ar')) img.addEventListener('load', () => ar(img.naturalWidth, img.naturalHeight), { once: true });
       media.replaceChildren(img);
     }
     cap.textContent = trigger.closest('figure')?.querySelector('figcaption')?.textContent ?? '';

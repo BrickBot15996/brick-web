@@ -298,7 +298,8 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .lightbox::backdrop { background: rgb(0 0 0 / 0.92); }
 .lightbox[open] { display: grid; place-items: center; }
 .lightbox__fig { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 72px 32px; max-height: 100dvh; }
-.lightbox__media img { max-width: min(92vw, 1600px); max-height: calc(100dvh - 160px); width: auto; height: auto; border-radius: var(--r-inner); }
+/* Fills the viewer at the photo's proportions (--ar, set by scripts/site.ts) even when the file is smaller than that. */
+.lightbox__media img { width: min(92vw, 1600px, calc((100dvh - 160px) * var(--ar, 1.5))); aspect-ratio: var(--ar, auto); height: auto; max-height: calc(100dvh - 160px); object-fit: contain; border-radius: var(--r-inner); }
 .lightbox__fig figcaption { color: var(--ink-2); text-align: center; }
 .lightbox__btn { position: fixed; width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--surface); border: 1px solid #34332d; cursor: pointer; color: var(--ink); }
 .lightbox__btn:hover { color: var(--yellow); border-color: var(--yellow); }
