@@ -13,6 +13,8 @@
   .link { color: var(--color-yellow); font: inherit; font-weight: 700; font-stretch: 110%; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.32em; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.2s, text-underline-offset 0.3s var(--ease), scale 0.25s var(--ease); }
   .link:hover:not(:disabled), .link:focus-visible { color: var(--color-spark, #fffbd6); text-underline-offset: 0.5em; }
   .link:active:not(:disabled) { scale: 0.97; }
+  /* Preflight makes icons blocks: a text link with an icon keeps it on the same line as its words. */
+  .link:has(> .i) { display: inline-flex; align-items: center; gap: 6px; }
   .notice { padding: 13px 16px; border-radius: var(--r-sm); background: var(--color-surface-2); border: 1.5px solid var(--color-alarm); font-size: 1rem; line-height: 1.45; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .notice .link { margin-left: auto; }
   /* the one small status tag (components/Tag): Condensed caps on the raised board; lit = yellow text + 1px yellow hairline */
