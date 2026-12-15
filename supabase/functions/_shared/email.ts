@@ -87,17 +87,7 @@ const TEMPLATE_WHY = { invite: 'You got this email because someone on the BrickB
 
 /** The Supabase Auth Go templates (supabase/templates/*.html) are generated from this file: `{{ … }}` is Go template syntax, kept verbatim. */
 export function authTemplate(kind: 'invite' | 'recovery'): string {
-  if (kind === 'invite') {
-    const url = '{{ .SiteURL }}/invite?token={{ .TokenHash }}';
-    return emailShell({
-      title: 'You’re invited to BrickBot', preheader: 'Choose a password to create your BrickBot account.',
-      eyebrow: 'Invitation', headline: 'You’re invited to BrickBot',
-      intro: 'You can now use BrickBot’s team tools. Choose a password to create your account.',
-      action: emailButton(url, 'Create your account'),
-      fine: 'The link works once and expires after a while. If you weren’t expecting this, ignore this email and nothing happens.',
-      extra: emailFallback(url), why: TEMPLATE_WHY.invite,
-    });
-  }
+  if (kind === 'invite') return inviteHtml('{{ .SiteURL }}/invite?token={{ .TokenHash }}', 'The link works once and expires after a while.');
   const url = '{{ .SiteURL }}/reset?token={{ .TokenHash }}';
   return emailShell({
     title: 'Reset your BrickBot password', preheader: 'Choose a new password. The link expires in 1 hour.',
@@ -109,17 +99,34 @@ export function authTemplate(kind: 'invite' | 'recovery'): string {
   });
 }
 
+const inviteHtml = (url: string, lasts: string) => emailShell({
+  title: 'You’re invited to BrickBot', preheader: 'Choose a password to create your BrickBot account.',
+  eyebrow: 'Invitation', headline: 'You’re invited to BrickBot',
+  intro: 'You can now use BrickBot’s team tools. Choose a password to create your account.',
+  action: emailButton(url, 'Create your account'),
+  fine: `${lasts} If you weren’t expecting this, ignore this email and nothing happens.`,
+  extra: emailFallback(url), why: TEMPLATE_WHY.invite,
+});
+
+/** The invite admin-users sends itself (its link has no time limit and works until it is first opened). */
+export function inviteMail(to: string, url: string): Mail {
+  const lasts = 'The link doesn’t expire, but it works only once: open it when you’re ready to choose your password.';
+  const text = `You're invited to BrickBot.\n\nYou can now use BrickBot's team tools. Choose a password to create your account:\n${url}\n\n${lasts}\nIf you weren't expecting this, ignore this email and nothing happens.\n`;
+  return { to, subject: 'You’re invited to BrickBot', html: inviteHtml(url, lasts), text, debug: `url=${url}` };
+}
+
 /** The sign-in code email. No names: it greets nobody. */
 export function codeMail(to: string, code: string, minutes: number): Mail {
-  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
+  // One unbroken run of digits everywhere (the box spaces it out visually): Android's "Copy code" and paste suggestions
+  // stop at a space, so "123 456" pasted as "123". The subject leads with the code, where those shortcuts look first.
   const html = emailShell({
-    title: 'Your BrickBot sign-in code', preheader: `Your code is ${spaced}. It works for ${minutes} minutes.`,
+    title: 'Your BrickBot sign-in code', preheader: `Your code is ${code}. It works for ${minutes} minutes.`,
     eyebrow: 'Sign-in code', headline: 'Your sign-in code',
     intro: 'Type this code on the sign-in page to finish signing in.',
-    action: emailCode(spaced),
+    action: emailCode(code),
     fine: `The code works for ${minutes} minutes. If you didn’t try to sign in, ignore this email and your account stays safe. Never share this code with anyone.`,
     why: 'You got this email because someone tried to sign in to a BrickBot account with this address.',
   });
-  const text = `Your BrickBot sign-in code: ${spaced}\n\nType it on the sign-in page. It works for ${minutes} minutes.\nIf you didn't try to sign in, ignore this email. Never share this code with anyone.\n`;
-  return { to, subject: 'Your BrickBot sign-in code', html, text, debug: `code=${code}` };
+  const text = `Your BrickBot sign-in code: ${code}\n\nType it on the sign-in page. It works for ${minutes} minutes.\nIf you didn't try to sign in, ignore this email. Never share this code with anyone.\n`;
+  return { to, subject: `${code} is your BrickBot sign-in code`, html, text, debug: `code=${code}` };
 }

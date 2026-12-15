@@ -18,7 +18,7 @@ const routes = [
   createRoute({ getParentRoute: () => root, path: '/code', component: Code }),
   createRoute({ getParentRoute: () => root, path: '/forgot', component: Forgot, validateSearch: (s: Record<string, unknown>): { email?: string } => ({ email: str(s.email) }) }),
   createRoute({ getParentRoute: () => root, path: '/reset', component: () => <SetPassword kind="reset" />, validateSearch: (s: Record<string, unknown>): { token?: string } => ({ token: str(s.token) }) }),
-  createRoute({ getParentRoute: () => root, path: '/invite', component: () => <SetPassword kind="invite" />, validateSearch: (s: Record<string, unknown>): { token?: string } => ({ token: str(s.token) }) }),
+  createRoute({ getParentRoute: () => root, path: '/invite', component: () => <SetPassword kind="invite" />, validateSearch: (s: Record<string, unknown>): { token?: string; code?: string } => ({ token: str(s.token), code: str(s.code) }) }),
   createRoute({ getParentRoute: () => root, path: '/done', component: Done }),
   createRoute({ getParentRoute: () => root, path: '/apps', component: Apps }),
 ];

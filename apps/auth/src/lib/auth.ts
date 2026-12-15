@@ -34,7 +34,8 @@ export interface AuthClient {
   sendCode(email: string): Promise<void>;
   requestReset(email: string): Promise<void>;
   /** Validates a reset or invite link and returns the account's email. */
-  openLink(kind: LinkKind, token: string | undefined): Promise<{ email: string }>;
+  /** `code` is a CMS invite link (docs/backend.md "Invites"); `token` an Auth link's token hash. */
+  openLink(kind: LinkKind, token: string | undefined, code?: string): Promise<{ email: string }>;
   setPassword(kind: LinkKind, token: string, password: string): Promise<void>;
   /** The signed-in, second-factor-verified member, or null. Drives the app launcher and "already signed in". */
   session(): Promise<{ email: string; permissions: string[] } | null>;
@@ -84,9 +85,10 @@ const preview: AuthClient = {
   },
   async sendCode() { await wait(500); },
   async requestReset() { await wait(700); },
-  async openLink(_kind, token) {
+  async openLink(_kind, token, code) {
     await wait(400);
-    if (!token || token === 'expired') throw new AuthError('link-expired');
+    const t = code ?? token;
+    if (!t || t === 'expired') throw new AuthError('link-expired');
     return { email: 'maria.popescu@brickbot.ro' };
   },
   async setPassword(_kind, _token, password) {
@@ -153,6 +155,27 @@ async function twoFactor<T>(action: 'start' | 'send' | 'verify', args: Record<st
   throw new AuthError('network');
 }
 
+/** Swaps a CMS invite link for an Auth invite token, once (supabase/functions/invite-link). The person has no session yet. */
+const swapped = new Map<string, string>(); // a retry after a network failure reuses the token the link was already swapped for
+async function openInvite(code: string): Promise<string> {
+  const known = swapped.get(code);
+  if (known) return known;
+  let res: Response;
+  try {
+    res = await fetch(`${supabaseUrl}/functions/v1/invite-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+      body: JSON.stringify({ action: 'open', code }),
+    });
+  } catch {
+    throw new AuthError('network');
+  }
+  const body = (await res.json().catch(() => ({}))) as { tokenHash?: string } & FnError;
+  if (res.ok && body.tokenHash) { swapped.set(code, body.tokenHash); return body.tokenHash; }
+  if (res.status === 410 || res.status === 400) throw new AuthError('link-expired');
+  throw new AuthError('network');
+}
+
 /** Maps a Supabase Auth error from a password or link call. `fallback` is the code for a plain rejection. */
 function mapAuth(e: unknown, fallback: AuthErrorCode): AuthError {
   if (e instanceof AuthError) return e;
@@ -196,14 +219,16 @@ const live: AuthClient = {
       throw mapAuth(error, 'network');
     }
   },
-  openLink(kind, token) {
-    if (!token) return Promise.reject(new AuthError('link-expired'));
-    const key = `${kind}:${token}`;
+  openLink(kind, token, code) {
+    const ref = kind === 'invite' && code ? code : token;
+    if (!ref) return Promise.reject(new AuthError('link-expired'));
+    const key = `${kind}:${ref}`;
     let p = opened.get(key);
     if (!p) {
       p = (async () => {
         const sb = getSupabase();
-        const { data, error } = await sb.auth.verifyOtp({ type: kind === 'invite' ? 'invite' : 'recovery', token_hash: token });
+        const hash = kind === 'invite' && code ? await openInvite(code) : ref;
+        const { data, error } = await sb.auth.verifyOtp({ type: kind === 'invite' ? 'invite' : 'recovery', token_hash: hash });
         if (error || !data.session) throw mapAuth(error, 'link-expired');
         await twoFactor('start'); // the link proved the inbox: marks this session verified without a code
         return { email: data.session.user.email ?? '' };

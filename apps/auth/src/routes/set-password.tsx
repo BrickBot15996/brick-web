@@ -16,8 +16,8 @@ const copy = {
   invite: {
     title: 'Create your account', intro: 'You’ve been invited to BrickBot’s team tools. Choose a password for', label: 'Password',
     button: 'Create account', busy: 'Creating account',
-    expiredTitle: 'This invite has expired',
-    expiredBody: 'Invite links work once and expire after a while. Ask the admin who invited you to send a new one.',
+    expiredTitle: 'This invite link no longer works',
+    expiredBody: 'Each invite link works once. If you already opened it, use “Forgot password” to choose your password. If not, ask the admin who invited you to send a new one.',
   },
 } as const;
 
@@ -31,14 +31,15 @@ const lengthProblem = (v: string) =>
 export function SetPassword({ kind }: { kind: LinkKind }) {
   const t = copy[kind];
   const confirmNeeded = kind === 'invite';
-  const { token } = useSearch({ strict: false }) as { token?: string };
+  // code: an invite link the CMS sent (no time limit); token: an Auth link (reset, and invites sent before 2026-12-15).
+  const { token, code } = useSearch({ strict: false }) as { token?: string; code?: string };
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const lengthCheck = usePausedCheck(password, lengthProblem);
   const matchCheck = usePausedCheck(confirm, (v) => (!v ? 'Type the password again.' : v !== password ? 'The passwords don’t match.' : undefined));
 
-  const link = useQuery({ queryKey: ['link', kind, token], queryFn: () => auth.openLink(kind, token), retry: false, staleTime: Infinity });
+  const link = useQuery({ queryKey: ['link', kind, token, code], queryFn: () => auth.openLink(kind, token, code), retry: false, staleTime: Infinity });
   const save = useMutation({
     mutationFn: () => auth.setPassword(kind, token ?? '', password),
     onSuccess: () => {

@@ -114,6 +114,7 @@ out, the caller's JWT from `Authorization`, and errors as `{ error: { code, mess
 | `admin-users` | `admin` | `list`, `invite {email, permissions}`, `resend {userId}`, `deactivate {userId}`, `reactivate {userId}`, `setPermissions {userId, permissions}` |
 | `media` | any `cms.*` | `sign {objects: [{key, contentType, size}]}` → presigned PUT URLs; `delete {key}` |
 | `publish` | `start`: a member with the permission of each target; `complete`: a build (shared secret, no JWT) | `start {targets}`, `complete {target, ok}`. See "Publishing" below |
+| `invite-link` | anyone (public, `verify_jwt = false`; the link token is the credential) | `open {code}` → `{tokenHash}`, once per member; 410 `link-used`. See "Invites" below |
 | `contact` | anyone (public, `verify_jwt = false`) | POST `{name, email, department, subject, message, token}` → `{ok: true}`. See "Contact form" below |
 
 Secrets (Supabase → Edge Functions → Secrets): `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_S3_ENDPOINT`,
@@ -156,6 +157,7 @@ RLS is on for every table; the API roles start with no privileges and get back o
 | `verified_sessions` | Sessions that passed the email second factor (`session_id` → `auth.sessions`, cascade) | service role only |
 | `trusted_devices` | Hashed 30-day device tokens | service role only |
 | `email_codes` | Hashed 6-digit codes with `expires_at`, `attempts`, `consumed_at` | service role only |
+| `invite_links` | Hashed invite link tokens (`token_hash`, `user_id`, `created_at`); no expiry, deleted when one is opened (see "Invites") | service role only |
 | `audit_log` | Append-only change record (§5). A trigger rejects update/delete even for the owner | select: `admin`; written by `audit_row()` |
 | `activity` | "Lately on the team" feed (§5) | select/insert: `has_any_cms()` or `admin`; insert forced to `actor_id = auth.uid()` |
 | `media` | One row per CDN file (§6); inserts must have `uploaded_by = auth.uid()` | select/insert: `has_any_cms()`; delete: service role |
@@ -319,9 +321,21 @@ All three functions have `verify_jwt = true`; the guard then re-checks the user 
 | `reactivate` | `{ userId }` | `AdminUser` | |
 | `setPermissions` | `{ userId, permissions }` | `AdminUser` | 409 `self` (removing your own `admin`), 409 `last-admin`, 400 unknown id |
 
-- `invite` uses the Auth admin API (`inviteUserByEmail`), then calls `admin_set_member` (sets `members.invited_by`) and `set_permissions`. `resend` calls
-  `inviteUserByEmail` again, which GoTrue re-sends for a user who never accepted. Both set `redirectTo` to `${AUTH_URL}/invite`; the
-  email's link itself comes from the template (`/invite?token=<hash>`).
+- `invite` creates the account with `auth.admin.generateLink({type: 'invite'})` (Auth sends nothing), then calls `admin_set_member`
+  (sets `members.invited_by`) and `set_permissions`, and emails its own invite link. `resend` emails another link.
+- **Invites** (owner, 2026-12-15: an invite expires only once it has been opened). Auth's own invite tokens expire after at
+  most 24 hours, so the link in the email is ours: `${AUTH_URL}/invite?code=<token>`, a 256-bit random token whose SHA-256
+  (`invite:` prefix) is stored in `public.invite_links` (service role only), with no time limit. Every link sent to a member
+  keeps working until one is opened. The auth app posts the code to `invite-link`, which deletes that row first (so two
+  opens can't both succeed), calls `generateLink({type: 'invite'})` for the member's email and returns its `hashed_token`;
+  the app verifies it at once (`verifyOtp({type: 'invite', token_hash})`, session `amr` `otp`), and every other link of the
+  member is deleted. If Auth refuses because the account is already set up, the links are deleted and 410 `link-used`
+  is returned; any other failure puts the link back. Someone who opens the link and leaves without a password uses
+  "Forgot password". The `/invite?token=<hash>` route still accepts Auth's own invite links (sent before this change, and
+  by `scripts/bootstrap-admin.mjs`).
+- Status: `members.last_sign_in_at` is set from Auth's `last_sign_in_at`, or `email_confirmed_at` when that is missing
+  (trigger `on_auth_user_change`, migration `20261215100000_invite_links.sql`), so accepting an invite always makes a member
+  active. The CMS Users list re-reads every 15 s while anyone is still invited.
 - `deactivate`: `admin_set_member` sets `members.deactivated_at` (locks out immediately) and, in the same transaction, deletes the member's
   `auth.sessions` (refresh tokens and `verified_sessions` cascade), `trusted_devices` and `email_codes`; then the function bans in Auth
   (`876000h`). So an old refresh token stays dead even after `reactivate`, which lifts the ban and clears `deactivated_at`.

@@ -87,6 +87,11 @@ verify_jwt = true
 enabled = true
 verify_jwt = false
 
+# Public: opens an invite link for someone who has no session yet; the link token is the credential (docs/backend.md "Invites").
+[functions.invite-link]
+enabled = true
+verify_jwt = false
+
 # Public: the website's contact form posts here from the browser. It checks the Origin and Turnstile itself.
 [functions.contact]
 enabled = true

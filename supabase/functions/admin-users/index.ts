@@ -2,6 +2,8 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { handle, HttpError, bad, type Body } from '../_shared/http.ts';
 import { guard, type Caller } from '../_shared/guard.ts';
+import { hashInviteToken, randomToken } from '../_shared/crypto.ts';
+import { inviteMail, sendMail } from '../_shared/email.ts';
 
 type Status = 'active' | 'invited' | 'deactivated';
 interface AdminUser { id: string; email: string; permissions: string[]; status: Status; lastSignInAt: string | null; addedAt: string }
@@ -74,6 +76,17 @@ async function otherActiveAdmins(admin: SupabaseClient, except: string): Promise
 
 const authUrl = () => (Deno.env.get('AUTH_URL') ?? '').replace(/\/+$/, '');
 
+/**
+ * Emails a new invite link (docs/backend.md "Invites"). It has no time limit and works until it is first opened, when
+ * `invite-link` swaps it for an Auth invite token. Earlier links of the same member keep working until then.
+ */
+async function sendInviteLink(admin: SupabaseClient, id: string, email: string): Promise<void> {
+  const token = randomToken();
+  const { error } = await admin.from('invite_links').insert({ token_hash: await hashInviteToken(token), user_id: id });
+  if (error) db(error, 'invite link');
+  await sendMail(inviteMail(email, `${authUrl()}/invite?code=${token}`));
+}
+
 async function invite(c: Caller, body: Body): Promise<AdminUser> {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (!EMAIL_RE.test(email) || email.length > 254) throw bad('Enter a valid email address.');
@@ -82,7 +95,8 @@ async function invite(c: Caller, body: Body): Promise<AdminUser> {
   const { data: existing } = await c.admin.from('members').select('user_id').ilike('email', email).maybeSingle();
   if (existing) throw fail(409, 'email-taken', 'That email already has an account.');
 
-  const { data, error } = await c.admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${authUrl()}/invite` });
+  // Creates the invited account without Auth sending its own (expiring) email; sendInviteLink sends ours.
+  const { data, error } = await c.admin.auth.admin.generateLink({ type: 'invite', email, options: { redirectTo: `${authUrl()}/invite` } });
   if (error || !data.user) {
     if (error?.status === 422 || /already/i.test(error?.message ?? '')) throw fail(409, 'email-taken', 'That email already has an account.');
     if (error?.status === 429) throw fail(429, 'rate-limited', 'Too many emails were sent just now. Try again in a little while.');
@@ -95,9 +109,11 @@ async function invite(c: Caller, body: Body): Promise<AdminUser> {
     if (e1) throw e1;
     const { error: e2 } = await c.admin.rpc('set_permissions', { p_user: id, p_permissions: perms, p_actor: c.userId });
     if (e2) throw e2;
-  } catch {
+    await sendInviteLink(c.admin, id, email);
+  } catch (e) {
     // The account was never usable, so removing it leaves no history behind.
     await c.admin.auth.admin.deleteUser(id);
+    if (e instanceof HttpError) throw fail(e.status, e.code, 'We couldn’t send the invite. Try again in a moment.');
     throw new Error('invite follow-up failed');
   }
   return loadUser(c.admin, id);
@@ -112,12 +128,11 @@ async function resend(c: Caller, body: Body): Promise<AdminUser> {
   if (u.status !== 'invited' || data.user.last_sign_in_at || data.user.email_confirmed_at) {
     throw fail(409, 'already-active', 'This member has already set up their account. They can use “Forgot password” if they are locked out.');
   }
-  // GoTrue re-sends the invite for a user that has not accepted it yet.
-  const { error: e } = await c.admin.auth.admin.inviteUserByEmail(u.email, { redirectTo: `${authUrl()}/invite` });
-  if (e) {
-    if (e.status === 429) throw fail(429, 'rate-limited', 'Too many emails were sent just now. Try again in a little while.');
-    console.error(`admin-users: resend failed (${e.status ?? '?'})`);
-    throw fail(502, 'send-failed', 'We couldn’t send the invite. Try again in a moment.');
+  try {
+    await sendInviteLink(c.admin, id, u.email);
+  } catch (e) {
+    if (e instanceof HttpError) throw fail(e.status, e.code, 'We couldn’t send the invite. Try again in a moment.');
+    throw e;
   }
   return loadUser(c.admin, id);
 }

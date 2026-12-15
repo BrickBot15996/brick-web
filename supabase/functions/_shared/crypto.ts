@@ -40,3 +40,5 @@ export function randomToken(): string {
 export const hashCode = (userId: string, code: string) => sha256Hex(`code:${userId}:${code}`);
 /** What is stored for a device token. */
 export const hashDeviceToken = (token: string) => sha256Hex(`device:${token}`);
+
+export const hashInviteToken = (token: string) => sha256Hex(`invite:${token}`);

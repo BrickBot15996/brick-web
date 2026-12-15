@@ -12,7 +12,8 @@ export const usersKeys = {
 const writes = [usersKeys.list, ['audit']];
 
 export function useAdminUsers() {
-  return useQuery({ queryKey: usersKeys.list, queryFn: () => adminApi.listUsers() });
+  // While someone hasn't accepted an invite yet, look again every 15 s so their status turns active without a reload.
+  return useQuery({ queryKey: usersKeys.list, queryFn: () => adminApi.listUsers(), refetchInterval: (q) => (q.state.data?.some((u) => u.status === 'invited') ? 15_000 : false) });
 }
 export function useCatalog() {
   return useQuery({ queryKey: usersKeys.catalog, queryFn: () => adminApi.listCatalog(), staleTime: 5 * 60_000 });
