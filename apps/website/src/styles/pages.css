@@ -296,6 +296,9 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 @media (max-width: 560px) { .masonry { grid-template-columns: 1fr; gap: 20px; } }
 .lightbox { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100dvh; color: var(--ink); }
 .lightbox::backdrop { background: rgb(0 0 0 / 0.92); }
+.lightbox[data-opening]::backdrop { opacity: 0; } /* until the photo starts to grow (scripts/site.ts) */
+/* Sideways swipes belong to the viewer (next/previous photo); vertical scrolling and pinch-zoom stay with the browser. */
+.lightbox__media { touch-action: pan-y pinch-zoom; }
 .lightbox[open] { display: grid; place-items: center; }
 .lightbox__fig { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 72px 32px; max-height: 100dvh; }
 /* Fills the viewer at the photo's proportions (--ar, set by scripts/site.ts) even when the file is smaller than that. */

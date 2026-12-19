@@ -418,25 +418,36 @@ if (dialog) {
     chrome().forEach((el) => el.animate({ opacity: o }, { duration: ms, easing: 'ease-out', fill: 'both' }));
     try { return dialog.animate({ opacity: [o[0], o[1]] }, { duration: ms, easing: 'ease-out', pseudoElement: '::backdrop', fill: 'both' } as KeyframeAnimationOptions); } catch { return null; }
   };
+  // The photo's own spot on the page stays empty while it is shown big, so it never peeks through the backdrop.
+  let hiddenThumb: HTMLImageElement | null = null;
+  const hideThumb = (t: HTMLImageElement | null | undefined) => {
+    if (hiddenThumb) hiddenThumb.style.visibility = '';
+    hiddenThumb = t ?? null;
+    if (hiddenThumb) hiddenThumb.style.visibility = 'hidden';
+  };
   let closing = false;
   const open = async (b: HTMLButtonElement) => {
     const thumb = b.querySelector<HTMLImageElement>('img');
     const img = media.querySelector('img');
+    const animated = !!thumb && !!img && !still();
+    // Keep the backdrop clear while the picture loads: the page must not go dark before the photo starts to grow.
+    if (animated) dialog.dataset.opening = '';
     dialog.showModal();
     document.documentElement.style.overflow = 'hidden';
-    if (!thumb || !img || still()) return;
+    if (!animated) return;
     img.style.visibility = 'hidden';
     chrome().forEach((el) => (el.style.opacity = '0'));
     // wait for the picture (briefly), so its final size is known
     await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]);
     if (!dialog.open) return;
     const a = fly(thumb, img, true);
+    delete dialog.dataset.opening;
     if (!a) { img.style.visibility = ''; chrome().forEach((el) => (el.style.opacity = '')); return; }
     img.style.visibility = '';
-    thumb.style.visibility = 'hidden';
+    hideThumb(thumb);
     fade(1, 320);
     chrome().forEach((el) => (el.style.opacity = ''));
-    a.finished.catch(() => {}).then(() => { a.commitStyles?.(); a.cancel(); thumb.style.visibility = ''; });
+    a.finished.catch(() => {}).then(() => { a.commitStyles?.(); a.cancel(); });
   };
   const dismiss = () => {
     if (closing) return;
@@ -448,9 +459,9 @@ if (dialog) {
     closing = true;
     const a = fly(thumb, img, false);
     if (!a) { closing = false; dialog.close(); return; }
-    thumb.style.visibility = 'hidden';
+    hideThumb(thumb);
     fade(0, 260);
-    a.finished.catch(() => {}).then(() => { closing = false; dialog.close(); thumb.style.visibility = ''; });
+    a.finished.catch(() => {}).then(() => { closing = false; dialog.close(); });
   };
   document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lightbox]');
@@ -461,15 +472,49 @@ if (dialog) {
   });
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); dismiss(); }); // Esc
   dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', dismiss);
-  steps.forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.lightboxStep))));
+  // Next or previous photo: it slides in from the side it comes from.
+  const step = (dir: number) => {
+    if (list.length < 2 || closing) return;
+    show(at + dir);
+    if (hiddenThumb) hideThumb(list[at]?.querySelector('img'));
+    const el = media.firstElementChild as HTMLElement | null;
+    if (el && !still()) el.animate([{ translate: `${dir * 24}% 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 280, easing: EASE });
+  };
+  steps.forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.lightboxStep))));
   dialog.addEventListener('keydown', (e) => {
-    if (list.length < 2) return;
-    if (e.key === 'ArrowRight') show(at + 1);
-    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
   });
+  // Swiping (touch and pen): the photo follows the finger sideways; past 60 px it moves on, otherwise it springs back.
+  let swipe: { id: number; x: number; y: number } | null = null;
+  media.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || list.length < 2 || closing) return;
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    media.setPointerCapture(e.pointerId); // the lift lands on the photo, so it can't count as a backdrop click that closes
+  });
+  media.addEventListener('pointermove', (e) => {
+    if (swipe?.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x;
+    const el = media.firstElementChild as HTMLElement | null;
+    if (el && Math.abs(dx) > Math.abs(e.clientY - swipe.y)) el.style.translate = `${dx}px 0`;
+  });
+  const endSwipe = (e: PointerEvent) => {
+    if (swipe?.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    const el = media.firstElementChild as HTMLElement | null;
+    const from = el?.style.translate || '0px 0';
+    if (el) el.style.translate = '';
+    if (e.type === 'pointerup' && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    else if (el && from !== '0px 0') el.animate([{ translate: from }, { translate: '0 0' }], { duration: 220, easing: EASE });
+  };
+  media.addEventListener('pointerup', endSwipe);
+  media.addEventListener('pointercancel', endSwipe);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dismiss(); });
   dialog.addEventListener('close', () => {
     document.documentElement.style.overflow = '';
+    delete dialog.dataset.opening;
+    hideThumb(null);
     dialog.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     media.replaceChildren();
     const back = list[at] ?? opener;
