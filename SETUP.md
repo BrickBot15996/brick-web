@@ -12,6 +12,7 @@ Accounts and infrastructure that must exist before (or while) the apps are built
 - [x] DNS for brickbot.ro is managed by Cloudflare.
 - [x] R2 bucket exists. Until launch it is served at `cdn-next.brickbot.ro` (`cdn.brickbot.ro` still serves the old site; see §3).
 - [x] This repo belongs to the BrickBot GitHub org.
+- [x] All five apps are deployed (checked 2026-12-19). `dev.brickbot.ro` (website) and `dev.links.brickbot.ro` (links) run on the development domains; `cms.`, `auth.` and `stock.brickbot.ro` already serve the new builds on their final hostnames. `brickbot.ro` and `links.brickbot.ro` still serve the old site, so the cutover in §3 is pending.
 
 ---
 
@@ -83,7 +84,7 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 
 ---
 
-## 2. Later (when the code exists; an agent will tell you)
+## 2. Deployment checklist (the code exists; an agent will tell you the exact values)
 - [ ] **Custom access token hook.** Go to Supabase → Authentication → Hooks and enable *Customize Access Token (JWT) Claims*, pointing at the function created by the migration. It adds each user's permissions to their login token.
 - [ ] **Edge Function secrets.** Use Supabase → Edge Functions → Secrets. Expected secrets:
   - R2 keys and endpoint
@@ -91,8 +92,8 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   - Turnstile secret (`TURNSTILE_SECRET_KEY`)
   - Contact form: `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, and `SITE_URL=https://brickbot.ro` (the `contact` function accepts only the website's origin)
   - Cloudflare deploy hook URLs
-- [ ] **Workers Builds.** For each app (`website`, `links`, `cms`, `auth`, `scheduler`), go to Workers & Pages → *Create* → *Import a repository*. Pick this repo, then set the app's root directory and build command (agents will give the exact values). Then attach the custom domain (`brickbot.ro`, `links.`, `cms.`, `auth.`).
-  Concrete values (build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`). Both are static Workers with assets. `links` has no Worker script; `website` has a tiny one (`apps/website/worker/index.ts`) that only answers `/` (Accept-Language redirect, `run_worker_first: ["/"]`), so it needs no extra setting. Until launch they run on dev domains, which are never indexed (the build detects any host other than `brickbot.ro` / `links.brickbot.ro`).
+- [x] **Workers Builds.** For each app (`website`, `links`, `cms`, `auth`, `scheduler`), go to Workers & Pages → *Create* → *Import a repository*. Pick this repo, then set the app's root directory and build command (agents will give the exact values). Then attach the custom domain (`brickbot.ro`, `links.`, `cms.`, `auth.`). (`scheduler` is not confirmed deployed; see below.)
+  Concrete values (build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`). Both are static Workers with assets. `links` has no Worker script; `website` has a tiny one (`apps/website/worker/index.ts`) that only answers `/` (Accept-Language redirect, `run_worker_first: ["/"]`), so it needs no extra setting. Until cutover, `website` and `links` run on dev domains, which are never indexed (the build detects any host other than `brickbot.ro` / `links.brickbot.ro`). `cms`, `auth` and `stock` are already on their final hostnames.
 
   | App | Root directory | Worker name | Domain for now | Build variables |
   |---|---|---|---|---|
@@ -109,9 +110,9 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 - [ ] **R2 CORS allowed headers** must stay `*` (or include `content-type` and `content-disposition`), since SVG uploads now send `Content-Disposition`.
 
 ### Stock (parts inventory)
-The app is `apps/stock` (code in progress; details in `apps/stock/PRODUCT.md` and `docs/backend.md` "Stock").
+The app is `apps/stock` (deployed on `stock.brickbot.ro`; details in `apps/stock/PRODUCT.md` and `docs/backend.md` "Stock"). The steps below are kept as the record of setup.
 - [ ] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables) and `20261130140000_stock_shelf.sql` (one shelf per part, four fixed buckets).
-- [ ] **Workers Builds.** Create the Worker `brickbot-stock` (Workers & Pages → *Create* → *Import a repository*): root directory `apps/stock`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `stock.brickbot.ro`.
+- [x] **Workers Builds.** Create the Worker `brickbot-stock` (Workers & Pages → *Create* → *Import a repository*): root directory `apps/stock`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `stock.brickbot.ro`.
 - [ ] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`. Also `CDN_URL=https://cdn-next.brickbot.ro` until the CDN cutover (the brand logo is loaded from the CDN, and the code defaults to `cdn.brickbot.ro`, which still serves the old site).
 - [ ] **R2 CORS policy for Stock.** Add `https://stock.brickbot.ro` and `http://127.0.0.1:5175` to the bucket's AllowedOrigins (Cloudflare section above). The logo and wordmark are CSS masks, which browsers fetch with CORS.
 - [ ] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
@@ -141,7 +142,7 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   ```
 - [ ] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
 
-## 3. At launch
+## 3. Cutover (pending: the public site still runs on the old Vercel project)
 - [ ] **Cache Rule for the CDN.** Go to Rules → Cache Rules → *Create rule*.
   - Match: hostname equals `cdn.brickbot.ro`.
   - Set it eligible for cache, with **Edge TTL = 1 year** (ignore origin) and **Browser TTL = 1 year**.

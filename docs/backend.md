@@ -460,8 +460,8 @@ The scripts below do this themselves. The CLI reads `supabase/config.toml` (it c
   - Both templates and the sign-in code email share one design, built by `emailShell` in `supabase/functions/_shared/email.ts` (table layout, inline
     styles, `color-scheme: dark`). `invite.html` and `recovery.html` are generated output of `authTemplate('invite' | 'recovery')` in that file: change
     the TS, then regenerate the two files (do not hand-edit them). The header image is `https://cdn-next.brickbot.ro/brand/email-lockup.png`
-    (a transparent PNG, since email clients can't render SVG; listed in `docs/cdn-manifest.md`, uploaded by hand). Switch `LOGO_URL` to
-    `cdn.brickbot.ro` when the CDN moves. Until the PNG is uploaded the emails show the yellow "BrickBot" alt text.
+    (a transparent PNG, since email clients can't render SVG; listed in `docs/cdn-manifest.md`, uploaded by hand and live since 2026-12-19). Switch `LOGO_URL` to
+    `cdn.brickbot.ro` at cutover (SETUP.md §3). If the PNG is ever missing, the emails show the yellow "BrickBot" alt text.
 
 ### Running `apps/auth` live locally *(auth agent)*
 

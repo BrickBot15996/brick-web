@@ -39,7 +39,7 @@ Recent record (legacy data):
 ## Operating Context
 
 - Static Astro site, bilingual with translated slugs. Content comes from Supabase at build time, managed in the CMS. Details in the root `CLAUDE.md`.
-- Media lives on `cdn.brickbot.ro`. Before launch, agents request files in `docs/cdn-manifest.md`; the site always reads from the CDN (`CDN_URL`).
+- Media lives on the CDN: `cdn-next.brickbot.ro` on the development domains, `cdn.brickbot.ro` after cutover (`CDN_URL`). Fixed-key files are requested in `docs/cdn-manifest.md`; the site always reads from the CDN.
 - Free tiers only.
 - The CMS manages the home page's modules, impact numbers and FAQ. Copy written now is a seed that the team will edit later.
 

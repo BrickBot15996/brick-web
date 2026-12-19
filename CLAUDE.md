@@ -2,7 +2,7 @@
 
 Monorepo for every web platform of BrickBot, the FIRST Tech Challenge robotics team of "Unirea" National College (CNU), Focșani, Romania, run legally by **Asociația BrickBot** (an NGO).
 
-**Status:** planning done; content plan, stack, CDN structure and brand basics are approved (see §12 for the brand). Beyond those brand basics, the design agent has full creative freedom.
+**Status (2026-12-19):** all five apps are deployed and running on the development domains (`dev.brickbot.ro`, `dev.links.brickbot.ro`, `cms.`/`auth.`/`stock.brickbot.ro`), and the CDN bucket serves at `cdn-next.brickbot.ro`. The production cutover (`brickbot.ro`, `links.brickbot.ro`, `cdn.brickbot.ro`, indexing) is still pending; the steps are in SETUP.md §3. The content plan, stack, CDN structure and brand basics are approved (see §12 for the brand). Beyond those brand basics, the design agent has full creative freedom.
 
 **Hard constraint:** free tiers only, across the whole stack.
 
@@ -422,15 +422,15 @@ The owner's account and infrastructure setup is tracked in **`SETUP.md`**. Read 
 
 **Git commits (owner, 2026-11-29):** agents never add themselves as authors or co-authors. No `Co-Authored-By`, `Claude-Session` or similar attribution trailers in commit messages, and no "Generated with" lines in pull request descriptions.
 
-**Git branches (owner, 2026-11-30):** two branches only. `main` is production: Workers Builds and the Supabase production project deploy from it. `dev` is where all work happens, for every app and for shared code alike; the apps are too tightly knit for separate branches. Do not create per-app or per-feature branches. Commit to `dev` whenever the work calls for it. Merging `dev` into `main` and pushing `main` waits for the owner's go-ahead, except for changes that are large or impactful, which agents may merge and push without asking. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
+**Git branches (owner, 2026-11-30):** two branches only. `main` is what the apps deploy from: Workers Builds deploy it to the development domains until the production cutover (SETUP.md §3), and the Supabase production project is the live backend. `dev` is where all work happens, for every app and for shared code alike; the apps are too tightly knit for separate branches. Do not create per-app or per-feature branches. Commit to `dev` whenever the work calls for it. Merging `dev` into `main` and pushing `main` waits for the owner's go-ahead, except for changes that are large or impactful, which agents may merge and push without asking. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
 
 ---
 
 ## 11. CDN structure (`cdn.brickbot.ro`, R2)
 
 The bucket is rebuilt from scratch with this structure.
-- **Before launch:** agents decide which files they need and request them at exact paths following this structure. The owner uploads them manually.
-- **After launch:** the CMS uploads to the same structure.
+- **Fixed-key files:** agents decide which files they need and request them at exact paths following this structure in `docs/cdn-manifest.md`. The owner uploads them manually.
+- **CMS content:** the CMS uploads to the same structure.
 
 ### Rules
 - **Names:** lowercase, kebab-case, ASCII only (no diacritics: `primaria-focsani`, not `primăria-focșani`), no spaces.
@@ -445,7 +445,7 @@ The bucket is rebuilt from scratch with this structure.
   | Documents | `.pdf` |
   | Video | `.mp4` (H.264, ≤ 1080p, keep under ~50 MB) with a poster `{name}.poster.webp` next to it |
 - **Files uploaded by hand (temporary placeholders):**
-  - They exist only so the design can be previewed before the CMS exists, and are replaced through the CMS soon after it launches.
+  - They exist only so the design can be previewed before the CMS has replaced them, and are replaced through the CMS as the content is entered.
   - Each is a single file at a plain name, e.g. `seasons/decode/team-photo.webp`, with **no size variants**.
   - Image components must handle this case: no variants means no `srcset`, just the single file.
 - **Files uploaded by the CMS:**
@@ -531,4 +531,4 @@ Agents may add new folders when a need isn't covered, as long as they follow the
 - The site is **dark-first**.
 - Everything else is the design agent's decision: typography, layout, motion, imagery, extra neutrals and tints, and the components. This includes trading some content decisions in §3 for a better result (see "Design leeway").
 - **Wordmark alignment (every app).** The wordmark SVG's box reaches up and right (the bolt over the I, the arm of the T) while its letters sit low and left, so drawn as-is it looks off-centre. Wherever it is rendered (mask or image), nudge the box optically: `translate: 0 -13.8%` beside the logo mark (website nav and footer), and `translate: 2.5% -13.8%` when it is centred under the mark (links header). Never place it unadjusted.
-- Legacy brand assets (logo, wordmark, the "We build our future Brick by Brick!" banner) exist and will be re-uploaded under `brand/`. Request the ones the code uses in `docs/cdn-manifest.md`.
+- Legacy brand assets (logo, wordmark, the "We build our future Brick by Brick!" banner) are uploaded under `brand/`. Request any the code uses that are missing in `docs/cdn-manifest.md`.

@@ -24,7 +24,7 @@ modules/<id>/
 
 ## Turning a placeholder into a module
 
-Today an unbuilt folder holds only `index.ts`: `export default placeholderModule('blog')`. **Replace that file.** Do not touch `modules/index.ts` (the registry), `router.tsx` or `lib/modules.ts`: the registry already imports your folder, the router builds routes from it, and the jump palette gets your search from it.
+An unbuilt folder holds only `index.ts`: `export default placeholderModule('blog')`. **Replace that file.** Do not touch `modules/index.ts` (the registry), `router.tsx` or `lib/modules.ts`: the registry already imports your folder, the router builds routes from it, and the jump palette gets your search from it.
 
 ```ts
 // modules/projects/index.ts

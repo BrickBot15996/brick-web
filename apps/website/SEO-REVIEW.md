@@ -53,7 +53,7 @@ Below that, titles and descriptions under-target the Romanian keywords that matt
 
 ### C2. The default social image is a 404 on every page ✅ Done (2026-12-05)
 - **Resolution:** `brand/og-default.jpg` (1200×630) is uploaded and served. The website and the links page emit `og:image:width`, `og:image:height` and `og:image:alt` for it. Page-specific images (seasons, projects, The Team) and `twitter:image` are not done yet.
-- **What's wrong:** Every page without its own image points `og:image` at `brand/og-default.jpg`. The manifest still lists that file as `requested`, and `https://cdn-next.brickbot.ro/brand/og-default.jpg` returned **HTTP 404**. Only blog posts pass their own image.
+- **What was wrong (2026-12-05):** Every page without its own image points `og:image` at `brand/og-default.jpg`. At that time the manifest listed the file as `requested`, and `https://cdn-next.brickbot.ro/brand/og-default.jpg` returned **HTTP 404**. The file is uploaded now (manifest status `uploaded`, checked 2026-12-19). Only blog posts pass their own image.
 - **Evidence:**
   - `apps/website/src/layouts/Base.astro:21,45`
   - `docs/cdn-manifest.md:15`
