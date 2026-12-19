@@ -22,7 +22,6 @@ Files managed in the CMS are not listed here; upload those through the CMS. This
 | `gallery/june-first.webp` | Photo at the bottom of the Partner with us page (the reach section). Used by: website Partner with us | WebP, 1600×1067 | requested |
 | `gallery/our-story.webp` | Photo at the top of the Our story page. Used by: website Our story header | WebP, 1280×851 | requested |
 | `gallery/worlds-alliance.webp` | BrickBot and their alliance partners with their robots and a Romanian flag in front of the FIRST Tech Challenge stage, 2026 FIRST Championship. Used by: website home ("Putting Focșani on the World Map") | WebP, 1616×1080 | uploaded |
-| `gallery/sponsors-day.webp` | Photo at the top of the Support us (Partner with us) page. Used by: website Partner with us header | WebP, 960×640 (≥1600 wide preferred) | requested |
 | `gallery/made-at-cnu.webp` | Photo for the "Made at “Unirea” National College" section on Our Story. Used by: website Our Story | WebP, 1600×1066 | requested |
 | `site/home/schools-classroom.webp` | BrickBot in Schools: team members with a class and their teacher. Used by: website home (outreach) | WebP, 1280×960 | requested |
 | `site/home/joy-in-motion.webp` | Outdoor event stand in Focșani with kids trying the robot. Used by: no page now (project sample data only) | WebP, 1680×1120 | requested |
