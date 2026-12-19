@@ -22,7 +22,7 @@ const words = hero.tagline[locale].trim().split(/\s+/);
 const cut = Math.ceil(words.length / 2);
 const mottoA = words.slice(0, cut).join(' ');
 const mottoB = words.slice(cut).join(' ');
-const reachIcons = ['graduation', 'flag', 'users'] as const;
+const reachIcons = ['megaphone', 'graduation', 'bulb'] as const;
 const r = (id: RouteId) => routes[id][locale];
 ---
 <!-- ───────── Hero ───────── -->

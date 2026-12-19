@@ -2,7 +2,7 @@ Last updated: 26 November 2026
 
 ## 1. General information
 
-This site is operated by Asociația BrickBot, a non-governmental, non-profit organisation headquartered at 15 Cezar Bolliac Street, Focșani, Vrancea, Romania, legally registered in Romania with tax ID (CIF) 50846996. The purpose of our platform is to support STEM education and to fund our robotics team's participation in national and international competitions.
+This site is operated by Asociația BrickBot, a non-governmental, non-profit organization headquartered at 15 Cezar Bolliac Street, Focșani, Vrancea, Romania, legally registered in Romania with tax ID (CIF) 50846996. The purpose of our platform is to support STEM education and to fund our robotics team's participation in national and international competitions.
 
 ## 2. Nature of transactions: donations and sponsorships
 
