@@ -9,6 +9,7 @@
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
+    "@brickbot/ui": "workspace:*",
     "@brickbot/supabase": "workspace:*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",

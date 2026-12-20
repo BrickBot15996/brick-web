@@ -50,7 +50,7 @@ apps/
   website/  links/  cms/  auth/  stock/
   scheduler/          tiny Cloudflare Worker with a Cron Trigger (see §7)
 packages/
-  ui/                 shared design foundation: CSS (Arena Lights) + generic React components
+  ui/                 the one shared design source for every app: core CSS (Arena Lights) + generic React and Astro components
   supabase/           typed client, generated DB types, shared cross-subdomain session handling
   content/            build-time queries + zod schemas used by website and links
   config/             shared tsconfig / eslint / tailwind presets

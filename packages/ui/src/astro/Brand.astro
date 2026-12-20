@@ -1,0 +1,13 @@
+---
+/**
+ * Logo mark + wordmark, as masks over the exact yellow (core/primitives.css .mark/.word). The page sets --logomark and
+ * --wordmark on an ancestor. `under` stacks the wordmark centred under the mark, with its own optical nudge (CLAUDE.md §12).
+ * Sizes and hover motion belong to the app: pass a class.
+ */
+interface Props { href: string; label: string; class?: string; under?: boolean }
+const { href, label, class: cls, under = false } = Astro.props;
+---
+<a class:list={[cls]} href={href} aria-label={label}>
+  <span class="mark" aria-hidden="true"></span>
+  <span class:list={['word', under && 'word--under']} aria-hidden="true"></span>
+</a>

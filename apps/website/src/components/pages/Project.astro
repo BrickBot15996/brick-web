@@ -1,7 +1,7 @@
 ---
 import PageHead from '../PageHead.astro';
 import Img from '../Img.astro';
-import Arrow from '../Arrow.astro';
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 import { projectLogo, withSample, type Project } from '../../lib/projects';
@@ -48,7 +48,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
 ---
 <PageHead locale={locale} title={p.name[locale]} lede={p.summary[locale]} compact />
 
-{p.sample && <div class="wrap"><p class="tag tag--warn psample">{t.sample}</p></div>}
+{p.sample && <div class="wrap"><p class="psample">{t.sample}</p></div>}
 
 <!-- the scoreboard: the project's logo on an LED board, its impact numbers in readouts beside it -->
 <div class="wrap">

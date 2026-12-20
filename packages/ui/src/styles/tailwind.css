@@ -1,0 +1,15 @@
+/* Tailwind names for the core tokens (core/tokens.css is the one source): `inline` makes utilities read the core variable. */
+@theme inline {
+  --color-black: var(--black);
+  --color-diode: var(--diode);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-unlit: var(--unlit);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-yellow: var(--yellow);
+  --color-spark: var(--spark);
+  --color-alarm: var(--alarm);
+  --font-sans: var(--f);
+}

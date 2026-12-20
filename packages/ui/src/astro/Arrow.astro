@@ -1,0 +1,6 @@
+---
+/** The arrow after a link or button label (.arr): slides 4px right when its link or button is hovered. */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<svg class:list={['arr', cls]} viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" /></svg>

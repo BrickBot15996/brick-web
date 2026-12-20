@@ -1,38 +1,31 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { FieldShell, describe } from '@brickbot/ui';
 import { Arrow, Eye } from './icons';
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: ReactNode };
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: string };
 
 export function TextField({ label, hint, error, ...input }: FieldProps) {
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined;
   return (
-    <div className="field">
-      <label className="field__label" htmlFor={id}>{label}</label>
-      <input id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...input} />
-      {hint && <p id={`${id}-hint`} className="field__hint">{hint}</p>}
-      {error && <p id={`${id}-err`} className="field__error">{error}</p>}
-    </div>
+    <FieldShell id={id} label={label} hint={hint} error={error}>
+      <input id={id} className="input" aria-invalid={error ? true : undefined} aria-describedby={describe(id, hint, error)} {...input} />
+    </FieldShell>
   );
 }
 
 export function PasswordField({ label, hint, error, ...input }: FieldProps) {
   const id = useId();
   const [shown, setShown] = useState(false);
-  const describedBy = [hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined;
   return (
-    <div className="field">
-      <label className="field__label" htmlFor={id}>{label}</label>
+    <FieldShell id={id} label={label} hint={hint} error={error}>
       <div className="pw">
-        <input id={id} className="input" type={shown ? 'text' : 'password'} aria-invalid={error ? true : undefined} aria-describedby={describedBy}
+        <input id={id} className="input" type={shown ? 'text' : 'password'} aria-invalid={error ? true : undefined} aria-describedby={describe(id, hint, error)}
           autoCapitalize="off" autoCorrect="off" spellCheck={false} {...input} />
         <button type="button" className="pw__toggle" aria-label="Show password" aria-pressed={shown} onClick={() => setShown((s) => !s)}>
           <Eye off={shown} />
         </button>
       </div>
-      {hint && <p id={`${id}-hint`} className="field__hint">{hint}</p>}
-      {error && <p id={`${id}-err`} className="field__error">{error}</p>}
-    </div>
+    </FieldShell>
   );
 }
 

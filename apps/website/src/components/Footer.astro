@@ -1,5 +1,5 @@
 ---
-import Brand from './Brand.astro';
+import Brand from '@brickbot/ui/astro/Brand.astro';
 import Socials from './Socials.astro';
 import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="wrap footer__grid">
     <div class="footer__about">
-      <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'Acasă BrickBot'} class="brand--lg" />
+      <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'Acasă BrickBot'} class="brand brand--lg" />
       <p>{f.lede.split('\n').map((line, i) => (<Fragment>{i > 0 && <br />}{line}</Fragment>))}</p>
       <Socials />
     </div>

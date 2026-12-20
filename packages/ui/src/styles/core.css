@@ -1,0 +1,8 @@
+/* @brickbot/ui core: fonts, tokens, element defaults and the shared components, in plain CSS.
+   Astro sites import this (`@brickbot/ui/core.css`); the Tailwind apps get it through index.css.
+   Layers: base (element defaults) < components (shared classes) < anything unlayered (an app's own CSS). */
+@layer base, components;
+@import "./core/fonts.css";
+@import "./core/tokens.css";
+@import "./core/reset.css";
+@import "./core/primitives.css";

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@brickbot/content": "workspace:*",
+    "@brickbot/ui": "workspace:*",
     "astro": "^5.14.0"
   },
   "devDependencies": {

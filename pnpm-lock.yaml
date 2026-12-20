@@ -23,6 +23,9 @@ importers:
       '@brickbot/supabase':
         specifier: workspace:*
         version: link:../../packages/supabase
+      '@brickbot/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@supabase/ssr':
         specifier: ^0.12.7
         version: 0.12.7(@supabase/supabase-js@2.119.2)
@@ -139,6 +142,9 @@ importers:
       '@brickbot/content':
         specifier: workspace:*
         version: link:../../packages/content
+      '@brickbot/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       astro:
         specifier: ^5.14.0
         version: 5.18.2(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.8)(supports-color@10.2.2)(typescript@5.9.3)
@@ -204,6 +210,9 @@ importers:
       '@brickbot/content':
         specifier: workspace:*
         version: link:../../packages/content
+      '@brickbot/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       astro:
         specifier: ^5.14.0
         version: 5.18.2(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.68.8)(supports-color@10.2.2)(typescript@5.9.3)

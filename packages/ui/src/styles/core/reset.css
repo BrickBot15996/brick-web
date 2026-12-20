@@ -1,0 +1,24 @@
+/* Element defaults shared by every app. In a layer, so any class (shared or an app's own) beats them:
+   an unlayered `a { color: inherit }` would otherwise outrank `.btn--primary` on an <a>. */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { background: var(--black); color-scheme: dark; scrollbar-color: #3a3933 var(--black); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100svh; background: var(--black); color: var(--ink); font-family: var(--f); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--yellow); color: var(--black); }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
+  img, svg { display: block; max-width: 100%; }
+  img { -webkit-user-drag: none; user-drag: none; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  input { caret-color: var(--yellow); }
+  h1, h2 { font-weight: 800; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  [hidden] { display: none !important; }
+}
+
+@keyframes spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

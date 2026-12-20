@@ -1,22 +1,5 @@
-@theme {
-  --color-black: #000;
-  --color-diode: #050505;
-  --color-surface: #121210;
-  --color-surface-2: #1c1b18;
-  --color-unlit: #1b1a17;
-  --color-ink: #f4f1e8;
-  --color-ink-2: #bdb9ad;
-  --color-ink-3: #8e8b81;
-  --color-yellow: #ffec17;
-  --color-spark: #fffbd6;
-  --color-alarm: #ff7b8e;
-  --font-sans: 'Anek Latin', 'Anek Latin Fallback', system-ui, sans-serif;
-}
 
 :root {
-  --rule: rgb(244 241 232 / 0.14);
-  --line: rgb(244 241 232 / 0.24);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --rail: 68px;
   --phead-h: 92px;
   --rail-open: 240px;

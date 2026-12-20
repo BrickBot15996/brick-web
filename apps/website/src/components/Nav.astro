@@ -1,5 +1,5 @@
 ---
-import Brand from './Brand.astro';
+import Brand from '@brickbot/ui/astro/Brand.astro';
 import Icon, { type IconName } from './Icon.astro';
 import type { ImageRef } from '@brickbot/content';
 import { routes, type Locale, type RouteId } from '../lib/site';
@@ -39,7 +39,7 @@ const rootCount = groups.length;
 ---
 <header class="nav" data-nav>
   <div class="wrap nav__bar">
-    <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'Acasă BrickBot'} />
+    <Brand class="brand" href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'Acasă BrickBot'} />
     <nav class="nav__links" aria-label={locale === 'en' ? 'Main' : 'Principal'}>
       <ul>
         {groups.map((g) => (
