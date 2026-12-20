@@ -8,7 +8,7 @@ const en = {
   meta: {
     title: 'BrickBot · FTC Robotics Team #15996, Focșani, Romania',
     description:
-      'BrickBot is FTC robotics team #15996 from Focșani, Romania: high-school students in the world’s top 10 in 2025–26. Sponsor or partner with our next season.',
+      'BrickBot is FTC robotics team #15996 from Focșani, Romania: high-school students in the world’s top 10 in 2025–26. Sponsor or partner with our season.',
   },
   skip: 'Skip to content',
   menu: { open: 'Open menu', close: 'Close menu', back: 'Back' },
@@ -82,8 +82,8 @@ const en = {
     photoB: 'Students and visitors gathered around a red game element at Bălcescu Park, some in BrickBot yellow shirts',
   },
   support: {
-    heading: 'Put your name on the board.',
-    lede: 'A season costs parts, field elements, and travel and accommodation for competitions abroad. Here’s how you can be part of the next one.',
+    heading: 'Power our season.',
+    lede: 'A season costs parts, field elements, and travel and accommodation for competitions abroad. Here’s how you can be part of our season.',
     board: 'Your logo here',
     sponsor: {
       title: 'Sponsor a season',
@@ -96,7 +96,7 @@ const en = {
       cta: 'Ways to donate',
     },
     collab: {
-      title: 'Collaborate beyond money',
+      title: 'Partner without money',
       body: 'Products, services, a workshop for our team, or a spot for the robot at your event. Not every partnership is a payment.',
       cta: 'Get in touch',
     },
@@ -130,7 +130,7 @@ const ro: Copy = {
   meta: {
     title: 'Echipa de robotică BrickBot din Focșani · FTC #15996',
     description:
-      'BrickBot, echipa de robotică FTC #15996 din Focșani: elevi de liceu în top 10 mondial în 2025–26. Sponsorizează sau devino partenerul sezonului următor.',
+      'BrickBot, echipa de robotică FTC #15996 din Focșani: elevi de liceu în top 10 mondial în 2025–26. Sponsorizează sau devino partenerul sezonului nostru.',
   },
   skip: 'Sari la conținut',
   menu: { open: 'Deschide meniul', close: 'Închide meniul', back: 'Înapoi' },
@@ -204,8 +204,8 @@ const ro: Copy = {
     photoB: 'Elevi și vizitatori adunați în jurul unui element roșu de joc din Parcul Bălcescu, unii în tricouri BrickBot',
   },
   support: {
-    heading: 'Pune-ți numele pe tabelă.',
-    lede: 'Un sezon înseamnă piese, elemente de teren, transport și cazare la competiții în străinătate. Iată cum poți face parte din următorul.',
+    heading: 'Susține sezonul nostru.',
+    lede: 'Un sezon înseamnă piese, elemente de teren, transport și cazare la competiții în străinătate. Iată cum poți face parte din sezonul nostru.',
     board: 'Logo-ul tău aici',
     sponsor: {
       title: 'Sponsorizează un sezon',
@@ -218,7 +218,7 @@ const ro: Copy = {
       cta: 'Cum poți dona',
     },
     collab: {
-      title: 'Colaborează dincolo de bani',
+      title: 'Parteneriat fără bani',
       body: 'Produse, servicii, un atelier pentru echipa noastră sau un loc pentru robot la evenimentul tău. Nu orice parteneriat înseamnă o plată.',
       cta: 'Scrie-ne',
     },
