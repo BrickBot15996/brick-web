@@ -98,8 +98,9 @@ const heroSizes = '100vw';
         const name = it.name[locale];
         const img = it.image;
         return (
-          <li class="it board" style="--pad:10px" data-item={it.id} data-cat={catOf.get(it.category)?.slug}>
+          <li class={`it board${it.highlight ? ' it--hot' : ''}`} style="--pad:10px" data-item={it.id} data-cat={catOf.get(it.category)?.slug}>
             {img ? <img class="it__ph" src={img.src} srcset={img.srcset} sizes="(min-width: 1180px) 320px, (min-width: 560px) 46vw, 100vw" alt="" loading="lazy" decoding="async" /> : <div class="it__ph"></div>}
+            {it.highlight && <p class="hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" /></svg>{it.highlight[locale]}</p>}
             <div class="it__body">
               <h3>{name}</h3>
               <p>{it.description[locale]}</p>
@@ -118,7 +119,7 @@ const heroSizes = '100vw';
                 ) : (
                   <label class="qbox qbox--amt"><span aria-hidden="true">€</span><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value={Math.round(st.remainingCents / 100)} aria-label={fill(t.cat.amount, { name })} data-f="amt" /></label>
                 )}
-                <a class="btn btn--sm btn--give" href={stripeFallback} data-give><span data-label>{fill(t.cat.donate, { amt: eur(it.kind === 'unit' ? it.unitPriceCents : st.remainingCents, locale) })}</span></a>
+                <a class={`btn btn--sm btn--give${it.highlight ? ' btn--primary' : ''}`} href={stripeFallback} data-give><span data-label>{fill(t.cat.donate, { amt: eur(it.kind === 'unit' ? it.unitPriceCents : st.remainingCents, locale) })}</span></a>
               </div>
               <p class="it__done" data-f="done" hidden={!st.done}>{t.cat.done}</p>
             </div>

@@ -24,6 +24,8 @@ export interface FundingItem {
   status: 'open' | 'bought';
   /** YYYY-MM-DD */
   boughtOn?: string;
+  /** Why the item is highlighted (short); absent when it is not. */
+  highlight?: Bi;
 }
 export type FundingProgress = z.infer<typeof s.fundingProgress>;
 export interface FundingData { categories: FundingCategory[]; items: FundingItem[]; progress: FundingProgress }
@@ -40,7 +42,7 @@ export function mapFunding(catRows: unknown[], itemRows: unknown[], progressRaw:
     return {
       id: r.id, category: r.category_id, slug: r.slug, name: r.name, description: r.description, image: media.maybe(r.image) ?? undefined, kind: r.kind,
       unitPriceCents: r.unit_price_cents ?? 0, unitLabel: r.unit_label ?? { en: '', ro: '' }, quantity: r.quantity ?? 1,
-      goalCents: unit ? r.unit_price_cents! * r.quantity! : r.price_cents!, status: r.status, boughtOn: r.bought_on ?? undefined,
+      goalCents: unit ? r.unit_price_cents! * r.quantity! : r.price_cents!, status: r.status, boughtOn: r.bought_on ?? undefined, highlight: r.highlight ?? undefined,
     };
   });
   return { categories: cats.map((c) => ({ id: c.id, slug: c.slug, name: c.name })), items, progress };

@@ -1,39 +1,468 @@
 {
   "categories": [
-    { "id": "c1", "slug": "robot", "name": { "en": "Robot", "ro": "Robot" }, "sort": 1 },
-    { "id": "c2", "slug": "competitions", "name": { "en": "Competitions", "ro": "Competiții" }, "sort": 2 },
-    { "id": "c3", "slug": "events", "name": { "en": "Events we host", "ro": "Evenimente organizate" }, "sort": 3 },
-    { "id": "c4", "slug": "outreach", "name": { "en": "Outreach", "ro": "Comunitate" }, "sort": 4 },
-    { "id": "c5", "slug": "workshop", "name": { "en": "Workshop & team", "ro": "Atelier și echipă" }, "sort": 5 }
+    {
+      "id": "c1",
+      "slug": "robot",
+      "name": {
+        "en": "Robot",
+        "ro": "Robot"
+      },
+      "sort": 1
+    },
+    {
+      "id": "c2",
+      "slug": "competitions",
+      "name": {
+        "en": "Competitions",
+        "ro": "Competiții"
+      },
+      "sort": 2
+    },
+    {
+      "id": "c3",
+      "slug": "events",
+      "name": {
+        "en": "Events we host",
+        "ro": "Evenimente organizate"
+      },
+      "sort": 3
+    },
+    {
+      "id": "c4",
+      "slug": "outreach",
+      "name": {
+        "en": "Outreach",
+        "ro": "Comunitate"
+      },
+      "sort": 4
+    },
+    {
+      "id": "c5",
+      "slug": "workshop",
+      "name": {
+        "en": "Workshop & team",
+        "ro": "Atelier și echipă"
+      },
+      "sort": 5
+    }
   ],
   "items": [
-    { "id": "i1", "category_id": "c1", "slug": "drive-motors", "name": { "en": "Drive motors", "ro": "Motoare de propulsie" }, "description": { "en": "Gear motors for the drivetrain and lift.", "ro": "Motoare cu reductor pentru șasiu și lift." }, "image": "seasons/decode/robot.9w9mac-480.webp", "kind": "unit", "unit_price_cents": 4500, "unit_label": { "en": "each", "ro": "bucată" }, "quantity": 8, "price_cents": null, "status": "open", "bought_on": null, "sort": 1, "published": true },
-    { "id": "i2", "category_id": "c2", "slug": "travel", "name": { "en": "Travel to the national championship", "ro": "Drumul la campionatul național" }, "description": { "en": "Bus seats for the team and the robot.", "ro": "Locuri în autocar pentru echipă și robot." }, "image": "gallery/biobuzz/dsc03789-1.t35itp-480.webp", "kind": "unit", "unit_price_cents": 4000, "unit_label": { "en": "a seat", "ro": "un loc" }, "quantity": 16, "price_cents": null, "status": "open", "bought_on": null, "sort": 2, "published": true },
-    { "id": "i3", "category_id": "c4", "slug": "steam-kits", "name": { "en": "STEAM kits for village schools", "ro": "Truse STEAM pentru școli de la sate" }, "description": { "en": "A hands-on kit for one student from a rural school.", "ro": "O trusă practică pentru un elev dintr-o școală rurală." }, "image": "gallery/biobuzz/dsc08019.4qv09s-480.webp", "kind": "unit", "unit_price_cents": 2500, "unit_label": { "en": "a student", "ro": "un elev" }, "quantity": 40, "price_cents": null, "status": "open", "bought_on": null, "sort": 3, "published": true },
-    { "id": "i4", "category_id": "c1", "slug": "control-hub", "name": { "en": "Spare Control Hub", "ro": "Control Hub de rezervă" }, "description": { "en": "So one failed board doesn't end our day at a competition.", "ro": "Ca o placă defectă să nu ne încheie ziua la o competiție." }, "image": "projects/first-step-into-steam/dsc02333.0e4btx-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 62000, "status": "open", "bought_on": null, "sort": 4, "published": true },
-    { "id": "i5", "category_id": "c5", "slug": "field", "name": { "en": "Practice field elements", "ro": "Elemente pentru terenul de antrenament" }, "description": { "en": "We practise on what we'll play on.", "ro": "Ne antrenăm pe ce vom juca." }, "image": "gallery/biobuzz/dsc03781-1.zu6gme-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 130000, "status": "open", "bought_on": null, "sort": 5, "published": true },
-    { "id": "i6", "category_id": "c3", "slug": "ftc-focsani", "name": { "en": "Focșani Tech Challenge", "ro": "Focșani Tech Challenge" }, "description": { "en": "The league meet we bring to our town.", "ro": "Etapa de ligă pe care o aducem în orașul nostru." }, "image": "projects/first-step-into-steam/dsc00046.h46ede-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 90000, "status": "open", "bought_on": null, "sort": 6, "published": true },
-    { "id": "i7", "category_id": "c4", "slug": "caravan", "name": { "en": "BrickBot Caravan visits", "ro": "Vizitele BrickBot Caravan" }, "description": { "en": "Fuel and transport for visits to schools in our town.", "ro": "Combustibil și transport pentru vizitele în școlile din oraș." }, "image": "gallery/biobuzz/dsc09132.8x29ne-480.webp", "kind": "unit", "unit_price_cents": 1500, "unit_label": { "en": "a visit", "ro": "o vizită" }, "quantity": 20, "price_cents": null, "status": "open", "bought_on": null, "sort": 7, "published": true },
-    { "id": "i8", "category_id": "c5", "slug": "filament", "name": { "en": "3D printer filament", "ro": "Filament pentru imprimanta 3D" }, "description": { "en": "For custom parts, prototypes and spares.", "ro": "Pentru piese speciale, prototipuri și rezerve." }, "image": "gallery/biobuzz/dsc00147.3sle6a-480.webp", "kind": "unit", "unit_price_cents": 2000, "unit_label": { "en": "a kg", "ro": "un kg" }, "quantity": 25, "price_cents": null, "status": "open", "bought_on": null, "sort": 8, "published": true },
-    { "id": "b1", "category_id": "c1", "slug": "servos", "name": { "en": "Servos for the claw", "ro": "Servomotoare pentru gheară" }, "description": { "en": "", "ro": "" }, "image": "gallery/biobuzz/dsc03789-1.t35itp-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 40000, "status": "bought", "bought_on": "2026-11-14", "sort": 20, "published": true },
-    { "id": "b2", "category_id": "c1", "slug": "batteries", "name": { "en": "Battery packs", "ro": "Baterii" }, "description": { "en": "", "ro": "" }, "image": "gallery/biobuzz/dsc03781-1.zu6gme-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 21000, "status": "bought", "bought_on": "2026-10-20", "sort": 21, "published": true },
-    { "id": "b3", "category_id": "c5", "slug": "shirts", "name": { "en": "Team T-shirts", "ro": "Tricouri pentru echipă" }, "description": { "en": "", "ro": "" }, "image": "gallery/biobuzz/dsc09132.8x29ne-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 36000, "status": "bought", "bought_on": "2026-10-08", "sort": 22, "published": true },
-    { "id": "b4", "category_id": "c5", "slug": "tiles", "name": { "en": "Field tiles", "ro": "Plăci pentru teren" }, "description": { "en": "", "ro": "" }, "image": "gallery/biobuzz/dsc00147.3sle6a-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 28000, "status": "bought", "bought_on": "2026-09-12", "sort": 23, "published": true },
-    { "id": "b5", "category_id": "c1", "slug": "cables", "name": { "en": "Cables and connectors", "ro": "Cabluri și conectori" }, "description": { "en": "", "ro": "" }, "image": "gallery/biobuzz/dsc08019.4qv09s-480.webp", "kind": "single", "unit_price_cents": null, "unit_label": null, "quantity": null, "price_cents": 9000, "status": "bought", "bought_on": "2026-09-02", "sort": 24, "published": true }
+    {
+      "id": "i1",
+      "category_id": "c1",
+      "slug": "drive-motors",
+      "name": {
+        "en": "Drive motors",
+        "ro": "Motoare de propulsie"
+      },
+      "description": {
+        "en": "Gear motors for the drivetrain and lift.",
+        "ro": "Motoare cu reductor pentru șasiu și lift."
+      },
+      "image": "seasons/decode/robot.9w9mac-480.webp",
+      "kind": "unit",
+      "unit_price_cents": 4500,
+      "unit_label": {
+        "en": "each",
+        "ro": "bucată"
+      },
+      "quantity": 8,
+      "price_cents": null,
+      "status": "open",
+      "bought_on": null,
+      "sort": 1,
+      "published": true,
+      "highlight": {
+        "en": "Most needed",
+        "ro": "Cel mai necesar"
+      }
+    },
+    {
+      "id": "i2",
+      "category_id": "c2",
+      "slug": "travel",
+      "name": {
+        "en": "Travel to the national championship",
+        "ro": "Drumul la campionatul național"
+      },
+      "description": {
+        "en": "Bus seats for the team and the robot.",
+        "ro": "Locuri în autocar pentru echipă și robot."
+      },
+      "image": "gallery/biobuzz/dsc03789-1.t35itp-480.webp",
+      "kind": "unit",
+      "unit_price_cents": 4000,
+      "unit_label": {
+        "en": "a seat",
+        "ro": "un loc"
+      },
+      "quantity": 16,
+      "price_cents": null,
+      "status": "open",
+      "bought_on": null,
+      "sort": 2,
+      "published": true,
+      "highlight": {
+        "en": "Booking closes in January",
+        "ro": "Rezervările se închid în ianuarie"
+      }
+    },
+    {
+      "id": "i3",
+      "category_id": "c4",
+      "slug": "steam-kits",
+      "name": {
+        "en": "STEAM kits for village schools",
+        "ro": "Truse STEAM pentru școli de la sate"
+      },
+      "description": {
+        "en": "A hands-on kit for one student from a rural school.",
+        "ro": "O trusă practică pentru un elev dintr-o școală rurală."
+      },
+      "image": "gallery/biobuzz/dsc08019.4qv09s-480.webp",
+      "kind": "unit",
+      "unit_price_cents": 2500,
+      "unit_label": {
+        "en": "a student",
+        "ro": "un elev"
+      },
+      "quantity": 40,
+      "price_cents": null,
+      "status": "open",
+      "bought_on": null,
+      "sort": 3,
+      "published": true
+    },
+    {
+      "id": "i4",
+      "category_id": "c1",
+      "slug": "control-hub",
+      "name": {
+        "en": "Spare Control Hub",
+        "ro": "Control Hub de rezervă"
+      },
+      "description": {
+        "en": "So one failed board doesn't end our day at a competition.",
+        "ro": "Ca o placă defectă să nu ne încheie ziua la o competiție."
+      },
+      "image": "projects/first-step-into-steam/dsc02333.0e4btx-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 62000,
+      "status": "open",
+      "bought_on": null,
+      "sort": 4,
+      "published": true
+    },
+    {
+      "id": "i5",
+      "category_id": "c5",
+      "slug": "field",
+      "name": {
+        "en": "Practice field elements",
+        "ro": "Elemente pentru terenul de antrenament"
+      },
+      "description": {
+        "en": "We practise on what we'll play on.",
+        "ro": "Ne antrenăm pe ce vom juca."
+      },
+      "image": "gallery/biobuzz/dsc03781-1.zu6gme-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 130000,
+      "status": "open",
+      "bought_on": null,
+      "sort": 5,
+      "published": true
+    },
+    {
+      "id": "i6",
+      "category_id": "c3",
+      "slug": "ftc-focsani",
+      "name": {
+        "en": "Focșani Tech Challenge",
+        "ro": "Focșani Tech Challenge"
+      },
+      "description": {
+        "en": "The league meet we bring to our town.",
+        "ro": "Etapa de ligă pe care o aducem în orașul nostru."
+      },
+      "image": "projects/first-step-into-steam/dsc00046.h46ede-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 90000,
+      "status": "open",
+      "bought_on": null,
+      "sort": 6,
+      "published": true
+    },
+    {
+      "id": "i7",
+      "category_id": "c4",
+      "slug": "caravan",
+      "name": {
+        "en": "BrickBot Caravan visits",
+        "ro": "Vizitele BrickBot Caravan"
+      },
+      "description": {
+        "en": "Fuel and transport for visits to schools in our town.",
+        "ro": "Combustibil și transport pentru vizitele în școlile din oraș."
+      },
+      "image": "gallery/biobuzz/dsc09132.8x29ne-480.webp",
+      "kind": "unit",
+      "unit_price_cents": 1500,
+      "unit_label": {
+        "en": "a visit",
+        "ro": "o vizită"
+      },
+      "quantity": 20,
+      "price_cents": null,
+      "status": "open",
+      "bought_on": null,
+      "sort": 7,
+      "published": true
+    },
+    {
+      "id": "i8",
+      "category_id": "c5",
+      "slug": "filament",
+      "name": {
+        "en": "3D printer filament",
+        "ro": "Filament pentru imprimanta 3D"
+      },
+      "description": {
+        "en": "For custom parts, prototypes and spares.",
+        "ro": "Pentru piese speciale, prototipuri și rezerve."
+      },
+      "image": "gallery/biobuzz/dsc00147.3sle6a-480.webp",
+      "kind": "unit",
+      "unit_price_cents": 2000,
+      "unit_label": {
+        "en": "a kg",
+        "ro": "un kg"
+      },
+      "quantity": 25,
+      "price_cents": null,
+      "status": "open",
+      "bought_on": null,
+      "sort": 8,
+      "published": true
+    },
+    {
+      "id": "b1",
+      "category_id": "c1",
+      "slug": "servos",
+      "name": {
+        "en": "Servos for the claw",
+        "ro": "Servomotoare pentru gheară"
+      },
+      "description": {
+        "en": "",
+        "ro": ""
+      },
+      "image": "gallery/biobuzz/dsc03789-1.t35itp-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 40000,
+      "status": "bought",
+      "bought_on": "2026-11-14",
+      "sort": 20,
+      "published": true
+    },
+    {
+      "id": "b2",
+      "category_id": "c1",
+      "slug": "batteries",
+      "name": {
+        "en": "Battery packs",
+        "ro": "Baterii"
+      },
+      "description": {
+        "en": "",
+        "ro": ""
+      },
+      "image": "gallery/biobuzz/dsc03781-1.zu6gme-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 21000,
+      "status": "bought",
+      "bought_on": "2026-10-20",
+      "sort": 21,
+      "published": true
+    },
+    {
+      "id": "b3",
+      "category_id": "c5",
+      "slug": "shirts",
+      "name": {
+        "en": "Team T-shirts",
+        "ro": "Tricouri pentru echipă"
+      },
+      "description": {
+        "en": "",
+        "ro": ""
+      },
+      "image": "gallery/biobuzz/dsc09132.8x29ne-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 36000,
+      "status": "bought",
+      "bought_on": "2026-10-08",
+      "sort": 22,
+      "published": true
+    },
+    {
+      "id": "b4",
+      "category_id": "c5",
+      "slug": "tiles",
+      "name": {
+        "en": "Field tiles",
+        "ro": "Plăci pentru teren"
+      },
+      "description": {
+        "en": "",
+        "ro": ""
+      },
+      "image": "gallery/biobuzz/dsc00147.3sle6a-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 28000,
+      "status": "bought",
+      "bought_on": "2026-09-12",
+      "sort": 23,
+      "published": true
+    },
+    {
+      "id": "b5",
+      "category_id": "c1",
+      "slug": "cables",
+      "name": {
+        "en": "Cables and connectors",
+        "ro": "Cabluri și conectori"
+      },
+      "description": {
+        "en": "",
+        "ro": ""
+      },
+      "image": "gallery/biobuzz/dsc08019.4qv09s-480.webp",
+      "kind": "single",
+      "unit_price_cents": null,
+      "unit_label": null,
+      "quantity": null,
+      "price_cents": 9000,
+      "status": "bought",
+      "bought_on": "2026-09-02",
+      "sort": 24,
+      "published": true
+    }
   ],
   "progress": {
-    "season_goal_cents": 696000, "raised_cents": 316000, "donors": 87, "items_total": 13, "items_paid": 5,
+    "season_goal_cents": 696000,
+    "raised_cents": 316000,
+    "donors": 87,
+    "items_total": 13,
+    "items_paid": 5,
     "items": [
-      { "id": "i1", "raised_cents": 13500, "funded": false }, { "id": "i2", "raised_cents": 16000, "funded": false }, { "id": "i3", "raised_cents": 37500, "funded": false },
-      { "id": "i5", "raised_cents": 52000, "funded": false }, { "id": "i6", "raised_cents": 30000, "funded": false }, { "id": "i7", "raised_cents": 9000, "funded": false },
-      { "id": "i8", "raised_cents": 24000, "funded": false },
-      { "id": "b1", "raised_cents": 40000, "funded": true }, { "id": "b2", "raised_cents": 21000, "funded": true }, { "id": "b3", "raised_cents": 36000, "funded": true }, { "id": "b4", "raised_cents": 28000, "funded": true }, { "id": "b5", "raised_cents": 9000, "funded": true }
+      {
+        "id": "i1",
+        "raised_cents": 13500,
+        "funded": false
+      },
+      {
+        "id": "i2",
+        "raised_cents": 16000,
+        "funded": false
+      },
+      {
+        "id": "i3",
+        "raised_cents": 37500,
+        "funded": false
+      },
+      {
+        "id": "i5",
+        "raised_cents": 52000,
+        "funded": false
+      },
+      {
+        "id": "i6",
+        "raised_cents": 30000,
+        "funded": false
+      },
+      {
+        "id": "i7",
+        "raised_cents": 9000,
+        "funded": false
+      },
+      {
+        "id": "i8",
+        "raised_cents": 24000,
+        "funded": false
+      },
+      {
+        "id": "b1",
+        "raised_cents": 40000,
+        "funded": true
+      },
+      {
+        "id": "b2",
+        "raised_cents": 21000,
+        "funded": true
+      },
+      {
+        "id": "b3",
+        "raised_cents": 36000,
+        "funded": true
+      },
+      {
+        "id": "b4",
+        "raised_cents": 28000,
+        "funded": true
+      },
+      {
+        "id": "b5",
+        "raised_cents": 9000,
+        "funded": true
+      }
     ],
     "recent": [
-      { "name": "Ana M.", "amount_cents": 2500, "item_id": "i3", "created_at": "2026-12-18T10:00:00Z" },
-      { "name": null, "amount_cents": 5000, "item_id": null, "created_at": "2026-12-17T16:20:00Z" },
-      { "name": "Mihai", "amount_cents": 10000, "item_id": "i5", "created_at": "2026-12-15T09:12:00Z" },
-      { "name": "Familia Popescu", "amount_cents": 4500, "item_id": "i1", "created_at": "2026-12-13T19:40:00Z" }
+      {
+        "name": "Ana M.",
+        "amount_cents": 2500,
+        "item_id": "i3",
+        "created_at": "2026-12-18T10:00:00Z"
+      },
+      {
+        "name": null,
+        "amount_cents": 5000,
+        "item_id": null,
+        "created_at": "2026-12-17T16:20:00Z"
+      },
+      {
+        "name": "Mihai",
+        "amount_cents": 10000,
+        "item_id": "i5",
+        "created_at": "2026-12-15T09:12:00Z"
+      },
+      {
+        "name": "Familia Popescu",
+        "amount_cents": 4500,
+        "item_id": "i1",
+        "created_at": "2026-12-13T19:40:00Z"
+      }
     ]
   }
 }

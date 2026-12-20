@@ -128,6 +128,17 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 .btn--give { --btn-h: 46px; --btn-px: 14px; --btn-fs: 1.02rem; flex: 1; min-width: 0; background: transparent; color: var(--yellow); border: 1.5px solid var(--yellow); border-radius: var(--r-sm); font-size: 1.02rem; }
 .btn--give:hover:not(:disabled) { background: rgb(255 236 23 / 0.1); }
 
+/* highlighted item: the card is switched on. Same cell as the rest, so the grid holds. */
+.it--hot { position: relative; border: 1.5px solid var(--yellow); background: #15140c; transition: box-shadow 0.3s; }
+.it--hot:hover { box-shadow: var(--glow); }
+.it--hot .btn--give.btn--primary { background: var(--yellow); color: var(--black); }
+.it--hot .btn--give.btn--primary:hover:not(:disabled) { box-shadow: var(--glow); }
+.hot { position: absolute; top: calc(var(--pad) + 10px); left: calc(var(--pad) + 10px); max-width: calc(100% - 2 * var(--pad) - 20px);
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: max(calc(var(--r-in) - var(--k) * 10px), calc(var(--k) * 4px));
+  background: var(--yellow); color: var(--black); font-weight: 800; font-size: 0.88rem; font-stretch: 94%; line-height: 1.15;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45); }
+.hot svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+
 /* stepper and amount box share one look */
 .qbox { display: flex; align-items: center; height: 46px; border-radius: var(--r-sm); background: var(--black); border: 1px solid #33312c; color: var(--ink); transition: border-color 0.2s; }
 .qbox:focus-within { border-color: var(--yellow); }
