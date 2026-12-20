@@ -31,7 +31,7 @@ async function triggerBuild(target: Target): Promise<void> {
 async function start(req: Request, body: Record<string, unknown>) {
   const c = await guard(req, 'cms');
   const targets = parseTargets(body.targets);
-  if (!targets) throw bad('Pick the website, the linktree or both.');
+  if (!targets) throw bad('Pick the website, the linktree, the donation site or several.');
 
   // The caller needs the permission for every site they ask for (the database helpers read the tables, not the JWT).
   const checks = await Promise.all(targets.map(async (t) => {
@@ -61,7 +61,7 @@ async function start(req: Request, body: Record<string, unknown>) {
   // Best effort, as the caller (the activity policy ties actor_id to auth.uid()).
   await c.user.from('activity').insert({
     action: 'started publishing',
-    target_label: targets.length === 2 ? 'the website and links' : targets[0] === 'links' ? 'the linktree' : 'the website',
+    target_label: targets.map((t) => SITE_LABEL[t]).join(' and '),
     module: 'Publish',
     href: '/',
   }).then(() => {}, () => {});

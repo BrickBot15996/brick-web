@@ -1,16 +1,16 @@
 // Pure parts of the publish function: targets, permissions, the callback secret check, deploy hook URLs.
 import { safeEqual } from './crypto.ts';
 
-export type Target = 'website' | 'links';
-export const TARGETS: readonly Target[] = ['website', 'links'];
+export type Target = 'website' | 'links' | 'donate';
+export const TARGETS: readonly Target[] = ['website', 'links', 'donate'];
 
 /** The permission a member needs to publish each site (CLAUDE.md §5). */
-export const PERMISSION_FOR: Record<Target, string> = { website: 'cms.website', links: 'cms.links' };
+export const PERMISSION_FOR: Record<Target, string> = { website: 'cms.website', links: 'cms.links', donate: 'cms.website' };
 
 /** Name of the secret holding each target's Cloudflare deploy hook URL. */
-export const HOOK_SECRET: Record<Target, string> = { website: 'DEPLOY_HOOK_WEBSITE', links: 'DEPLOY_HOOK_LINKS' };
+export const HOOK_SECRET: Record<Target, string> = { website: 'DEPLOY_HOOK_WEBSITE', links: 'DEPLOY_HOOK_LINKS', donate: 'DEPLOY_HOOK_DONATE' };
 
-export const SITE_LABEL: Record<Target, string> = { website: 'website', links: 'linktree' };
+export const SITE_LABEL: Record<Target, string> = { website: 'website', links: 'linktree', donate: 'donation site' };
 
 export const isTarget = (v: unknown): v is Target => typeof v === 'string' && (TARGETS as readonly string[]).includes(v);
 

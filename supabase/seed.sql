@@ -240,6 +240,76 @@ insert into public.short_urls (slug, url) values
   ('docs', 'https://docs.brickbot.ro')
 on conflict (slug) do nothing;
 
+
+-- ───────────────────────── donation site: PLACEHOLDER catalogue and donations (dev only) ─────────────────────────
+-- Not real needs, prices or donors. Do NOT push this section to production: the owner enters the real catalogue in the CMS.
+insert into public.funding_categories (slug, name, sort) values
+  ('robot', '{"en": "Robot", "ro": "Robot"}'::jsonb, 1),
+  ('competitions', '{"en": "Competitions", "ro": "Competiții"}'::jsonb, 2),
+  ('travel', '{"en": "Travel", "ro": "Deplasări"}'::jsonb, 3),
+  ('events', '{"en": "Events we host", "ro": "Evenimente organizate de noi"}'::jsonb, 4),
+  ('outreach', '{"en": "Outreach", "ro": "Outreach"}'::jsonb, 5),
+  ('workshop', '{"en": "Workshop & team", "ro": "Atelier și echipă"}'::jsonb, 6)
+on conflict (slug) do nothing;
+
+insert into public.funding_items (category_id, slug, name, description, image, kind, unit_price_cents, unit_label, quantity, price_cents, offline_cents, status, bought_on, sort, published)
+select c.id, v.slug, v.name, v.description, v.image, v.kind, v.unit_price_cents, v.unit_label, v.quantity, v.price_cents, v.offline_cents, v.status, v.bought_on::date, v.sort, true
+from (values
+  ('drive-motors', 'robot', '{"en": "Drive motors", "ro": "Motoare de deplasare"}'::jsonb, '{"en": "Motors for the drivetrain of this season’s robot.", "ro": "Motoare pentru sistemul de deplasare al robotului din acest sezon."}'::jsonb, 'gallery/working-on-robot.webp', 'unit', 4500, '{"en": "each", "ro": "bucată"}'::jsonb, 8, null::int, 0, 'bought', '2026-10-12', 1),
+  ('servos', 'robot', '{"en": "Servos", "ro": "Servomotoare"}'::jsonb, '{"en": "Servos for the arm, claw and other mechanisms.", "ro": "Servomotoare pentru braț, gheară și alte mecanisme."}'::jsonb, null, 'unit', 1800, '{"en": "each", "ro": "bucată"}'::jsonb, 10, null::int, 3000, 'open', null, 2),
+  ('control-hub', 'robot', '{"en": "Control Hub", "ro": "Control Hub"}'::jsonb, '{"en": "The robot’s brain: the controller that runs our code.", "ro": "Creierul robotului: controlerul pe care rulează codul nostru."}'::jsonb, 'gallery/robot-on-field.webp', 'single', null::int, null::jsonb, null::int, 62000, 0, 'bought', '2026-11-03', 3),
+  ('battery-packs', 'robot', '{"en": "Battery packs", "ro": "Baterii"}'::jsonb, '{"en": "Spare 12 V packs, so the robot never sits out a match.", "ro": "Baterii de rezervă de 12 V, ca robotul să nu piardă niciun meci."}'::jsonb, null, 'unit', 3500, '{"en": "each", "ro": "bucată"}'::jsonb, 6, null::int, 4000, 'open', null, 4),
+  ('registration', 'competitions', '{"en": "Competition registration fees", "ro": "Taxe de înscriere la competiții"}'::jsonb, '{"en": "Entry fees for this season’s official events.", "ro": "Taxe de participare la evenimentele oficiale din acest sezon."}'::jsonb, 'gallery/load-robotics.webp', 'single', null::int, null::jsonb, null::int, 60000, 0, 'bought', '2026-12-05', 5),
+  ('spare-parts', 'competitions', '{"en": "Spare parts kit for competitions", "ro": "Set de piese de rezervă pentru competiții"}'::jsonb, '{"en": "Parts we carry to every event for quick repairs in the pits.", "ro": "Piese pe care le luăm la fiecare eveniment pentru reparații rapide în zona de pit."}'::jsonb, null, 'single', null::int, null::jsonb, null::int, 90000, 0, 'open', null, 6),
+  ('travel-nationals', 'travel', '{"en": "Travel to the national championship", "ro": "Deplasare la campionatul național"}'::jsonb, '{"en": "A seat on the bus for a team member or mentor.", "ro": "Un loc în autocar pentru un membru al echipei sau un mentor."}'::jsonb, 'gallery/worlds-alliance.webp', 'unit', 4000, '{"en": "per seat", "ro": "pe loc"}'::jsonb, 16, null::int, 0, 'open', null, 7),
+  ('accommodation', 'travel', '{"en": "Accommodation at events", "ro": "Cazare la evenimente"}'::jsonb, '{"en": "Nights in a hotel or hostel while we compete away from home.", "ro": "Nopți de cazare în timp ce concurăm departe de casă."}'::jsonb, null, 'unit', 3500, '{"en": "per person-night", "ro": "pe persoană-noapte"}'::jsonb, 24, null::int, 0, 'open', null, 8),
+  ('team-van', 'travel', '{"en": "Van transport for the robot and tools", "ro": "Transport cu microbuz pentru robot și unelte"}'::jsonb, '{"en": "Moving the robot, the field and the toolboxes to events.", "ro": "Transportul robotului, al terenului și al cutiilor cu unelte la evenimente."}'::jsonb, null, 'single', null::int, null::jsonb, null::int, 70000, 0, 'open', null, 9),
+  ('ftc-hosting', 'events', '{"en": "Hosting Focșani Tech Challenge", "ro": "Organizarea Focșani Tech Challenge"}'::jsonb, '{"en": "Venue, referees’ materials, refreshments and prizes for the teams we invite.", "ro": "Sala, materialele pentru arbitri, gustări și premii pentru echipele pe care le invităm."}'::jsonb, 'gallery/balcescu-field.webp', 'single', null::int, null::jsonb, null::int, 90000, 20000, 'open', null, 10),
+  ('event-banners', 'events', '{"en": "Banners and signage", "ro": "Bannere și semnalistică"}'::jsonb, '{"en": "Roll-ups and signs for our events and stands.", "ro": "Roll-up-uri și indicatoare pentru evenimentele și standurile noastre."}'::jsonb, null, 'single', null::int, null::jsonb, null::int, 25000, 0, 'open', null, 11),
+  ('event-medals', 'events', '{"en": "Medals and certificates", "ro": "Medalii și diplome"}'::jsonb, '{"en": "A keepsake for every participant of our events.", "ro": "O amintire pentru fiecare participant la evenimentele noastre."}'::jsonb, null, 'unit', 600, '{"en": "each", "ro": "bucată"}'::jsonb, 50, null::int, 0, 'open', null, 12),
+  ('steam-kits', 'outreach', '{"en": "STEAM kits for village schools", "ro": "Truse STEAM pentru școli din mediul rural"}'::jsonb, '{"en": "A kit so one student can try building and coding hands-on.", "ro": "O trusă cu care un elev poate încerca să construiască și să programeze."}'::jsonb, 'gallery/june-first.webp', 'unit', 2500, '{"en": "per student", "ro": "pe elev"}'::jsonb, 40, null::int, 25000, 'open', null, 13),
+  ('caravan-visits', 'outreach', '{"en": "BrickBot Caravan school visits", "ro": "Vizite BrickBot Caravan în școli"}'::jsonb, '{"en": "Transport and materials for one visit to a school.", "ro": "Transport și materiale pentru o vizită într-o școală."}'::jsonb, 'gallery/balcescu-pit.webp', 'unit', 1500, '{"en": "per visit", "ro": "pe vizită"}'::jsonb, 20, null::int, 0, 'open', null, 14),
+  ('outreach-materials', 'outreach', '{"en": "Demo materials for workshops", "ro": "Materiale demonstrative pentru ateliere"}'::jsonb, '{"en": "Props and printed material for our public stands and workshops.", "ro": "Recuzită și materiale tipărite pentru standurile și atelierele noastre publice."}'::jsonb, null, 'single', null::int, null::jsonb, null::int, 40000, 0, 'open', null, 15),
+  ('filament', 'workshop', '{"en": "3D printer filament", "ro": "Filament pentru imprimanta 3D"}'::jsonb, '{"en": "Material for prototypes and final robot parts.", "ro": "Material pentru prototipuri și piese finale ale robotului."}'::jsonb, null, 'unit', 2000, '{"en": "per kg", "ro": "pe kg"}'::jsonb, 25, null::int, 0, 'open', null, 16),
+  ('practice-field', 'workshop', '{"en": "Practice field elements", "ro": "Elemente pentru terenul de antrenament"}'::jsonb, '{"en": "The game elements we need to practice on a field like the real one.", "ro": "Elementele de joc de care avem nevoie ca să ne antrenăm pe un teren ca cel real."}'::jsonb, 'gallery/made-at-cnu.webp', 'single', null::int, null::jsonb, null::int, 130000, 30000, 'open', null, 17),
+  ('field-tiles', 'workshop', '{"en": "Field tiles", "ro": "Plăci pentru teren"}'::jsonb, '{"en": "Foam tiles for the practice field floor.", "ro": "Plăci din spumă pentru podeaua terenului de antrenament."}'::jsonb, null, 'unit', 1500, '{"en": "per tile", "ro": "pe placă"}'::jsonb, 24, null::int, 0, 'bought', '2026-11-20', 18),
+  ('team-shirts', 'workshop', '{"en": "Team T-shirts", "ro": "Tricouri pentru echipă"}'::jsonb, '{"en": "One shirt per member, worn at every event.", "ro": "Un tricou pentru fiecare membru, purtat la fiecare eveniment."}'::jsonb, null, 'unit', 1200, '{"en": "each", "ro": "bucată"}'::jsonb, 30, null::int, 0, 'open', null, 19),
+  ('workshop-tools', 'workshop', '{"en": "Workshop tools and consumables", "ro": "Unelte și consumabile pentru atelier"}'::jsonb, '{"en": "Hand tools, fasteners and wire for day-to-day building.", "ro": "Unelte de mână, elemente de fixare și cabluri pentru construcția de zi cu zi."}'::jsonb, null, 'single', null::int, null::jsonb, null::int, 53000, 0, 'open', null, 20)
+) as v (slug, cat, name, description, image, kind, unit_price_cents, unit_label, quantity, price_cents, offline_cents, status, bought_on, sort)
+join public.funding_categories c on c.slug = v.cat
+on conflict (slug) do nothing;
+
+insert into public.donations (stripe_session_id, amount_cents, item_id, donor_name, locale, created_at)
+select v.sid, v.amount, (select id from public.funding_items where slug = v.item), v.name, v.locale, now() - make_interval(days => v.days)
+from (values
+  ('cs_test_seed_001', 10000, null, 'Andrei', 'ro', 60),
+  ('cs_test_seed_002', 4000, null, null, 'en', 58),
+  ('cs_test_seed_003', 20000, null, 'Ioana', 'ro', 56),
+  ('cs_test_seed_004', 5000, null, 'Radu', 'en', 54),
+  ('cs_test_seed_005', 3000, null, null, 'ro', 52),
+  ('cs_test_seed_006', 40000, null, 'Vlad', 'en', 50),
+  ('cs_test_seed_007', 6000, null, 'Daniela', 'ro', 48),
+  ('cs_test_seed_008', 8000, null, null, 'en', 46),
+  ('cs_test_seed_009', 2000, null, 'Andrei', 'ro', 44),
+  ('cs_test_seed_010', 15000, 'servos', 'Maria', 'en', 42),
+  ('cs_test_seed_011', 9000, 'servos', null, 'ro', 40),
+  ('cs_test_seed_012', 10000, 'travel-nationals', 'Radu', 'en', 38),
+  ('cs_test_seed_013', 16000, 'travel-nationals', 'Elena', 'ro', 36),
+  ('cs_test_seed_014', 25000, 'steam-kits', null, 'en', 34),
+  ('cs_test_seed_015', 5000, 'steam-kits', 'Daniela', 'ro', 32),
+  ('cs_test_seed_016', 3000, 'caravan-visits', 'Tudor', 'en', 30),
+  ('cs_test_seed_017', 30000, 'filament', null, 'ro', 28),
+  ('cs_test_seed_018', 6000, 'practice-field', 'Maria', 'en', 26),
+  ('cs_test_seed_019', 10000, 'practice-field', 'Ioana', 'ro', 24),
+  ('cs_test_seed_020', 50000, 'ftc-hosting', null, 'en', 22),
+  ('cs_test_seed_021', 12000, 'drive-motors', 'Elena', 'ro', 20),
+  ('cs_test_seed_022', 20000, 'control-hub', 'Vlad', 'en', 18),
+  ('cs_test_seed_023', 9000, 'team-shirts', null, 'ro', 16),
+  ('cs_test_seed_024', 24000, 'battery-packs', 'Tudor', 'en', 14),
+  ('cs_test_seed_025', 4000, 'spare-parts', 'Andrei', 'ro', 12)
+) as v (sid, amount, item, name, locale, days)
+on conflict (stripe_session_id) do nothing;
+
 do $$
 declare t text;
 begin

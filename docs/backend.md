@@ -116,9 +116,11 @@ out, the caller's JWT from `Authorization`, and errors as `{ error: { code, mess
 | `publish` | `start`: a member with the permission of each target; `complete`: a build (shared secret, no JWT) | `start {targets}`, `complete {target, ok}`. See "Publishing" below |
 | `invite-link` | anyone (public, `verify_jwt = false`; the link token is the credential) | `open {code}` → `{tokenHash}`, once per member; 410 `link-used`. See "Invites" below |
 | `contact` | anyone (public, `verify_jwt = false`) | POST `{name, email, department, subject, message, token}` → `{ok: true}`. See "Contact form" below |
+| `donate` | anyone (public, `verify_jwt = false`) | POST `{amount_cents, item_id?, locale}` → `{url}` (Stripe Checkout). See "Donations" in §8 |
+| `stripe-webhook` | Stripe (signature, `verify_jwt = false`) | records paid Checkout Sessions as `donations`. See "Donations" in §8 |
 
 Secrets (Supabase → Edge Functions → Secrets): `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_S3_ENDPOINT`,
-`R2_BUCKET_NAME`, `RESEND_API_KEY`, `AUTH_URL`, `CMS_URL`, `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS`, `PUBLISH_CALLBACK_SECRET`, `EMAIL_FROM`.
+`R2_BUCKET_NAME`, `RESEND_API_KEY`, `AUTH_URL`, `CMS_URL`, `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS`, `DEPLOY_HOOK_DONATE`, `PUBLISH_CALLBACK_SECRET`, `EMAIL_FROM`.
 The `contact` function (below) also needs `TURNSTILE_SECRET_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and optionally `SITE_URL` / `CONTACT_ORIGINS`.
 Locally `EMAIL_MODE=log` prints codes to the function log instead of sending.
 
@@ -278,6 +280,36 @@ The parts inventory behind stock.brickbot.ro (`apps/stock`). One permission, **`
 | `stock_shipments` | none | rows `id, label, created_at, created_by_email, item_count, total_pieces, first_part, statuses[]` | Newest first; mirrors the old `/api/import/batches`. A function (not a view) because the creator's email comes from `members`, which stock members cannot read |
 
 Helpers prefixed `_stock_` are internal and not executable by API roles.
+
+### Donations (`supabase/migrations/20261220100000_donate.sql`)
+
+The season catalogue behind the donation site (`apps/donate`): what the team needs this season, with real prices, and how much of it is funded. Honest model: money goes into a season pool; items are bought top to bottom by `sort`; anything given beyond an item's remaining need flows to the next open item.
+
+| Table | Summary | Permission | Publish |
+|---|---|---|---|
+| `funding_categories` | `id`, `slug`, `name {en,ro}`, `sort` | W (`cms.website`) | `donate` |
+| `funding_items` | `id`, `category_id` (restrict), `slug`, `name`, `description`, `image` (CDN key), `kind` `unit`/`single`, `unit_price_cents` + `unit_label` + `quantity` (unit) or `price_cents` (single), `offline_cents` (Form 230, transfers, sponsors: entered in the CMS), `status` `open`/`bought`, `bought_on`, `sort`, `published` | W | `donate` |
+| `donations` | `stripe_session_id` (unique), `amount_cents`, `currency`, `item_id` (set null on item delete), `donor_name` (only when the donor typed one at checkout), `locale`, `created_at` | select: `cms.website`; written by the webhook only | none |
+
+Check constraints enforce the unit/single fields (unit: price, quantity > 0 and label, no `price_cents`; single: `price_cents` > 0 and none of the unit fields). Goal of an item = `unit_price_cents * quantity` or `price_cents`.
+
+**Public read.** `anon` reads `funding_categories` (`id, slug, name, sort`) and published `funding_items` (everything except `offline_cents` and audit columns), at build time through `packages/content`. `donations` has no anon or authenticated-other read: it can hold names. Visitors see totals only through `funding_progress()`.
+
+**`funding_progress()`** (rpc, security definer, anon + authenticated) returns `{ season_goal_cents, raised_cents, donors, items_total, items_paid, items: [{id, raised_cents, funded}] (by sort, id), recent: [{name, amount_cents, item_id, created_at}] }` (the 8 newest donations that have a name). Allocation, in SQL:
+1. Each published item takes its own money first: `offline_cents` plus donations earmarked to it, capped at its goal.
+2. The pool is everything else: earmark excess, offline excess, un-earmarked donations, and donations earmarked to an unpublished or deleted item.
+3. The pool fills the remaining need of open published items in `(sort, id)` order.
+4. A `bought` item counts as fully funded (`raised_cents` = goal); its own money is still capped at the goal, so it never drains the pool.
+`raised_cents` is total donations plus the `offline_cents` of published items (it can exceed the goal). The pgTAP test is `supabase/tests/funding_progress.test.sql` (`supabase test db`).
+
+**Publishing.** `donate` is a third publish target (`publish_runs.targets`, `publish_tables.target`, `publish_status().waiting.donate`, `DEPLOY_HOOK_DONATE`, permission `cms.website`). Progress is live (a client call), so a donation never needs a rebuild; only catalogue edits do.
+
+**Functions.**
+- `donate` (public, `verify_jwt = false`): POST `{ amount_cents, item_id?, locale }` -> `{ url }`. Origin must be `DONATE_URL` or `http://127.0.0.1:4323`. Integer 200..1,000,000 cents; an `item_id` must be a published open item. Calls Stripe Checkout with plain `fetch` (`mode=payment`, `submit_type=donate`, EUR, one line item, an optional `public_name` custom field: blank means anonymous). Stripe errors are logged by status only, never returned.
+- `stripe-webhook` (public, `verify_jwt = false`): verifies `Stripe-Signature` (HMAC-SHA256 over `t.rawBody`, constant-time, 5-minute tolerance), then on `checkout.session.completed` / `checkout.session.async_payment_succeeded` with `payment_status = paid` upserts into `donations` (ignoring duplicates, so retries are idempotent). If the earmarked item was deleted meanwhile the donation is kept un-earmarked. Other events get 200 and are ignored; a database failure returns 500 so Stripe retries.
+Helpers and tests: `_shared/stripe.ts`, `_shared/stripe_test.ts` (`deno test supabase/functions/_shared`).
+
+**Secrets** (Supabase function secrets): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `DONATE_URL`, `DEPLOY_HOOK_DONATE`. Never in browser code.
 
 ## 9. Functions reference *(filled by the functions agent)*
 

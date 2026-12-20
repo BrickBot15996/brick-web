@@ -96,3 +96,13 @@ verify_jwt = false
 [functions.contact]
 enabled = true
 verify_jwt = false
+
+# Public: the donate site posts here from the browser. It checks the Origin and validates everything itself.
+[functions.donate]
+enabled = true
+verify_jwt = false
+
+# Public: Stripe calls it. The Stripe-Signature header is the credential.
+[functions.stripe-webhook]
+enabled = true
+verify_jwt = false

@@ -131,6 +131,18 @@ The CMS Publish button needs these steps (the code is ready; details in `docs/ba
 
 ---
 
+### Donation site (donate.brickbot.ro)
+The backend is ready (migration `20261220100000_donate.sql`, functions `donate` and `stripe-webhook`; details in `docs/backend.md` "Donations"). Nothing below is applied yet.
+- [ ] **Apply the migration** to the production project (`supabase db push`). It also removes two stale `publish_tables` rows (the dropped budget tables). Do not push the dev seed: its donation section is placeholder data.
+- [ ] **Stripe test mode first.** Stripe Dashboard → toggle *Test mode* → Developers → API keys → copy the secret key (`sk_test_…`) into `.env` as `STRIPE_SECRET_KEY`.
+- [ ] **Webhook endpoint.** Developers → Webhooks → *Add endpoint*: URL `https://<project-ref>.supabase.co/functions/v1/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its signing secret (`whsec_…`) into `.env` as `STRIPE_WEBHOOK_SECRET`.
+- [ ] **Deploy hook** for the donate Worker (Workers & Pages → `brickbot-donate` → Settings → Build → *Deploy Hooks*, branch `main`) into `.env` as `DEPLOY_HOOK_DONATE`.
+- [ ] **Function secrets.** Supabase → Edge Functions → Secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `DEPLOY_HOOK_DONATE`, `DONATE_URL` (`https://dev.donate.brickbot.ro` for now, `https://donate.brickbot.ro` at cutover). Then deploy: `supabase functions deploy donate --no-verify-jwt`, `supabase functions deploy stripe-webhook --no-verify-jwt` and `supabase functions deploy publish` (it learned the third target).
+- [ ] **Test a payment** with card `4242 4242 4242 4242`, then check a row appeared in `donations`.
+- [ ] **Go live.** Repeat the three Stripe steps with live-mode keys and a live-mode webhook endpoint, and replace the two secrets.
+
+---
+
 ### Alt text suggestions (CMS)
 
 The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Workers AI (model `@cf/meta/llama-3.2-11b-vision-instruct`, free allowance 10,000 neurons a day). Cloudflare keeps no inputs or outputs and doesn't train on them.

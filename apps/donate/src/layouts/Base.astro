@@ -1,0 +1,64 @@
+---
+import '../styles/donate.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DevBanner from '@brickbot/ui/astro/DevBanner.astro';
+import { copy, routes } from '../lib/copy';
+import type { Locale } from '../lib/money';
+import { cdn } from '../lib/cdn';
+import { isProduction } from '../lib/indexing';
+
+interface Props { locale: Locale; page: 'home' | 'thanks'; paths: Record<Locale, string>; title: string; description: string }
+const { locale, page, paths, title, description } = Astro.props;
+const t = copy[locale];
+const site = Astro.site ?? new URL('https://donate.brickbot.ro');
+const abs = (p: string) => new URL(p, site).href;
+const other: Locale = locale === 'en' ? 'ro' : 'en';
+const cdnOrigin = new URL(cdn('brand/logo.svg')).origin;
+const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
+---
+<!doctype html>
+<html lang={locale} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={abs(paths[locale])} />
+    {/* the thank-you page is for the person who just paid, never for search */}
+    {(!isProduction(site) || page === 'thanks') && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="alternate" hreflang="en" href={abs(paths.en)} />
+    <link rel="alternate" hreflang="ro" href={abs(paths.ro)} />
+    <link rel="alternate" hreflang="x-default" href={abs(paths.en)} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preconnect" href={cdnOrigin} />
+    <link rel="preconnect" href={cdnOrigin} crossorigin />
+    <link rel="icon" href={cdn('brand/logo.svg')} type="image/svg+xml" />
+    <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/anek-latin-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BrickBot" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(paths[locale])} />
+    <meta property="og:image" content={abs(cdn('brand/og-default.jpg'))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_GB' : 'ro_RO'} />
+    <meta property="og:locale:alternate" content={other === 'en' ? 'en_GB' : 'ro_RO'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+  </head>
+  <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')})`} data-page={page}>
+    <DevBanner show={import.meta.env.DEV || !isProduction(site)} locale={locale} extra={t.dev} />
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <Header locale={locale} paths={paths} solid={page !== 'home'} home={routes.home[locale]} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <slot name="end" />
+  </body>
+</html>

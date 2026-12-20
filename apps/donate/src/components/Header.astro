@@ -1,0 +1,31 @@
+---
+import Brand from '@brickbot/ui/astro/Brand.astro';
+import { copy } from '../lib/copy';
+import type { Locale } from '../lib/money';
+interface Props { locale: Locale; paths: Record<Locale, string>; solid: boolean; home: string }
+const { locale, paths, solid, home } = Astro.props;
+const t = copy[locale].nav;
+const other: Locale = locale === 'en' ? 'ro' : 'en';
+// on the thank-you page the anchors live on the home page
+const base = solid ? home : '';
+const links = [[`${base}#catalogue`, t.catalogue], [`${base}#other`, t.other], [`${base}#companies`, t.companies]];
+---
+<header class:list={['hdr', solid && 'is-stuck is-past']} data-hdr>
+  <div class="hdr__in">
+    <Brand class="hdr__brand" href={home} label={t.home} />
+    <nav class="hdr__links" aria-label={t.main}>
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+    </nav>
+    <span class="hdr__sp"></span>
+    <details class="hdr__menu" data-menu>
+      <summary aria-label={t.menu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+      <nav class="hdr__panel" aria-label={t.main}>
+        {links.map(([href, label]) => <a href={href}>{label}</a>)}
+      </nav>
+    </details>
+    <p class="hdr__lang" aria-label={t.lang}>
+      <span aria-current="true">{locale.toUpperCase()}</span><span aria-hidden="true"> / </span><a href={paths[other]} hreflang={other} lang={other}>{other.toUpperCase()}</a>
+    </p>
+    <a class="btn btn--primary btn--sm hdr__give" href={`${base}#donate`}>{t.donate}</a>
+  </div>
+</header>

@@ -1,0 +1,26 @@
+---
+import Brand from '@brickbot/ui/astro/Brand.astro';
+import { copy, routes, siteRoutes } from '../lib/copy';
+import type { Locale } from '../lib/money';
+import { cdn } from '../lib/cdn';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const f = copy[locale].footer;
+const site = import.meta.env.PUBLIC_SITE_URL;
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap foot__top">
+    <Brand class="foot__brand" href={routes.home[locale]} label={copy[locale].nav.home} />
+    <div class="foot__anpc">
+      <a href="https://anpc.ro/ce-este-sal/" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sal.webp')} alt={f.sal} width="204" height="51" loading="lazy" /></a>
+      <a href="https://ec.europa.eu/consumers/odr" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sol.webp')} alt={f.sol} width="204" height="51" loading="lazy" /></a>
+    </div>
+  </div>
+  <nav class="wrap foot__legal" aria-label={f.nav}>
+    <span>BrickBot © {year}</span>
+    <a href={`${site}/${locale}/`}>{f.site}</a>
+    <a href={site + siteRoutes.terms[locale]}>{f.terms}</a>
+    <a href={site + siteRoutes.privacy[locale]}>{f.privacy}</a>
+  </nav>
+</footer>

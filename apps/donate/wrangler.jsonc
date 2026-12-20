@@ -1,0 +1,10 @@
+{
+  // Workers with static assets (CLAUDE.md §2). Workers Builds root: apps/donate, build: pnpm build, deploy: pnpm exec wrangler deploy.
+  // The custom domain donate.brickbot.ro is attached in the dashboard (SETUP.md "Workers Builds").
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brickbot-donate",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

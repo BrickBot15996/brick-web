@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import { copy, routes } from '../lib/copy';
+import type { Locale } from '../lib/money';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const x = t.thanks;
+const site = Astro.site ?? new URL('https://donate.brickbot.ro');
+// Share the catalogue, not the thank-you page: the person it is sent to has not donated yet.
+const shareUrl = new URL(routes.home[locale], site).href;
+const wa = `https://wa.me/?text=${encodeURIComponent(`${x.shareText} ${shareUrl}`)}`;
+---
+<Base locale={locale} page="thanks" paths={routes.thanks} title={t.thanksMeta.title} description={t.thanksMeta.description}>
+  <section class="thx wrap">
+    <h1>{x.title}</h1>
+    <p class="thx__lede">{x.lede}</p>
+    <div class="thx__grid">
+      <div class="board thx__card">
+        <h2>{x.nextTitle}</h2>
+        <ol>{x.next.map((s) => <li>{s}</li>)}</ol>
+      </div>
+      <div class="board thx__card">
+        <h2>{x.shareTitle}</h2>
+        <div class="thx__share">
+          <a class="btn btn--primary btn--sm" href={wa} rel="noopener" target="_blank">{x.whatsapp}<Arrow /></a>
+          <button type="button" class="btn btn--ghost btn--sm" data-copy={shareUrl} data-copied={x.copied} hidden>{x.copy}</button>
+          <span class="sr-only" role="status" data-status></span>
+        </div>
+      </div>
+    </div>
+    <a class="btn btn--primary thx__back" href={routes.home[locale] + '#catalogue'}>{x.back}<Arrow /></a>
+  </section>
+  <script slot="end">import '../scripts/page';</script>
+</Base>

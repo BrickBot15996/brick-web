@@ -1,0 +1,19 @@
+{
+  "name": "@brickbot/donate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4323",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@brickbot/content": "workspace:*",
+    "@brickbot/ui": "workspace:*",
+    "astro": "^5.14.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}

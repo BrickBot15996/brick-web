@@ -13,7 +13,7 @@ const t = {
 }[locale];
 ---
 {show && (
-  <div class="devbar" role="note">
+  <div class:list={['devbar', extra && 'devbar--extra']} role="note">
     <span class="devbar__short">{t.short}{extra && ` · ${extra}`}</span>
     <span class="devbar__long">{t.long}{extra && ` ${extra}`}</span>
   </div>

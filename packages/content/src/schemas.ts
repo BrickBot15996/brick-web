@@ -75,6 +75,19 @@ export const media = z.object({
   widths: arr(z.number()).nullable(), poster: key,
 });
 
+// donation catalogue (docs/backend.md "Funding"): rows anon may read, and the funding_progress RPC answer
+export const fundingCategory = z.object({ id: z.string(), slug: z.string(), name: bi, sort: z.number() });
+export const fundingItem = z.object({
+  id: z.string(), category_id: z.string(), slug: z.string(), name: bi, description: bi, image: key, kind: z.enum(['unit', 'single']),
+  unit_price_cents: z.number().int().nullable(), unit_label: bi.nullable(), quantity: z.number().int().nullable(), price_cents: z.number().int().nullable(),
+  status: z.enum(['open', 'bought']), bought_on: date.nullable(), sort: z.number(), published: z.boolean(),
+});
+export const fundingProgress = z.object({
+  season_goal_cents: z.number().int(), raised_cents: z.number().int(), donors: z.number().int(), items_total: z.number().int(), items_paid: z.number().int(),
+  items: arr(z.object({ id: z.string(), raised_cents: z.number().int(), funded: z.boolean() })),
+  recent: arr(z.object({ name: z.string().nullable(), amount_cents: z.number().int(), item_id: z.string().nullable(), created_at: z.string() })),
+});
+
 /** The columns each loader selects (anon has column-level grants, `select('*')` fails). Keep in step with 20261130100000_public_read.sql. */
 export const columns = {
   seasons: 'id, game, years, start_year, ftc, current, game_logo, team_photo, robot, onshape, portfolio_pdf, portfolio_cover',
@@ -104,4 +117,6 @@ export const columns = {
   link_cards: 'id, title, display_url, url, icon, highlighted, starts_on, ends_on, sort, image, image_position, note',
   short_urls: 'slug, url',
   media: 'key, kind, width, height, widths, poster',
+  funding_categories: 'id, slug, name, sort',
+  funding_items: 'id, category_id, slug, name, description, image, kind, unit_price_cents, unit_label, quantity, price_cents, status, bought_on, sort, published',
 } as const;

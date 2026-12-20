@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import * as map from './map.ts';
 import { MediaIndex } from './media.ts';
 import * as s from './schemas.ts';
+import { mapFunding, type FundingData } from './funding.ts';
 import type * as T from './types.ts';
 
 export interface ContentEnv {
@@ -116,6 +117,12 @@ export function createContent(env: ContentEnv) {
     /** Contact, address, association and the social icons (the Website entry included; the links page leaves it out). */
     loadSiteSettings: () => once('settings', async () => map.mapSettings(required('site_settings', await one('site_settings', s.settings)), await loadSocials(), await loadMedia())),
     loadSocials,
+    /** The donation catalogue and its live progress (the funding_progress RPC, read at build time too, so the static numbers are right). */
+    loadFunding: () => once('funding', async (): Promise<FundingData> => {
+      const { data, error } = await client.rpc('funding_progress', {});
+      if (error) throw new Error(`Could not call funding_progress on Supabase: ${error.message}`);
+      return mapFunding(await rows('funding_categories', s.fundingCategory, 'sort'), await rows('funding_items', s.fundingItem, 'sort'), data, await loadMedia());
+    }),
     loadLinkCards: () => once('cards', async () => map.mapLinkCards(await rows('link_cards', s.linkCard, 'sort'), await loadMedia())),
     loadShortUrls: () => once('short', async () => (await rows('short_urls', s.shortUrl, 'slug')).map((r): T.ShortUrl => ({ slug: r.slug, to: r.url }))),
   };

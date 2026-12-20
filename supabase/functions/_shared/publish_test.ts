@@ -5,6 +5,9 @@ Deno.test('parseTargets accepts known targets, dedupes and orders them', () => {
   assertEquals(parseTargets(['links', 'website', 'links']), ['website', 'links']);
   assertEquals(parseTargets(['links']), ['links']);
 });
+Deno.test('parseTargets knows the donation site', () => {
+  assertEquals(parseTargets(['donate', 'website']), ['website', 'donate']);
+});
 Deno.test('parseTargets rejects everything else', () => {
   for (const v of [[], ['blog'], ['website', 1], 'website', null, undefined, {}]) assertEquals(parseTargets(v), null);
 });
