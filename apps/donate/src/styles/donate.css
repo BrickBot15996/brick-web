@@ -208,19 +208,21 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 
 /* ───────── footer ───────── */
 .foot { margin-top: 112px; border-top: 1px solid var(--rule); }
-.foot__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-block: 40px 20px; }
+/* Desktop: logo | ANPC badges on one row, the note under them. Phones: the badges move below the note. */
+.foot__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 24px; padding-block: 40px 24px; }
 .foot__brand { display: flex; align-items: center; gap: 12px; }
 .foot__brand .mark { height: 40px; }
 .foot__brand .word { width: 170px; }
-.foot__anpc { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 28px; }
+.foot__anpc { display: flex; flex-wrap: wrap; gap: 12px; }
 .foot__anpc img { height: 46px; width: auto; transition: scale 0.35s var(--ease), filter 0.25s; }
 .foot__anpc a:hover img, .foot__anpc a:focus-visible img { scale: 1.05; filter: brightness(1.15); }
-.foot__note { padding-bottom: 24px; padding-right: 30%; color: var(--ink-2); font-size: 0.98rem; }
+.foot__note { flex-basis: 100%; padding-right: 30%; color: var(--ink-2); font-size: 0.98rem; }
 .foot__legal { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 20px 40px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 0.98rem; }
 .foot__legal a:hover { color: var(--yellow); }
 
 /* ───────── thank-you ───────── */
 .thx { padding-top: calc(var(--hdr) + var(--devbar, 0px) + 72px); min-height: 70svh; }
+@media (max-width: 719px) { .foot__anpc { order: 1; } .foot__note { padding-right: 0; } }
 .thx h1 { font-size: clamp(3rem, 8vw, 6.5rem); line-height: 0.9; font-stretch: 100%; letter-spacing: -0.02em; }
 .thx__lede { margin-top: 20px; max-width: 34em; font-size: 1.3rem; color: var(--ink-2); }
 .thx__grid { margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; }

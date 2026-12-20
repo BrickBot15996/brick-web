@@ -12,11 +12,11 @@ const year = new Date().getFullYear();
 <footer class="foot">
   <div class="wrap foot__top">
     <Brand class="foot__brand" href={routes.home[locale]} label={copy[locale].nav.home} />
-  </div>
-  <p class="wrap foot__note">{f.note}</p>
-  <div class="wrap foot__anpc">
+    <div class="foot__anpc">
     <a href="https://anpc.ro/ce-este-sal/" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sal.webp')} alt={f.sal} width="204" height="51" loading="lazy" /></a>
     <a href="https://ec.europa.eu/consumers/odr" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sol.webp')} alt={f.sol} width="204" height="51" loading="lazy" /></a>
+    </div>
+    <p class="foot__note">{f.note}</p>
   </div>
   <nav class="wrap foot__legal" aria-label={f.nav}>
     <span>BrickBot © {year}</span>
