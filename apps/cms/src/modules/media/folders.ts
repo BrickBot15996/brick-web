@@ -8,7 +8,7 @@ export const CANONICAL_FOLDERS: string[] = [
   'site/', 'site/home/', 'site/story/', 'site/story/timeline/', 'site/team/', 'site/join/', 'site/og/',
   'seasons/', ...SEASONS.map((s) => `seasons/${s}/`),
   'gallery/', 'gallery/general/', ...SEASONS.map((s) => `gallery/${s}/`),
-  'blog/', 'sponsors/', 'documents/', 'press/', 'press/photos/', 'projects/', 'links/', 'links/icons/', 'external/',
+  'blog/', 'sponsors/', 'documents/', 'press/', 'press/photos/', 'projects/', 'links/', 'links/icons/', 'external/', 'donate/',
 ];
 
 export interface FolderNode { path: string; name: string; depth: number; parent: string | null; count: number; children: FolderNode[] }

@@ -1,7 +1,7 @@
 // Validation of CDN keys against CLAUDE.md §11, for objects the CMS uploads (it always adds a 6-character id).
 
 /** Top-level folders of the §11 tree. Add new ones here and in CLAUDE.md §11 together. */
-export const TOP_FOLDERS = ['brand', 'site', 'seasons', 'gallery', 'blog', 'sponsors', 'documents', 'press', 'projects', 'links', 'external'];
+export const TOP_FOLDERS = ['brand', 'site', 'seasons', 'gallery', 'blog', 'sponsors', 'documents', 'press', 'projects', 'links', 'external', 'donate'];
 
 const MB = 1024 * 1024;
 export const MAX_BYTES = { image: 15 * MB, pdf: 30 * MB, video: 100 * MB } as const;
