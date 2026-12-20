@@ -10,7 +10,7 @@ export const eurCentsFromRon = (ron: number, eurRon: number): number => Math.rou
 
 /** "3.320 RON" (ro-RO grouping, no decimals). */
 export function formatRon(ron: number): string {
-  return `${new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0, useGrouping: 'always' }).format(ron)} RON`;
+  return `${new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0, useGrouping: 'always' }).format(ron)}\u00a0RON`; // non-breaking: the number never wraps away from its currency
 }
 
 /** "5,3491" and "21.12.2026" for the footnote. */
