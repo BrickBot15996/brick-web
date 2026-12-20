@@ -54,7 +54,8 @@ const t = {
     terms: 'Donațiile sunt acoperite de Termenii noștri, inclusiv politica de returnare.',
   },
 }[locale];
-const ibanSpaced = as.iban.replace(/(.{4})/g, '$1 ').trim();
+const iban = locale === 'ro' ? as.ibanRon : as.iban; // never falls back to the EUR account on RO
+const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
 
@@ -86,12 +87,12 @@ const ibanSpaced = as.iban.replace(/(.{4})/g, '$1 ').trim();
         <div><dt>{t.k.name}</dt><dd>{as.name}</dd></div>
         <div><dt>{t.k.cif}</dt><dd>{as.cif}</dd></div>
         <div><dt>{t.k.bank}</dt><dd>{as.bank}, {as.branch[locale]}</dd></div>
-        <div class="bank__iban"><dt>{t.k.iban}</dt>
+        {iban && <div class="bank__iban"><dt>{t.k.iban}</dt>
           <dd><span class="bank__num">{ibanSpaced}</span>
-            <button class="btn btn--sm btn--ghost" type="button" data-copy={as.iban} data-copied={t.copied}>{t.copy}</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-copy={iban} data-copied={t.copied}>{t.copy}</button>
             <span class="sr-only" aria-live="polite" data-copy-status></span>
           </dd>
-        </div>
+        </div>}
       </dl>
     </div>
   </div>

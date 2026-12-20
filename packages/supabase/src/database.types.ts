@@ -675,14 +675,14 @@ isOneToOne: false
                   ]
                 },"site_settings": {
                   Row: {
-                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at": string,"created_by": string | null,"email": string,"iban": string,"id": number,"maps_embed": string,"maps_link": string,"natie_bar": string | null,"updated_at": string,"updated_by": string | null
+                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at": string,"created_by": string | null,"email": string,"iban": string,"iban_ron": string | null,"id": number,"maps_embed": string,"maps_link": string,"natie_bar": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at"?: string,"created_by"?: string | null,"email": string,"iban": string,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"natie_bar"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                    "address": NonNullable<Json>,"association_name": string,"bank": string,"branch": NonNullable<Json>,"cif": string,"created_at"?: string,"created_by"?: string | null,"email": string,"iban": string,"iban_ron": string | null,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"natie_bar"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "address"?: NonNullable<Json>,"association_name"?: string,"bank"?: string,"branch"?: NonNullable<Json>,"cif"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string,"iban"?: string,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"natie_bar"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                    "address"?: NonNullable<Json>,"association_name"?: string,"bank"?: string,"branch"?: NonNullable<Json>,"cif"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string,"iban"?: string,"iban_ron"?: string | null,"id"?: number,"maps_embed"?: string,"maps_link"?: string,"natie_bar"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

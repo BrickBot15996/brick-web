@@ -134,7 +134,7 @@ export function mapSocials(rows: R<typeof s.social>[]): T.Social[] {
 export function mapSettings(r: R<typeof s.settings>, socials: T.Social[], m: MediaIndex): T.SiteSettings {
   return {
     email: r.email, address: r.address, mapsEmbed: r.maps_embed, mapsLink: r.maps_link,
-    association: { name: r.association_name, cif: r.cif, bank: r.bank, branch: r.branch, iban: r.iban }, socials,
+    association: { name: r.association_name, cif: r.cif, bank: r.bank, branch: r.branch, iban: r.iban, ibanRon: r.iban_ron }, socials,
     natieBar: m.maybe(r.natie_bar) ?? undefined,
   };
 }

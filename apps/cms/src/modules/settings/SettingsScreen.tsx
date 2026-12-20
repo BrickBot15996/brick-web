@@ -13,7 +13,7 @@ interface SettingsForm {
   address: { en: string; ro: string };
   mapsEmbed: string;
   mapsLink: string;
-  assoc: { name: string; cif: string; bank: string; branch: { en: string; ro: string }; iban: string };
+  assoc: { name: string; cif: string; bank: string; branch: { en: string; ro: string }; iban: string; ibanRon: string };
   natieBar: string | null;
   socials: { k: string; network: Network | ''; url: string }[];
 }
@@ -23,7 +23,7 @@ const toForm = (s: SiteSettings): SettingsForm => ({
   address: { ...s.address },
   mapsEmbed: s.mapsEmbed,
   mapsLink: s.mapsLink,
-  assoc: { name: s.association.name, cif: s.association.cif, bank: s.association.bank, branch: { ...s.association.branch }, iban: groupIban(s.association.iban) },
+  assoc: { name: s.association.name, cif: s.association.cif, bank: s.association.bank, branch: { ...s.association.branch }, iban: groupIban(s.association.iban), ibanRon: groupIban(s.association.ibanRon) },
   natieBar: s.natieBar,
   socials: s.socials.map((x) => ({ k: uid(), ...x })),
 });
@@ -43,6 +43,7 @@ function validate(f: SettingsForm): Errors {
   if (!f.assoc.bank.trim()) e['assoc.bank'] = 'Enter the bank.';
   if (!f.assoc.iban.trim()) e['assoc.iban'] = 'Enter the IBAN.';
   else if (!ibanValid(f.assoc.iban)) e['assoc.iban'] = 'This IBAN does not pass the checksum. Look for a mistyped character.';
+  if (f.assoc.ibanRon.trim() && !ibanValid(f.assoc.ibanRon)) e['assoc.ibanRon'] = 'This IBAN does not pass the checksum. Look for a mistyped character.';
   const seen = new Set<string>();
   f.socials.forEach((s, i) => {
     if (!s.network) e[`socials.${i}.network`] = 'Choose the network.';
@@ -59,7 +60,7 @@ const toInput = (f: SettingsForm): SiteSettingsInput => ({
   address: { en: f.address.en.trim(), ro: f.address.ro.trim() },
   mapsEmbed: f.mapsEmbed.trim(),
   mapsLink: f.mapsLink.trim(),
-  association: { name: f.assoc.name.trim(), cif: f.assoc.cif.replace(/\s+/g, ''), bank: f.assoc.bank.trim(), branch: { en: f.assoc.branch.en.trim(), ro: f.assoc.branch.ro.trim() }, iban: f.assoc.iban.replace(/\s+/g, '').toUpperCase() },
+  association: { name: f.assoc.name.trim(), cif: f.assoc.cif.replace(/\s+/g, ''), bank: f.assoc.bank.trim(), branch: { en: f.assoc.branch.en.trim(), ro: f.assoc.branch.ro.trim() }, iban: f.assoc.iban.replace(/\s+/g, '').toUpperCase(), ibanRon: f.assoc.ibanRon.replace(/\s+/g, '').toUpperCase() },
   natieBar: f.natieBar,
   socials: f.socials.map((s) => ({ network: s.network as Network, url: s.url.trim() })),
 });
@@ -103,7 +104,8 @@ function SettingsEditor({ settings }: { settings: SiteSettings }) {
             <TextField name="assoc.bank" label="Bank" />
           </div>
           <BilingualField name="assoc.branch" label="Branch" optional />
-          <TextField name="assoc.iban" label="IBAN" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Checked with the IBAN checksum, so a typo is caught before it reaches the website. Spaces are fine." className="set-mono" />
+          <TextField name="assoc.iban" label="IBAN (EUR account, English pages)" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Checked with the IBAN checksum, so a typo is caught before it reaches the website. Spaces are fine." className="set-mono" />
+          <TextField name="assoc.ibanRon" label="IBAN (RON account, Romanian pages)" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Shown on the Romanian pages. Leave empty to show no IBAN there; the EUR one is never used instead." className="set-mono" />
         </Section>
       </div>
       <div id="footer" className="set-anchor">

@@ -22,7 +22,7 @@ async function get(): Promise<SiteSettings> {
     address: bilingual(r?.address),
     mapsEmbed: r?.maps_embed ?? '',
     mapsLink: r?.maps_link ?? '',
-    association: { name: r?.association_name ?? '', cif: r?.cif ?? '', bank: r?.bank ?? '', branch: bilingual(r?.branch), iban: r?.iban ?? '' },
+    association: { name: r?.association_name ?? '', cif: r?.cif ?? '', bank: r?.bank ?? '', branch: bilingual(r?.branch), iban: r?.iban ?? '', ibanRon: r?.iban_ron ?? '' },
     natieBar: r?.natie_bar ?? null,
     socials: socials.map((s) => ({ network: s.network as Network, url: s.url })),
     ...last,
@@ -35,7 +35,7 @@ export const liveSettings: SettingsApi = {
     const a = input.association;
     await unwrap(sb().from('site_settings').upsert({
       id: 1, email: input.email, address: input.address, maps_embed: input.mapsEmbed, maps_link: input.mapsLink,
-      association_name: a.name, cif: a.cif, bank: a.bank, branch: a.branch, iban: a.iban, natie_bar: input.natieBar,
+      association_name: a.name, cif: a.cif, bank: a.bank, branch: a.branch, iban: a.iban, iban_ron: a.ibanRon || null, natie_bar: input.natieBar,
     }));
     const keep = new Set<string>(input.socials.map((s) => s.network));
     const gone = NETWORKS.filter((n) => !keep.has(n));

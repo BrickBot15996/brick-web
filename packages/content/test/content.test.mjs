@@ -107,7 +107,7 @@ test('createContentClient fails loudly without env', () => {
 });
 
 test('mapSettings: natie_bar resolves through the media index; null leaves it out', () => {
-  const row = { id: 1, email: 'a@b.c', address: bi('x'), maps_embed: '', maps_link: '', association_name: 'A', cif: '1', bank: 'B', branch: bi('x'), iban: 'RO00', natie_bar: 'brand/logo.svg' };
+  const row = { id: 1, email: 'a@b.c', address: bi('x'), maps_embed: '', maps_link: '', association_name: 'A', cif: '1', bank: 'B', branch: bi('x'), iban: 'RO00', iban_ron: null, natie_bar: 'brand/logo.svg' };
   const parsed = s.settings.parse(row);
   assert.equal(map.mapSettings(parsed, [], media).natieBar?.src, 'https://cdn.test/brand/logo.svg');
   assert.equal(map.mapSettings(s.settings.parse({ ...row, natie_bar: null }), [], media).natieBar, undefined);

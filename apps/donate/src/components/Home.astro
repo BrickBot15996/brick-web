@@ -34,6 +34,7 @@ const date = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTim
 const donorsText = fill(p.donors === 1 ? t.hero.donor : t.hero.donors, { n: p.donors });
 const f230 = form230Open(new Date());
 const a = settings.association;
+const iban = locale === 'ro' ? a.ibanRon : a.iban; // never falls back to the EUR account on RO
 const cfg = {
   locale, supabaseUrl: import.meta.env.PUBLIC_SUPABASE_URL, anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   t: { hero: t.hero, cat: t.cat, other: t.other, thanks: routes.thanks[locale] },
@@ -164,9 +165,9 @@ const heroSizes = '100vw';
           <div><dt>{t.other.cif}</dt><dd>{a.cif}</dd></div>
           <div><dt>{t.other.bank}</dt><dd>{a.bank}, {a.branch[locale]}</dd></div>
           <div><dt>{t.other.desc}</dt><dd>{t.other.descWord}</dd></div>
-          <div><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{a.iban}</dd></div>
+          {iban && <div><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{iban}</dd></div>}
         </dl>
-        <button type="button" class="btn btn--ghost btn--sm" data-copy={a.iban} data-copied={t.other.copied} hidden>{t.other.copy}</button>
+        {iban && <button type="button" class="btn btn--ghost btn--sm" data-copy={iban} data-copied={t.other.copied} hidden>{t.other.copy}</button>}
         <span class="sr-only" role="status" data-status></span>
       </article>
     </div>

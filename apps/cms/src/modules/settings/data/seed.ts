@@ -17,6 +17,7 @@ export const settings: SiteSettings = {
     bank: 'Banca Transilvania',
     branch: { en: 'Focșani branch', ro: 'Sucursala Focșani' },
     iban: 'RO05BTRLEURCRT0690572901',
+    ibanRon: 'RO55BTRLRONCRT0690572901',
   },
   natieBar: 'external/natie-prin-educatie.svg',
   socials: [

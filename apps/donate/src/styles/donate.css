@@ -126,7 +126,7 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 .act { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
 .no-js .act { display: none; }
 .it__done { margin-top: 14px; min-height: 46px; display: flex; align-items: center; font-weight: 700; font-size: 0.95rem; color: var(--yellow); }
-.btn--give { --btn-h: 46px; --btn-px: 14px; --btn-fs: 1.02rem; flex: 1; min-width: 0; background: transparent; color: var(--yellow); border: 1.5px solid var(--yellow); border-radius: var(--r-sm); font-size: 1.02rem; }
+.btn--give { --btn-h: 46px; --btn-px: 14px; --btn-fs: 1.02rem; flex: 1; min-width: 0; line-height: 1.1; white-space: normal; text-align: center; background: transparent; color: var(--yellow); border: 1.5px solid var(--yellow); border-radius: var(--r-sm); font-size: 1.02rem; }
 .btn--give:hover:not(:disabled) { background: rgb(255 236 23 / 0.1); }
 
 /* highlighted item: the card is switched on. Same cell as the rest, so the grid holds. */

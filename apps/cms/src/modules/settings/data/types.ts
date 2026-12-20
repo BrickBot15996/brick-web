@@ -12,6 +12,8 @@ export interface Association {
   branch: Bilingual;
   /** Without spaces. */
   iban: string;
+  /** RON account for the Romanian pages, without spaces; empty when not set. */
+  ibanRon: string;
 }
 
 /**

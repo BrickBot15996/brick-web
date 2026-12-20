@@ -75,7 +75,7 @@ const ro: typeof en = {
   nav: { home: 'Donații BrickBot, acasă', catalogue: 'Catalog', other: 'Alte moduri de a dona', companies: 'Pentru companii', donate: 'Donează', menu: 'Meniu', lang: 'Limba', main: 'Principal' },
   hero: {
     title: '<span class="y">Catalogul</span> BrickBot',
-    sub: 'Tot ce are nevoie echipa noastră pentru a construi roboți de clasă mondială și a răspândi educația STEAM. Catalogul se actualizează constant pe parcursul sezonului.',
+    sub: 'Tot ce are nevoie echipa noastră pentru a construi roboți de nivel mondial și a răspândi educația STEAM. Catalogul este actualizat constant pe parcursul sezonului.',
     seasonNote: 'Donezi pentru sezon, iar noi cumpărăm următorul articol de pe listă, de sus în jos, și îl marcăm aici ca plătit.',
     label: 'Donează pentru sezon', amounts: 'Suma', other: 'Altă', otherLabel: 'Suma în euro',
     donate: 'Donează {amt}', trust: 'Plăți online securizate prin Stripe',
@@ -100,7 +100,7 @@ const ro: typeof en = {
     name: 'Nume', cif: 'CIF', bank: 'Banca', iban: 'IBAN', copy: 'Copiază IBAN-ul', copied: 'Copiat',
     desc: 'Descriere', descWord: 'Sponsorizare',
   },
-  companies: { title: 'Pentru companii', text: 'Companiile pot sponsoriza echipa pentru un sezon, cu sigla ta acolo unde ne văd oamenii. Sponsorizarea se stabilește prin contract, separat de donațiile de pe această pagină.', cta: 'Fii partenerul nostru' },
+  companies: { title: 'Pentru companii', text: 'Companiile pot sponsoriza echipa pentru un sezon, cu sigla ta la vedere. Sponsorizarea se stabilește prin contract, separat de donațiile de pe această pagină.', cta: 'Fii partenerul nostru' },
   faq: {
     title: 'Întrebări',
     items: [
