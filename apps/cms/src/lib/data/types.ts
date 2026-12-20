@@ -28,7 +28,7 @@ export interface ActivityItem {
 /** What a module hands to `logActivity`: the data layer adds the actor (the session's email), the id and the time. */
 export type ActivityEntry = Pick<ActivityItem, 'action' | 'targetLabel' | 'detail' | 'module' | 'href'>;
 
-export type PublishTarget = 'website' | 'links';
+export type PublishTarget = 'website' | 'links' | 'donate';
 export type PublishState = 'live' | 'building' | 'failed';
 
 export interface PublishStatus {

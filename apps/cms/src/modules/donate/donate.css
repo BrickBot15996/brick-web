@@ -1,0 +1,4 @@
+/* Donate module: only the muted "Anonymous" text. */
+@layer components {
+  .don-none { color: var(--color-ink-2); }
+}

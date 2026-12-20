@@ -37,17 +37,18 @@ const BUILD_MS = 6000;
 type BaseStatus = Omit<PublishStatus, 'waiting'>;
 let publishStatus: BaseStatus = { state: 'live', lastPublishedAt: dayAt(1, '18:42'), lastDurationSec: 84, targets: ['website'], startedAt: null };
 /** When each site last went live; "changes waiting" counts activity saved after it. */
-const publishedAt: Record<PublishTarget, string> = { website: dayAt(1, '18:42'), links: dayAt(1, '18:42') };
+const publishedAt: Record<PublishTarget, string> = { website: dayAt(1, '18:42'), links: dayAt(1, '18:42'), donate: dayAt(1, '18:42') };
 
 /** Which sites a logged change touches. Media, accounts and publishes themselves never wait for a build. */
 function sitesOf(module: string): PublishTarget[] {
   if (module === 'Linktree') return ['links'];
+  if (module === 'Donate') return ['donate'];
   if (module === 'Site settings') return ['website', 'links'];
   if (['Media', 'Users', 'Permissions', 'Publish', 'Audit log'].includes(module)) return [];
   return ['website'];
 }
 function withWaiting(s: BaseStatus): PublishStatus {
-  const waiting: Record<PublishTarget, number> = { website: 0, links: 0 };
+  const waiting: Record<PublishTarget, number> = { website: 0, links: 0, donate: 0 };
   for (const a of activity) for (const t of sitesOf(a.module)) if (a.at > publishedAt[t]) waiting[t]++;
   return { ...s, waiting };
 }
@@ -92,7 +93,7 @@ export const previewClient: CmsClient = {
       } else {
         for (const t of targets) publishedAt[t] = startIso;
         publishStatus = { state: 'live', lastPublishedAt: new Date().toISOString(), lastDurationSec: Math.round((Date.now() - startedAt.getTime()) / 1000), targets, startedAt: null };
-        activity.unshift({ id: `p${Date.now()}`, actorEmail: ME, action: 'published', targetLabel: targets.length === 2 ? 'the website and links' : targets[0] === 'links' ? 'the linktree' : 'the website', detail: `· built in ${publishStatus.lastDurationSec} s`, module: 'Publish', href: '/', at: nowIso() });
+        activity.unshift({ id: `p${Date.now()}`, actorEmail: ME, action: 'published', targetLabel: targets.length > 1 ? 'several sites' : { website: 'the website', links: 'the linktree', donate: 'the donate site' }[targets[0]], detail: `· built in ${publishStatus.lastDurationSec} s`, module: 'Publish', href: '/', at: nowIso() });
       }
     }, BUILD_MS);
     return withWaiting(publishStatus);

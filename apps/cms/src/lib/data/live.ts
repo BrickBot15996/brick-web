@@ -11,7 +11,7 @@ function isGone(e: unknown): boolean {
   return !!x && (x.code === 'PGRST301' || x.code === 'PGRST303' || /jwt|refresh token|session/i.test(x.message ?? '') || /^Auth/.test(x.name ?? ''));
 }
 
-const IDLE: PublishStatus = { state: 'live', lastPublishedAt: null, lastDurationSec: null, targets: [], startedAt: null, waiting: { website: 0, links: 0 } };
+const IDLE: PublishStatus = { state: 'live', lastPublishedAt: null, lastDurationSec: null, targets: [], startedAt: null, waiting: { website: 0, links: 0, donate: 0 } };
 
 export const liveClient: CmsClient = {
   preview: false,

@@ -10,6 +10,7 @@ import { Icon } from '@brickbot/ui';
 const TARGETS: { id: PublishTarget; label: string; site: string; needs: 'cms.website' | 'cms.links' }[] = [
   { id: 'website', label: 'Website', site: 'brickbot.ro', needs: 'cms.website' },
   { id: 'links', label: 'Links', site: 'links.brickbot.ro', needs: 'cms.links' },
+  { id: 'donate', label: 'Donate site', site: 'donate.brickbot.ro', needs: 'cms.website' },
 ];
 
 function useElapsed(startedAt: string | null, active: boolean) {
@@ -100,7 +101,7 @@ function PublishState() {
       </span>
     );
   }
-  const waiting = s.waiting.website + s.waiting.links;
+  const waiting = s.waiting.website + s.waiting.links + s.waiting.donate;
   if (waiting > 0) {
     return (
       <span className="pstat" role="status">

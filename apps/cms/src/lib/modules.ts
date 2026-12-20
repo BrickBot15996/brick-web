@@ -26,6 +26,7 @@ export const MODULES: CmsModule[] = [
   { id: 'projects', label: 'Projects', path: '/projects', icon: 'projects', requires: 'cms.website', group: 'website', blurb: 'Project pages and BrickLog project tags.' },
   { id: 'blog', label: 'Blog', path: '/blog', icon: 'blog', requires: 'cms.website', group: 'website', blurb: 'BrickLog posts in EN and RO.' },
   { id: 'support', label: 'Support', path: '/support', icon: 'support', requires: 'cms.website', group: 'website', blurb: 'Sponsors, tiers, documents.' },
+  { id: 'donate', label: 'Donate', path: '/donate', icon: 'donate', requires: 'cms.website', group: 'website', blurb: 'Donation site: items, categories, donations.' },
   { id: 'press', label: 'Press kit', path: '/press', icon: 'press', requires: 'cms.website', group: 'website', blurb: 'Logos, photos and descriptions for press.' },
   { id: 'settings', label: 'Site settings', path: '/settings', icon: 'settings', requires: 'cms.website', group: 'website', blurb: 'Contact, address, association details, socials.' },
   { id: 'linktree', label: 'Linktree', path: '/linktree', icon: 'link', requires: 'cms.links', group: 'links', blurb: 'Link cards and social icons.' },
