@@ -46,7 +46,8 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 
 /* ───────── hero ───────── */
 .hero { position: relative; isolation: isolate; display: flex; min-height: calc(100svh - var(--devbar, 0px)); overflow: hidden; background: var(--black); }
-.hero__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 68%; }
+.season-note { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.4; color: var(--ink-2); }
 /* one darkening for the text: a radial behind the top-left title, and top-to-bottom fade for the nav and the progress */
 .hero__scrim { position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(ellipse 62% 70% at 0% 28%, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.45) 50%, transparent 100%),

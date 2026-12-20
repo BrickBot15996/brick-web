@@ -14,20 +14,21 @@ export const siteRoutes = {
 
 const en = {
   skip: 'Skip to content',
-  meta: { title: 'Donate to BrickBot · The season catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give to the season; every euro is accounted for.' },
+  meta: { title: 'Donate to BrickBot · BrickBot Catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give to the season; every euro is accounted for.' },
   thanksMeta: { title: 'Thank you · BrickBot', description: 'Thank you for supporting BrickBot.' },
   langSwitch: { short: 'RO', label: 'Română' },
-  nav: { home: 'BrickBot donations home', catalogue: 'The catalogue', other: 'Other ways to give', companies: 'For companies', donate: 'Donate', menu: 'Menu', lang: 'Language', main: 'Main' },
+  nav: { home: 'BrickBot donations home', catalogue: 'Catalogue', other: 'Other ways to give', companies: 'For companies', donate: 'Donate', menu: 'Menu', lang: 'Language', main: 'Main' },
   hero: {
-    title: 'The season catalogue',
-    sub: 'Everything our robotics team from Focșani needs this season, with real prices. You give to the season, we buy the next thing on the list and mark it paid here.',
+    title: 'BrickBot Catalogue',
+    sub: 'Everything our team needs to build world-class robots and spread STEAM education. The catalogue is updated constantly.',
+    seasonNote: 'Give to the season and we buy the next item on the list, from the top down, then mark it paid here.',
     label: 'Donate to the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros',
     donate: 'Donate {amt}', trust: 'Secure online payments via Stripe',
     error: 'We could not start the payment. Please try again, or use a bank transfer below.',
     raised: 'raised', goal: 'of {goal}', pct: '{n}%', donor: '{n} donor', donors: '{n} donors', paid: '{p} of {t} items paid', sample: 'sample figures', progress: 'Season funding',
   },
   cat: {
-    h1: 'Where every', h2: 'euro goes.',
+    h1: 'Everything', h2: 'we need.',
     rule: 'Give to the season and <b>we buy from the top down</b>, or pick an item and fund it yourself.',
     all: 'All', filter: 'Categories', grid: 'Items we still need',
     qty: 'Quantity for {name}', less: 'One fewer', more: 'One more', amount: 'Amount in euros for {name}',
@@ -68,20 +69,21 @@ const en = {
 
 const ro: typeof en = {
   skip: 'Sari la conținut',
-  meta: { title: 'Donează pentru BrickBot · Catalogul sezonului', description: 'Ajută echipa FTC BrickBot din Focșani să-și construiască sezonul. Alege un articol din catalog sau donează pentru sezon; fiecare euro este contabilizat.' },
+  meta: { title: 'Donează pentru BrickBot · Catalogul BrickBot', description: 'Ajută echipa FTC BrickBot din Focșani să-și construiască sezonul. Alege un articol din catalog sau donează pentru sezon; fiecare euro este contabilizat.' },
   thanksMeta: { title: 'Mulțumim · BrickBot', description: 'Mulțumim că sprijini BrickBot.' },
   langSwitch: { short: 'EN', label: 'English' },
-  nav: { home: 'Donații BrickBot, acasă', catalogue: 'Catalogul', other: 'Alte moduri de a dona', companies: 'Pentru companii', donate: 'Donează', menu: 'Meniu', lang: 'Limba', main: 'Principal' },
+  nav: { home: 'Donații BrickBot, acasă', catalogue: 'Catalog', other: 'Alte moduri de a dona', companies: 'Pentru companii', donate: 'Donează', menu: 'Meniu', lang: 'Limba', main: 'Principal' },
   hero: {
-    title: 'Catalogul sezonului',
-    sub: 'Tot ce are nevoie echipa noastră de robotică din Focșani în acest sezon, cu prețuri reale. Donezi pentru sezon, noi cumpărăm următorul lucru de pe listă și îl marcăm aici ca plătit.',
+    title: 'Catalogul BrickBot',
+    sub: 'Tot ce are nevoie echipa noastră pentru a construi roboți de clasă mondială și a răspândi educația STEAM. Catalogul se actualizează constant.',
+    seasonNote: 'Donezi pentru sezon, iar noi cumpărăm următorul articol de pe listă, de sus în jos, și îl marcăm aici ca plătit.',
     label: 'Donează pentru sezon', amounts: 'Suma', other: 'Altă', otherLabel: 'Suma în euro',
     donate: 'Donează {amt}', trust: 'Plăți online securizate prin Stripe',
     error: 'Nu am putut porni plata. Încearcă din nou sau folosește un transfer bancar mai jos.',
     raised: 'strânși', goal: 'din {goal}', pct: '{n}%', donor: '{n} donator', donors: '{n} donatori', paid: '{p} din {t} articole plătite', sample: 'cifre de probă', progress: 'Finanțarea sezonului',
   },
   cat: {
-    h1: 'Unde ajunge', h2: 'fiecare euro.',
+    h1: 'Tot ce', h2: 'ne trebuie.',
     rule: 'Donezi pentru sezon și <b>cumpărăm de sus în jos</b>, sau alegi un articol și îl finanțezi tu.',
     all: 'Toate', filter: 'Categorii', grid: 'Articolele de care mai avem nevoie',
     qty: 'Cantitate pentru {name}', less: 'Unul mai puțin', more: 'Unul în plus', amount: 'Suma în euro pentru {name}',

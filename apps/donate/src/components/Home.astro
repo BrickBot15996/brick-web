@@ -53,6 +53,7 @@ const heroSizes = '100vw';
         </div>
         <div class="board hero__box" id="donate" tabindex="-1" data-box>
           <p class="label">{t.hero.label}</p>
+          <p class="season-note">{t.hero.seasonNote}</p>
           <fieldset class="amts">
             <legend class="sr-only">{t.hero.amounts}</legend>
             {[1000, 2500, 5000, 10000].map((c) => (
@@ -162,8 +163,8 @@ const heroSizes = '100vw';
           <div><dt>{t.other.name}</dt><dd>{a.name}</dd></div>
           <div><dt>{t.other.cif}</dt><dd>{a.cif}</dd></div>
           <div><dt>{t.other.bank}</dt><dd>{a.bank}, {a.branch[locale]}</dd></div>
-          <div><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{a.iban}</dd></div>
           <div><dt>{t.other.desc}</dt><dd>{t.other.descWord}</dd></div>
+          <div><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{a.iban}</dd></div>
         </dl>
         <button type="button" class="btn btn--ghost btn--sm" data-copy={a.iban} data-copied={t.other.copied} hidden>{t.other.copy}</button>
         <span class="sr-only" role="status" data-status></span>
