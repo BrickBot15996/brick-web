@@ -3,6 +3,7 @@ import { bilingual, EDITED_BY, sb, toEdited, unwrap } from '../../../lib/data/li
 import { rankSearch } from '../../../lib/data/search';
 import { slugify } from '../../../lib/slug';
 import type { DonateApi } from './api';
+import { siteOrder } from './types';
 import type { FundingItem, FundingItemInput } from './types';
 
 // shortcut: packages/supabase/database.types.ts predates the funding_* tables, so these queries are untyped;
@@ -15,7 +16,7 @@ type Row = any;
 const mapItem = (r: Row): FundingItem => ({
   id: r.id, slug: r.slug, categoryId: r.category_id, name: bilingual(r.name), description: bilingual(r.description), image: r.image,
   kind: r.kind, unitPriceCents: r.unit_price_cents, unitLabel: bilingual(r.unit_label), quantity: r.quantity, priceCents: r.price_cents,
-  offlineCents: r.offline_cents, status: r.status, boughtOn: r.bought_on, published: r.published, ...toEdited(r),
+  offlineCents: r.offline_cents, status: r.status, boughtOn: r.bought_on, published: r.published, highlight: r.highlight ? bilingual(r.highlight) : null, ...toEdited(r),
 });
 
 // The table's check constraints want exactly the fields of the item's kind.
@@ -24,10 +25,11 @@ const itemRow = (i: FundingItemInput) => ({
   unit_price_cents: i.kind === 'unit' ? i.unitPriceCents : null, unit_label: i.kind === 'unit' ? i.unitLabel : null,
   quantity: i.kind === 'unit' ? i.quantity : null, price_cents: i.kind === 'single' ? i.priceCents : null,
   offline_cents: i.offlineCents, status: i.status, bought_on: i.status === 'bought' ? i.boughtOn : null, published: i.published,
+  highlight: i.highlight,
 });
 
 const listItems = async (): Promise<FundingItem[]> =>
-  ((await unwrap(db().from('funding_items').select(SELECT).order('sort').order('id'))) as Row[]).map(mapItem);
+  siteOrder(((await unwrap(db().from('funding_items').select(SELECT).order('sort').order('id'))) as Row[]).map(mapItem));
 
 async function loadCategories() {
   const rows = (await unwrap(db().from('funding_categories').select(SELECT).order('sort'))) as Row[];
@@ -47,7 +49,16 @@ export const liveDonate: DonateApi = {
     return mapItem(row);
   },
   async updateItem(id, input) {
-    const row = await unwrap(db().from('funding_items').update(itemRow(input)).eq('id', id).select(SELECT).maybeSingle()) as Row | null;
+    const old = await unwrap(db().from('funding_items').select('highlight').eq('id', id).maybeSingle()) as Row | null;
+    if (!old) throw new Error('This item no longer exists.');
+    // Moving between the highlighted and the plain group appends to the end of the new group (sort is global, so the global max does it).
+    const moved = Boolean(old.highlight) !== Boolean(input.highlight);
+    let sort = {};
+    if (moved) {
+      const last = (await unwrap(db().from('funding_items').select('sort').order('sort', { ascending: false }).limit(1))) as Row[];
+      sort = { sort: (last[0]?.sort ?? 0) + 1 };
+    }
+    const row = await unwrap(db().from('funding_items').update({ ...itemRow(input), ...sort }).eq('id', id).select(SELECT).maybeSingle()) as Row | null;
     if (!row) throw new Error('This item no longer exists.');
     logActivity({ action: 'edited donation item', targetLabel: input.name.en, module: 'Donate', href: `/donate/items/${id}` });
     return mapItem(row);

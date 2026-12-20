@@ -81,7 +81,7 @@ export const fundingItem = z.object({
   id: z.string(), category_id: z.string(), slug: z.string(), name: bi, description: bi, image: key, kind: z.enum(['unit', 'single']),
   unit_price_cents: z.number().int().nullable(), unit_label: bi.nullable(), quantity: z.number().int().nullable(), price_cents: z.number().int().nullable(),
   status: z.enum(['open', 'bought']), bought_on: date.nullable(), sort: z.number(), published: z.boolean(),
-  highlight: bi.nullable().optional(),
+  highlight: bi.nullable(),
 });
 export const fundingProgress = z.object({
   season_goal_cents: z.number().int(), raised_cents: z.number().int(), donors: z.number().int(), items_total: z.number().int(), items_paid: z.number().int(),
@@ -119,5 +119,5 @@ export const columns = {
   short_urls: 'slug, url',
   media: 'key, kind, width, height, widths, poster',
   funding_categories: 'id, slug, name, sort',
-  funding_items: 'id, category_id, slug, name, description, image, kind, unit_price_cents, unit_label, quantity, price_cents, status, bought_on, sort, published',
+  funding_items: 'id, category_id, slug, name, description, image, kind, unit_price_cents, unit_label, quantity, price_cents, status, bought_on, sort, published, highlight',
 } as const;

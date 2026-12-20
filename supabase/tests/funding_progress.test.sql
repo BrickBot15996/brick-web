@@ -2,7 +2,7 @@
 -- bought and unpublished items, and who may read what. Runs on an empty funding_* state inside a rolled-back transaction.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(24);
 
 delete from public.donations;
 delete from public.funding_items;
@@ -65,6 +65,15 @@ select is(jsonb_array_length(public.funding_progress() -> 'recent'), 1, 'recent:
 
 select ok(not has_table_privilege('anon', 'public.donations', 'select') and has_function_privilege('anon', 'public.funding_progress()', 'execute'),
   'anon: no raw donations, but funding_progress()');
+
+-- highlighted items go first in the pool, whatever their sort: reset to a clean pool, make C (sort 3) highlighted
+delete from public.donations;
+update public.funding_items set offline_cents = 0;
+update public.funding_items set highlight = '{"en":"Most needed","ro":"Cel mai necesar"}' where id = 'a0000000-0000-0000-0000-00000000000c';
+insert into public.donations (stripe_session_id, amount_cents) values ('h1', 2500);
+select is(pg_temp.raised('c'), 2500::bigint, 'highlight: the pool fills highlighted C (sort 3) before A (sort 1)');
+select is(pg_temp.raised('a'), 0::bigint, 'highlight: A gets nothing while C is open');
+select is(public.funding_progress() #>> '{items,0,id}', 'a0000000-0000-0000-0000-00000000000c', 'highlight: listed first');
 
 select * from finish();
 rollback;

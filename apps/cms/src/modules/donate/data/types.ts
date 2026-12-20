@@ -27,11 +27,16 @@ export interface FundingItem extends Edited {
   /** YYYY-MM-DD */
   boughtOn: string | null;
   published: boolean;
+  /** The tag on the card; null when the item is not highlighted. Highlighted items come first. */
+  highlight: Bilingual | null;
 }
 export type FundingItemInput = Omit<FundingItem, 'id' | 'slug' | 'editedBy' | 'editedAt'>;
 
 export const goalCents = (i: Pick<FundingItem, 'kind' | 'unitPriceCents' | 'quantity' | 'priceCents'>) =>
   i.kind === 'unit' ? (i.unitPriceCents ?? 0) * (i.quantity ?? 0) : (i.priceCents ?? 0);
+
+/** Site order: highlighted first, then `sort` (the order the array already has within each group). */
+export const siteOrder = (items: FundingItem[]) => [...items.filter((i) => i.highlight), ...items.filter((i) => !i.highlight)];
 
 export interface Donation {
   id: string;

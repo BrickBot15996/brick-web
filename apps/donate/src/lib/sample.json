@@ -131,7 +131,8 @@
       "status": "open",
       "bought_on": null,
       "sort": 3,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "i4",
@@ -154,7 +155,8 @@
       "status": "open",
       "bought_on": null,
       "sort": 4,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "i5",
@@ -177,7 +179,8 @@
       "status": "open",
       "bought_on": null,
       "sort": 5,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "i6",
@@ -200,7 +203,8 @@
       "status": "open",
       "bought_on": null,
       "sort": 6,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "i7",
@@ -226,7 +230,8 @@
       "status": "open",
       "bought_on": null,
       "sort": 7,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "i8",
@@ -252,7 +257,8 @@
       "status": "open",
       "bought_on": null,
       "sort": 8,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "b1",
@@ -275,7 +281,8 @@
       "status": "bought",
       "bought_on": "2026-11-14",
       "sort": 20,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "b2",
@@ -298,7 +305,8 @@
       "status": "bought",
       "bought_on": "2026-10-20",
       "sort": 21,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "b3",
@@ -321,7 +329,8 @@
       "status": "bought",
       "bought_on": "2026-10-08",
       "sort": 22,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "b4",
@@ -344,7 +353,8 @@
       "status": "bought",
       "bought_on": "2026-09-12",
       "sort": 23,
-      "published": true
+      "published": true,
+      "highlight": null
     },
     {
       "id": "b5",
@@ -367,7 +377,8 @@
       "status": "bought",
       "bought_on": "2026-09-02",
       "sort": 24,
-      "published": true
+      "published": true,
+      "highlight": null
     }
   ],
   "progress": {

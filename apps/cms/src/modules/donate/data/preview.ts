@@ -4,10 +4,11 @@ import { addPreviewMedia, nowIso, PREVIEW_ME as ME, previewDelay, previewFailSav
 import { slugify } from '../../../lib/slug';
 import type { DonateApi } from './api';
 import { categories as seedCats, donations as seedDonations, items as seedItems } from './seed';
+import { siteOrder } from './types';
 import type { FundingCategory, Donation, FundingItem } from './types';
 
 // The preview database. It lives in memory, so a reload starts again from the seed. `items` is kept in site order.
-let items: FundingItem[] = seedItems.map((x) => ({ ...x }));
+let items: FundingItem[] = siteOrder(seedItems.map((x) => ({ ...x })));
 let cats: FundingCategory[] = seedCats.map((c) => ({ ...c, name: { ...c.name } }));
 let catsEdit = { editedBy: 'matei.ionescu@brickbot.ro', editedAt: nowIso() };
 let donations: Donation[] = seedDonations.map((d) => ({ ...d }));
@@ -16,7 +17,7 @@ addPreviewMedia(seedItems.map((i) => i.image));
 const href = (id: string) => `/donate/items/${id}`;
 
 export const previewDonate: DonateApi = {
-  async listItems() { await previewDelay(); return [...items]; },
+  async listItems() { await previewDelay(); return siteOrder(items); },
   async createItem(input) {
     await previewDelay();
     previewFailSave();
@@ -33,7 +34,8 @@ export const previewDonate: DonateApi = {
     const old = items.find((i) => i.id === id);
     if (!old) throw new Error('This item no longer exists.');
     const item: FundingItem = { ...old, ...input, editedBy: ME, editedAt: nowIso() };
-    items = items.map((i) => (i.id === id ? item : i));
+    // Moving between the highlighted and the plain group appends to the end of the new group.
+    items = Boolean(old.highlight) === Boolean(item.highlight) ? items.map((i) => (i.id === id ? item : i)) : [...items.filter((i) => i.id !== id), item];
     logActivity({ action: 'edited donation item', targetLabel: item.name.en, module: 'Donate', href: href(id) });
     return item;
   },

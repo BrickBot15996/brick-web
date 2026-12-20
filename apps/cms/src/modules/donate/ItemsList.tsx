@@ -14,6 +14,10 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 export const ITEMS_BASE = '/donate/items';
 const BASE = ITEMS_BASE;
 
+/** A group header where the highlighted group starts, and where the other items start below it. */
+const caption = (arr: FundingItem[], n: number) =>
+  n === 0 && arr[0].highlight ? 'Highlighted' : !arr[n].highlight && arr[n - 1]?.highlight ? 'Other items' : null;
+
 export function ItemsLayout() {
   const q = useItems();
   const cats = useCategories().data?.categories ?? [];
@@ -42,7 +46,9 @@ export function ItemsLayout() {
     focusNext.current = null;
   });
 
-  // Order is global (the funding waterfall runs top to bottom), so reordering always shows every item.
+  // Order is global (the funding waterfall runs top to bottom), so reordering always shows every item. Highlighted items
+  // are the first group; an item only moves within its group.
+  const hot = all.filter((x) => x.highlight).length;
   const move = (i: number, to: number) => {
     const ids = all.map((x) => x.id);
     const id = ids[i];
@@ -54,7 +60,7 @@ export function ItemsLayout() {
     focusNext.current = `${id}:${(dir === 'up' && to === 0) || (dir === 'down' && to === all.length - 1) ? (dir === 'up' ? 'down' : 'up') : dir}`;
   };
 
-  const meta = (i: FundingItem) => [catName(i.categoryId), eur(goalCents(i)), i.status === 'bought' ? 'Bought' : 'Open', i.published ? null : 'Draft'].filter(Boolean).join(' · ');
+  const meta = (i: FundingItem) => [i.highlight ? i.highlight.en : null, catName(i.categoryId), eur(goalCents(i)), i.status === 'bought' ? 'Bought' : 'Open', i.published ? null : 'Draft'].filter(Boolean).join(' · ');
 
   return (
     <MasterDetail base={BASE} list={
@@ -90,16 +96,18 @@ export function ItemsLayout() {
         noResults="No item matches. Try another category or status, or clear the search."
         onRetry={() => void q.refetch()}
       >
-        {(ordering ? all : shown).map((i, n) => ordering ? (
+        {(ordering ? all : shown).map((i, n, arr) => [
+          caption(arr, n) ? <li key={`${i.id}-cap`} className="don-cap" aria-hidden="true">{caption(arr, n)}</li> : null,
+          ordering ? (
           <li key={i.id} className="lrow lrow--order">
             <Thumb src={i.image} />
-            <span className="lrow__text"><span className="lrow__name">{i.name.en}</span><span className="lrow__meta">Position {n + 1}</span></span>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${i.id}:up`} aria-label={`Move ${i.name.en} up`} disabled={n === 0} onClick={() => move(n, n - 1)}><Icon name="up" /></button>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${i.id}:down`} aria-label={`Move ${i.name.en} down`} disabled={n === all.length - 1} onClick={() => move(n, n + 1)}><Icon name="down" /></button>
+            <span className="lrow__text"><span className="lrow__name">{i.name.en}</span><span className="lrow__meta">{i.highlight ? `Highlighted · ${n + 1}` : `Position ${n + 1}`}</span></span>
+            <button type="button" className="iconbtn iconbtn--sm" data-act={`${i.id}:up`} aria-label={`Move ${i.name.en} up`} disabled={n === 0 || n === hot} onClick={() => move(n, n - 1)}><Icon name="up" /></button>
+            <button type="button" className="iconbtn iconbtn--sm" data-act={`${i.id}:down`} aria-label={`Move ${i.name.en} down`} disabled={n === all.length - 1 || n === hot - 1} onClick={() => move(n, n + 1)}><Icon name="down" /></button>
           </li>
         ) : (
           <ListRow key={i.id} href={`${BASE}/${i.id}`} selected={selected === i.id} thumb={<Thumb src={i.image} />} name={i.name.en} meta={meta(i)} />
-        ))}
+        )])}
         <li className="sr-only" role="status" aria-live="polite">{note}</li>
       </ListPane>
     }>

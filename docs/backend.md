@@ -283,22 +283,22 @@ Helpers prefixed `_stock_` are internal and not executable by API roles.
 
 ### Donations (`supabase/migrations/20261220100000_donate.sql`)
 
-The season catalogue behind the donation site (`apps/donate`): what the team needs this season, with real prices, and how much of it is funded. Honest model: money goes into a season pool; items are bought top to bottom by `sort`; anything given beyond an item's remaining need flows to the next open item.
+The season catalogue behind the donation site (`apps/donate`): what the team needs this season, with real prices, and how much of it is funded. Honest model: money goes into a season pool; items are bought top to bottom (highlighted items first, then by `sort`); anything given beyond an item's remaining need flows to the next open item.
 
 | Table | Summary | Permission | Publish |
 |---|---|---|---|
 | `funding_categories` | `id`, `slug`, `name {en,ro}`, `sort` | W (`cms.website`) | `donate` |
-| `funding_items` | `id`, `category_id` (restrict), `slug`, `name`, `description`, `image` (CDN key), `kind` `unit`/`single`, `unit_price_cents` + `unit_label` + `quantity` (unit) or `price_cents` (single), `offline_cents` (Form 230, transfers, sponsors: entered in the CMS), `status` `open`/`bought`, `bought_on`, `sort`, `published` | W | `donate` |
+| `funding_items` | `id`, `category_id` (restrict), `slug`, `name`, `description`, `image` (CDN key), `kind` `unit`/`single`, `unit_price_cents` + `unit_label` + `quantity` (unit) or `price_cents` (single), `offline_cents` (Form 230, transfers, sponsors: entered in the CMS), `status` `open`/`bought`, `bought_on`, `highlight {en,ro}` (nullable: a short tag on the card; an item is highlighted iff set, both languages required; highlighted items sort first, `sort` orders within each group), `sort`, `published` | W | `donate` |
 | `donations` | `stripe_session_id` (unique), `amount_cents`, `currency`, `item_id` (set null on item delete), `donor_name` (only when the donor typed one at checkout), `locale`, `created_at` | select: `cms.website`; written by the webhook only | none |
 
 Check constraints enforce the unit/single fields (unit: price, quantity > 0 and label, no `price_cents`; single: `price_cents` > 0 and none of the unit fields). Goal of an item = `unit_price_cents * quantity` or `price_cents`.
 
 **Public read.** `anon` reads `funding_categories` (`id, slug, name, sort`) and published `funding_items` (everything except `offline_cents` and audit columns), at build time through `packages/content`. `donations` has no anon or authenticated-other read: it can hold names. Visitors see totals only through `funding_progress()`.
 
-**`funding_progress()`** (rpc, security definer, anon + authenticated) returns `{ season_goal_cents, raised_cents, donors, items_total, items_paid, items: [{id, raised_cents, funded}] (by sort, id), recent: [{name, amount_cents, item_id, created_at}] }` (the 8 newest donations that have a name). Allocation, in SQL:
+**`funding_progress()`** (rpc, security definer, anon + authenticated) returns `{ season_goal_cents, raised_cents, donors, items_total, items_paid, items: [{id, raised_cents, funded}] (highlighted first, then sort, id), recent: [{name, amount_cents, item_id, created_at}] }` (the 8 newest donations that have a name). Allocation, in SQL:
 1. Each published item takes its own money first: `offline_cents` plus donations earmarked to it, capped at its goal.
 2. The pool is everything else: earmark excess, offline excess, un-earmarked donations, and donations earmarked to an unpublished or deleted item.
-3. The pool fills the remaining need of open published items in `(sort, id)` order.
+3. The pool fills the remaining need of open published items in `(highlight is null, sort, id)` order.
 4. A `bought` item counts as fully funded (`raised_cents` = goal); its own money is still capped at the goal, so it never drains the pool.
 `raised_cents` is total donations plus the `offline_cents` of published items (it can exceed the goal). The pgTAP test is `supabase/tests/funding_progress.test.sql` (`supabase test db`).
 

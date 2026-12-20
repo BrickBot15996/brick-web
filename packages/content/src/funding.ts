@@ -34,7 +34,9 @@ export interface FundingData { categories: FundingCategory[]; items: FundingItem
 export function mapFunding(catRows: unknown[], itemRows: unknown[], progressRaw: unknown, media: MediaIndex): FundingData {
   const cats = parseRows('funding_categories', s.fundingCategory, catRows);
   const progress = parseRows('funding_progress', s.fundingProgress, [progressRaw])[0];
-  const items = parseRows('funding_items', s.fundingItem, itemRows).filter((r) => r.published).map((r): FundingItem => {
+  // Highlighted first, then `sort`, then id: the same key as funding_progress()'s waterfall.
+  const items = parseRows('funding_items', s.fundingItem, itemRows).filter((r) => r.published)
+    .sort((a, b) => Number(!a.highlight) - Number(!b.highlight) || a.sort - b.sort || a.id.localeCompare(b.id)).map((r): FundingItem => {
     const unit = r.kind === 'unit';
     if (unit ? !(r.unit_price_cents && r.quantity && r.unit_label) : !r.price_cents) {
       throw new Error(`Invalid content in table "funding_items", row ${r.id}: a ${r.kind} item needs ${unit ? 'unit_price_cents, quantity and unit_label' : 'price_cents'}`);
