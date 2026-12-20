@@ -16,16 +16,16 @@ const en = {
   skip: 'Skip to content',
   meta: { title: 'Donate to BrickBot · The season catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give to the season; every euro is accounted for.' },
   thanksMeta: { title: 'Thank you · BrickBot', description: 'Thank you for supporting BrickBot.' },
+  langSwitch: { short: 'RO', label: 'Română' },
   nav: { home: 'BrickBot donations home', catalogue: 'The catalogue', other: 'Other ways to give', companies: 'For companies', donate: 'Donate', menu: 'Menu', lang: 'Language', main: 'Main' },
   hero: {
     title: 'The season catalogue',
     sub: 'Everything our robotics team from Focșani needs this season, with real prices. You give to the season, we buy the next thing on the list and mark it paid here.',
     label: 'Donate to the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros',
-    donate: 'Donate {amt}', trust: 'Apple Pay · Google Pay · Card, via Stripe', f230: 'Form 230: free, until 25 May',
+    donate: 'Donate {amt}', trust: 'Secure online payments via Stripe', f230: 'Form 230: free, until 25 May',
     error: 'We could not start the payment. Please try again, or use a bank transfer below.',
     raised: 'raised', goal: 'of {goal}', pct: '{n}%', donor: '{n} donor', donors: '{n} donors', paid: '{p} of {t} items paid', sample: 'sample figures', progress: 'Season funding',
   },
-  recent: 'Recent donors',
   cat: {
     h1: 'Where every', h2: 'euro goes.',
     rule: 'Give to the season and <b>we buy from the top down</b>, or pick an item and fund it yourself.',
@@ -42,6 +42,7 @@ const en = {
     f230Link: 'Fill in Form 230', f230Until: 'Open until 25 May.',
     bankTitle: 'Bank transfer', bankText: 'Send any amount to our association account.',
     name: 'Name', cif: 'CIF', bank: 'Bank', iban: 'IBAN', copy: 'Copy IBAN', copied: 'Copied',
+    descNote: 'Write this as the payment description:', descWord: 'Sponsorship', descCopy: 'Copy description',
   },
   companies: { title: 'For companies', text: 'Companies can sponsor the team for a season, with your logo where people see us. Sponsorship is agreed by contract, separate from the donations on this page.', cta: 'Partner with us' },
   faq: {
@@ -49,11 +50,12 @@ const en = {
     items: [
       ['Where does the money go?', 'Into the items in the catalogue. If you give to the season, we spend it from the top of the list down; if you pick an item, it goes to that item. We mark each item paid here once we have bought it.'],
       ['What if an item gets more than it needs?', 'It can happen when several donations arrive at once. Anything extra goes to the next open item on the list.'],
-      ['Is it secure?', 'Yes. Payments are handled by Stripe, so we never see or store your card details. Apple Pay and Google Pay work too.'],
+      ['Is it secure?', 'Yes. Payments are handled by Stripe, so we never see or store your card details.'],
+      ['Do I own what I fund?', 'No. Choosing an item only tells us where you would like your donation to go. It is a donation to Asociația BrickBot, not a purchase: you do not own the item and you do not receive anything in return. We buy it and use it for the team.'],
       ['Can I get a receipt?', 'Yes. Stripe emails you a receipt right after your payment.'],
     ],
   },
-  footer: { home: 'BrickBot website', site: 'brickbot.ro', terms: 'Terms', privacy: 'Privacy', sal: 'ANPC: alternative dispute resolution (SAL)', sol: 'EU online dispute resolution (SOL)', nav: 'Footer' },
+  footer: { home: 'BrickBot website', site: 'brickbot.ro', terms: 'Terms', privacy: 'Privacy', note: 'Donations go to Asociația BrickBot. Choosing an item shows where you would like the money to go; it is not a purchase, and you receive nothing in return.', sal: 'ANPC: alternative dispute resolution (SAL)', sol: 'EU online dispute resolution (SOL)', nav: 'Footer' },
   sticky: { donate: 'Donate {amt}' },
   thanks: {
     title: 'Thank you.', lede: 'Your donation is on its way to the team. Stripe is emailing you a receipt.',
@@ -68,16 +70,16 @@ const ro: typeof en = {
   skip: 'Sari la conținut',
   meta: { title: 'Donează pentru BrickBot · Catalogul sezonului', description: 'Ajută echipa FTC BrickBot din Focșani să-și construiască sezonul. Alege un articol din catalog sau donează pentru sezon; fiecare euro este contabilizat.' },
   thanksMeta: { title: 'Mulțumim · BrickBot', description: 'Mulțumim că sprijini BrickBot.' },
+  langSwitch: { short: 'EN', label: 'English' },
   nav: { home: 'Donații BrickBot, acasă', catalogue: 'Catalogul', other: 'Alte moduri de a dona', companies: 'Pentru companii', donate: 'Donează', menu: 'Meniu', lang: 'Limba', main: 'Principal' },
   hero: {
     title: 'Catalogul sezonului',
     sub: 'Tot ce are nevoie echipa noastră de robotică din Focșani în acest sezon, cu prețuri reale. Donezi pentru sezon, noi cumpărăm următorul lucru de pe listă și îl marcăm aici ca plătit.',
     label: 'Donează pentru sezon', amounts: 'Suma', other: 'Altă', otherLabel: 'Suma în euro',
-    donate: 'Donează {amt}', trust: 'Apple Pay · Google Pay · Card, prin Stripe', f230: 'Formularul 230: gratuit, până pe 25 mai',
+    donate: 'Donează {amt}', trust: 'Plăți online securizate prin Stripe', f230: 'Formularul 230: gratuit, până pe 25 mai',
     error: 'Nu am putut porni plata. Încearcă din nou sau folosește un transfer bancar mai jos.',
     raised: 'strânși', goal: 'din {goal}', pct: '{n}%', donor: '{n} donator', donors: '{n} donatori', paid: '{p} din {t} articole plătite', sample: 'cifre de probă', progress: 'Finanțarea sezonului',
   },
-  recent: 'Donatori recenți',
   cat: {
     h1: 'Unde ajunge', h2: 'fiecare euro.',
     rule: 'Donezi pentru sezon și <b>cumpărăm de sus în jos</b>, sau alegi un articol și îl finanțezi tu.',
@@ -94,6 +96,7 @@ const ro: typeof en = {
     f230Link: 'Completează Formularul 230', f230Until: 'Disponibil până pe 25 mai.',
     bankTitle: 'Transfer bancar', bankText: 'Trimite orice sumă în contul asociației noastre.',
     name: 'Nume', cif: 'CIF', bank: 'Banca', iban: 'IBAN', copy: 'Copiază IBAN-ul', copied: 'Copiat',
+    descNote: 'Scrie acest cuvânt ca descriere a plății:', descWord: 'Sponsorizare', descCopy: 'Copiază descrierea',
   },
   companies: { title: 'Pentru companii', text: 'Companiile pot sponsoriza echipa pentru un sezon, cu sigla ta acolo unde ne văd oamenii. Sponsorizarea se stabilește prin contract, separat de donațiile de pe această pagină.', cta: 'Fii partenerul nostru' },
   faq: {
@@ -101,11 +104,12 @@ const ro: typeof en = {
     items: [
       ['Unde ajung banii?', 'La articolele din catalog. Dacă donezi pentru sezon, îi cheltuim de sus în jos pe listă; dacă alegi un articol, merg la acel articol. Marcăm aici fiecare articol ca plătit după ce l-am cumpărat.'],
       ['Ce se întâmplă dacă un articol primește mai mult decât are nevoie?', 'Se poate întâmpla când sosesc mai multe donații deodată. Surplusul merge la următorul articol deschis de pe listă.'],
-      ['Este sigur?', 'Da. Plățile sunt procesate de Stripe, așa că nu vedem și nu stocăm niciodată datele cardului tău. Apple Pay și Google Pay funcționează și ele.'],
+      ['Este sigur?', 'Da. Plățile sunt procesate de Stripe, așa că nu vedem și nu stocăm niciodată datele cardului tău.'],
+      ['Dețin ceea ce finanțez?', 'Nu. Alegând un articol, ne spui doar unde ai vrea să ajungă donația. Este o donație către Asociația BrickBot, nu o achiziție: nu devii proprietarul articolului și nu primești nimic în schimb. Îl cumpărăm noi și îl folosim pentru echipă.'],
       ['Pot primi o chitanță?', 'Da. Stripe îți trimite pe email o chitanță imediat după plată.'],
     ],
   },
-  footer: { home: 'Site-ul BrickBot', site: 'brickbot.ro', terms: 'Termeni', privacy: 'Confidențialitate', sal: 'ANPC: soluționarea alternativă a litigiilor (SAL)', sol: 'Soluționarea online a litigiilor în UE (SOL)', nav: 'Subsol' },
+  footer: { home: 'Site-ul BrickBot', site: 'brickbot.ro', terms: 'Termeni', privacy: 'Confidențialitate', note: 'Donațiile merg către Asociația BrickBot. Alegerea unui articol arată unde ai vrea să ajungă banii; nu este o achiziție, iar tu nu primești nimic în schimb.', sal: 'ANPC: soluționarea alternativă a litigiilor (SAL)', sol: 'Soluționarea online a litigiilor în UE (SOL)', nav: 'Subsol' },
   sticky: { donate: 'Donează {amt}' },
   thanks: {
     title: 'Mulțumim.', lede: 'Donația ta ajunge la echipă. Stripe îți trimite o chitanță pe email.',

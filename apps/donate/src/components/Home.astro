@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { copy, routes, siteRoutes } from '../lib/copy';
 import { eur, type Locale } from '../lib/money';
-import { fill, itemState, progressText, impactLine, form230Open, type ItemLite } from '../lib/calc';
+import { fill, itemState, progressText, form230Open, type ItemLite } from '../lib/calc';
 import { loadData } from '../lib/data';
 import { content } from '../lib/content';
 
@@ -29,11 +29,7 @@ const catOf = new Map(data.categories.map((c) => [c.id, c]));
 const openCats = data.categories.filter((c) => open.some((i) => i.category === c.id));
 const pct = p.season_goal_cents ? Math.min(100, Math.round((p.raised_cents / p.season_goal_cents) * 100)) : 0;
 const openStates = open.map((it) => ({ it, st: stateOf(it) }));
-const firstOpen = openStates.find((o) => !o.st.done)?.it ?? open[0];
-const units = openStates.filter((o) => o.it.kind === 'unit').map(({ it, st }) => ({ name: it.name[locale], unitLabel: it.unitLabel[locale], unitPriceCents: it.unitPriceCents, unitsToGo: st.unitsToGo }));
 const DEFAULT = 2500;
-const impact = impactLine(DEFAULT, units, firstOpen?.name[locale] ?? '', locale);
-const named = p.recent.filter((r) => r.name);
 const date = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === 'ro' ? 'ro-RO' : 'en-GB', { timeZone: 'UTC', ...opts }).format(new Date(iso));
 const donorsText = fill(p.donors === 1 ? t.hero.donor : t.hero.donors, { n: p.donors });
 const f230 = form230Open(new Date());
@@ -42,7 +38,6 @@ const cfg = {
   locale, supabaseUrl: import.meta.env.PUBLIC_SUPABASE_URL, anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   t: { hero: t.hero, cat: t.cat, other: t.other, thanks: routes.thanks[locale] },
   items: openStates.map(({ it, st }) => ({ raisedCents: st.raisedCents, funded: raisedOf.get(it.id)?.funded ?? false, id: it.id, kind: it.kind, unitPriceCents: it.unitPriceCents, quantity: it.quantity, goalCents: it.goalCents, name: it.name[locale], unitLabel: it.unitLabel[locale] })),
-  firstOpen: firstOpen?.name[locale] ?? '',
 };
 const heroSizes = '100vw';
 ---
@@ -69,7 +64,6 @@ const heroSizes = '100vw';
             <span aria-hidden="true">€</span>
             <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="25" aria-label={t.hero.otherLabel} data-other-input />
           </label>
-          <p class="imp" aria-live="polite" data-impact>{impact}</p>
           <a class="btn btn--primary hero__give" href={stripeFallback} data-give-hero aria-live="polite"><span data-label>{fill(t.hero.donate, { amt: eur(DEFAULT, locale) })}</span><Arrow /></a>
           <p class="notice hero__err" role="alert" data-err hidden>{t.hero.error}</p>
           <p class="trust"><span>{t.hero.trust}</span><a data-f230 hidden={!f230} href="https://formular230.ro/asociatia-brickbot" rel="noopener" target="_blank">{t.hero.f230} <Arrow /></a></p>
@@ -89,13 +83,6 @@ const heroSizes = '100vw';
         <div class="bar bar--lg" role="progressbar" aria-label={t.hero.progress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} data-bind-bar="season"><i style={`width:${pct}%`}></i></div>
       </div>
     </div>
-  </section>
-
-  <section class:list={['recent wrap', named.length === 0 && 'is-empty']} aria-labelledby="recent-h" data-recent-sec hidden={named.length === 0}>
-    <h2 id="recent-h" class="label">{t.recent}</h2>
-    <ul data-recent>
-      {named.slice(0, 6).map((r) => <li><b>{r.name}</b> {eur(r.amount_cents, locale)} <time datetime={r.created_at}>{date(r.created_at, { day: 'numeric', month: 'short' })}</time></li>)}
-    </ul>
   </section>
 
   <section class="cat wrap" id="catalogue" aria-labelledby="cat-h">
@@ -179,6 +166,10 @@ const heroSizes = '100vw';
           <div><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{a.iban}</dd></div>
         </dl>
         <button type="button" class="btn btn--ghost btn--sm" data-copy={a.iban} data-copied={t.other.copied} hidden>{t.other.copy}</button>
+        <div class="bank__desc">
+          <p>{t.other.descNote} <b>{t.other.descWord}</b></p>
+          <button type="button" class="btn btn--ghost btn--sm" data-copy={t.other.descWord} data-copied={t.other.copied} hidden>{t.other.descCopy}</button>
+        </div>
         <span class="sr-only" role="status" data-status></span>
       </article>
     </div>
@@ -194,7 +185,9 @@ const heroSizes = '100vw';
   <section class="faq wrap" aria-labelledby="faq-h">
     <h2 id="faq-h">{t.faq.title}</h2>
     <div class="faq__list">
-      {t.faq.items.map(([q, ans]) => <details><summary>{q}</summary><p>{ans}</p></details>)}
+      {t.faq.items.map(([q, ans]) => (
+        <details class="faq__item"><summary><span>{q}</span><span class="faq__icon" aria-hidden="true"></span></summary><p>{ans}</p></details>
+      ))}
     </div>
   </section>
 
@@ -204,6 +197,7 @@ const heroSizes = '100vw';
       <a class="btn btn--primary btn--sm" href={stripeFallback} data-give-hero2><span data-label>{fill(t.sticky.donate, { amt: eur(DEFAULT, locale) })}</span></a>
     </div>
     <script type="application/json" id="donate-cfg" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')} />
-    <script>import '../scripts/donate';</script>
+    <script>import '../scripts/donate';
+      import '../scripts/faq';</script>
   </div>
 </Base>

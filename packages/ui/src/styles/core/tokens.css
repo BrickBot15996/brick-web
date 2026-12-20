@@ -19,8 +19,7 @@
 
   --f: 'Anek Latin', 'Anek Latin Fallback', system-ui, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --glow: 0 10px 30px -12px rgb(255 236 23 / 0.6);         /* Floodlight glow: the primary button at rest */
-  --glow-hover: 0 12px 34px -10px rgb(255 236 23 / 0.8);
+  --glow: 0 10px 30px -12px rgb(255 236 23 / 0.6);         /* Floodlight glow: the primary button on hover */
 
   /* Corners: rounded fallback; squircle where corner-shape is supported (below). A squircle reads smaller than a circle
      arc, so its radii run about twice as large: concentric maths uses outer - k * padding. */

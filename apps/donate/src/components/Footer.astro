@@ -17,6 +17,7 @@ const year = new Date().getFullYear();
       <a href="https://ec.europa.eu/consumers/odr" rel="noopener nofollow" target="_blank"><img src={cdn('external/anpc-sol.webp')} alt={f.sol} width="204" height="51" loading="lazy" /></a>
     </div>
   </div>
+  <p class="wrap foot__note">{f.note}</p>
   <nav class="wrap foot__legal" aria-label={f.nav}>
     <span>BrickBot © {year}</span>
     <a href={`${site}/${locale}/`}>{f.site}</a>

@@ -9,7 +9,9 @@ copyBtns.forEach((b) => {
     try {
       await navigator.clipboard.writeText(b.dataset.copy ?? '');
       b.textContent = b.dataset.copied ?? '';
-      b.closest('article, div')?.querySelector('[data-status]')?.replaceChildren(b.dataset.copied ?? '');
+      let p = b.parentElement;
+      while (p && !p.querySelector('[data-status]')) p = p.parentElement;
+      p?.querySelector('[data-status]')?.replaceChildren(b.dataset.copied ?? '');
       setTimeout(() => { b.textContent = label; }, 2000);
     } catch { /* the user can still select the text */ }
   });

@@ -23,7 +23,7 @@
   .link:hover .arr { transform: translateX(4px); }
   .link:disabled { color: var(--ink-3); text-decoration: none; cursor: default; font-weight: 400; font-stretch: 100%; }
 
-  /* buttons. Primary: solid yellow, the one main action, lit by the Floodlight glow at rest. Ghost: outlined. Dark: black on yellow ground. */
+  /* buttons. Primary: solid yellow, the one main action; the Floodlight glow lights it on hover. Ghost: outlined. Dark: black on yellow ground. */
   .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: var(--btn-h, 56px); padding: 0 var(--btn-px, 28px);
     font-family: inherit; font-weight: 700; font-size: var(--btn-fs, 1.1rem); font-stretch: 112%; line-height: 1; border-radius: var(--r-btn); border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
     transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, border-color 0.25s, transform 0.25s var(--ease); }
@@ -34,8 +34,8 @@
   .btn[aria-busy='true'] { cursor: progress; }
   .btn[aria-busy='true'] .arr { display: none; }
   .btn--sm { --btn-h: 46px; --btn-px: 20px; --btn-fs: 1.02rem; border-radius: var(--r-sm); }
-  .btn--primary { background: var(--yellow); color: var(--black); box-shadow: var(--glow); }
-  .btn--primary:hover:not(:disabled) { box-shadow: var(--glow-hover); }
+  .btn--primary { background: var(--yellow); color: var(--black); }
+  .btn--primary:hover:not(:disabled) { box-shadow: var(--glow); }
   .btn--primary:disabled { background: var(--surface-2); color: var(--ink-3); box-shadow: none; }
   .btn--ghost { color: var(--ink); background: rgb(0 0 0 / 0.28); background-clip: padding-box; border: 1.5px solid rgb(244 241 232 / 0.62); }
   .btn--ghost:hover:not(:disabled) { color: var(--yellow); border-color: var(--yellow); }

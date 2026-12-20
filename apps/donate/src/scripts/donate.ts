@@ -1,17 +1,16 @@
 /** The donate page's behaviour. Everything here is progressive: the build already renders correct numbers, links and cards. */
 import './page';
 import { eur, type Locale } from '../lib/money';
-import { fill, form230Open, impactLine, itemState, progressText, type ItemLite, type ItemState } from '../lib/calc';
+import { fill, form230Open, itemState, progressText, type ItemLite, type ItemState } from '../lib/calc';
 
 interface CfgItem extends ItemLite { name: string; unitLabel: string; raisedCents: number; funded: boolean }
 interface Cfg {
-  locale: Locale; supabaseUrl: string; anonKey: string; firstOpen: string; items: CfgItem[];
+  locale: Locale; supabaseUrl: string; anonKey: string; items: CfgItem[];
   t: { hero: Record<string, string>; cat: Record<string, string>; thanks: string };
 }
 interface Progress {
   season_goal_cents: number; raised_cents: number; donors: number; items_total: number; items_paid: number;
   items: { id: string; raised_cents: number; funded: boolean }[];
-  recent: { name: string | null; amount_cents: number; created_at: string }[];
 }
 
 const cfg: Cfg = JSON.parse(document.getElementById('donate-cfg')!.textContent!);
@@ -61,9 +60,6 @@ const otherWrap = $('[data-other]')!;
 const otherInput = $<HTMLInputElement>('[data-other-input]')!;
 const heroBtn = $('[data-give-hero]')!;
 const stickyBtn = $('[data-give-hero2]')!;
-const impactEl = $('[data-impact]')!;
-const openUnits = () => cfg.items.map((i) => ({ i, st: state(i) })).filter((x) => x.i.kind === 'unit')
-  .map(({ i, st }) => ({ name: i.name, unitLabel: i.unitLabel, unitPriceCents: i.unitPriceCents, unitsToGo: st.unitsToGo }));
 let heroCents = 2500;
 function heroUpdate() {
   const v = radios.find((r) => r.checked)!.value;
@@ -72,7 +68,6 @@ function heroUpdate() {
   heroCents = isOther ? euros(otherInput.value) * 100 : Number(v);
   setLabel($('[data-label]', heroBtn), H.donate, heroCents);
   setLabel($('[data-label]', stickyBtn), cfg.t.hero.donate, heroCents);
-  impactEl.textContent = Number.isFinite(heroCents) ? impactLine(heroCents, openUnits(), cfg.firstOpen, L) : '';
 }
 radios.forEach((r) => r.addEventListener('change', () => { heroUpdate(); if (r.value === 'other') otherInput.focus(); }));
 otherInput.addEventListener('input', () => { otherInput.value = otherInput.value.replace(/\D/g, '').slice(0, 5); heroUpdate(); });
@@ -143,13 +138,14 @@ more?.addEventListener('click', () => {
 });
 
 // ---------- scroll: header Donate and the phone bar after the hero ----------
-const heroEl = $('[data-hero]')!;
 const hdr = $('[data-hdr]')!;
 const sbar = $('[data-sbar]')!;
+// "past" = the donate box has left the top of the viewport (not when it is below it, so the button never shows before the box)
 new IntersectionObserver(([e]) => {
-  hdr.classList.toggle('is-past', !e.isIntersecting);
-  sbar.classList.toggle('is-on', !e.isIntersecting);
-}, { rootMargin: '-76px 0px 0px 0px' }).observe(heroEl);
+  const past = !e.isIntersecting && e.boundingClientRect.bottom < innerHeight / 2;
+  hdr.classList.toggle('is-past', past);
+  sbar.classList.toggle('is-on', past);
+}, { rootMargin: '-76px 0px 0px 0px' }).observe(box);
 $('.hdr__give')!.addEventListener('click', (e) => {
   e.preventDefault();
   scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -178,17 +174,6 @@ function apply(p: Progress) {
     cardRender(c);
   });
   heroUpdate();
-  const named = p.recent.filter((r) => r.name);
-  const sec = $('[data-recent-sec]')!;
-  sec.hidden = named.length === 0;
-  const fmt = new Intl.DateTimeFormat(L === 'ro' ? 'ro-RO' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  $('[data-recent]')!.replaceChildren(...named.slice(0, 6).map((r) => {
-    const li = document.createElement('li');
-    const b = document.createElement('b'); b.textContent = r.name!;
-    const t = document.createElement('time'); t.dateTime = r.created_at; t.textContent = fmt.format(new Date(r.created_at));
-    li.append(b, ` ${eur(r.amount_cents, L)} `, t);
-    return li;
-  }));
 }
 if (cfg.supabaseUrl) {
   fetch(`${cfg.supabaseUrl}/rest/v1/rpc/funding_progress`, {

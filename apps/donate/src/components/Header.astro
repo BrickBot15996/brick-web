@@ -23,9 +23,7 @@ const links = [[`${base}#catalogue`, t.catalogue], [`${base}#other`, t.other], [
         {links.map(([href, label]) => <a href={href}>{label}</a>)}
       </nav>
     </details>
-    <p class="hdr__lang" aria-label={t.lang}>
-      <span aria-current="true">{locale.toUpperCase()}</span><span aria-hidden="true"> / </span><a href={paths[other]} hreflang={other} lang={other}>{other.toUpperCase()}</a>
-    </p>
-    <a class="btn btn--primary btn--sm hdr__give" href={`${base}#donate`}>{t.donate}</a>
+    <span class="hdr__gw"><span class="hdr__gi"><a class="btn btn--primary btn--sm hdr__give" href={`${base}#donate`} data-hdr-give>{t.donate}</a></span></span>
+    <a class="nav__lang" href={paths[other]} hreflang={other} lang={other} aria-label={copy[locale].langSwitch.label}>{copy[locale].langSwitch.short}</a>
   </div>
 </header>
