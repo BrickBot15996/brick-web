@@ -126,7 +126,7 @@ grant select on public.donations to authenticated;
 -- anon: column-level, published items only; no offline_cents and no audit columns (docs/backend.md §4).
 grant select (id, slug, name, sort) on public.funding_categories to anon;
 grant select (id, category_id, slug, name, description, image, kind, unit_price_cents, unit_label, quantity,
-  price_cents, status, bought_on, sort) on public.funding_items to anon;
+  price_cents, status, bought_on, sort, published) on public.funding_items to anon;
 
 create policy funding_categories_public on public.funding_categories for select to anon using (true);
 create policy funding_items_public on public.funding_items for select to anon using (published);

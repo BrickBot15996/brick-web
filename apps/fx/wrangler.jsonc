@@ -1,0 +1,9 @@
+{
+  // Cron-only Worker (CLAUDE.md §2): refreshes the EUR→RON rate in Supabase every hour for the donation site. No public API.
+  // Deploy by hand: pnpm --filter @brickbot/fx deploy. Variable SUPABASE_URL and secret SUPABASE_SERVICE_ROLE_KEY: SETUP.md "Donation site".
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brickbot-fx",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "triggers": { "crons": ["0 * * * *"] }
+}

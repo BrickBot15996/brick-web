@@ -1,11 +1,12 @@
 /** The donate page's behaviour. Everything here is progressive: the build already renders correct numbers, links and cards. */
 import './page';
-import { eur, type Locale } from '../lib/money';
+import { eur, fmtFor, type Locale } from '../lib/money';
+import { eurCentsFromRon, fmtDate, fmtRate, formatRon, ronFromEurCents } from '../lib/ron';
 import { fill, form230Open, itemState, progressText, type ItemLite, type ItemState } from '../lib/calc';
 
 interface CfgItem extends ItemLite { name: string; unitLabel: string; raisedCents: number; funded: boolean }
 interface Cfg {
-  locale: Locale; supabaseUrl: string; anonKey: string; items: CfgItem[];
+  locale: Locale; eurRon: number; rateDate: string; season: { goalCents: number; raisedCents: number }; supabaseUrl: string; anonKey: string; items: CfgItem[];
   t: { hero: Record<string, string>; cat: Record<string, string>; thanks: string };
 }
 interface Progress {
@@ -20,6 +21,13 @@ const $ = <E extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 const $$ = <E extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<E>(sel)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MAX_EUROS = 10000;
+const RO = L === 'ro';
+// RON on RO pages (the catalogue stays in EUR cents underneath); the rate is refreshed below.
+let eurRon = cfg.eurRon;
+let fmt = fmtFor(L, eurRon);
+/** A whole amount typed in the page's currency (EUR or RON) -> EUR cents for the donate request. */
+const toCents = (n: number) => (RO ? eurCentsFromRon(n, eurRon) : n * 100);
+const fmtUnits = (n: number) => (RO ? formatRon(n) : eur(n * 100, L));
 
 const items = new Map(cfg.items.map((i) => [i.id, i]));
 const state = (it: CfgItem): ItemState => itemState(it, it.raisedCents, it.funded);
@@ -86,8 +94,8 @@ async function checkout(btn: HTMLElement, amountCents: number, itemId: string | 
 // the browser's back button can restore the page mid-redirect with the spinner still on
 addEventListener('pageshow', (e) => { if (e.persisted) $$('[aria-busy]').forEach((b) => { b.removeAttribute('aria-busy'); $('.spin', b)?.remove(); }); });
 
-const euros = (raw: string) => { const n = parseInt(raw.replace(/\D/g, ''), 10); return Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_EUROS) : NaN; };
-const setLabel = (el: HTMLElement | null, tpl: string, cents: number) => { if (el) el.textContent = fill(tpl, { amt: Number.isFinite(cents) ? eur(cents, L) : '' }).trim(); };
+const euros = (raw: string) => { const n = parseInt(raw.replace(/\D/g, ''), 10); return Number.isFinite(n) && n >= 1 ? Math.min(n, RO ? Math.floor(MAX_EUROS * eurRon) : MAX_EUROS) : NaN; };
+const setLabel = (el: HTMLElement | null, tpl: string, label: string) => { if (el) el.textContent = fill(tpl, { amt: label }).trim(); };
 
 // ---------- hero box ----------
 const box = $('[data-box]')!;
@@ -102,9 +110,12 @@ function heroUpdate() {
   const isOther = v === 'other';
   otherWrap.classList.toggle('is-open', isOther);
   otherWrap.inert = !isOther;
-  heroCents = isOther ? euros(otherInput.value) * 100 : Number(v);
-  setLabel($('[data-label]', heroBtn), H.donate, heroCents);
-  setLabel($('[data-label]', stickyBtn), cfg.t.hero.donate, heroCents);
+  // chip values are RON on RO pages and EUR cents on EN pages
+  const units = isOther ? euros(otherInput.value) : RO ? Number(v) : Number(v) / 100;
+  heroCents = toCents(units);
+  const label = Number.isFinite(units) ? fmtUnits(units) : '';
+  setLabel($('[data-label]', heroBtn), H.donate, label);
+  setLabel($('[data-label]', stickyBtn), cfg.t.hero.donate, label);
 }
 radios.forEach((r) => r.addEventListener('change', () => { heroUpdate(); if (r.value === 'other') otherInput.focus(); }));
 otherInput.addEventListener('input', () => { otherInput.value = otherInput.value.replace(/\D/g, '').slice(0, 5); heroUpdate(); });
@@ -123,15 +134,19 @@ const cards: Card[] = $$('[data-item]').map((el) => ({ el, it: items.get(el.data
 
 function cardCents(c: Card): number {
   if (c.it.kind === 'unit') return c.qty * c.it.unitPriceCents;
-  return euros($<HTMLInputElement>('[data-f=amt]', c.el)!.value) * 100;
+  return toCents(euros($<HTMLInputElement>('[data-f=amt]', c.el)!.value));
 }
-function cardLabel(c: Card) { setLabel($('[data-label]', c.el), C.donate, cardCents(c)); }
+function cardLabel(c: Card) {
+  if (c.it.kind === 'unit') return setLabel($('[data-label]', c.el), C.donate, fmt(cardCents(c)));
+  const n = euros($<HTMLInputElement>('[data-f=amt]', c.el)!.value);
+  setLabel($('[data-label]', c.el), C.donate, Number.isFinite(n) ? fmtUnits(n) : '');
+}
 function cardRender(c: Card) {
   const st = state(c.it);
   const bar = $('[data-f=bar]', c.el)!;
   $('i', bar)!.style.width = `${st.pct}%`;
   bar.setAttribute('aria-valuenow', String(st.pct));
-  $('[data-f=text]', c.el)!.textContent = progressText(c.it, st, L, C as never);
+  $('[data-f=text]', c.el)!.textContent = progressText(c.it, st, fmt, C as never);
   $('[data-f=act]', c.el)!.hidden = st.done;
   $('[data-f=done]', c.el)!.hidden = !st.done;
   if (c.it.kind === 'unit') {
@@ -140,7 +155,7 @@ function cardRender(c: Card) {
     $<HTMLButtonElement>('[data-step="-1"]', c.el)!.disabled = c.qty <= 1;
     $<HTMLButtonElement>('[data-step="1"]', c.el)!.disabled = c.qty >= st.unitsToGo;
   } else if (!c.edited) {
-    $<HTMLInputElement>('[data-f=amt]', c.el)!.value = String(Math.round(st.remainingCents / 100));
+    $<HTMLInputElement>('[data-f=amt]', c.el)!.value = String(RO ? ronFromEurCents(st.remainingCents, eurRon) : Math.round(st.remainingCents / 100));
   }
   cardLabel(c);
 }
@@ -195,11 +210,17 @@ $('.hdr__give')!.addEventListener('click', (e) => {
 $$('[data-f230]').forEach((el) => { el.hidden = !form230Open(new Date()); });
 
 // ---------- live numbers ----------
+const season = { ...cfg.season };
+const bind = (k: string, v: string) => $$(`[data-bind=${k}]`).forEach((el) => { el.textContent = v; });
+function renderTotals() {
+  bind('raised', fmt(season.raisedCents));
+  bind('goal', fill(H.goal, { goal: fmt(season.goalCents) }));
+}
 function apply(p: Progress) {
   const pct = p.season_goal_cents ? Math.min(100, Math.round((p.raised_cents / p.season_goal_cents) * 100)) : 0;
-  const set = (k: string, v: string) => $$(`[data-bind=${k}]`).forEach((el) => { el.textContent = v; });
-  set('raised', eur(p.raised_cents, L));
-  set('goal', fill(H.goal, { goal: eur(p.season_goal_cents, L) }));
+  const set = bind;
+  season.raisedCents = p.raised_cents; season.goalCents = p.season_goal_cents;
+  renderTotals();
   set('pct', fill(H.pct, { n: pct }));
   set('donors', fill(p.donors === 1 ? H.donor : H.donors, { n: p.donors }));
   set('paid', fill(H.paid, { p: p.items_paid, t: p.items_total }));
@@ -218,4 +239,24 @@ if (cfg.supabaseUrl) {
   fetch(`${cfg.supabaseUrl}/rest/v1/rpc/funding_progress`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}` }, body: '{}',
   }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(apply).catch(() => { /* the static numbers stay */ });
+}
+
+// ---------- RON rate (RO pages): a plain read of the stored BNR row, on load and every 30 minutes ----------
+if (RO && cfg.supabaseUrl) {
+  const note = $('[data-fx-note]');
+  const refreshRate = () => fetch(`${cfg.supabaseUrl}/rest/v1/fx_rates?select=eur_ron,rate_date&limit=1`, { headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}` } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((rows: { eur_ron: number; rate_date: string }[]) => {
+      const row = rows[0];
+      if (!row || !(row.eur_ron > 0)) return;
+      if (note) note.textContent = fill(H.fxNote, { rate: fmtRate(row.eur_ron), date: fmtDate(row.rate_date) });
+      if (row.eur_ron === eurRon) return; // unchanged: nothing else to repaint
+      eurRon = row.eur_ron; fmt = fmtFor(L, eurRon);
+      $$('[data-eur-cents]').forEach((el) => { el.textContent = fmt(Number(el.dataset.eurCents)); });
+      renderTotals();
+      cards.forEach(cardRender);
+      heroUpdate();
+    }).catch(() => { /* the build-time rate stays */ });
+  refreshRate();
+  setInterval(refreshRate, 30 * 60 * 1000);
 }

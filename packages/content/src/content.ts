@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import * as map from './map.ts';
 import { MediaIndex } from './media.ts';
 import * as s from './schemas.ts';
-import { mapFunding, type FundingData } from './funding.ts';
+import { mapFunding, type FundingData, type FxRate } from './funding.ts';
 import type * as T from './types.ts';
 
 export interface ContentEnv {
@@ -122,6 +122,11 @@ export function createContent(env: ContentEnv) {
       const { data, error } = await client.rpc('funding_progress', {});
       if (error) throw new Error(`Could not call funding_progress on Supabase: ${error.message}`);
       return mapFunding(await rows('funding_categories', s.fundingCategory, 'sort'), await rows('funding_items', s.fundingItem, 'sort'), data, await loadMedia());
+    }),
+    /** The stored BNR EUR→RON rate (refreshed hourly by apps/fx). Fails the build if the row is missing. */
+    loadFx: () => once('fx', async (): Promise<FxRate> => {
+      const r = required('fx_rates', await one('fx_rates', s.fxRate));
+      return { eurRon: r.eur_ron, rateDate: r.rate_date };
     }),
     loadLinkCards: () => once('cards', async () => map.mapLinkCards(await rows('link_cards', s.linkCard, 'sort'), await loadMedia())),
     loadShortUrls: () => once('short', async () => (await rows('short_urls', s.shortUrl, 'slug')).map((r): T.ShortUrl => ({ slug: r.slug, to: r.url }))),

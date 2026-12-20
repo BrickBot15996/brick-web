@@ -89,6 +89,8 @@ export const fundingProgress = z.object({
   recent: arr(z.object({ name: z.string().nullable(), amount_cents: z.number().int(), item_id: z.string().nullable(), created_at: z.string() })),
 });
 
+export const fxRate = z.object({ eur_ron: z.number().positive(), rate_date: z.string() });
+
 /** The columns each loader selects (anon has column-level grants, `select('*')` fails). Keep in step with 20261130100000_public_read.sql. */
 export const columns = {
   seasons: 'id, game, years, start_year, ftc, current, game_logo, team_photo, robot, onshape, portfolio_pdf, portfolio_cover',
@@ -118,6 +120,7 @@ export const columns = {
   link_cards: 'id, title, display_url, url, icon, highlighted, starts_on, ends_on, sort, image, image_position, note',
   short_urls: 'slug, url',
   media: 'key, kind, width, height, widths, poster',
+  fx_rates: 'eur_ron, rate_date',
   funding_categories: 'id, slug, name, sort',
   funding_items: 'id, category_id, slug, name, description, image, kind, unit_price_cents, unit_label, quantity, price_cents, status, bought_on, sort, published, highlight',
 } as const;

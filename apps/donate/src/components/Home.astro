@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { copy, routes, siteRoutes } from '../lib/copy';
-import { eur, type Locale } from '../lib/money';
+import { eur, fmtFor, type Locale } from '../lib/money';
+import { ronFromEurCents, fmtDate, fmtRate, formatRon } from '../lib/ron';
 import { fill, itemState, progressText, form230Open, type ItemLite } from '../lib/calc';
 import { loadData } from '../lib/data';
 import { content } from '../lib/content';
@@ -11,7 +12,9 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
 const [data, media, settings] = await Promise.all([loadData(), content.loadMedia(), content.loadSiteSettings()]);
-const { progress: p } = data;
+const { progress: p, fx } = data;
+const ro = locale === 'ro';
+const money = fmtFor(locale, fx.eurRon); // EUR on EN; RON (rounded up to 5) on RO
 const hero = media.img('gallery/biobuzz/dsc03665-1.4mno6y');
 const siteUrl = import.meta.env.PUBLIC_SITE_URL;
 const stripeFallback = `${siteUrl}/stripe`;
@@ -29,14 +32,16 @@ const catOf = new Map(data.categories.map((c) => [c.id, c]));
 const openCats = data.categories.filter((c) => open.some((i) => i.category === c.id));
 const pct = p.season_goal_cents ? Math.min(100, Math.round((p.raised_cents / p.season_goal_cents) * 100)) : 0;
 const openStates = open.map((it) => ({ it, st: stateOf(it) }));
-const DEFAULT = 2500;
+const PRESETS = ro ? [50, 100, 250, 500] : [1000, 2500, 5000, 10000]; // RON on RO, EUR cents on EN
+const DEFAULT = ro ? 100 : 2500;
+const defaultLabel = ro ? formatRon(DEFAULT) : eur(DEFAULT, locale);
 const date = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === 'ro' ? 'ro-RO' : 'en-GB', { timeZone: 'UTC', ...opts }).format(new Date(iso));
 const donorsText = fill(p.donors === 1 ? t.hero.donor : t.hero.donors, { n: p.donors });
 const f230 = form230Open(new Date());
 const a = settings.association;
 const iban = locale === 'ro' ? a.ibanRon : a.iban; // never falls back to the EUR account on RO
 const cfg = {
-  locale, supabaseUrl: import.meta.env.PUBLIC_SUPABASE_URL, anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+  locale, eurRon: fx.eurRon, rateDate: fx.rateDate, season: { goalCents: p.season_goal_cents, raisedCents: p.raised_cents }, supabaseUrl: import.meta.env.PUBLIC_SUPABASE_URL, anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   t: { hero: t.hero, cat: t.cat, other: t.other, thanks: routes.thanks[locale] },
   items: openStates.map(({ it, st }) => ({ raisedCents: st.raisedCents, funded: raisedOf.get(it.id)?.funded ?? false, id: it.id, kind: it.kind, unitPriceCents: it.unitPriceCents, quantity: it.quantity, goalCents: it.goalCents, name: it.name[locale], unitLabel: it.unitLabel[locale] })),
 };
@@ -57,24 +62,24 @@ const heroSizes = '100vw';
           <p class="season-note">{t.hero.seasonNote}</p>
           <fieldset class="amts">
             <legend class="sr-only">{t.hero.amounts}</legend>
-            {[1000, 2500, 5000, 10000].map((c) => (
-              <label class="amts__o"><input type="radio" name="amount" value={c} checked={c === DEFAULT} /><span>{eur(c, locale)}</span></label>
+            {PRESETS.map((c) => (
+              <label class="amts__o"><input type="radio" name="amount" value={c} checked={c === DEFAULT} /><span>{ro ? formatRon(c) : eur(c, locale)}</span></label>
             ))}
             <label class="amts__o"><input type="radio" name="amount" value="other" /><span>{t.hero.other}</span></label>
           </fieldset>
           <div class="other" data-other inert><div class="other__in"><label class="qbox qbox--amt qbox--lg">
-            <span aria-hidden="true">€</span>
-            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="25" aria-label={t.hero.otherLabel} data-other-input />
+            <span aria-hidden="true">{ro ? 'RON' : '€'}</span>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder={ro ? '100' : '25'} aria-label={t.hero.otherLabel} data-other-input />
           </label></div></div>
-          <a class="btn btn--primary hero__give" href={stripeFallback} data-give-hero aria-live="polite"><span data-label>{fill(t.hero.donate, { amt: eur(DEFAULT, locale) })}</span><Arrow /></a>
+          <a class="btn btn--primary hero__give" href={stripeFallback} data-give-hero aria-live="polite"><span data-label>{fill(t.hero.donate, { amt: defaultLabel })}</span><Arrow /></a>
           <p class="trust"><span>{t.hero.trust}</span></p>
         </div>
       </div>
       <div class="prog" role="group" aria-label={t.hero.progress}>
         <div class="prog__row">
-          <p class="prog__big"><strong data-bind="raised">{eur(p.raised_cents, locale)}</strong><span>{t.hero.raised}</span></p>
+          <p class="prog__big"><strong data-bind="raised">{money(p.raised_cents)}</strong><span>{t.hero.raised}</span></p>
           <ul class="prog__stats">
-            <li data-bind="goal">{fill(t.hero.goal, { goal: eur(p.season_goal_cents, locale) })}</li>
+            <li data-bind="goal">{fill(t.hero.goal, { goal: money(p.season_goal_cents) })}</li>
             <li data-bind="pct">{fill(t.hero.pct, { n: pct })}</li>
             <li data-bind="donors">{donorsText}</li>
             <li data-bind="paid">{fill(t.hero.paid, { p: p.items_paid, t: p.items_total })}</li>
@@ -91,6 +96,7 @@ const heroSizes = '100vw';
       <h2 id="cat-h">{t.cat.h1} <span class="y">{t.cat.h2}</span></h2>
       <p class="cat__rule" set:html={t.cat.rule} />
     </div>
+    {ro && <p class="fx-note" data-fx-note>{fill(t.hero.fxNote, { rate: fmtRate(fx.eurRon), date: fmtDate(fx.rateDate) })}</p>}
     <div class="tabs" role="group" aria-label={t.cat.filter} data-tabs>
       <button type="button" aria-pressed="true" data-cat="all">{t.cat.all} <em>{open.length}</em></button>
       {openCats.map((c) => <button type="button" aria-pressed="false" data-cat={c.slug}>{c.name[locale]} <em>{open.filter((i) => i.category === c.id).length}</em></button>)}
@@ -108,9 +114,9 @@ const heroSizes = '100vw';
               <p>{it.description[locale]}</p>
             </div>
             <div class="it__foot">
-              <p class="pr">{eur(it.kind === 'unit' ? it.unitPriceCents : it.goalCents, locale)}{it.kind === 'unit' && <small>{it.unitLabel[locale]}</small>}</p>
+              <p class="pr"><data data-eur-cents={it.kind === 'unit' ? it.unitPriceCents : it.goalCents}>{money(it.kind === 'unit' ? it.unitPriceCents : it.goalCents)}</data>{it.kind === 'unit' && <small>{it.unitLabel[locale]}</small>}</p>
               <div class="bar" role="progressbar" aria-label={name} aria-valuemin="0" aria-valuemax="100" aria-valuenow={st.pct} data-f="bar"><i style={`width:${st.pct}%`}></i></div>
-              <p class="pp" data-f="text">{progressText(lite(it), st, locale, t.cat)}</p>
+              <p class="pp" data-f="text">{progressText(lite(it), st, money, t.cat)}</p>
               <div class="act" data-f="act" hidden={st.done}>
                 {it.kind === 'unit' ? (
                   <div class="qbox qbox--step" role="group" aria-label={fill(t.cat.qty, { name })}>
@@ -119,9 +125,9 @@ const heroSizes = '100vw';
                     <button type="button" data-step="1" aria-label={t.cat.more}>+</button>
                   </div>
                 ) : (
-                  <label class="qbox qbox--amt"><span aria-hidden="true">€</span><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value={Math.round(st.remainingCents / 100)} aria-label={fill(t.cat.amount, { name })} data-f="amt" /></label>
+                  <label class="qbox qbox--amt"><span aria-hidden="true">{ro ? 'RON' : '€'}</span><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value={ro ? ronFromEurCents(st.remainingCents, fx.eurRon) : Math.round(st.remainingCents / 100)} aria-label={fill(t.cat.amount, { name })} data-f="amt" /></label>
                 )}
-                <a class={`btn btn--sm btn--give${it.highlight ? ' btn--primary' : ''}`} href={stripeFallback} data-give><span data-label>{fill(t.cat.donate, { amt: eur(it.kind === 'unit' ? it.unitPriceCents : st.remainingCents, locale) })}</span></a>
+                <a class={`btn btn--sm btn--give${it.highlight ? ' btn--primary' : ''}`} href={stripeFallback} data-give><span data-label>{fill(t.cat.donate, { amt: money(it.kind === 'unit' ? it.unitPriceCents : st.remainingCents) })}</span></a>
               </div>
               <p class="it__done" data-f="done" hidden={!st.done}>{t.cat.done}</p>
             </div>
@@ -138,7 +144,7 @@ const heroSizes = '100vw';
           {bought.map((it) => (
             <li class="bi">
               {it.image ? <img src={it.image.src} srcset={it.image.srcset} sizes="64px" alt="" loading="lazy" decoding="async" /> : <i></i>}
-              <div><b>{it.name[locale]}</b><span>{eur(it.goalCents, locale)}{it.boughtOn && ` · ${date(it.boughtOn, { month: 'short' })}`}</span></div>
+              <div><b>{it.name[locale]}</b><span><data data-eur-cents={it.goalCents}>{money(it.goalCents)}</data>{it.boughtOn && ` · ${date(it.boughtOn, { month: 'short' })}`}</span></div>
               <em>{t.bought.paid}</em>
             </li>
           ))}
@@ -191,8 +197,8 @@ const heroSizes = '100vw';
 
   <div slot="end">
     <div class="sbar" data-sbar>
-      <p><strong data-bind="raised">{eur(p.raised_cents, locale)}</strong> <span>{fill(t.hero.goal, { goal: eur(p.season_goal_cents, locale) })}</span></p>
-      <a class="btn btn--primary btn--sm" href={stripeFallback} data-give-hero2><span data-label>{fill(t.sticky.donate, { amt: eur(DEFAULT, locale) })}</span></a>
+      <p><strong data-bind="raised">{money(p.raised_cents)}</strong> <span data-bind="goal">{fill(t.hero.goal, { goal: money(p.season_goal_cents) })}</span></p>
+      <a class="btn btn--primary btn--sm" href={stripeFallback} data-give-hero2><span data-label>{fill(t.sticky.donate, { amt: defaultLabel })}</span></a>
     </div>
     <script type="application/json" id="donate-cfg" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')} />
     <script>import '../scripts/donate';

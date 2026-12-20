@@ -28,6 +28,8 @@ export interface FundingItem {
   highlight?: Bi;
 }
 export type FundingProgress = z.infer<typeof s.fundingProgress>;
+/** EUR→RON rate (BNR) and its date, YYYY-MM-DD. */
+export interface FxRate { eurRon: number; rateDate: string }
 export interface FundingData { categories: FundingCategory[]; items: FundingItem[]; progress: FundingProgress }
 
 /** Raw rows in, mapped data out. The app's dev-only sample goes through this too, so it is checked like real data. */
