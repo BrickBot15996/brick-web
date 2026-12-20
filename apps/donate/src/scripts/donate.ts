@@ -24,10 +24,46 @@ const MAX_EUROS = 10000;
 const items = new Map(cfg.items.map((i) => [i.id, i]));
 const state = (it: CfgItem): ItemState => itemState(it, it.raisedCents, it.funded);
 
+// ---------- toast (one at a time; a new one replaces it) ----------
+let toastEl: HTMLElement | null = null;
+let toastTimer = 0;
+function dismissToast() {
+  clearTimeout(toastTimer);
+  const el = toastEl;
+  toastEl = null;
+  if (!el) return;
+  el.classList.remove('is-in');
+  if (reduce) el.remove(); else { el.addEventListener('transitionend', () => el.remove(), { once: true }); setTimeout(() => el.remove(), 500); }
+}
+function toast(msg: string) {
+  dismissToast();
+  const el = document.createElement('div');
+  el.className = 'toast notice';
+  el.setAttribute('role', 'alert');
+  const p = document.createElement('p');
+  p.textContent = msg;
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'toast__x';
+  x.setAttribute('aria-label', L === 'ro' ? 'Închide' : 'Dismiss');
+  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
+  x.addEventListener('click', dismissToast);
+  el.append(p, x);
+  document.body.append(el);
+  toastEl = el;
+  const arm = () => { clearTimeout(toastTimer); toastTimer = window.setTimeout(dismissToast, 6000); };
+  const hold = () => clearTimeout(toastTimer);
+  el.addEventListener('pointerenter', hold); el.addEventListener('pointerleave', arm);
+  el.addEventListener('focusin', hold); el.addEventListener('focusout', arm);
+  void el.offsetWidth;
+  el.classList.add('is-in');
+  arm();
+}
+
 // ---------- checkout ----------
-async function checkout(btn: HTMLElement, amountCents: number, itemId: string | null, err: HTMLElement | null) {
+async function checkout(btn: HTMLElement, amountCents: number, itemId: string | null, msg: string) {
   if (btn.getAttribute('aria-busy') === 'true') return;
-  if (err) err.hidden = true;
+  dismissToast();
   btn.setAttribute('aria-busy', 'true');
   const spin = document.createElement('span');
   spin.className = 'spin';
@@ -44,7 +80,7 @@ async function checkout(btn: HTMLElement, amountCents: number, itemId: string | 
     location.assign(j.url);
   } catch {
     reset();
-    if (err) { err.hidden = false; }
+    toast(msg);
   }
 }
 // the browser's back button can restore the page mid-redirect with the spinner still on
@@ -64,7 +100,8 @@ let heroCents = 2500;
 function heroUpdate() {
   const v = radios.find((r) => r.checked)!.value;
   const isOther = v === 'other';
-  otherWrap.hidden = !isOther;
+  otherWrap.classList.toggle('is-open', isOther);
+  otherWrap.inert = !isOther;
   heroCents = isOther ? euros(otherInput.value) * 100 : Number(v);
   setLabel($('[data-label]', heroBtn), H.donate, heroCents);
   setLabel($('[data-label]', stickyBtn), cfg.t.hero.donate, heroCents);
@@ -74,7 +111,7 @@ otherInput.addEventListener('input', () => { otherInput.value = otherInput.value
 const heroGo = (e: Event, btn: HTMLElement) => {
   e.preventDefault();
   if (!Number.isFinite(heroCents)) { otherInput.focus(); return; }
-  checkout(btn, heroCents, null, $('[data-err]', box));
+  checkout(btn, heroCents, null, H.error);
 };
 heroBtn.addEventListener('click', (e) => heroGo(e, heroBtn));
 stickyBtn.addEventListener('click', (e) => heroGo(e, stickyBtn));
@@ -117,7 +154,7 @@ cards.forEach((c) => {
     e.preventDefault();
     const cents = cardCents(c);
     if (!Number.isFinite(cents)) { amt?.focus(); return; }
-    checkout(e.currentTarget as HTMLElement, cents, c.it.id, $('[data-err]', c.el));
+    checkout(e.currentTarget as HTMLElement, cents, c.it.id, C.error);
   });
 });
 
@@ -140,10 +177,12 @@ more?.addEventListener('click', () => {
 // ---------- scroll: header Donate and the phone bar after the hero ----------
 const hdr = $('[data-hdr]')!;
 const sbar = $('[data-sbar]')!;
+const give = $('.hdr__give')!;
 // "past" = the donate box has left the top of the viewport (not when it is below it, so the button never shows before the box)
 new IntersectionObserver(([e]) => {
   const past = !e.isIntersecting && e.boundingClientRect.bottom < innerHeight / 2;
   hdr.classList.toggle('is-past', past);
+  give.inert = !past; give.setAttribute('aria-hidden', String(!past)); give.tabIndex = past ? 0 : -1;
   sbar.classList.toggle('is-on', past);
 }, { rootMargin: '-76px 0px 0px 0px' }).observe(box);
 $('.hdr__give')!.addEventListener('click', (e) => {

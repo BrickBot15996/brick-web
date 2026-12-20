@@ -60,13 +60,12 @@ const heroSizes = '100vw';
             ))}
             <label class="amts__o"><input type="radio" name="amount" value="other" /><span>{t.hero.other}</span></label>
           </fieldset>
-          <label class="qbox qbox--amt qbox--lg" data-other hidden>
+          <div class="other" data-other inert><div class="other__in"><label class="qbox qbox--amt qbox--lg">
             <span aria-hidden="true">€</span>
             <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="25" aria-label={t.hero.otherLabel} data-other-input />
-          </label>
+          </label></div></div>
           <a class="btn btn--primary hero__give" href={stripeFallback} data-give-hero aria-live="polite"><span data-label>{fill(t.hero.donate, { amt: eur(DEFAULT, locale) })}</span><Arrow /></a>
-          <p class="notice hero__err" role="alert" data-err hidden>{t.hero.error}</p>
-          <p class="trust"><span>{t.hero.trust}</span><a data-f230 hidden={!f230} href="https://formular230.ro/asociatia-brickbot" rel="noopener" target="_blank">{t.hero.f230} <Arrow /></a></p>
+          <p class="trust"><span>{t.hero.trust}</span></p>
         </div>
       </div>
       <div class="prog" role="group" aria-label={t.hero.progress}>
@@ -122,7 +121,6 @@ const heroSizes = '100vw';
                 <a class="btn btn--sm btn--give" href={stripeFallback} data-give><span data-label>{fill(t.cat.donate, { amt: eur(it.kind === 'unit' ? it.unitPriceCents : st.remainingCents, locale) })}</span></a>
               </div>
               <p class="it__done" data-f="done" hidden={!st.done}>{t.cat.done}</p>
-              <p class="notice it__err" role="alert" data-err hidden>{t.cat.error}</p>
             </div>
           </li>
         );
