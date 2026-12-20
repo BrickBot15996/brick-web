@@ -65,6 +65,10 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 .amts__o { position: relative; display: block; cursor: pointer; }
 .amts__o input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
 .amts__o span { height: 54px; display: grid; place-items: center; border-radius: var(--r-in, var(--r-sm)); background: rgb(0 0 0 / 0.6); border: 1.5px solid transparent; font-weight: 800; font-size: 1.3rem; font-stretch: 90%; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+/* RON chips: the number at full size, the currency small underneath, so nothing is squeezed onto one line */
+.amts__o small { display: block; margin-top: 2px; font-size: 0.66rem; font-weight: 700; font-stretch: 100%; letter-spacing: 0.08em; line-height: 1; color: var(--ink-3); }
+.amts__o input:checked + span small { color: inherit; }
+.amts__o span:has(small) { display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1; }
 .amts__o:hover span { border-color: var(--line); }
 .amts__o input:checked + span { background: var(--surface-2); border-color: var(--yellow); color: var(--yellow); }
 .amts__o input:focus-visible + span { outline: 2px solid var(--yellow); outline-offset: 3px; }
@@ -250,7 +254,6 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
   .hero__box { --pad: 18px; max-width: none; }
   .amts { gap: 6px; }
   .amts__o span { height: 48px; font-size: 1.1rem; white-space: nowrap; }
-  [lang="ro"] .amts__o span { font-size: 0.82rem; letter-spacing: -0.01em; }
   .prog__stats { gap: 4px 18px; font-size: 1rem; }
   .cat { padding-top: 56px; }
   .more, .co, .faq { padding-top: 72px; }

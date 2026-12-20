@@ -63,7 +63,7 @@ const heroSizes = '100vw';
           <fieldset class="amts">
             <legend class="sr-only">{t.hero.amounts}</legend>
             {PRESETS.map((c) => (
-              <label class="amts__o"><input type="radio" name="amount" value={c} checked={c === DEFAULT} /><span>{ro ? formatRon(c) : eur(c, locale)}</span></label>
+              <label class="amts__o"><input type="radio" name="amount" value={c} checked={c === DEFAULT} /><span>{ro ? <>{c}<small> RON</small></> : eur(c, locale)}</span></label>
             ))}
             <label class="amts__o"><input type="radio" name="amount" value="other" /><span>{t.hero.other}</span></label>
           </fieldset>

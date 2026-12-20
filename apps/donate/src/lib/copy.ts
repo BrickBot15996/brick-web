@@ -29,7 +29,7 @@ const en = {
     raised: 'raised', goal: 'of {goal}', pct: '{n}%', donor: '{n} donor', donors: '{n} donors', paid: '{p} of {t} items paid', sample: 'sample figures', progress: 'Season funding',
   },
   cat: {
-    h1: 'Everything', h2: 'we need.',
+    h1: 'Everything', h2: 'we need',
     rule: 'Give to the season and <b>we buy from the top down</b>, or pick an item and fund it yourself.',
     all: 'All', filter: 'Categories', grid: 'Items we still need',
     qty: 'Quantity for {name}', less: 'One fewer', more: 'One more', amount: 'Amount in euros for {name}',
@@ -48,7 +48,7 @@ const en = {
   },
   companies: { title: 'For companies', text: 'Companies can sponsor the team for a season, with your logo where people see us. Sponsorship is agreed by contract, separate from the donations on this page.', cta: 'Partner with us' },
   faq: {
-    title: 'Questions',
+    title: 'Frequently asked questions',
     items: [
       ['Where does the money go?', 'Into the items in the catalogue. If you give to the season, we spend it from the top of the list down; if you pick an item, it goes to that item. We mark each item paid here once we have bought it.'],
       ['What if an item gets more than it needs?', 'It can happen when several donations arrive at once. Anything extra goes to the next open item on the list.'],
@@ -85,7 +85,7 @@ const ro: typeof en = {
     raised: 'strânși', goal: 'din {goal}', pct: '{n}%', donor: '{n} donator', donors: '{n} donatori', paid: '{p} din {t} articole plătite', sample: 'cifre de probă', progress: 'Finanțarea sezonului',
   },
   cat: {
-    h1: 'Tot ce', h2: 'ne trebuie.',
+    h1: 'Tot ce', h2: 'ne trebuie',
     rule: 'Donezi pentru sezon și <b>cumpărăm de sus în jos</b>, sau alegi un articol și îl finanțezi tu.',
     all: 'Toate', filter: 'Categorii', grid: 'Articolele de care mai avem nevoie',
     qty: 'Cantitate pentru {name}', less: 'Unul mai puțin', more: 'Unul în plus', amount: 'Suma în RON pentru {name}',
@@ -104,7 +104,7 @@ const ro: typeof en = {
   },
   companies: { title: 'Pentru companii', text: 'Companiile pot sponsoriza echipa pentru un sezon, cu sigla ta la vedere. Sponsorizarea se stabilește prin contract, separat de donațiile de pe această pagină.', cta: 'Fii partenerul nostru' },
   faq: {
-    title: 'Întrebări',
+    title: 'Întrebări frecvente',
     items: [
       ['Unde ajung banii?', 'La articolele din catalog. Dacă donezi pentru sezon, îi cheltuim de sus în jos pe listă; dacă alegi un articol, merg la acel articol. Marcăm aici fiecare articol ca plătit după ce l-am cumpărat.'],
       ['Ce se întâmplă dacă un articol primește mai mult decât are nevoie?', 'Se poate întâmpla când sosesc mai multe donații deodată. Surplusul merge la următorul articol deschis de pe listă.'],
