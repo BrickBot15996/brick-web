@@ -65,7 +65,7 @@ function toast(msg: string) {
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
   x.addEventListener('click', dismissToast);
   el.append(p, x);
-  document.body.append(el);
+  (sheet.open ? sheet : document.body).append(el); // a modal dialog's top layer hides anything outside it
   toastEl = el;
   const arm = () => { clearTimeout(toastTimer); toastTimer = window.setTimeout(dismissToast, 6000); };
   const hold = () => clearTimeout(toastTimer);
@@ -105,37 +105,52 @@ addEventListener('pageshow', (e) => { if (e.persisted) $$('[aria-busy]').forEach
 const euros = (raw: string) => { const n = parseInt(raw.replace(/\D/g, ''), 10); return Number.isFinite(n) && n >= 1 ? Math.min(n, RO ? Math.floor(MAX_EUROS * eurRon) : MAX_EUROS) : NaN; };
 const setLabel = (el: HTMLElement | null, tpl: string, label: string) => { if (el) el.textContent = fill(tpl, { amt: label }).trim(); };
 
+// ---------- amount pickers: the hero box and the phone sheet share one binding ----------
+/** Chips + Other input inside `root`; `cents` is NaN while Other is empty; `onChange` repaints the root's own button label. */
+function bindPicker(root: ParentNode, btn: HTMLElement, onChange?: () => void) {
+  const radios = $$<HTMLInputElement>('input[type=radio]', root);
+  const otherWrap = $('[data-other]', root)!;
+  const otherInput = $<HTMLInputElement>('[data-other-input]', root)!;
+  const p = { cents: 2500, focusOther: () => otherInput.focus(), update() {
+    const v = radios.find((r) => r.checked)!.value;
+    const isOther = v === 'other';
+    otherWrap.classList.toggle('is-open', isOther);
+    otherWrap.inert = !isOther;
+    // chip values are RON on RO pages and EUR cents on EN pages
+    const units = isOther ? euros(otherInput.value) : RO ? Number(v) : Number(v) / 100;
+    p.cents = toCents(units);
+    setLabel($('[data-label]', btn), H.donate, Number.isFinite(units) ? fmtUnits(units) : '');
+    onChange?.();
+  } };
+  radios.forEach((r) => r.addEventListener('change', () => { p.update(); if (r.value === 'other') otherInput.focus(); }));
+  otherInput.addEventListener('input', () => { otherInput.value = otherInput.value.replace(/\D/g, '').slice(0, 5); p.update(); });
+  p.update();
+  return p;
+}
+function go(p: { cents: number; focusOther: () => void }, e: Event, btn: HTMLElement) {
+  e.preventDefault();
+  if (!Number.isFinite(p.cents) || belowMin(p.cents)) { p.focusOther(); return; }
+  checkout(btn, p.cents, null, H.error);
+}
+
 // ---------- hero box ----------
 const box = $('[data-box]')!;
-const radios = $$<HTMLInputElement>('input[name=amount]', box);
-const otherWrap = $('[data-other]')!;
-const otherInput = $<HTMLInputElement>('[data-other-input]')!;
 const heroBtn = $('[data-give-hero]')!;
-const stickyBtn = $('[data-give-hero2]')!;
-let heroCents = 2500;
-function heroUpdate() {
-  const v = radios.find((r) => r.checked)!.value;
-  const isOther = v === 'other';
-  otherWrap.classList.toggle('is-open', isOther);
-  otherWrap.inert = !isOther;
-  // chip values are RON on RO pages and EUR cents on EN pages
-  const units = isOther ? euros(otherInput.value) : RO ? Number(v) : Number(v) / 100;
-  heroCents = toCents(units);
-  const label = Number.isFinite(units) ? fmtUnits(units) : '';
-  setLabel($('[data-label]', heroBtn), H.donate, label);
-  setLabel($('[data-label]', stickyBtn), cfg.t.hero.donate, label);
-}
-radios.forEach((r) => r.addEventListener('change', () => { heroUpdate(); if (r.value === 'other') otherInput.focus(); }));
-otherInput.addEventListener('input', () => { otherInput.value = otherInput.value.replace(/\D/g, '').slice(0, 5); heroUpdate(); });
-const heroGo = (e: Event, btn: HTMLElement) => {
-  e.preventDefault();
-  if (!Number.isFinite(heroCents)) { otherInput.focus(); return; }
-  if (belowMin(heroCents)) { otherInput.focus(); return; }
-  checkout(btn, heroCents, null, H.error);
-};
-heroBtn.addEventListener('click', (e) => heroGo(e, heroBtn));
-stickyBtn.addEventListener('click', (e) => heroGo(e, stickyBtn));
-heroUpdate();
+const hero = bindPicker(box, heroBtn);
+heroBtn.addEventListener('click', (e) => go(hero, e, heroBtn));
+const heroUpdate = hero.update;
+
+// ---------- phone sheet (opened by the sticky Donate button) ----------
+const sheet = $<HTMLDialogElement>('[data-sheet]')!;
+const sheetBtn = $('[data-give-sheet]')!;
+const stickyBtn = $<HTMLElement>('[data-open-sheet]')!;
+const sheetPicker = bindPicker(sheet, sheetBtn);
+stickyBtn.addEventListener('click', () => { sheetPicker.update(); sheet.showModal(); $<HTMLElement>('[data-sheet-close]', sheet)!.focus(); });
+$('[data-sheet-close]', sheet)!.addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); // the dialog is full-screen and transparent: a hit on it is a backdrop tap
+sheet.addEventListener('close', () => { dismissToast(); stickyBtn.focus(); });
+// shortcut: redirects to Stripe Checkout; when Stripe is set up, mount Stripe's Payment Element here (CLAUDE.md Donations)
+sheetBtn.addEventListener('click', (e) => go(sheetPicker, e, sheetBtn));
 
 // ---------- cards ----------
 interface Card { el: HTMLElement; it: CfgItem; qty: number; edited: boolean }
@@ -243,7 +258,7 @@ function apply(p: Progress) {
     if (r) { c.it.raisedCents = r.raised_cents; c.it.funded = r.funded; }
     cardRender(c);
   });
-  heroUpdate();
+  heroUpdate(); sheetPicker.update();
 }
 if (cfg.supabaseUrl) {
   fetch(`${cfg.supabaseUrl}/rest/v1/rpc/funding_progress`, {
@@ -265,7 +280,7 @@ if (RO && cfg.supabaseUrl) {
       $$('[data-eur-cents]').forEach((el) => { el.textContent = fmt(Number(el.dataset.eurCents)); });
       renderTotals();
       cards.forEach(cardRender);
-      heroUpdate();
+      heroUpdate(); sheetPicker.update();
     }).catch(() => { /* the build-time rate stays */ });
   refreshRate();
   setInterval(refreshRate, 30 * 60 * 1000);

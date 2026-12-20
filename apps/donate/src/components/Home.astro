@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AmountPicker from './AmountPicker.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { copy, routes, siteRoutes } from '../lib/copy';
 import { eur, fmtFor, type Locale } from '../lib/money';
@@ -60,18 +61,7 @@ const heroSizes = '100vw';
         <div class="board hero__box" id="donate" tabindex="-1" data-box>
           <p class="label">{t.hero.label}</p>
           <p class="season-note">{t.hero.seasonNote}</p>
-          <fieldset class="amts">
-            <legend class="sr-only">{t.hero.amounts}</legend>
-            {PRESETS.map((c) => (
-              <label class="amts__o"><input type="radio" name="amount" value={c} checked={c === DEFAULT} /><span>{ro ? <>{c}<small> RON</small></> : eur(c, locale)}</span></label>
-            ))}
-            <label class="amts__o"><input type="radio" name="amount" value="other" /><span>{t.hero.other}</span></label>
-          </fieldset>
-          <div class="other" data-other inert><div class="other__in"><label class="qbox qbox--amt qbox--lg">
-            {!ro && <span aria-hidden="true">€</span>}
-            <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder={ro ? '100' : '25'} aria-label={t.hero.otherLabel} data-other-input />
-            {ro && <span aria-hidden="true">RON</span>}
-          </label></div></div>
+          <AmountPicker locale={locale} name="amount" presets={PRESETS} def={DEFAULT} />
           <a class="btn btn--primary hero__give" href={stripeFallback} data-give-hero aria-live="polite"><span data-label>{fill(t.hero.donate, { amt: defaultLabel })}</span><Arrow /></a>
           <p class="trust"><span>{t.hero.trust}</span></p>
         </div>
@@ -199,8 +189,19 @@ const heroSizes = '100vw';
   <div slot="end">
     <div class="sbar" data-sbar>
       <p><strong data-bind="raised">{money(p.raised_cents)}</strong> <span data-bind="goal">{fill(t.hero.goal, { goal: money(p.season_goal_cents) })}</span></p>
-      <a class="btn btn--primary btn--sm" href={stripeFallback} data-give-hero2><span data-label>{fill(t.sticky.donate, { amt: defaultLabel })}</span></a>
+      <button type="button" class="btn btn--primary btn--sm" data-open-sheet aria-haspopup="dialog">{t.sticky.donate}</button>
     </div>
+    <dialog class="sheet" data-sheet aria-labelledby="sheet-h">
+      <div class="sheet__in board">
+        <div class="sheet__hd">
+          <h2 id="sheet-h">{t.hero.label}</h2>
+          <button type="button" class="sheet__x" data-sheet-close aria-label={t.sticky.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <AmountPicker locale={locale} name="amount-sheet" presets={PRESETS} def={DEFAULT} />
+        <button type="button" class="btn btn--primary sheet__give" data-give-sheet aria-live="polite"><span data-label>{fill(t.hero.donate, { amt: defaultLabel })}</span></button>
+        <p class="trust"><span>{t.hero.trust}</span></p>
+      </div>
+    </dialog>
     <script type="application/json" id="donate-cfg" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')} />
     <script>import '../scripts/donate';
       import '../scripts/faq';</script>

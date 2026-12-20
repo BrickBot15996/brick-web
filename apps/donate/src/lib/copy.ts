@@ -58,7 +58,7 @@ const en = {
     ],
   },
   footer: { home: 'BrickBot website', site: 'brickbot.ro', terms: 'Terms', privacy: 'Privacy', note: 'Donations go to Asociația BrickBot. Choosing an item shows where you would like the money to go; it is not a purchase, and you receive nothing in return.', sal: 'ANPC: alternative dispute resolution (SAL)', sol: 'EU online dispute resolution (SOL)', nav: 'Footer' },
-  sticky: { donate: 'Donate {amt}' },
+  sticky: { donate: 'Donate', close: 'Close' },
   thanks: {
     title: 'Thank you.', lede: 'Your donation is on its way to the team. Stripe is emailing you a receipt.',
     nextTitle: 'What happens next',
@@ -114,7 +114,7 @@ const ro: typeof en = {
     ],
   },
   footer: { home: 'Site-ul BrickBot', site: 'brickbot.ro', terms: 'Termeni', privacy: 'Confidențialitate', note: 'Donațiile merg către Asociația BrickBot. Alegerea unui articol arată unde ai vrea să ajungă banii; nu este o achiziție, iar tu nu primești nimic în schimb.', sal: 'ANPC: soluționarea alternativă a litigiilor (SAL)', sol: 'Soluționarea online a litigiilor în UE (SOL)', nav: 'Subsol' },
-  sticky: { donate: 'Donează {amt}' },
+  sticky: { donate: 'Donează', close: 'Închide' },
   thanks: {
     title: 'Mulțumim.', lede: 'Donația ta ajunge la echipă. Stripe îți trimite o chitanță pe email.',
     nextTitle: 'Ce urmează',

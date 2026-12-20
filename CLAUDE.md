@@ -37,7 +37,7 @@ There is no separate admin app: user and permission management is a section of t
 | Analytics | Cloudflare Web Analytics | Replaces the old Vercel Analytics. |
 | Bot protection | Cloudflare Turnstile | Contact form. |
 | Forms | **Google Forms** (kept) | Recruiting, Academy, portfolio submission. Linked through short URLs. |
-| Donations | Stripe payment link (kept) | **When Stripe is added, the donate function must also take RON transactions.** The Romanian pages show RON (rounded up to the nearest 5 RON at the BNR rate, `fx_rates`), and their donations must be charged in RON, not EUR. Until then the donate function charges EUR only. |
+| Donations | Stripe payment link (kept) | **When Stripe is added, the donate function must also take RON transactions.** The Romanian pages show RON (rounded up to the nearest 5 RON at the BNR rate, `fx_rates`), and their donations must be charged in RON, not EUR. Until then the donate function charges EUR only. On phones, the sticky Donate button opens a donation sheet (apps/donate); when Stripe is added, put Stripe's Payment Element in that sheet instead of the Checkout redirect. |
 
 ### Content flow
 

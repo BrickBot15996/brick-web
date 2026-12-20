@@ -1,0 +1,21 @@
+---
+// The amount chips plus the "Other" input: used by the hero box and the phone donation sheet (scripts/donate.ts binds both).
+import { eur, type Locale } from '../lib/money';
+import { copy } from '../lib/copy';
+interface Props { locale: Locale; name: string; presets: number[]; def: number }
+const { locale, name, presets, def } = Astro.props;
+const h = copy[locale].hero;
+const ro = locale === 'ro';
+---
+<fieldset class="amts">
+  <legend class="sr-only">{h.amounts}</legend>
+  {presets.map((c) => (
+    <label class="amts__o"><input type="radio" name={name} value={c} checked={c === def} /><span>{ro ? <>{c}<small> RON</small></> : eur(c, locale)}</span></label>
+  ))}
+  <label class="amts__o"><input type="radio" name={name} value="other" /><span>{h.other}</span></label>
+</fieldset>
+<div class="other" data-other inert><div class="other__in"><label class="qbox qbox--amt qbox--lg">
+  {!ro && <span aria-hidden="true">€</span>}
+  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder={ro ? '100' : '25'} aria-label={h.otherLabel} data-other-input />
+  {ro && <span aria-hidden="true">RON</span>}
+</label></div></div>
