@@ -25,6 +25,7 @@ const en = {
     label: 'Donate to the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros', fxNote: 'BNR rate: 1 EUR = {rate} RON, from {date}',
     donate: 'Donate {amt}', trust: 'Secure online payments via Stripe',
     error: 'We could not start the payment. Please try again, or use a bank transfer below.',
+    min: 'The minimum donation is {min}.',
     raised: 'raised', goal: 'of {goal}', pct: '{n}%', donor: '{n} donor', donors: '{n} donors', paid: '{p} of {t} items paid', sample: 'sample figures', progress: 'Season funding',
   },
   cat: {
@@ -80,6 +81,7 @@ const ro: typeof en = {
     label: 'Donează pentru sezon', amounts: 'Suma', other: 'Altă', otherLabel: 'Suma în RON', fxNote: 'Curs BNR: 1 EUR = {rate} RON, din {date}',
     donate: 'Donează {amt}', trust: 'Plăți online securizate prin Stripe',
     error: 'Nu am putut porni plata. Încearcă din nou sau folosește un transfer bancar mai jos.',
+    min: 'Donația minimă este de {min}.',
     raised: 'strânși', goal: 'din {goal}', pct: '{n}%', donor: '{n} donator', donors: '{n} donatori', paid: '{p} din {t} articole plătite', sample: 'cifre de probă', progress: 'Finanțarea sezonului',
   },
   cat: {

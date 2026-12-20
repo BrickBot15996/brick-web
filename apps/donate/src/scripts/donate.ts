@@ -28,6 +28,14 @@ let fmt = fmtFor(L, eurRon);
 /** A whole amount typed in the page's currency (EUR or RON) -> EUR cents for the donate request. */
 const toCents = (n: number) => (RO ? eurCentsFromRon(n, eurRon) : n * 100);
 const fmtUnits = (n: number) => (RO ? formatRon(n) : eur(n * 100, L));
+// Minimum donation in the page's currency: 2 EUR or 10 RON (the donate function accepts from 1.50 EUR, so 10 RON passes).
+const MIN_UNITS = RO ? 10 : 2;
+/** True (and says so in a toast) when an amount is under the minimum. */
+function belowMin(cents: number): boolean {
+  if (cents >= toCents(MIN_UNITS)) return false;
+  toast(fill(cfg.t.hero.min, { min: fmtUnits(MIN_UNITS) }));
+  return true;
+}
 
 const items = new Map(cfg.items.map((i) => [i.id, i]));
 const state = (it: CfgItem): ItemState => itemState(it, it.raisedCents, it.funded);
@@ -122,6 +130,7 @@ otherInput.addEventListener('input', () => { otherInput.value = otherInput.value
 const heroGo = (e: Event, btn: HTMLElement) => {
   e.preventDefault();
   if (!Number.isFinite(heroCents)) { otherInput.focus(); return; }
+  if (belowMin(heroCents)) { otherInput.focus(); return; }
   checkout(btn, heroCents, null, H.error);
 };
 heroBtn.addEventListener('click', (e) => heroGo(e, heroBtn));
@@ -169,6 +178,7 @@ cards.forEach((c) => {
     e.preventDefault();
     const cents = cardCents(c);
     if (!Number.isFinite(cents)) { amt?.focus(); return; }
+    if (belowMin(cents)) { amt?.focus(); return; }
     checkout(e.currentTarget as HTMLElement, cents, c.it.id, C.error);
   });
 });

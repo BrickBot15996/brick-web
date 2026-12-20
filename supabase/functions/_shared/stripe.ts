@@ -27,7 +27,8 @@ export async function verifyStripeSignature(
   return sigs.reduce((ok, s) => safeEqual(expected, s) || ok, false);
 }
 
-export const MIN_CENTS = 200;
+// 1.50 EUR: the site asks for at least 2 EUR on English pages and 10 RON (about 1.87 EUR) on Romanian ones.
+export const MIN_CENTS = 150;
 export const MAX_CENTS = 1_000_000;
 export type Locale = 'en' | 'ro';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

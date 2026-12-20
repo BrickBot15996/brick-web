@@ -1,7 +1,7 @@
 -- Public read for the static sites (20261130100000_public_read.sql): exercised as `anon`.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(43);
 
 -- Fixtures (as postgres).
 insert into public.seasons (id, game, years) values ('pr-test', 'Test Game', '2090–91');
@@ -61,6 +61,10 @@ select throws_ok($$select * from public.user_permissions$$, '42501', null, 'user
 select throws_ok($$select * from public.publish_runs$$, '42501', null, 'publish_runs denied');
 select throws_ok($$select * from public.season_summaries$$, '42501', null, 'season_summaries view denied');
 
+select lives_ok($$select iban_ron from public.site_settings$$, 'site_settings.iban_ron readable');
+select lives_ok($$select eur_ron, rate_date, fetched_at from public.fx_rates$$, 'fx_rates readable');
+select throws_ok($$update public.fx_rates set eur_ron = 1$$, '42501', null, 'anon cannot change the rate');
+
 -- No writes.
 select throws_ok($$insert into public.seasons (id, game, years) values ('pr-x', 'x', '2091–92')$$, '42501', null, 'anon cannot insert');
 select throws_ok($$update public.seasons set game = 'x'$$, '42501', null, 'anon cannot update');
@@ -72,7 +76,7 @@ reset role;
 select is((select string_agg(distinct table_name, ',' order by table_name) from information_schema.column_privileges
   where grantee = 'anon' and table_schema = 'public' and privilege_type <> 'SELECT'), null, 'anon has only SELECT privileges');
 select is((select count(distinct table_name)::int from information_schema.column_privileges
-  where grantee = 'anon' and table_schema = 'public'), 29, 'anon touches exactly the 29 site tables');
+  where grantee = 'anon' and table_schema = 'public'), 30, 'anon touches exactly the 30 site tables');
 
 select * from finish();
 rollback;
