@@ -18,7 +18,7 @@ const media = new MediaIndex([
 test('img: CMS raster builds srcset and a middle src', () => {
   const i = media.img('seasons/decode/team-photo.k3f9a2');
   assert.equal(i.src, 'https://cdn.test/seasons/decode/team-photo.k3f9a2-960.webp');
-  assert.equal(i.srcset, [480, 960, 1600, 2560].map((w) => `https://cdn.test/seasons/decode/team-photo.k3f9a2-${w}.webp ${w}w`).join(', '));
+  assert.equal(i.srcset, [480, 960, 1600].map((w) => `https://cdn.test/seasons/decode/team-photo.k3f9a2-${w}.webp ${w}w`).join(', '));
   assert.deepEqual([i.width, i.height], [3000, 2000]);
 });
 test('img: only-small raster uses its smallest width', () => assert.equal(media.img('seasons/decode/small.aaaaaa').src, 'https://cdn.test/seasons/decode/small.aaaaaa-480.webp'));
