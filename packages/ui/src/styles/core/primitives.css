@@ -74,4 +74,14 @@
   .field__label { font-weight: 700; font-size: 0.86rem; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
   .field__hint { color: var(--ink-3); font-size: 0.95rem; }
   .field__error { color: var(--alarm); font-size: 0.98rem; }
+
+  /* development-build notice (astro/DevBanner.astro): burgundy, the brand's secondary, so it never reads as a call to action */
+  .devbar { position: fixed; inset: 0 0 auto; z-index: 200; height: var(--devbar); display: flex; align-items: center; justify-content: center; padding: 0 16px; background: #6b0a1f; color: var(--ink); font-size: 0.86rem; font-weight: 600; font-stretch: 92%; line-height: 1.2; text-align: center; box-shadow: 0 1px 0 rgb(0 0 0 / 0.5); }
+  .devbar__short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 34em; }
+  .devbar__long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .devbar__long { display: none; }
+  @media (min-width: 1200px) { .devbar__short { display: none; } .devbar__long { display: block; } }
 }
+:root:has(.devbar) { --devbar: 48px; }
+@media (min-width: 1200px) { :root:has(.devbar) { --devbar: 34px; } }
+body:has(> .devbar) { padding-top: var(--devbar); }

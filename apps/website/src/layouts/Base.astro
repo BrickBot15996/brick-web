@@ -8,6 +8,7 @@ import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
 import { isProduction } from '../lib/indexing';
+import DevBanner from '@brickbot/ui/astro/DevBanner.astro';
 import { content } from '../lib/content';
 import { identityNodes, breadcrumbNode, jsonLd } from '../lib/schema';
 
@@ -79,6 +80,7 @@ const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the 
     <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
   </head>
   <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')}); --logoicon: url(${cdn('brand/logo-icon.svg')})`}>
+    <DevBanner show={import.meta.env.DEV || !isProduction(site)} locale={locale} />
     <a class="skip-link" href="#main">{t.skip}</a>
     <Nav locale={locale} route={route} paths={paths} />
     <main id="main" tabindex="-1">

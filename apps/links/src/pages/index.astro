@@ -6,6 +6,7 @@ import SocialIcon from '@brickbot/ui/astro/SocialIcon.astro';
 import { socialIcons } from '@brickbot/ui/social-icons';
 import { cdn } from '../lib/cdn';
 import { isProduction } from '../lib/indexing';
+import DevBanner from '@brickbot/ui/astro/DevBanner.astro';
 
 const { links, socials } = await loadLinks();
 const live = links.filter((l) => isLive(l));
@@ -42,6 +43,7 @@ const site = Astro.site ?? new URL('https://links.brickbot.ro');
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')})`}>
+    <DevBanner show={import.meta.env.DEV || !isProduction(site)} />
     <main class="page">
       <header class="head">
         <h1><span class="sr-only">BrickBot, FTC Team 15996</span></h1>

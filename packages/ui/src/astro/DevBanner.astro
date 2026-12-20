@@ -1,0 +1,20 @@
+---
+/**
+ * The development-build notice: a fixed bar above the whole page, shown when the app decides the build is not the
+ * production host (pass `show={!isProduction(site)}`), so it disappears at cutover with no code change. It sets
+ * --devbar on the root; a site with a fixed header offsets it by var(--devbar, 0px). `extra` adds a site-specific line
+ * (e.g. test payments on the donate site).
+ */
+interface Props { show: boolean; locale?: 'en' | 'ro'; extra?: string }
+const { show, locale = 'en', extra } = Astro.props;
+const t = {
+  en: { short: 'Development version, not the official site. Its content is not binding on Asociația BrickBot.', long: 'Development version, not the official site. Sponsorship terms, prices and donation details may be wrong, and Asociația BrickBot is not bound by them.' },
+  ro: { short: 'Versiune de dezvoltare, nu site-ul oficial. Conținutul nu angajează Asociația BrickBot.', long: 'Versiune de dezvoltare, nu site-ul oficial. Condițiile de sponsorizare, prețurile și detaliile donațiilor pot fi greșite, iar Asociația BrickBot nu răspunde pentru ele.' },
+}[locale];
+---
+{show && (
+  <div class="devbar" role="note">
+    <span class="devbar__short">{t.short}{extra && ` · ${extra}`}</span>
+    <span class="devbar__long">{t.long}{extra && ` ${extra}`}</span>
+  </div>
+)}

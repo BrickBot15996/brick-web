@@ -26,7 +26,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .sechead__h { max-width: 11.3em; }
 .sechead__lede { color: var(--ink-2); max-width: 54ch; }
 .split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.split > .sechead { grid-column: 1 / span 5; position: sticky; top: calc(var(--nav) + 32px); margin-bottom: 0; }
+.split > .sechead { grid-column: 1 / span 5; position: sticky; top: calc(var(--devbar, 0px) + var(--nav) + 32px); margin-bottom: 0; }
 .split > :not(.sechead) { grid-column: 7 / span 6; }
 .muted { color: var(--ink-2); max-width: 60ch; }
 
