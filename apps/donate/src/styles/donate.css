@@ -168,12 +168,9 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 .more__card .more__until { color: var(--ink-3); font-size: 0.95rem; }
 .more__card .btn { margin-top: auto; }
 .bank { width: 100%; display: grid; gap: 10px; margin: 0; }
-.bank div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.bank div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; }
 .bank dt { font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
 .bank dd { margin: 0; overflow-wrap: anywhere; }
-.bank__desc { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.bank__desc p { max-width: none; }
-.bank__desc b { color: var(--yellow); }
 .bank__iban { font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; user-select: all; }
 .co__card { --pad: 36px; padding: var(--pad); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px 48px; }
 .co h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); margin-bottom: 10px; }

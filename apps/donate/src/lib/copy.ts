@@ -42,7 +42,7 @@ const en = {
     f230Link: 'Fill in Form 230', f230Until: 'Open until 25 May.',
     bankTitle: 'Bank transfer', bankText: 'Send any amount to our association account.',
     name: 'Name', cif: 'CIF', bank: 'Bank', iban: 'IBAN', copy: 'Copy IBAN', copied: 'Copied',
-    descNote: 'Write this as the payment description:', descWord: 'Sponsorship', descCopy: 'Copy description',
+    desc: 'Description', descWord: 'Sponsorship',
   },
   companies: { title: 'For companies', text: 'Companies can sponsor the team for a season, with your logo where people see us. Sponsorship is agreed by contract, separate from the donations on this page.', cta: 'Partner with us' },
   faq: {
@@ -96,7 +96,7 @@ const ro: typeof en = {
     f230Link: 'Completează Formularul 230', f230Until: 'Disponibil până pe 25 mai.',
     bankTitle: 'Transfer bancar', bankText: 'Trimite orice sumă în contul asociației noastre.',
     name: 'Nume', cif: 'CIF', bank: 'Banca', iban: 'IBAN', copy: 'Copiază IBAN-ul', copied: 'Copiat',
-    descNote: 'Scrie acest cuvânt ca descriere a plății:', descWord: 'Sponsorizare', descCopy: 'Copiază descrierea',
+    desc: 'Descriere', descWord: 'Sponsorizare',
   },
   companies: { title: 'Pentru companii', text: 'Companiile pot sponsoriza echipa pentru un sezon, cu sigla ta acolo unde ne văd oamenii. Sponsorizarea se stabilește prin contract, separat de donațiile de pe această pagină.', cta: 'Fii partenerul nostru' },
   faq: {
