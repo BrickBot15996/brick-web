@@ -98,7 +98,7 @@ const heroSizes = '100vw';
         const img = it.image;
         return (
           <li class={`it board${it.highlight ? ' it--hot' : ''}`} style="--pad:10px" data-item={it.id} data-cat={catOf.get(it.category)?.slug}>
-            {img ? <img class="it__ph" src={img.src} srcset={img.srcset} sizes="(min-width: 1180px) 320px, (min-width: 560px) 46vw, 100vw" alt="" loading="lazy" decoding="async" /> : <div class="it__ph"></div>}
+            {img ? <img class="it__ph" data-fit={it.imageFit} style={`--fx:${it.imageFocus.x}%;--fy:${it.imageFocus.y}%`} src={img.src} srcset={img.srcset} sizes="(min-width: 1180px) 320px, (min-width: 560px) 46vw, 100vw" alt="" loading="lazy" decoding="async" /> : <div class="it__ph"></div>}
             {it.highlight && <p class="hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" /></svg>{it.highlight[locale]}</p>}
             <div class="it__body">
               <h3>{name}</h3>
@@ -134,7 +134,7 @@ const heroSizes = '100vw';
         <ul class="bl" role="list">
           {bought.map((it) => (
             <li class="bi">
-              {it.image ? <img src={it.image.src} srcset={it.image.srcset} sizes="64px" alt="" loading="lazy" decoding="async" /> : <i></i>}
+              {it.image ? <img data-fit={it.imageFit} style={`--fx:${it.imageFocus.x}%;--fy:${it.imageFocus.y}%`} src={it.image.src} srcset={it.image.srcset} sizes="64px" alt="" loading="lazy" decoding="async" /> : <i></i>}
               <div><b>{it.name[locale]}</b><span><data data-eur-cents={it.goalCents}>{money(it.goalCents)}</data>{it.boughtOn && ` · ${date(it.boughtOn, { month: 'short' })}`}</span></div>
               <em>{t.bought.paid}</em>
             </li>

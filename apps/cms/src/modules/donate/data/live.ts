@@ -14,14 +14,14 @@ const SELECT = `*, ${EDITED_BY}` as const;
 type Row = any;
 
 const mapItem = (r: Row): FundingItem => ({
-  id: r.id, slug: r.slug, categoryId: r.category_id, name: bilingual(r.name), description: bilingual(r.description), image: r.image,
+  id: r.id, slug: r.slug, categoryId: r.category_id, name: bilingual(r.name), description: bilingual(r.description), image: r.image, imageX: r.image_x, imageY: r.image_y, imageFit: r.image_fit,
   kind: r.kind, unitPriceCents: r.unit_price_cents, unitLabel: bilingual(r.unit_label), quantity: r.quantity, priceCents: r.price_cents,
   offlineCents: r.offline_cents, status: r.status, boughtOn: r.bought_on, published: r.published, highlight: r.highlight ? bilingual(r.highlight) : null, ...toEdited(r),
 });
 
 // The table's check constraints want exactly the fields of the item's kind.
 const itemRow = (i: FundingItemInput) => ({
-  category_id: i.categoryId, name: i.name, description: i.description.en || i.description.ro ? i.description : null, image: i.image, kind: i.kind,
+  category_id: i.categoryId, name: i.name, description: i.description.en || i.description.ro ? i.description : null, image: i.image, image_x: i.imageX, image_y: i.imageY, image_fit: i.imageFit, kind: i.kind,
   unit_price_cents: i.kind === 'unit' ? i.unitPriceCents : null, unit_label: i.kind === 'unit' ? i.unitLabel : null,
   quantity: i.kind === 'unit' ? i.quantity : null, price_cents: i.kind === 'single' ? i.priceCents : null,
   offline_cents: i.offlineCents, status: i.status, bought_on: i.status === 'bought' ? i.boughtOn : null, published: i.published,

@@ -1,7 +1,9 @@
 import { useParams, useRouter } from '@tanstack/react-router';
+import type { KeyboardEvent, PointerEvent } from 'react';
 import { EditorFrame, EditorMissing, EditorSkeleton, BilingualField, DateField, ImageField, NumberField, SelectField, ToggleField } from '../../components/edit';
 import type { Errors } from '../../lib/form';
-import { useEditForm } from '../../lib/form';
+import { useEditForm, useForm } from '../../lib/form';
+import { mediaUrl } from '../../lib/data/media';
 import { useCategories, useCreateItem, useDeleteItem, useItems, useUpdateItem } from './data/hooks';
 import { goalCents } from './data/types';
 import type { FundingItem, FundingItemInput } from './data/types';
@@ -15,6 +17,8 @@ const blank = (): Bi => ({ en: '', ro: '' });
 
 interface ItemForm {
   name: Bi; description: Bi; categoryId: string; image: string | null;
+  /** Focus point in percent; `whole` = show the whole photo on a white tile (image_fit contain). */
+  imageX: number; imageY: number; whole: boolean;
   kind: 'unit' | 'single';
   /** Euros in the form, cents in the database. */
   unitPrice: number | null; unitLabel: Bi; quantity: number | null; price: number | null;
@@ -27,9 +31,9 @@ const euros = (c: number | null) => (c === null ? null : c / 100);
 const cents = (e: number | null) => (e === null ? null : Math.round(e * 100));
 
 function toForm(i: FundingItem | undefined, categoryId: string): ItemForm {
-  if (!i) return { name: blank(), description: blank(), categoryId, image: null, kind: 'single', unitPrice: null, unitLabel: blank(), quantity: null, price: null, offline: 0, status: 'open', boughtOn: '', published: false, highlightOn: false, highlight: blank() };
+  if (!i) return { name: blank(), description: blank(), categoryId, image: null, imageX: 50, imageY: 50, whole: false, kind: 'single', unitPrice: null, unitLabel: blank(), quantity: null, price: null, offline: 0, status: 'open', boughtOn: '', published: false, highlightOn: false, highlight: blank() };
   return {
-    name: { ...i.name }, description: { ...i.description }, categoryId: i.categoryId, image: i.image, kind: i.kind,
+    name: { ...i.name }, description: { ...i.description }, categoryId: i.categoryId, image: i.image, imageX: i.imageX, imageY: i.imageY, whole: i.imageFit === 'contain', kind: i.kind,
     unitPrice: euros(i.unitPriceCents), unitLabel: { ...i.unitLabel }, quantity: i.quantity, price: euros(i.priceCents),
     offline: euros(i.offlineCents), status: i.status, boughtOn: i.boughtOn ?? '', published: i.published,
     highlightOn: Boolean(i.highlight), highlight: i.highlight ? { ...i.highlight } : blank(),
@@ -38,7 +42,7 @@ function toForm(i: FundingItem | undefined, categoryId: string): ItemForm {
 
 const trim = (b: Bi): Bi => ({ en: b.en.trim(), ro: b.ro.trim() });
 const toInput = (f: ItemForm): FundingItemInput => ({
-  name: trim(f.name), description: trim(f.description), categoryId: f.categoryId, image: f.image, kind: f.kind,
+  name: trim(f.name), description: trim(f.description), categoryId: f.categoryId, image: f.image, imageX: f.imageX, imageY: f.imageY, imageFit: f.whole ? 'contain' : 'cover', kind: f.kind,
   unitPriceCents: f.kind === 'unit' ? cents(f.unitPrice) : null, unitLabel: f.kind === 'unit' ? trim(f.unitLabel) : blank(),
   quantity: f.kind === 'unit' ? f.quantity : null, priceCents: f.kind === 'single' ? cents(f.price) : null,
   offlineCents: cents(f.offline) ?? 0, status: f.status, boughtOn: f.status === 'bought' ? f.boughtOn || null : null, published: f.published,
@@ -71,6 +75,52 @@ function validate(f: ItemForm): Errors {
     if (f.kind === 'unit' && !f.unitLabel.ro.trim()) e['unitLabel.ro'] = 'Add the Romanian label to publish.';
   }
   return e;
+}
+
+const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+
+/** Fit switch, focus picker and a live preview of the card's crop (the card frame is 302 x 200 on desktop). */
+function Framing({ image, x, y, whole }: { image: string; x: number; y: number; whole: boolean }) {
+  const form = useForm();
+  const src = mediaUrl(image, 960);
+  const setFocus = (nx: number, ny: number) => { form.set('imageX', clamp(nx)); form.set('imageY', clamp(ny)); };
+  const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setFocus(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    setFocus(x + d[0], y + d[1]);
+  };
+  return (
+    <div className="frm">
+      <ToggleField name="whole" label="Show whole image" hint="For product photos on a white background: shows the whole photo on a white tile instead of filling the frame." />
+      <div className="frm__row">
+        {!whole && (
+          <div className="frm__col">
+            <p className="frm__cap" id="frm-cap">Focus point</p>
+            <div className="frm__pick" role="slider" tabIndex={0} aria-label="Focus point" aria-valuemin={0} aria-valuemax={100} aria-valuenow={x}
+              aria-valuetext={`${x}% from the left, ${y}% from the top`} onKeyDown={onKey}
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); fromPointer(e); }}
+              onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) fromPointer(e); }}>
+              <img src={src} alt="" draggable={false} />
+              <span className="frm__dot" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true" />
+            </div>
+            <p className="field__hint">Click or drag, or use the arrow keys. The focus stays visible when the card crops the photo.</p>
+            <button type="button" className="btn btn--ghost" onClick={() => setFocus(50, 50)}>Centre</button>
+          </div>
+        )}
+        <div className="frm__col">
+          <p className="frm__cap">On the donation site</p>
+          <div className={`frm__crop${whole ? ' frm__crop--whole' : ''}`}>
+            <img src={src} alt="" style={whole ? undefined : { objectPosition: `${x}% ${y}%` }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function ItemEdit() {
@@ -116,6 +166,7 @@ function ItemEditor({ item }: { item?: FundingItem }) {
       <BilingualField name="description" label="Description" multiline optional softMax={140} hint="One or two sentences." />
       <SelectField name="categoryId" label="Category" placeholder="Choose a category" options={cats.map((c) => ({ value: c.id, label: c.name.en }))} hint={cats.length ? undefined : 'There are no categories yet. Add them in the Categories tab first.'} />
       <ImageField name="image" label="Image" tile="dark" optional folders={['donate/', 'gallery/']} />
+      {v.image && <Framing image={v.image} x={v.imageX} y={v.imageY} whole={v.whole} />}
 
       <SelectField name="kind" label="Kind" options={[{ value: 'single', label: 'Single: one price' }, { value: 'unit', label: 'Unit: a price each, many needed' }]} />
       {v.kind === 'unit' ? (

@@ -14,6 +14,10 @@ export interface FundingItem extends Edited {
   description: Bilingual;
   /** CDN key */
   image: string | null;
+  /** Focus point of the photo, percent from the left/top (CSS object-position); used when the photo fills its frame. */
+  imageX: number; imageY: number;
+  /** 'cover' fills the card's frame; 'contain' shows the whole photo on a white tile. */
+  imageFit: 'cover' | 'contain';
   kind: 'unit' | 'single';
   /** unit only */
   unitPriceCents: number | null;

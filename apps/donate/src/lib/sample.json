@@ -75,7 +75,10 @@
       "highlight": {
         "en": "Most needed",
         "ro": "Cel mai necesar"
-      }
+      },
+      "image_x": 30,
+      "image_y": 20,
+      "image_fit": "cover"
     },
     {
       "id": "i2",
@@ -105,7 +108,10 @@
       "highlight": {
         "en": "Booking closes in January",
         "ro": "Rezervările se închid în ianuarie"
-      }
+      },
+      "image_x": 70,
+      "image_y": 40,
+      "image_fit": "cover"
     },
     {
       "id": "i3",
@@ -132,7 +138,10 @@
       "bought_on": null,
       "sort": 3,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "i4",
@@ -156,7 +165,10 @@
       "bought_on": null,
       "sort": 4,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "contain"
     },
     {
       "id": "i5",
@@ -180,7 +192,10 @@
       "bought_on": null,
       "sort": 5,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "i6",
@@ -204,7 +219,10 @@
       "bought_on": null,
       "sort": 6,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "i7",
@@ -231,7 +249,10 @@
       "bought_on": null,
       "sort": 7,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "i8",
@@ -258,7 +279,10 @@
       "bought_on": null,
       "sort": 8,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "b1",
@@ -282,7 +306,10 @@
       "bought_on": "2026-11-14",
       "sort": 20,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "b2",
@@ -306,7 +333,10 @@
       "bought_on": "2026-10-20",
       "sort": 21,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "b3",
@@ -330,7 +360,10 @@
       "bought_on": "2026-10-08",
       "sort": 22,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "b4",
@@ -354,7 +387,10 @@
       "bought_on": "2026-09-12",
       "sort": 23,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     },
     {
       "id": "b5",
@@ -378,7 +414,10 @@
       "bought_on": "2026-09-02",
       "sort": 24,
       "published": true,
-      "highlight": null
+      "highlight": null,
+      "image_x": 50,
+      "image_y": 50,
+      "image_fit": "cover"
     }
   ],
   "progress": {

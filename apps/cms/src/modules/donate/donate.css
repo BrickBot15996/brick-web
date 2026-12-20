@@ -3,3 +3,18 @@
   .don-cap { padding: 14px 4px 4px; color: var(--color-ink-3); font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
   .don-none { color: var(--color-ink-2); }
 }
+
+/* Photo framing: focus picker and the card-crop preview (the site's card photo is 302 x 200). */
+@layer components {
+  .frm { display: grid; gap: 14px; }
+  .frm__row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .frm__col { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+  .frm__cap { color: var(--color-ink-3); font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
+  .frm__pick { position: relative; display: inline-block; max-width: 100%; line-height: 0; cursor: crosshair; touch-action: none; border-radius: 10px; outline-offset: 3px; }
+  .frm__pick img { display: block; max-width: 100%; max-height: 300px; border-radius: 10px; user-select: none; }
+  .frm__dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid var(--color-yellow); background: rgb(0 0 0 / 0.45); box-shadow: 0 0 0 2px #000; pointer-events: none; }
+  .frm__crop { width: 302px; max-width: 100%; aspect-ratio: 302 / 200; overflow: hidden; border-radius: 10px; background: var(--color-surface-2); }
+  .frm__crop img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .frm__crop--whole { background: #fff; }
+  .frm__crop--whole img { object-fit: contain; padding: 12px; }
+}
