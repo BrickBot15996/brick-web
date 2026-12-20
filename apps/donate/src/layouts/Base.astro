@@ -16,7 +16,6 @@ const abs = (p: string) => new URL(p, site).href;
 const other: Locale = locale === 'en' ? 'ro' : 'en';
 const cdnOrigin = new URL(cdn('brand/logo.svg')).origin;
 const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
-const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>
 <html lang={locale} class="no-js">
@@ -61,6 +60,5 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     </main>
     <Footer locale={locale} />
     <slot name="end" />
-    {cfBeaconToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}></script>}
   </body>
 </html>
