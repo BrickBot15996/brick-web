@@ -12,7 +12,8 @@ export interface FundingItem {
   category: string;
   slug: string;
   name: Bi;
-  description: Bi;
+  /** Optional in the CMS: absent when the item has none. */
+  description?: Bi;
   image?: ImageRef;
   kind: 'unit' | 'single';
   /** unit items only */
@@ -44,7 +45,7 @@ export function mapFunding(catRows: unknown[], itemRows: unknown[], progressRaw:
       throw new Error(`Invalid content in table "funding_items", row ${r.id}: a ${r.kind} item needs ${unit ? 'unit_price_cents, quantity and unit_label' : 'price_cents'}`);
     }
     return {
-      id: r.id, category: r.category_id, slug: r.slug, name: r.name, description: r.description, image: media.maybe(r.image) ?? undefined, kind: r.kind,
+      id: r.id, category: r.category_id, slug: r.slug, name: r.name, description: r.description?.en.trim() || r.description?.ro.trim() ? r.description : undefined, image: media.maybe(r.image) ?? undefined, kind: r.kind,
       unitPriceCents: r.unit_price_cents ?? 0, unitLabel: r.unit_label ?? { en: '', ro: '' }, quantity: r.quantity ?? 1,
       goalCents: unit ? r.unit_price_cents! * r.quantity! : r.price_cents!, status: r.status, boughtOn: r.bought_on ?? undefined, highlight: r.highlight ?? undefined,
     };

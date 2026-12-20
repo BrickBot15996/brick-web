@@ -41,7 +41,7 @@ const f230 = form230Open(new Date());
 const a = settings.association;
 const iban = locale === 'ro' ? a.ibanRon : a.iban; // never falls back to the EUR account on RO
 const cfg = {
-  locale, eurRon: fx.eurRon, rateDate: fx.rateDate, season: { goalCents: p.season_goal_cents, raisedCents: p.raised_cents }, supabaseUrl: import.meta.env.PUBLIC_SUPABASE_URL, anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+  locale, eurRon: fx.eurRon, rateDate: fx.rateDate, season: { goalCents: p.season_goal_cents, raisedCents: p.raised_cents }, supabaseUrl: data.sample ? '' : import.meta.env.PUBLIC_SUPABASE_URL, // sample pages make no live calls: they would show the real totals anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   t: { hero: t.hero, cat: t.cat, other: t.other, thanks: routes.thanks[locale] },
   items: openStates.map(({ it, st }) => ({ raisedCents: st.raisedCents, funded: raisedOf.get(it.id)?.funded ?? false, id: it.id, kind: it.kind, unitPriceCents: it.unitPriceCents, quantity: it.quantity, goalCents: it.goalCents, name: it.name[locale], unitLabel: it.unitLabel[locale] })),
 };
@@ -112,7 +112,7 @@ const heroSizes = '100vw';
             {it.highlight && <p class="hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" /></svg>{it.highlight[locale]}</p>}
             <div class="it__body">
               <h3>{name}</h3>
-              <p>{it.description[locale]}</p>
+              {it.description?.[locale] && <p>{it.description[locale]}</p>}
             </div>
             <div class="it__foot">
               <p class="pr"><data data-eur-cents={it.kind === 'unit' ? it.unitPriceCents : it.goalCents}>{money(it.kind === 'unit' ? it.unitPriceCents : it.goalCents)}</data>{it.kind === 'unit' && <small>{it.unitLabel[locale]}</small>}</p>

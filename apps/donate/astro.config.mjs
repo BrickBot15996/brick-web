@@ -65,6 +65,8 @@ export default defineConfig({
       'import.meta.env.PUBLIC_CDN_URL': JSON.stringify(env.CDN_URL || 'https://cdn.brickbot.ro'),
       // Opt-in for a build with the marked sample catalogue (src/lib/sample.json) while the tables are missing; never set on a deploy.
       'import.meta.env.DONATE_SAMPLE': JSON.stringify(env.DONATE_SAMPLE === '1' && !isProduction),
+      // `astro dev` shows the sample catalogue, like the CMS's dev preview; DONATE_LIVE=1 reads the real Supabase data instead.
+      'import.meta.env.DONATE_LIVE': JSON.stringify(env.DONATE_LIVE === '1'),
     },
   },
 });

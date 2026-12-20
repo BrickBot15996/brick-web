@@ -78,7 +78,7 @@ export const media = z.object({
 // donation catalogue (docs/backend.md "Funding"): rows anon may read, and the funding_progress RPC answer
 export const fundingCategory = z.object({ id: z.string(), slug: z.string(), name: bi, sort: z.number() });
 export const fundingItem = z.object({
-  id: z.string(), category_id: z.string(), slug: z.string(), name: bi, description: bi, image: key, kind: z.enum(['unit', 'single']),
+  id: z.string(), category_id: z.string(), slug: z.string(), name: bi, description: bi.nullable(), image: key, kind: z.enum(['unit', 'single']),
   unit_price_cents: z.number().int().nullable(), unit_label: bi.nullable(), quantity: z.number().int().nullable(), price_cents: z.number().int().nullable(),
   status: z.enum(['open', 'bought']), bought_on: date.nullable(), sort: z.number(), published: z.boolean(),
   highlight: bi.nullable(),
