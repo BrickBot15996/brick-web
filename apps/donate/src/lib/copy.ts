@@ -19,8 +19,8 @@ const en = {
   langSwitch: { short: 'RO', label: 'Română' },
   nav: { home: 'BrickBot donations home', catalogue: 'Catalogue', other: 'Other ways to give', companies: 'For companies', donate: 'Donate', menu: 'Menu', lang: 'Language', main: 'Main' },
   hero: {
-    title: 'BrickBot Catalogue',
-    sub: 'Everything our team needs to build world-class robots and spread STEAM education. The catalogue is updated constantly.',
+    title: 'BrickBot <span class="y">Catalogue</span>',
+    sub: 'Everything our team needs to build world-class robots and spread STEAM education. The catalogue is updated constantly throughout the season.',
     seasonNote: 'Give to the season and we buy the next item on the list, from the top down, then mark it paid here.',
     label: 'Donate to the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros',
     donate: 'Donate {amt}', trust: 'Secure online payments via Stripe',
@@ -74,8 +74,8 @@ const ro: typeof en = {
   langSwitch: { short: 'EN', label: 'English' },
   nav: { home: 'Donații BrickBot, acasă', catalogue: 'Catalog', other: 'Alte moduri de a dona', companies: 'Pentru companii', donate: 'Donează', menu: 'Meniu', lang: 'Limba', main: 'Principal' },
   hero: {
-    title: 'Catalogul BrickBot',
-    sub: 'Tot ce are nevoie echipa noastră pentru a construi roboți de clasă mondială și a răspândi educația STEAM. Catalogul se actualizează constant.',
+    title: '<span class="y">Catalogul</span> BrickBot',
+    sub: 'Tot ce are nevoie echipa noastră pentru a construi roboți de clasă mondială și a răspândi educația STEAM. Catalogul se actualizează constant pe parcursul sezonului.',
     seasonNote: 'Donezi pentru sezon, iar noi cumpărăm următorul articol de pe listă, de sus în jos, și îl marcăm aici ca plătit.',
     label: 'Donează pentru sezon', amounts: 'Suma', other: 'Altă', otherLabel: 'Suma în euro',
     donate: 'Donează {amt}', trust: 'Plăți online securizate prin Stripe',

@@ -48,7 +48,7 @@ const heroSizes = '100vw';
     <div class="hero__wrap">
       <div class="hero__main">
         <div class="hero__text">
-          <h1>{t.hero.title}</h1>
+          <h1 set:html={t.hero.title} />
           <p class="hero__sub">{t.hero.sub}</p>
         </div>
         <div class="board hero__box" id="donate" tabindex="-1" data-box>
