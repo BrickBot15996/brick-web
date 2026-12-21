@@ -38,7 +38,10 @@ launch itself and what to check afterwards.
 Run these against `https://donate.brickbot.ro`:
 
 - [ ] `curl -sI https://donate.brickbot.ro/en/` shows **no** `X-Robots-Tag` header, and the page source has no `<meta name="robots" content="noindex…">` and no development banner.
-- [ ] `curl -sI https://donate.brickbot.ro/` answers `302` with `Location: /en/` (`public/_redirects`).
+- [ ] The bare domain picks the language (`worker/index.ts`, the website's Worker reused):
+  - `curl -sI -H 'Accept-Language: ro-RO,ro;q=0.9' https://donate.brickbot.ro/` answers `302` to `/ro/`;
+  - the same request without the header answers `302` to `/en/`.
+  - Link-preview bots (WhatsApp, Facebook, Discord) usually send no language or English, so a shared bare link mostly previews in English. Share `donate.brickbot.ro/ro/` with Romanian audiences to get the Romanian preview.
 - [ ] `https://donate.brickbot.ro/robots.txt` says `Allow: /`, and `https://donate.brickbot.ro/sitemap.xml` answers 200 and lists `/en/` and `/ro/`.
 - [ ] The thank-you pages stay `noindex` (on purpose).
 - [ ] Logo, photos and fonts load, and the browser console shows no CORS errors. R2 CORS already allows `https://donate.brickbot.ro`.

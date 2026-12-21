@@ -4,7 +4,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "brickbot-donate",
   "compatibility_date": "2026-11-01",
+  // Redirects "/" to /en/ or /ro/ by Accept-Language. It runs for "/" only; everything else is plain static assets.
+  "main": "./worker/index.ts",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/"]
   }
 }
