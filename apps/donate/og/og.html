@@ -40,7 +40,7 @@ h1 { font-size: 128px; font-weight: 800; font-stretch: 78%; text-transform: uppe
 </section>
 <script>
   // copy matches the hero in src/lib/copy.ts
-  const t = { en: ['BrickBot<br><span class="y">Catalogue</span>', 'Donate to the season'], ro: ['<span class="y">Catalogul</span><br>BrickBot', 'Donează pentru sezon'] }[new URLSearchParams(location.search).get('lang') ?? 'en'];
+  const t = { en: ['BrickBot<br><span class="y">Catalogue</span>', 'Donate for the season'], ro: ['<span class="y">Catalogul</span><br>BrickBot', 'Donează pentru sezon'] }[new URLSearchParams(location.search).get('lang') ?? 'en'];
   document.getElementById('title').innerHTML = t[0]; document.getElementById('cta').textContent = t[1];
 </script>
 </body>
