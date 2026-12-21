@@ -193,7 +193,7 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 .more__card h3 { font-size: 1.5rem; font-stretch: 108%; }
 .more__card p { color: var(--ink-2); max-width: 40em; }
 .more__card .more__until { color: var(--ink-3); font-size: 0.95rem; }
-.more__card .btn { margin-top: auto; border-radius: var(--r-in); }
+.more__card .btn { margin-top: auto; }
 .bank { width: 100%; display: grid; gap: 10px; margin: 0; }
 .bank div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; }
 .bank dt { font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
@@ -250,7 +250,6 @@ body { overflow-x: clip; font-size: 1.0625rem; line-height: 1.5; }
 
 @media (max-width: 1100px) { .hdr__links { gap: 24px; } .hdr__in { --g: 24px; } }
 @media (max-width: 900px) {
-  .co__card .btn { border-radius: var(--r-in); } /* wrapped under the text, so it sits in the card's corner */
   .hdr__links { display: none; }
   .hdr__menu { display: block; }
   .hero__main { grid-template-columns: minmax(0, 1fr); align-items: start; padding-bottom: 32px; }
