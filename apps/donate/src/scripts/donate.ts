@@ -205,14 +205,56 @@ tabs.forEach((b) => b.addEventListener('click', () => {
   cards.forEach((c) => { c.el.hidden = b.dataset.cat !== 'all' && c.el.dataset.cat !== b.dataset.cat; });
 }));
 
-// ---------- already bought ----------
-const bought = $('[data-bought]');
-const more = $<HTMLButtonElement>('[data-more]');
-more?.addEventListener('click', () => {
-  const open = bought!.classList.toggle('is-open');
-  more.setAttribute('aria-expanded', String(open));
-  more.textContent = open ? more.dataset.fewer! : more.dataset.all!;
+// ---------- paid list ----------
+const bought = $('[data-bought]')!;
+const boughtList = $('[data-bl]', bought)!;
+const more = $<HTMLButtonElement>('[data-more]', bought)!;
+const paidCount = () => boughtList.children.length;
+const moreText = () => (bought.classList.contains('is-open') ? more.dataset.fewer! : fill(more.dataset.all!, { n: paidCount() }));
+more.addEventListener('click', () => {
+  more.setAttribute('aria-expanded', String(bought.classList.toggle('is-open')));
+  more.textContent = moreText();
 });
+/** A card whose item just got fully funded leaves the grid and goes to the top of the paid list (same markup as the build's). */
+function toPaid(c: Card) {
+  const ph = $('.it__ph', c.el);
+  const li = document.createElement('li');
+  li.className = 'bi';
+  if (ph instanceof HTMLImageElement) {
+    const img = ph.cloneNode() as HTMLImageElement; // keeps src, srcset, data-fit and the focus point
+    img.removeAttribute('class'); img.sizes = '64px';
+    li.append(img);
+  } else li.append(document.createElement('i'));
+  const body = document.createElement('div');
+  const name = document.createElement('b');
+  name.textContent = c.it.name;
+  const price = document.createElement('data');
+  price.dataset.eurCents = String(c.it.goalCents);
+  price.textContent = fmt(c.it.goalCents);
+  const meta = document.createElement('span');
+  meta.append(price);
+  body.append(name, meta);
+  const tag = document.createElement('em');
+  tag.textContent = bought.dataset.paid!;
+  li.append(body, tag);
+  boughtList.prepend(li);
+  c.el.remove();
+  cards.splice(cards.indexOf(c), 1);
+}
+/** Paid-list header, Show all and the category tab counts after cards moved. */
+function renderPaid() {
+  const n = paidCount();
+  bought.hidden = n === 0;
+  $('[data-bought-sub]', bought)!.textContent = n === 1 ? bought.dataset.sub1! : fill(bought.dataset.sub!, { n });
+  more.hidden = n <= 4;
+  more.textContent = moreText();
+  tabs.forEach((b) => {
+    const k = b.dataset.cat === 'all' ? cards.length : cards.filter((c) => c.el.dataset.cat === b.dataset.cat).length;
+    $('em', b)!.textContent = String(k);
+    b.hidden = k === 0 && b.dataset.cat !== 'all';
+    if (b.hidden && b.getAttribute('aria-pressed') === 'true') tabs[0].click(); // its last card left: back to All
+  });
+}
 
 // ---------- scroll: header Donate and the phone bar after the hero ----------
 const hdr = $('[data-hdr]')!;
@@ -253,11 +295,13 @@ function apply(p: Progress) {
   $('i', bar)!.style.width = `${pct}%`;
   bar.setAttribute('aria-valuenow', String(pct));
   const live = new Map(p.items.map((i) => [i.id, i]));
-  cards.forEach((c) => {
+  // shortcut: only moves cards to the paid list, never back (an item un-funded by a refund returns at the next build)
+  [...cards].forEach((c) => {
     const r = live.get(c.it.id);
     if (r) { c.it.raisedCents = r.raised_cents; c.it.funded = r.funded; }
-    cardRender(c);
+    if (c.it.funded) toPaid(c); else cardRender(c);
   });
+  renderPaid();
   heroUpdate(); sheetPicker.update();
 }
 if (cfg.supabaseUrl) {

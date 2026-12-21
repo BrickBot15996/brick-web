@@ -21,7 +21,7 @@ const en = {
   hero: {
     title: 'BrickBot <span class="y">Catalogue</span>',
     sub: 'Everything our team needs to build world-class robots and spread STEAM education. The catalogue is updated constantly throughout the season.',
-    seasonNote: 'Give for the season and we buy the next item on the list, from the top down, then mark it paid here.',
+    seasonNote: 'Give for the season and we buy the next item on the list, from the top down.',
     label: 'Donate for the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros', fxNote: 'BNR rate: 1 EUR = {rate} RON, from {date}',
     donate: 'Donate {amt}', trust: 'Secure online payments via Stripe',
     error: 'We could not start the payment. Please try again, or use a bank transfer below.',
@@ -36,7 +36,7 @@ const en = {
     donate: 'Donate {amt}', fundedOf: '{u} of {q} funded', of: '{a} of {b}', done: 'Fully funded, we are buying it', error: 'We could not start the payment. Please try again.',
     giveNoJs: 'Donate', sample: 'Sample data',
   },
-  bought: { title: 'Already bought', sub: '{n} items paid for this season.', all: 'Show all {n}', fewer: 'Show fewer', paid: 'Paid' },
+  bought: { title: 'Already paid for', sub: '{n} items paid for this season.', sub1: '1 item paid for this season.', all: 'Show all {n}', fewer: 'Show fewer', paid: 'Paid' },
   other: {
     title: 'Other ways to give', sub: 'Prefer not to use a card? There are two more ways.',
     f230Title: 'Redirect 3.5% of your income tax',
@@ -50,7 +50,7 @@ const en = {
   faq: {
     title: 'Frequently asked questions',
     items: [
-      ['Where does the money go?', 'Into the items in the catalogue. If you give for the season, we spend it from the top of the list down; if you pick an item, it goes to that item. We mark each item paid here once we have bought it.'],
+      ['Where does the money go?', 'Into the items in the catalogue. If you give for the season, we spend it from the top of the list down; if you pick an item, it goes to that item. An item moves to the paid list as soon as it is fully funded.'],
       ['What if an item gets more than it needs?', 'It can happen when several donations arrive at once. Anything extra goes to the next open item on the list.'],
       ['Is it secure?', 'Yes. Payments are handled by Stripe, so we never see or store your card details.'],
       ['Do I own what I fund?', 'No. Choosing an item only tells us where you would like your donation to go. It is a donation to Asociația BrickBot, not a purchase: you do not own the item and you do not receive anything in return. We buy it and use it for the team.'],
@@ -62,7 +62,7 @@ const en = {
   thanks: {
     title: 'Thank you.', lede: 'Your donation is on its way to the team. Stripe is emailing you a receipt.',
     nextTitle: 'What happens next',
-    next: ['Stripe emails you a receipt within a few minutes.', 'Your money goes to the season, and we buy the next item on the list.', 'When an item is bought, we mark it paid in the catalogue.'],
+    next: ['Stripe emails you a receipt within a few minutes.', 'Your money goes to the season, and we buy the next item on the list.', 'When an item is fully funded, it moves to the paid list in the catalogue.'],
     shareTitle: 'Tell a friend', shareText: 'We are helping the FTC team BrickBot build its season. Have a look:', whatsapp: 'Share on WhatsApp', copy: 'Copy link', copied: 'Copied', back: 'Back to the catalogue',
   },
   dev: 'Donations here may be test payments.',
@@ -77,7 +77,7 @@ const ro: typeof en = {
   hero: {
     title: '<span class="y">Catalogul</span> BrickBot',
     sub: 'Tot ce are nevoie echipa noastră pentru a construi roboți de nivel mondial și a răspândi educația STEAM. Catalogul este actualizat constant pe parcursul sezonului.',
-    seasonNote: 'Donezi pentru sezon, iar noi cumpărăm următorul articol de pe listă, de sus în jos, și îl marcăm aici ca plătit.',
+    seasonNote: 'Donezi pentru sezon, iar noi cumpărăm următorul articol de pe listă, de sus în jos.',
     label: 'Donează pentru sezon', amounts: 'Suma', other: 'Altă', otherLabel: 'Suma în RON', fxNote: 'Curs BNR: 1 EUR = {rate} RON, din {date}',
     donate: 'Donează {amt}', trust: 'Plăți online securizate prin Stripe',
     error: 'Nu am putut porni plata. Încearcă din nou sau folosește un transfer bancar mai jos.',
@@ -92,7 +92,7 @@ const ro: typeof en = {
     donate: 'Donează {amt}', fundedOf: '{u} din {q} finanțate', of: '{a} din {b}', done: 'Finanțat complet, îl cumpărăm', error: 'Nu am putut porni plata. Încearcă din nou.',
     giveNoJs: 'Donează', sample: 'Date de probă',
   },
-  bought: { title: 'Deja cumpărate', sub: '{n} articole plătite în acest sezon.', all: 'Arată toate cele {n}', fewer: 'Arată mai puține', paid: 'Plătit' },
+  bought: { title: 'Deja plătite', sub: '{n} articole plătite în acest sezon.', sub1: '1 articol plătit în acest sezon.', all: 'Arată toate cele {n}', fewer: 'Arată mai puține', paid: 'Plătit' },
   other: {
     title: 'Alte moduri de a dona', sub: 'Nu vrei să folosești cardul? Mai există două variante.',
     f230Title: 'Redirecționează 3,5% din impozitul pe venit',
@@ -106,7 +106,7 @@ const ro: typeof en = {
   faq: {
     title: 'Întrebări frecvente',
     items: [
-      ['Unde ajung banii?', 'La articolele din catalog. Dacă donezi pentru sezon, îi cheltuim de sus în jos pe listă; dacă alegi un articol, merg la acel articol. Marcăm aici fiecare articol ca plătit după ce l-am cumpărat.'],
+      ['Unde ajung banii?', 'La articolele din catalog. Dacă donezi pentru sezon, îi cheltuim de sus în jos pe listă; dacă alegi un articol, merg la acel articol. Un articol trece în lista celor plătite imediat ce este finanțat complet.'],
       ['Ce se întâmplă dacă un articol primește mai mult decât are nevoie?', 'Se poate întâmpla când sosesc mai multe donații deodată. Surplusul merge la următorul articol deschis de pe listă.'],
       ['Este sigur?', 'Da. Plățile sunt procesate de Stripe, așa că nu vedem și nu stocăm niciodată datele cardului tău.'],
       ['Dețin ceea ce finanțez?', 'Nu. Alegând un articol, ne spui doar unde ai vrea să ajungă donația. Este o donație către Asociația BrickBot, nu o achiziție: nu devii proprietarul articolului și nu primești nimic în schimb. Îl cumpărăm noi și îl folosim pentru echipă.'],
@@ -118,7 +118,7 @@ const ro: typeof en = {
   thanks: {
     title: 'Mulțumim.', lede: 'Donația ta ajunge la echipă. Stripe îți trimite o chitanță pe email.',
     nextTitle: 'Ce urmează',
-    next: ['Stripe îți trimite chitanța pe email în câteva minute.', 'Banii merg la sezon, iar noi cumpărăm următorul articol de pe listă.', 'Când un articol este cumpărat, îl marcăm ca plătit în catalog.'],
+    next: ['Stripe îți trimite chitanța pe email în câteva minute.', 'Banii merg la sezon, iar noi cumpărăm următorul articol de pe listă.', 'Când un articol este finanțat complet, trece în lista celor plătite din catalog.'],
     shareTitle: 'Spune-le prietenilor', shareText: 'Ajutăm echipa FTC BrickBot să-și construiască sezonul. Aruncă o privire:', whatsapp: 'Trimite pe WhatsApp', copy: 'Copiază linkul', copied: 'Copiat', back: 'Înapoi la catalog',
   },
   dev: 'Donațiile de aici pot fi plăți de test.',

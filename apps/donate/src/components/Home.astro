@@ -28,8 +28,12 @@ const stateOf = (it: (typeof data.items)[number]) => {
   const r = raisedOf.get(it.id);
   return itemState(lite(it), r ? r.raised_cents : 0, r?.funded ?? false);
 };
-const open = data.items.filter((i) => i.status === 'open');
-const bought = data.items.filter((i) => i.status === 'bought').sort((a, b) => (b.boughtOn ?? '').localeCompare(a.boughtOn ?? ''));
+// An item is paid as soon as it is fully funded (no manual step); 'bought' in the CMS still marks one paid by other means.
+// The live refresh in donate.ts moves cards that get funded after the build.
+const isPaid = (i: (typeof data.items)[number]) => i.status === 'bought' || (raisedOf.get(i.id)?.funded ?? false);
+const open = data.items.filter((i) => !isPaid(i));
+// newest first: funded items carry no date and come first, then the CMS-marked ones by date
+const bought = data.items.filter(isPaid).sort((a, b) => (a.boughtOn ? 1 : 0) - (b.boughtOn ? 1 : 0) || (b.boughtOn ?? '').localeCompare(a.boughtOn ?? ''));
 const catOf = new Map(data.categories.map((c) => [c.id, c]));
 const openCats = data.categories.filter((c) => open.some((i) => i.category === c.id));
 const pct = p.season_goal_cents ? Math.min(100, Math.round((p.raised_cents / p.season_goal_cents) * 100)) : 0;
@@ -145,11 +149,11 @@ const org = {
       })}
     </ul>
 
-    {bought.length > 0 && (
-      <div class="bought" data-bought>
+    {/* always rendered (hidden when empty) so donate.ts can move a card here when it gets funded */}
+    <div class="bought" data-bought hidden={bought.length === 0} data-sub={t.bought.sub} data-sub1={t.bought.sub1} data-paid={t.bought.paid}>
         <h3>{t.bought.title}</h3>
-        <p>{fill(t.bought.sub, { n: bought.length })} {bought.length > 4 && <button type="button" class="link link--quiet" data-more aria-expanded="false" data-all={fill(t.bought.all, { n: bought.length })} data-fewer={t.bought.fewer}>{fill(t.bought.all, { n: bought.length })}</button>}</p>
-        <ul class="bl" role="list">
+        <p><span data-bought-sub>{bought.length === 1 ? t.bought.sub1 : fill(t.bought.sub, { n: bought.length })}</span> <button type="button" class="link link--quiet" data-more aria-expanded="false" hidden={bought.length <= 4} data-all={t.bought.all} data-fewer={t.bought.fewer}>{fill(t.bought.all, { n: bought.length })}</button></p>
+        <ul class="bl" role="list" data-bl>
           {bought.map((it) => (
             <li class="bi">
               {it.image ? <img data-fit={it.imageFit} style={`--fx:${it.imageFocus.x}%;--fy:${it.imageFocus.y}%`} src={it.image.src} srcset={it.image.srcset} sizes="64px" alt="" loading="lazy" decoding="async" /> : <i></i>}
@@ -158,8 +162,7 @@ const org = {
             </li>
           ))}
         </ul>
-      </div>
-    )}
+    </div>
   </section>
 
   <section class="more wrap" id="other" aria-labelledby="other-h">

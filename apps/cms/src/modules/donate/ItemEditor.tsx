@@ -180,7 +180,7 @@ function ItemEditor({ item }: { item?: FundingItem }) {
       )}
       <NumberField name="offline" label="Raised offline" unit="€" min={0} step={0.5} hint="Money raised outside the site: Form 230, bank transfers, sponsors." />
 
-      <SelectField name="status" label="Status" options={[{ value: 'open', label: 'Open' }, { value: 'bought', label: 'Bought' }]} />
+      <SelectField name="status" label="Status" hint="An item moves to the paid list on its own once it is fully funded. Set Bought only for one paid some other way." options={[{ value: 'open', label: 'Open' }, { value: 'bought', label: 'Bought' }]} />
       {v.status === 'bought' && <DateField name="boughtOn" label="Bought on" />}
       <ToggleField name="highlightOn" label="Highlight this item" hint="Shown as a tag on the card. Highlighted items are listed first; order them among themselves in the list (Reorder)." />
       {v.highlightOn && <BilingualField name="highlight" label="Highlight text" softMax={HL_MAX} placeholder="Most needed" hint="A few words, like “Most needed” or “Closes in January”." />}
