@@ -31,6 +31,6 @@ Components that depend on an app's data layer, router or shell (form fields boun
    ```
 
    App-specific CSS comes after these imports.
-3. Fonts: the CSS asks for `/fonts/anek-latin-latin.woff2` and `/fonts/anek-latin-latin-ext.woff2`. Each Vite app serves its own `public/`, so the app must ship both files in `public/fonts/` (copy them from `apps/cms/public/fonts/`).
+3. Fonts: the CSS asks for `/fonts/anek-latin-latin.woff2` and `/fonts/anek-latin-ro.woff2`. Each Vite app serves its own `public/`, so the app must ship both files in `public/fonts/` (copy them from `apps/cms/public/fonts/`).
 4. Brand marks: `.mark` and `.word` read the mask image from `--logomark` / `--wordmark` custom properties that the app sets.
 5. Components: `import { Tag, Icon, Dialog } from '@brickbot/ui'`.
