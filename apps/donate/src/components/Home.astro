@@ -41,7 +41,6 @@ const donorsText = fill(p.donors === 1 ? t.hero.donor : t.hero.donors, { n: p.do
 const f230 = form230Open(new Date());
 const a = settings.association;
 const iban = locale === 'ro' ? a.ibanRon : a.iban; // never falls back to the EUR account on RO
-const ibanGroups: string[] = iban ? (iban.match(/.{1,4}/g) ?? []) : []; // shown in blocks of four; the copy button keeps the plain string
 const cfg = {
   locale, eurRon: fx.eurRon, rateDate: fx.rateDate, season: { goalCents: p.season_goal_cents, raisedCents: p.raised_cents }, supabaseUrl: data.sample ? '' : import.meta.env.PUBLIC_SUPABASE_URL, // sample pages make no live calls: they would show the real totals anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   t: { hero: t.hero, cat: t.cat, other: t.other, thanks: routes.thanks[locale] },
@@ -163,7 +162,7 @@ const heroSizes = '100vw';
           <div><dt>{t.other.cif}</dt><dd>{a.cif}</dd></div>
           <div><dt>{t.other.bank}</dt><dd>{a.bank}, {a.branch[locale]}</dd></div>
           <div><dt>{t.other.desc}</dt><dd>{t.other.descWord}</dd></div>
-          {iban && <div class="bank__row--iban"><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{ibanGroups.map((g) => <span>{g}</span>)}</dd></div>}
+          {iban && <div><dt>{t.other.iban}</dt><dd class="bank__iban" id="iban">{iban}</dd></div>}
         </dl>
         {iban && <button type="button" class="btn btn--ghost btn--sm" data-copy={iban} data-copied={t.other.copied} hidden>{t.other.copy}</button>}
         <span class="sr-only" role="status" data-status></span>
