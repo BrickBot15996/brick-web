@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- The donate site's link previews (og:image), 1200×630. Render with `node apps/donate/og/render.mjs` (from the repo root),
+     then upload og-en.jpg and og-ro.jpg to the CDN at donate/og-en.jpg and donate/og-ro.jpg (docs/cdn-manifest.md).
+     The hero photo is baked in: re-render when the donate hero photo or the hero copy changes. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'Anek Latin'; src: url('../public/fonts/anek-latin-latin.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: block; }
+@font-face { font-family: 'Anek Latin'; src: url('../public/fonts/anek-latin-ro.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: block; unicode-range: U+0102-0103, U+015E-015F, U+0162-0163, U+0218-021B; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #000; font-family: 'Anek Latin', sans-serif; color: #f4f1e8; }
+.og { width: 1200px; height: 630px; position: relative; overflow: hidden; background: #000; }
+.bg { position: absolute; top: 0; right: -130px; height: 100%; width: auto; }
+.og::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #000 0%, #000 30%, rgb(0 0 0 / .65) 42%, rgb(0 0 0 / .08) 56%, transparent 70%), linear-gradient(0deg, rgb(0 0 0 / .5), transparent 30%); }
+.in { position: absolute; inset: 56px 64px; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.mark, .word { background: #ffec17; }
+.mark { width: 74px; aspect-ratio: 325.6 / 231.89; mask: url(https://cdn-next.brickbot.ro/brand/logo.svg) center / contain no-repeat; }
+.word { width: 228px; aspect-ratio: 1114.99 / 217.14; mask: url(https://cdn-next.brickbot.ro/brand/wordmark.svg) center / contain no-repeat; translate: 0 -13.8%; }
+h1 { font-size: 128px; font-weight: 800; font-stretch: 78%; text-transform: uppercase; line-height: .86; letter-spacing: -.02em; }
+.y { color: #ffec17; }
+.foot { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.url { font-weight: 700; font-size: 30px; letter-spacing: .01em; }
+.pill { display: inline-flex; align-items: center; gap: 12px; padding: 0 30px; height: 68px; border-radius: 22px; corner-shape: squircle; background: #ffec17; color: #000; font-weight: 700; font-stretch: 112%; font-size: 27px; }
+.arrow { translate: 0 .08em; width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<section class="og">
+  <img class="bg" src="https://cdn-next.brickbot.ro/gallery/biobuzz/dsc03665-1.4mno6y-1600.webp" alt="">
+  <div class="in">
+    <div class="brand"><div class="mark"></div><div class="word"></div></div>
+    <h1 id="title"></h1>
+    <div class="foot">
+      <span class="url">donate.brickbot.ro</span>
+      <span class="pill"><span id="cta"></span><svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </div>
+</section>
+<script>
+  // copy matches the hero in src/lib/copy.ts
+  const t = { en: ['BrickBot<br><span class="y">Catalogue</span>', 'Donate to the season'], ro: ['<span class="y">Catalogul</span><br>BrickBot', 'Donează pentru sezon'] }[new URLSearchParams(location.search).get('lang') ?? 'en'];
+  document.getElementById('title').innerHTML = t[0]; document.getElementById('cta').textContent = t[1];
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ const site = Astro.site ?? new URL('https://donate.brickbot.ro');
 const abs = (p: string) => new URL(p, site).href;
 const other: Locale = locale === 'en' ? 'ro' : 'en';
 const cdnOrigin = new URL(cdn('brand/logo.svg')).origin;
-const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
+const ogAlt = locale === 'en' ? 'BrickBot Catalogue: the team’s robot with its sponsors’ logos, and a Donate to the season button' : 'Catalogul BrickBot: robotul echipei cu siglele sponsorilor și un buton Donează pentru sezon';
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>
@@ -43,7 +43,7 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={abs(paths[locale])} />
-    <meta property="og:image" content={abs(cdn('brand/og-default.jpg'))} />
+    <meta property="og:image" content={abs(cdn(`donate/og-${locale}.jpg`))} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogAlt} />

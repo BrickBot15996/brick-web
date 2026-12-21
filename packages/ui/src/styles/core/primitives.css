@@ -12,8 +12,9 @@
   .word { aspect-ratio: 1114.99 / 217.14; background: var(--yellow); -webkit-mask: var(--wordmark) center / contain no-repeat; mask: var(--wordmark) center / contain no-repeat; translate: 0 -13.8%; }
   .word--under { translate: 2.5% -13.8%; }
 
-  /* the arrow icon after a link or button label; slides 4px on hover */
-  .arr { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+  /* the arrow icon after a link or button label; slides 4px on hover. Nudged down 0.05em: centred on the capitals it
+     sat about 1px above mostly-lowercase labels ("Partner with us"); this puts it between the cap and x-height centres. */
+  .arr { translate: 0 0.05em; width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
   .spin { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; }
 
   .link { display: inline-flex; align-items: center; gap: 0.5em; color: var(--yellow); font-family: inherit; font-weight: 700; font-size: 1.06rem; font-stretch: 110%; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.32em; background: none; border: 0; padding: 0; cursor: pointer;

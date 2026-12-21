@@ -510,6 +510,7 @@ projects/{project}/{name}.webp          project photos, if a project page needs 
 links/icons/{name}.svg                  linktree card icons (e.g. form-230.svg)
 
 donate/{name}.webp                      donation catalogue item photos (the donate site)
+donate/og-{locale}.jpg                  the donate site's social previews (fixed keys, docs/cdn-manifest.md)
 
 external/                               third-party marks
   anpc-sal.svg, anpc-sol.svg
