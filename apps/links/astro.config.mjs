@@ -63,6 +63,8 @@ export default defineConfig({
       'import.meta.env.SUPABASE_URL': JSON.stringify(supabaseUrl ?? ''),
       'import.meta.env.SUPABASE_ANON_KEY': JSON.stringify(supabaseKey ?? ''),
       'import.meta.env.PUBLIC_CDN_URL': JSON.stringify(env.CDN_URL || 'https://cdn.brickbot.ro'),
+      // Cloudflare Web Analytics beacon token (set per Worker in Cloudflare Builds; omitted in `astro dev`).
+      'import.meta.env.PUBLIC_CF_BEACON_TOKEN': JSON.stringify(dev ? '' : (env.CF_BEACON_TOKEN || env.CF_WEB_ANALYTICS_TOKEN_LINKS || '').trim()),
     },
   },
 });

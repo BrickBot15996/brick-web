@@ -67,6 +67,8 @@ export default defineConfig({
       'import.meta.env.DONATE_SAMPLE': JSON.stringify(env.DONATE_SAMPLE === '1' && !isProduction),
       // `astro dev` shows the sample catalogue, like the CMS's dev preview; DONATE_LIVE=1 reads the real Supabase data instead.
       'import.meta.env.DONATE_LIVE': JSON.stringify(env.DONATE_LIVE === '1'),
+      // Cloudflare Web Analytics beacon token (set per Worker in Cloudflare Builds; omitted in `astro dev`).
+      'import.meta.env.PUBLIC_CF_BEACON_TOKEN': JSON.stringify(dev ? '' : (env.CF_BEACON_TOKEN || '').trim()),
     },
   },
 });

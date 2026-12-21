@@ -16,15 +16,16 @@ function securityHeaders(env: Record<string, string | undefined>): Plugin {
     generateBundle() {
       const cdn = origin(env.CDN_URL || 'https://cdn.brickbot.ro');
       const supabase = origin(env.SUPABASE_URL);
+      const cfBeacon = Boolean(env.CF_BEACON_TOKEN?.trim());
       const csp = [
         "default-src 'self'",
         // wasm-unsafe-eval: Safari encodes WebP with a Wasm libwebp (lib/data/media-upload.ts); it allows Wasm only, not eval.
-        "script-src 'self' 'wasm-unsafe-eval'",
+        `script-src 'self' 'wasm-unsafe-eval'${cfBeacon ? ' https://static.cloudflareinsights.com' : ''}`,
         "style-src 'self' 'unsafe-inline'",
         `img-src 'self' data: blob: ${cdn} https://i.ytimg.com`,
         `media-src 'self' blob: ${cdn}`,
         "font-src 'self'",
-        `connect-src 'self' ${supabase} https://*.r2.cloudflarestorage.com`.replace(/\s+/g, ' ').trim(),
+        `connect-src 'self' ${supabase} https://*.r2.cloudflarestorage.com${cfBeacon ? ' https://cloudflareinsights.com' : ''}`.replace(/\s+/g, ' ').trim(),
         "frame-ancestors 'none'",
         "base-uri 'none'",
         "form-action 'self'",
@@ -48,6 +49,22 @@ function securityHeaders(env: Record<string, string | undefined>): Plugin {
 }
 
 
+function cfWebAnalytics(token: string | undefined): Plugin {
+  const trimmed = token?.trim();
+  return {
+    name: 'brickbot-cf-web-analytics',
+    apply: 'build',
+    transformIndexHtml() {
+      if (!trimmed) return [];
+      return [{
+        tag: 'script',
+        attrs: { defer: true, src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': JSON.stringify({ token: trimmed }) },
+        injectTo: 'body',
+      }];
+    },
+  };
+}
+
 // Every app reads the root .env (CLAUDE.md §10). Only [public] values are mapped to the browser here.
 export default defineConfig(({ mode, command }) => {
   const env = { ...loadEnv(mode, new URL('../../', import.meta.url).pathname, ''), ...process.env };
@@ -60,7 +77,7 @@ export default defineConfig(({ mode, command }) => {
   // Sample data and a fake member: on under `vite dev` unless CMS_PREVIEW says otherwise, off in builds unless CMS_PREVIEW=true.
   const cmsPreview = env.CMS_PREVIEW || (dev ? 'true' : 'false');
   return {
-    plugins: [react(), tailwindcss(), securityHeaders(env)],
+    plugins: [react(), tailwindcss(), securityHeaders(env), cfWebAnalytics(env.CF_BEACON_TOKEN)],
     envDir: false,
     // Pre-bundling would break the codec's `new URL('…wasm', import.meta.url)` lookup in dev.
     optimizeDeps: { exclude: ['@jsquash/webp'] },

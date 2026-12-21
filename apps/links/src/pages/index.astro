@@ -16,6 +16,7 @@ const year = new Date().getFullYear();
 const title = 'BrickBot · FTC Team 15996';
 const desc = 'Links from BrickBot, the FIRST Tech Challenge robotics team of “Unirea” National College, Focșani.';
 const site = Astro.site ?? new URL('https://links.brickbot.ro');
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>
 <html lang="en">
@@ -91,5 +92,6 @@ const site = Astro.site ?? new URL('https://links.brickbot.ro');
       <footer class="foot">BrickBot © {year}</footer>
     </main>
     <script>import '../scripts/links';</script>
+    {cfBeaconToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}></script>}
   </body>
 </html>

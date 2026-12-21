@@ -89,6 +89,8 @@ export default defineConfig({
       // The real key from SETUP.md "Turnstile". Cloudflare's always-pass test key (which shows a "For testing only" banner)
       // is used only under `astro dev`; a build without a key renders no widget (src/components/pages/Contact.astro).
       'import.meta.env.PUBLIC_TURNSTILE_SITE_KEY': JSON.stringify(env.TURNSTILE_SITE_KEY || (dev ? '1x00000000000000000000AA' : '')),
+      // Cloudflare Web Analytics beacon token (set per Worker in Cloudflare Builds; omitted in `astro dev`).
+      'import.meta.env.PUBLIC_CF_BEACON_TOKEN': JSON.stringify(dev ? '' : (env.CF_BEACON_TOKEN || env.CF_WEB_ANALYTICS_TOKEN_WEBSITE || '').trim()),
     },
   },
 });

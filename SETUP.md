@@ -19,30 +19,30 @@ Accounts and infrastructure that must exist before (or while) the apps are built
 ## 1. Do now
 
 ### Local machine
-- [ ] **Node 22+:** `brew install node@22`, or use nvm/fnm.
-- [ ] **pnpm:** `corepack enable`. Corepack ships with Node and provides pnpm.
-- [ ] **Docker Desktop:** needed to run Supabase locally.
-- [ ] **Supabase CLI:** `brew install supabase/tap/supabase`.
+- [x] **Node 22+:** `brew install node@22`, or use nvm/fnm.
+- [x] **pnpm:** `corepack enable`. Corepack ships with Node and provides pnpm.
+- [x] **Docker Desktop:** needed to run Supabase locally.
+- [x] **Supabase CLI:** `brew install supabase/tap/supabase`.
 
 Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so there's nothing to install globally.
 
 ### Supabase
-- [ ] **Create the project.** Region **EU Central (Frankfurt)**; use a strong database password and store it.
+- [x] **Create the project.** Region **EU Central (Frankfurt)**; use a strong database password and store it.
   - Save these: **project ref** (the id in the URL), **Project URL**, **anon/publishable key** and **service_role/secret key** (Project Settings → API).
   - The service role key bypasses all security. It must only ever live in Edge Function secrets, never in a frontend.
-- [ ] **Disable public signups.** Go to Authentication → Sign In / Providers and turn off *Allow new users to sign up*. Admins can still invite users, because invites use the admin API.
-- [ ] **URL configuration.** Go to Authentication → URL Configuration.
+- [x] **Disable public signups.** Go to Authentication → Sign In / Providers and turn off *Allow new users to sign up*. Admins can still invite users, because invites use the admin API.
+- [x] **URL configuration.** Go to Authentication → URL Configuration.
   - **Site URL:** `https://auth.brickbot.ro`
   - **Redirect URLs:** add `https://*.brickbot.ro/**`
   - Localhost URLs are added later, once the apps' dev ports are fixed.
 
 ### Cloudflare
-- [ ] **R2 API token.** Go to R2 → *Manage R2 API Tokens* → *Create API token*.
+- [x] **R2 API token.** Go to R2 → *Manage R2 API Tokens* → *Create API token*.
   - Permission: **Object Read & Write**.
   - Scope: **only the CDN bucket**.
   - Save the **Access Key ID**, the **Secret Access Key**, the **S3 endpoint** (`https://<account-id>.r2.cloudflarestorage.com`) and the **bucket name**.
   - The CMS's upload Edge Function uses these to sign uploads.
-- [ ] **R2 CORS policy.** Go to the bucket → Settings → CORS Policy and paste the policy below. It allows the CMS (and local development) to upload straight from the browser.
+- [x] **R2 CORS policy.** Go to the bucket → Settings → CORS Policy and paste the policy below. It allows the CMS (and local development) to upload straight from the browser.
   ```json
   [
     {
@@ -55,38 +55,38 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   ]
   ```
   The localhost port may change once the CMS exists; update this then.
-- [ ] **Turnstile** (the contact form's bot check). Go to Turnstile → *Add widget*.
+- [x] **Turnstile** (the contact form's bot check). Go to Turnstile → *Add widget*.
   - Hostnames: `brickbot.ro` only. Turnstile won't accept `localhost`, and you don't need it: local development uses Cloudflare's dummy test keys (see `.env.example`), which work on any hostname.
   - Mode: *Managed*.
   - Save the **site key** (public, goes in the website) and the **secret key** (private, goes in Supabase Edge Function secrets).
-- [ ] **Web Analytics.** Go to Analytics & Logs → Web Analytics → *Add a site*: `brickbot.ro`, then `links.brickbot.ro`. Save the snippet token if it shows one.
-- [ ] **Account ID.** Copy it from the right sidebar of any zone overview page. Wrangler and the build setup need it.
+- [x] **Web Analytics.** Go to Analytics & Logs → Web Analytics → *Add a site*: `brickbot.ro`, then `links.brickbot.ro`. Save the snippet token if it shows one.
+- [x] **Account ID.** Copy it from the right sidebar of any zone overview page. Wrangler and the build setup need it.
 
 ### Email (Resend)
-- [ ] **Create a Resend account** and add the domain `brickbot.ro`.
+- [x] **Create a Resend account** and add the domain `brickbot.ro`.
   - Resend shows DNS records: DKIM, SPF (on a `send` subdomain) and optionally DMARC.
   - Add them in Cloudflare DNS with **proxy off (grey cloud)**, then click *Verify*.
   - These records don't affect your existing inboxes, because they live on separate subdomains.
-- [ ] **Create an API key** (sending access) and save it.
-- [ ] **Connect Resend to Supabase Auth.** Go to Supabase → Authentication → Emails → SMTP Settings and enable custom SMTP:
+- [x] **Create an API key** (sending access) and save it.
+- [x] **Connect Resend to Supabase Auth.** Go to Supabase → Authentication → Emails → SMTP Settings and enable custom SMTP:
   - Host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key.
   - Sender: `noreply@brickbot.ro`, name `BrickBot`.
   - Then go to Authentication → Rate Limits and raise the email limit. The built-in limit is only a few per hour.
-- [ ] **Check the department inboxes.** Confirm these receive mail, since the contact form CCs them: `pr@`, `design@`, `engineering@`, `programming@`, `sponsorships@brickbot.ro`.
+- [x] **Check the department inboxes.** Confirm these receive mail, since the contact form CCs them: `pr@`, `design@`, `engineering@`, `programming@`, `sponsorships@brickbot.ro`.
 
 ### FTC Events
-- [ ] **API access.** Register at https://ftc-events.firstinspires.org/services/API/register (use a real email: it must be confirmed; answer "Yes" to the FTC team question and enter 15996).
+- [x] **API access.** Register at https://ftc-events.firstinspires.org/services/API/register (use a real email: it must be confirmed; answer "Yes" to the FTC team question and enter 15996).
   - FIRST emails an authorization key. Put the username in `FTC_EVENTS_USERNAME` and the key in `FTC_EVENTS_TOKEN` in the root `.env`.
   - Also add both as build environment variables (secrets) to the `website` Workers Build, so production builds get the results.
 
 ### Google
-- [ ] **Google Maps embed link.** Open the BrickBot Business Profile in Google Maps → *Share* → *Embed a map* and copy the `src` URL from the iframe code. Also copy the normal *Send a link* URL, used for the "Open in Google Maps" button. Both get stored in the CMS site settings.
+- [x] **Google Maps embed link.** Open the BrickBot Business Profile in Google Maps → *Share* → *Embed a map* and copy the `src` URL from the iframe code. Also copy the normal *Send a link* URL, used for the "Open in Google Maps" button. Both get stored in the CMS site settings.
 
 ---
 
 ## 2. Deployment checklist (the code exists; an agent will tell you the exact values)
-- [ ] **Custom access token hook.** Go to Supabase → Authentication → Hooks and enable *Customize Access Token (JWT) Claims*, pointing at the function created by the migration. It adds each user's permissions to their login token.
-- [ ] **Edge Function secrets.** Use Supabase → Edge Functions → Secrets. Expected secrets:
+- [x] **Custom access token hook.** Go to Supabase → Authentication → Hooks and enable *Customize Access Token (JWT) Claims*, pointing at the function created by the migration. It adds each user's permissions to their login token.
+- [x] **Edge Function secrets.** Use Supabase → Edge Functions → Secrets. Expected secrets:
   - R2 keys and endpoint
   - Resend API key
   - Turnstile secret (`TURNSTILE_SECRET_KEY`)
@@ -99,34 +99,34 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   |---|---|---|---|---|
   | `website` | `apps/website` | `brickbot-website` | `dev.brickbot.ro` | `SITE_URL=https://dev.brickbot.ro`, `LINKS_URL=https://dev.links.brickbot.ro`, `CDN_URL=https://cdn-next.brickbot.ro`; secrets `FTC_EVENTS_USERNAME`, `FTC_EVENTS_TOKEN` (website only). Also `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the production project's URL and anon key, both public): the build reads all content from Supabase through `@brickbot/content` (anon read, `supabase/migrations/20261130100000_public_read.sql`) and fails without them. The contact form uses the same `SUPABASE_URL` once its Edge Function exists. |
   | `links` | `apps/links` | `brickbot-links` | `dev.links.brickbot.ro` | `SITE_URL=https://dev.brickbot.ro` (the cards link to the website), `LINKS_URL=https://dev.links.brickbot.ro`, `CDN_URL=https://cdn-next.brickbot.ro`, `SUPABASE_URL` and `SUPABASE_ANON_KEY` (same values as `website`: the cards and social links are read from Supabase at build time, and the build fails without them) |
-- [ ] **R2 CORS for the site origins.** The logo and wordmark are CSS masks, which browsers fetch with CORS, so the bucket's CORS policy must allow `GET` from these origins (add to AllowedOrigins): `https://dev.brickbot.ro`, `https://dev.links.brickbot.ro`, `https://brickbot.ro`, `https://links.brickbot.ro`, `http://127.0.0.1:4321`, `http://127.0.0.1:4322`.
-- [ ] **Deploy hooks.** Create a deploy hook for `website` and for `links` in each project's build settings. The CMS "Publish" button and the scheduler call these URLs.
-- [ ] **Localhost redirect URLs** in Supabase, and the final dev ports in the R2 CORS policy.
-- [ ] **Response header rule for SVGs on the CDN** (security). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
+- [x] **R2 CORS for the site origins.** The logo and wordmark are CSS masks, which browsers fetch with CORS, so the bucket's CORS policy must allow `GET` from these origins (add to AllowedOrigins): `https://dev.brickbot.ro`, `https://dev.links.brickbot.ro`, `https://brickbot.ro`, `https://links.brickbot.ro`, `http://127.0.0.1:4321`, `http://127.0.0.1:4322`.
+- [x] **Deploy hooks.** Create a deploy hook for `website` and for `links` in each project's build settings. The CMS "Publish" button and the scheduler call these URLs.
+- [x] **Localhost redirect URLs** in Supabase, and the final dev ports in the R2 CORS policy.
+- [x] **Response header rule for SVGs on the CDN** (security). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
   - Match: hostname equals `cdn-next.brickbot.ro` (later also `cdn.brickbot.ro`) **and** URI Path ends with `.svg`.
   - Set static headers: `Content-Security-Policy` = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox` and `X-Content-Type-Options` = `nosniff`.
   - Why: the login cookie is shared with every `brickbot.ro` subdomain, so a scripted SVG opened as a page on the CDN could read it. SVGs still show up inside `<img>` tags.
-- [ ] **Secure email change.** Supabase → Authentication → Sign In / Providers → Email: turn **Secure email change** ON and **Confirm email** ON.
-- [ ] **R2 CORS allowed headers** must stay `*` (or include `content-type` and `content-disposition`), since SVG uploads now send `Content-Disposition`.
+- [x] **Secure email change.** Supabase → Authentication → Sign In / Providers → Email: turn **Secure email change** ON and **Confirm email** ON.
+- [x] **R2 CORS allowed headers** must stay `*` (or include `content-type` and `content-disposition`), since SVG uploads now send `Content-Disposition`.
 
 ### Stock (parts inventory)
 The app is `apps/stock` (deployed on `stock.brickbot.ro`; details in `apps/stock/PRODUCT.md` and `docs/backend.md` "Stock"). The steps below are kept as the record of setup.
-- [ ] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables) and `20261130140000_stock_shelf.sql` (one shelf per part, four fixed buckets).
+- [x] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables) and `20261130140000_stock_shelf.sql` (one shelf per part, four fixed buckets).
 - [x] **Workers Builds.** Create the Worker `brickbot-stock` (Workers & Pages → *Create* → *Import a repository*): root directory `apps/stock`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `stock.brickbot.ro`.
-- [ ] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`. Also `CDN_URL=https://cdn-next.brickbot.ro` until the CDN cutover (the brand logo is loaded from the CDN, and the code defaults to `cdn.brickbot.ro`, which still serves the old site).
-- [ ] **R2 CORS policy for Stock.** Add `https://stock.brickbot.ro` and `http://127.0.0.1:5175` to the bucket's AllowedOrigins (Cloudflare section above). The logo and wordmark are CSS masks, which browsers fetch with CORS.
-- [ ] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
+- [x] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`. Also `CDN_URL=https://cdn-next.brickbot.ro` until the CDN cutover (the brand logo is loaded from the CDN, and the code defaults to `cdn.brickbot.ro`, which still serves the old site).
+- [x] **R2 CORS policy for Stock.** Add `https://stock.brickbot.ro` and `http://127.0.0.1:5175` to the bucket's AllowedOrigins (Cloudflare section above). The logo and wordmark are CSS masks, which browsers fetch with CORS.
+- [x] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
 - [x] **Grant access.** Automatic: the migration grants `stock` to every existing member and new members get it on creation (invites pre-tick it). To remove someone's access, untick `stock` for them in the CMS → Admin → Permissions page and save.
 
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").
-- [ ] **Deploy hooks.** Workers & Pages → the project (`brickbot-website`, then `brickbot-links`) → Settings → Build → *Deploy Hooks* → add one for branch `main`. Copy each URL into the root `.env` as `DEPLOY_HOOK_WEBSITE` and `DEPLOY_HOOK_LINKS`.
-- [ ] **Callback secret.** Run `openssl rand -hex 32` and put the value in `.env` as `PUBLISH_CALLBACK_SECRET`.
-- [ ] **Function secrets.** Supabase → Edge Functions → Secrets: set `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS` and `PUBLISH_CALLBACK_SECRET`. Then deploy with `supabase functions deploy publish --no-verify-jwt` (config.toml says the same; the build has no login token).
-- [ ] **Deploy command** in both builds (Settings → Build → Deploy command). Root directory is `apps/<app>`, so the script is two folders up:
+- [x] **Deploy hooks.** Workers & Pages → the project (`brickbot-website`, then `brickbot-links`) → Settings → Build → *Deploy Hooks* → add one for branch `main`. Copy each URL into the root `.env` as `DEPLOY_HOOK_WEBSITE` and `DEPLOY_HOOK_LINKS`.
+- [x] **Callback secret.** Run `openssl rand -hex 32` and put the value in `.env` as `PUBLISH_CALLBACK_SECRET`.
+- [x] **Function secrets.** Supabase → Edge Functions → Secrets: set `DEPLOY_HOOK_WEBSITE`, `DEPLOY_HOOK_LINKS` and `PUBLISH_CALLBACK_SECRET`. Then deploy with `supabase functions deploy publish --no-verify-jwt` (config.toml says the same; the build has no login token).
+- [x] **Deploy command** in both builds (Settings → Build → Deploy command). Root directory is `apps/<app>`, so the script is two folders up:
   - website: `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs website`
   - links: `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs links`
-- [ ] **Build variables** in both builds: `SUPABASE_URL` (your project URL) and `PUBLISH_CALLBACK_SECRET` (as a secret). Without them the build still deploys, but the CMS keeps showing "Building…" until it reports failed after 15 minutes.
+- [x] **Build variables** in both builds: `SUPABASE_URL` (your project URL) and `PUBLISH_CALLBACK_SECRET` (as a secret). Without them the build still deploys, but the CMS keeps showing "Building…" until it reports failed after 15 minutes.
 - Note: Workers Builds has no failure hook, so a failed build also shows as "Publish failed" only after 15 minutes.
 
 ---
@@ -134,9 +134,9 @@ The CMS Publish button needs these steps (the code is ready; details in `docs/ba
 ### Donation site (donate.brickbot.ro)
 The backend is ready (migration `20261220100000_donate.sql`, functions `donate` and `stripe-webhook`; details in `docs/backend.md` "Donations"). Nothing below is applied yet.
 - [x] **Apply the migrations** to the production project (`supabase db push`, done 2026-12-21): `20261220100000_donate.sql`, `20261220110000_donation_name_moderation.sql`, `20261220120000_donate_highlight.sql`, `20261221100000_iban_ron.sql` and `20261221110000_fx_rate.sql`. It also removes two stale `publish_tables` rows (the dropped budget tables). Do not push the dev seed: its donation section is placeholder data.
-- [ ] **Workers Builds.** Workers & Pages → *Create* → *Import a repository* → this repo. Worker name `brickbot-donate`, root directory `apps/donate`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs donate`, Git branch `main`. Then Settings → Domains & Routes → add the custom domain `dev.donate.brickbot.ro` (`donate.brickbot.ro` at cutover).
-- [ ] **Build variables** for `brickbot-donate`: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (same as `website`), `DONATE_URL=https://dev.donate.brickbot.ro`, `SITE_URL=https://dev.brickbot.ro` (links to the website), `CDN_URL=https://cdn-next.brickbot.ro`; secret `PUBLISH_CALLBACK_SECRET`. Never set `DONATE_SAMPLE` there. Any host other than `donate.brickbot.ro` is built with the development banner and never indexed.
-- [ ] **R2 CORS.** Add `https://dev.donate.brickbot.ro`, `https://donate.brickbot.ro` and `http://127.0.0.1:4323` to the bucket's AllowedOrigins (the logo is a CSS mask).
+- [x] **Workers Builds.** Workers & Pages → *Create* → *Import a repository* → this repo. Worker name `brickbot-donate`, root directory `apps/donate`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy && node ../../scripts/publish-done.mjs donate`, Git branch `main`. Then Settings → Domains & Routes → add the custom domain `dev.donate.brickbot.ro` (`donate.brickbot.ro` at cutover).
+- [x] **Build variables** for `brickbot-donate`: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (same as `website`), `DONATE_URL=https://dev.donate.brickbot.ro`, `SITE_URL=https://dev.brickbot.ro` (links to the website), `CDN_URL=https://cdn-next.brickbot.ro`; secret `PUBLISH_CALLBACK_SECRET`. Never set `DONATE_SAMPLE` there. Any host other than `donate.brickbot.ro` is built with the development banner and never indexed.
+- [x] **R2 CORS.** Add `https://dev.donate.brickbot.ro`, `https://donate.brickbot.ro` and `http://127.0.0.1:4323` to the bucket's AllowedOrigins (the logo is a CSS mask).
 - [ ] **Stripe test mode first.** Stripe Dashboard → toggle *Test mode* → Developers → API keys → copy the secret key (`sk_test_…`) into `.env` as `STRIPE_SECRET_KEY`.
 - [ ] **Webhook endpoint.** Developers → Webhooks → *Add endpoint*: URL `https://<project-ref>.supabase.co/functions/v1/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its signing secret (`whsec_…`) into `.env` as `STRIPE_WEBHOOK_SECRET`.
 - [ ] **Deploy hook** for the donate Worker (Workers & Pages → `brickbot-donate` → Settings → Build → *Deploy Hooks*, branch `main`) into `.env` as `DEPLOY_HOOK_DONATE`.
@@ -153,13 +153,13 @@ The backend is ready (migration `20261220100000_donate.sql`, functions `donate` 
 ### Alt text suggestions (CMS)
 
 The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Workers AI (model `@cf/meta/llama-3.2-11b-vision-instruct`, free allowance 10,000 neurons a day). Cloudflare keeps no inputs or outputs and doesn't train on them.
-- [ ] **Workers AI token.** Cloudflare dashboard → AI → Workers AI → *Use REST API* → *Create a Workers AI API Token* → *Create API Token*. Copy the token (it's shown once) into the root `.env` as `CLOUDFLARE_AI_TOKEN`. The account ID on the same page is `CLOUDFLARE_ACCOUNT_ID` (already in `.env` if you did "Account ID" above).
-- [ ] **Accept the Llama licence** (once per account; the model refuses requests until you do):
+- [x] **Workers AI token.** Cloudflare dashboard → AI → Workers AI → *Use REST API* → *Create a Workers AI API Token* → *Create API Token*. Copy the token (it's shown once) into the root `.env` as `CLOUDFLARE_AI_TOKEN`. The account ID on the same page is `CLOUDFLARE_ACCOUNT_ID` (already in `.env` if you did "Account ID" above).
+- [x] **Accept the Llama licence** (once per account; the model refuses requests until you do):
   ```sh
   curl https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/meta/llama-3.2-11b-vision-instruct \
     -H "Authorization: Bearer $CLOUDFLARE_AI_TOKEN" -d '{"prompt":"agree"}'
   ```
-- [ ] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
+- [x] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
 
 ## 3. Cutover (pending: the public site still runs on the old Vercel project)
 - [ ] **Cache Rule for the CDN.** Go to Rules → Cache Rules → *Create rule*.
@@ -177,12 +177,12 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
 ---
 
 ## Content the team needs to gather
-- [ ] Gallery photos and videos
+- [x] Gallery photos and videos
 - [ ] Join page: department texts and photos
 - [ ] Timeline milestones
 - [ ] Mission / "what drives us" text
-- [ ] Impact numbers: years active, total awards, people reached, outreach events
+- [x] Impact numbers: years active, total awards, people reached, outreach events
 - [ ] Onshape links for each robot
 - [ ] Sponsor deck PDF
 - [ ] Press kit assets and descriptions (EN + RO)
-- [ ] Event results from before 2019
+- [x] Event results from before 2019

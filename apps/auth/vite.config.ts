@@ -16,14 +16,15 @@ function securityHeaders(env: Record<string, string | undefined>): Plugin {
     generateBundle() {
       const cdn = origin(env.CDN_URL || 'https://cdn.brickbot.ro');
       const supabase = origin(env.SUPABASE_URL);
+      const cfBeacon = Boolean(env.CF_BEACON_TOKEN?.trim());
       const csp = [
         "default-src 'self'",
-        "script-src 'self'",
+        `script-src 'self'${cfBeacon ? ' https://static.cloudflareinsights.com' : ''}`,
         "style-src 'self' 'unsafe-inline'",
         `img-src 'self' data: blob: ${cdn}`,
         `media-src 'self' blob: ${cdn}`,
         "font-src 'self'",
-        `connect-src 'self' ${supabase}`.replace(/\s+/g, ' ').trim(),
+        `connect-src 'self' ${supabase}${cfBeacon ? ' https://cloudflareinsights.com' : ''}`.replace(/\s+/g, ' ').trim(),
         "frame-ancestors 'none'",
         "base-uri 'none'",
         "form-action 'self'",
@@ -47,6 +48,22 @@ function securityHeaders(env: Record<string, string | undefined>): Plugin {
 }
 
 
+function cfWebAnalytics(token: string | undefined): Plugin {
+  const trimmed = token?.trim();
+  return {
+    name: 'brickbot-cf-web-analytics',
+    apply: 'build',
+    transformIndexHtml() {
+      if (!trimmed) return [];
+      return [{
+        tag: 'script',
+        attrs: { defer: true, src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': JSON.stringify({ token: trimmed }) },
+        injectTo: 'body',
+      }];
+    },
+  };
+}
+
 // Every app reads the root .env (CLAUDE.md §10). Only [public] values are mapped to the browser here.
 export default defineConfig(({ mode, command }) => {
   const env = { ...loadEnv(mode, new URL('../../', import.meta.url).pathname, ''), ...process.env };
@@ -58,7 +75,7 @@ export default defineConfig(({ mode, command }) => {
   const cmsUrl = dev ? 'http://127.0.0.1:5173' : env.CMS_URL;
   const stockUrl = dev ? 'http://127.0.0.1:5175' : env.STOCK_URL;
   return {
-    plugins: [react(), tailwindcss(), securityHeaders(env)],
+    plugins: [react(), tailwindcss(), securityHeaders(env), cfWebAnalytics(env.CF_BEACON_TOKEN)],
     envDir: false,
     build: {
       rollupOptions: {

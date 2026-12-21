@@ -41,6 +41,7 @@ const ld = noindex ? null : jsonLd([
 ]);
 // the default card (brand/og-default.jpg) is 1200×630; page images pass their own and carry no fixed size
 const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>
 <html lang={locale} class="no-js">
@@ -92,5 +93,6 @@ const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the 
     <script>
       import '../scripts/site.ts';
     </script>
+    {cfBeaconToken && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}></script>}
   </body>
 </html>
