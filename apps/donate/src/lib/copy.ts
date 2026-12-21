@@ -14,15 +14,15 @@ export const siteRoutes = {
 
 const en = {
   skip: 'Skip to content',
-  meta: { title: 'Donate to BrickBot, FTC Team 15996 · Catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give to the season; every euro is accounted for.' },
+  meta: { title: 'Donate to BrickBot, FTC Team 15996 · Catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give for the season; every euro is accounted for.' },
   thanksMeta: { title: 'Thank you · BrickBot', description: 'Thank you for supporting BrickBot.' },
   langSwitch: { short: 'RO', label: 'Română' },
   nav: { home: 'BrickBot donations home', catalogue: 'Catalogue', other: 'Other ways to give', companies: 'For companies', donate: 'Donate', menu: 'Menu', lang: 'Language', main: 'Main' },
   hero: {
     title: 'BrickBot <span class="y">Catalogue</span>',
     sub: 'Everything our team needs to build world-class robots and spread STEAM education. The catalogue is updated constantly throughout the season.',
-    seasonNote: 'Give to the season and we buy the next item on the list, from the top down, then mark it paid here.',
-    label: 'Donate to the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros', fxNote: 'BNR rate: 1 EUR = {rate} RON, from {date}',
+    seasonNote: 'Give for the season and we buy the next item on the list, from the top down, then mark it paid here.',
+    label: 'Donate for the season', amounts: 'Amount', other: 'Other', otherLabel: 'Amount in euros', fxNote: 'BNR rate: 1 EUR = {rate} RON, from {date}',
     donate: 'Donate {amt}', trust: 'Secure online payments via Stripe',
     error: 'We could not start the payment. Please try again, or use a bank transfer below.',
     min: 'The minimum donation is {min}.',
@@ -30,7 +30,7 @@ const en = {
   },
   cat: {
     h1: 'Everything', h2: 'we need',
-    rule: 'Give to the season and <b>we buy from the top down</b>, or pick an item and fund it yourself.',
+    rule: 'Give for the season and <b>we buy from the top down</b>, or pick an item and fund it yourself.',
     all: 'All', filter: 'Categories', grid: 'Items we still need',
     qty: 'Quantity for {name}', less: 'One fewer', more: 'One more', amount: 'Amount in euros for {name}',
     donate: 'Donate {amt}', fundedOf: '{u} of {q} funded', of: '{a} of {b}', done: 'Fully funded, we are buying it', error: 'We could not start the payment. Please try again.',
@@ -50,7 +50,7 @@ const en = {
   faq: {
     title: 'Frequently asked questions',
     items: [
-      ['Where does the money go?', 'Into the items in the catalogue. If you give to the season, we spend it from the top of the list down; if you pick an item, it goes to that item. We mark each item paid here once we have bought it.'],
+      ['Where does the money go?', 'Into the items in the catalogue. If you give for the season, we spend it from the top of the list down; if you pick an item, it goes to that item. We mark each item paid here once we have bought it.'],
       ['What if an item gets more than it needs?', 'It can happen when several donations arrive at once. Anything extra goes to the next open item on the list.'],
       ['Is it secure?', 'Yes. Payments are handled by Stripe, so we never see or store your card details.'],
       ['Do I own what I fund?', 'No. Choosing an item only tells us where you would like your donation to go. It is a donation to Asociația BrickBot, not a purchase: you do not own the item and you do not receive anything in return. We buy it and use it for the team.'],
