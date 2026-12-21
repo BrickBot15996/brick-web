@@ -25,7 +25,7 @@ export function AdminNote({ children }: { children?: ReactNode }) {
   return (
     <p className="callout adm-note">
       <Icon name="alert" />
-      <span>{children ?? <><b>admin</b> opens Users, Permissions and the Audit log, and nothing else. It does not let someone edit content: that needs <b>cms.website</b> or <b>cms.links</b> too.</>}</span>
+      <span>{children ?? <><b>admin</b> opens Users, Permissions and the Audit log, and nothing else. It does not let someone edit content: that needs <b>cms.website</b>, <b>cms.links</b> or <b>cms.donate</b> too.</>}</span>
     </p>
   );
 }

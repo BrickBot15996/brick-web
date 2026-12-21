@@ -57,7 +57,7 @@ export function InvitePanel({ users, catalog, onClose, onSent }: { users: AdminU
               </label>
             ))}
           </fieldset>
-          {onlyAdmin && <AdminNote>This member would be able to manage members but not edit any content. Add <b>cms.website</b> or <b>cms.links</b> if they should.</AdminNote>}
+          {onlyAdmin && <AdminNote>This member would be able to manage members but not edit any content. Add <b>cms.website</b>, <b>cms.links</b> or <b>cms.donate</b> if they should.</AdminNote>}
           {picked.length === 0 && <p className="adm-hint">With no permissions they can sign in but will see no apps.</p>}
           {form.saveError && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
         </SidePanel>

@@ -9,7 +9,7 @@ const STOCK = import.meta.env.VITE_STOCK_URL;
 
 /** Apps a member may open, from their permissions. New team apps add an entry here with the permissions that unlock it. */
 const APPS = [
-  { name: 'Content manager', note: 'Website, linktree and team settings', href: CMS, allows: (p: string[]) => p.some((x) => x.startsWith('cms.') || x === 'admin') },
+  { name: 'Content manager', note: 'Website, linktree, donation site and team settings', href: CMS, allows: (p: string[]) => p.some((x) => x.startsWith('cms.') || x === 'admin') },
   { name: 'Parts inventory', note: 'What the team has, where it is, and who changed it', href: STOCK, allows: (p: string[]) => p.includes('stock') },
 ];
 

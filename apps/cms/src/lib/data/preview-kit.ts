@@ -15,7 +15,7 @@ export function previewDelay(ms?: number): Promise<void> {
 
 /**
  * Preview switches, for trying states by hand. Each is read from the URL once and kept in sessionStorage for the tab:
- *   ?perms=cms.links,admin   the member's permissions (default: all three)        ?perms=reset  clears it
+ *   ?perms=cms.links,admin   the member's permissions (default: all four)        ?perms=reset  clears it
  *   ?fail=publish            the next publishes fail so the error state shows      ?fail=off     clears it
  *   ?fail=save               every preview save fails (see previewFailSave)
  */

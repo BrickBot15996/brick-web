@@ -17,6 +17,14 @@ Deno.test('missingPermissions names the sites the caller may not publish', () =>
   assertEquals(missingPermissions(['website'], held), []);
   assertEquals(missingPermissions(['website', 'links'], () => false), ['website', 'links']);
 });
+Deno.test('the donation site needs cms.donate, not cms.website', () => {
+  assertEquals(missingPermissions(['donate'], p => p === 'cms.website'), ['donate']);
+  assertEquals(missingPermissions(['donate'], p => p === 'cms.donate'), []);
+});
+Deno.test('the donation site needs cms.donate, not cms.website', () => {
+  assertEquals(missingPermissions(['donate'], (p) => p === 'cms.website'), ['donate']);
+  assertEquals(missingPermissions(['donate'], (p) => p === 'cms.donate'), []);
+});
 Deno.test('callbackAuthorized is exact and fails closed', () => {
   assert(callbackAuthorized('s3cret', 's3cret'));
   assert(!callbackAuthorized('s3cret', 's3cre'));

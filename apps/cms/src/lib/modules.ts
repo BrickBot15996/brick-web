@@ -1,9 +1,9 @@
 import type { IconName } from '@brickbot/ui';
 
-export type Permission = 'cms.website' | 'cms.links' | 'admin';
+export type Permission = 'cms.website' | 'cms.links' | 'cms.donate' | 'admin';
 /** What a module asks for: one permission, "any cms.*", or "any" (every signed-in member). */
 export type Requirement = Permission | 'cms.*' | 'any';
-export type ModuleGroup = 'general' | 'website' | 'links' | 'admin';
+export type ModuleGroup = 'general' | 'website' | 'links' | 'donate' | 'admin';
 
 export interface CmsModule {
   id: string;
@@ -26,18 +26,18 @@ export const MODULES: CmsModule[] = [
   { id: 'projects', label: 'Projects', path: '/projects', icon: 'projects', requires: 'cms.website', group: 'website', blurb: 'Project pages and BrickLog project tags.' },
   { id: 'blog', label: 'Blog', path: '/blog', icon: 'blog', requires: 'cms.website', group: 'website', blurb: 'BrickLog posts in EN and RO.' },
   { id: 'support', label: 'Support', path: '/support', icon: 'support', requires: 'cms.website', group: 'website', blurb: 'Sponsors, tiers, documents.' },
-  { id: 'donate', label: 'Donate', path: '/donate', icon: 'donate', requires: 'cms.website', group: 'website', blurb: 'Donation site: items, categories, donations.' },
   { id: 'press', label: 'Press kit', path: '/press', icon: 'press', requires: 'cms.website', group: 'website', blurb: 'Logos, photos and descriptions for press.' },
   { id: 'settings', label: 'Site settings', path: '/settings', icon: 'settings', requires: 'cms.website', group: 'website', blurb: 'Contact, address, association details, socials.' },
   { id: 'linktree', label: 'Linktree', path: '/linktree', icon: 'link', requires: 'cms.links', group: 'links', blurb: 'Link cards and social icons.' },
   { id: 'short-urls', label: 'Short URLs', path: '/short-urls', icon: 'short', requires: 'cms.links', group: 'links', blurb: 'brickbot.ro/<slug> redirects.' },
+  { id: 'donate', label: 'Donate', path: '/donate', icon: 'donate', requires: 'cms.donate', group: 'donate', blurb: 'Donation site: items, categories, donations.' },
   { id: 'media', label: 'Media library', path: '/media', icon: 'media', requires: 'cms.*', group: 'general', blurb: 'Browse and upload files.' },
   { id: 'users', label: 'Users', path: '/admin/users', icon: 'users', requires: 'admin', group: 'admin', blurb: 'Invite, deactivate, reactivate.' },
   { id: 'permissions', label: 'Permissions', path: '/admin/permissions', icon: 'key', requires: 'admin', group: 'admin', blurb: 'Who can do what.' },
   { id: 'audit', label: 'Audit log', path: '/admin/audit', icon: 'log', requires: 'admin', group: 'admin', blurb: 'Who changed what, and when.' },
 ];
 
-export const GROUP_LABEL: Record<ModuleGroup, string> = { general: 'General', website: 'Website', links: 'Links', admin: 'Admin' };
+export const GROUP_LABEL: Record<ModuleGroup, string> = { general: 'General', website: 'Website', links: 'Links', donate: 'Donate', admin: 'Admin' };
 
 export function hasCms(permissions: readonly string[]): boolean {
   return permissions.some((p) => p.startsWith('cms.'));
@@ -63,4 +63,4 @@ export function moduleForPath(pathname: string): CmsModule | undefined {
   return MODULES.filter((m) => m.path !== '/' && (pathname === m.path || pathname.startsWith(m.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0];
 }
 
-export const PERMISSIONS: Permission[] = ['cms.website', 'cms.links', 'admin'];
+export const PERMISSIONS: Permission[] = ['cms.website', 'cms.links', 'cms.donate', 'admin'];

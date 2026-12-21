@@ -45,7 +45,7 @@ scripts/                     local helpers (bootstrap-admin, dev-user)
   `last_sign_in_at`, `deactivated_at`. Status: `deactivated` if `deactivated_at`, else `invited` if never signed in,
   else `active`.
 - `public.permissions` (catalog: `id`, `label`, `description`, `sort`) and `public.user_permissions`
-  (`user_id`, `permission`, `granted_at`, `granted_by`). Initial ids: `cms.website`, `cms.links`, `admin`; `stock` (parts inventory, see "Stock" in §8) was added later. `permissions.default_on` (boolean, default false) marks a permission every member holds from the start; today only `stock`. Migration `20261130150000_default_permissions.sql` granted it to all existing members, and the trigger `trg_default_permissions` (`grant_default_permissions()`, security definer) on `members` inserts every `default_on` permission for each new member (`granted_by` null). It stays an ordinary `user_permissions` row, so an admin revokes it in the CMS Permissions page and RLS is unchanged. `set_permissions` replaces the whole set, so the CMS invite panel pre-ticks the `default_on` permissions.
+  (`user_id`, `permission`, `granted_at`, `granted_by`). Initial ids: `cms.website`, `cms.links`, `admin`; `cms.donate` (donation site, migration `20261222110000_cms_donate_permission.sql`, granted to every `cms.website` holder when it was added); `stock` (parts inventory, see "Stock" in §8) was added later. `permissions.default_on` (boolean, default false) marks a permission every member holds from the start; today only `stock`. Migration `20261130150000_default_permissions.sql` granted it to all existing members, and the trigger `trg_default_permissions` (`grant_default_permissions()`, security definer) on `members` inserts every `default_on` permission for each new member (`granted_by` null). It stays an ordinary `user_permissions` row, so an admin revokes it in the CMS Permissions page and RLS is unchanged. `set_permissions` replaces the whole set, so the CMS invite panel pre-ticks the `default_on` permissions.
 - **Custom access token hook** `public.custom_access_token_hook(event jsonb)` adds a top-level `permissions` claim
   (text array) to every JWT. It is for UI gating only.
 - **RLS never trusts the JWT's permissions claim.** It calls these `security definer` helpers, which read the tables, so
@@ -53,7 +53,7 @@ scripts/                     local helpers (bootstrap-admin, dev-user)
   - `public.is_member()`: the caller is a member, not deactivated, **and their current session passed the email second
     factor** (a row in `public.verified_sessions` for `auth.jwt()->>'session_id'`).
   - `public.has_permission(p text)`: `is_member()` and holds `p`.
-  - `public.has_any_cms()`: holds `cms.website` or `cms.links`.
+  - `public.has_any_cms()`: holds `cms.website`, `cms.links` or `cms.donate`.
 - **Email second factor (CLAUDE.md §6).** After a password sign-in the session exists but `is_member()` is false until
   the `email-2fa` function verifies it: either a valid trusted-device token (30 days) or a correct 6-digit code. Sessions
   created from an invite or recovery link (the inbox is proven) are verified on `start` without a code. Tables
@@ -70,7 +70,7 @@ scripts/                     local helpers (bootstrap-admin, dev-user)
 ## 4. Content tables (conventions)
 
 - Every table lives in `public`, has **RLS enabled**, and gets policies. No table is left open.
-- Website content: all four actions need `has_permission('cms.website')`. Linktree and short URLs: `cms.links`.
+- Website content: all four actions need `has_permission('cms.website')`. Linktree and short URLs: `cms.links`. Donation site (`donate` publish target): `cms.donate`.
   Shared reference reads (e.g. seasons for pickers, social links) may allow any `has_any_cms()`.
 - **Public read for the static sites** (`20261130100000_public_read.sql`): `anon` may `select` the website and linktree content tables, through **column-level grants** that leave out `created_by`, `updated_by`, the generated `label` columns and `sponsors.tier_id` (tiers are internal), and `created_at`/`updated_at` everywhere except `blog_posts.updated_at` (sitemap lastmod). Policies `to anon using (true)`, except `blog_posts`: only `status = 'published'`, or `scheduled` with `publish_at <= now()`. `media` is readable for `key, kind, width, height, widths, poster` only. `anon` has nothing on members, permissions, audit/activity, publish tables, `season_summaries` or any function, and cannot write. The sites read it with the anon key at build time through `packages/content` (`@brickbot/content`, see its README); `select('*')` fails for `anon`, so queries list columns (`src/schemas.ts`). **A new column on a content table is not public until the grant is extended in a migration** (and `schemas.ts` `columns` updated).
 - Bilingual text is `jsonb` `{ "en": "...", "ro": "..." }`. The linktree is English only (plain text).
@@ -154,7 +154,7 @@ RLS is on for every table; the API roles start with no privileges and get back o
 | Table | Purpose | Access |
 |---|---|---|
 | `members` | Mirror of `auth.users` (`user_id`, `email`, `invited_at`, `invited_by`, `last_sign_in_at`, `deactivated_at`), filled by a trigger on `auth.users`. `email` is set once, at invite/creation, and never follows a later change of the Auth email (only `last_sign_in_at` syncs); it is the address second-factor codes go to | select: `has_any_cms()` or `admin`; writes: service role |
-| `permissions` | Catalog (`id`, `label`, `description`, `sort`), seeded with `cms.website`, `cms.links`, `admin` | select: any verified member |
+| `permissions` | Catalog (`id`, `label`, `description`, `sort`), seeded with `cms.website`, `cms.links`, `cms.donate`, `admin` | select: any verified member |
 | `user_permissions` | `(user_id, permission)` grants with `granted_at/by` | select: own rows, or all for `admin` (plus `supabase_auth_admin` for the hook); writes: service role |
 | `verified_sessions` | Sessions that passed the email second factor (`session_id` → `auth.sessions`, cascade) | service role only |
 | `trusted_devices` | Hashed 30-day device tokens | service role only |
@@ -287,9 +287,9 @@ The season catalogue behind the donation site (`apps/donate`): what the team nee
 
 | Table | Summary | Permission | Publish |
 |---|---|---|---|
-| `funding_categories` | `id`, `slug`, `name {en,ro}`, `sort` | W (`cms.website`) | `donate` |
-| `funding_items` | `id`, `category_id` (restrict), `slug`, `name`, `description`, `image` (CDN key), `image_x` / `image_y` (focus point of the photo, 0-100 percent, default 50: the CSS object-position when the card crops it), `image_fit` `cover`/`contain` (`contain` shows the whole photo on a white tile), `kind` `unit`/`single`, `unit_price_cents` + `unit_label` + `quantity` (unit) or `price_cents` (single), `offline_cents` (Form 230, transfers, sponsors: entered in the CMS), `status` `open`/`bought`, `bought_on`, `highlight {en,ro}` (nullable: a short tag on the card; an item is highlighted iff set, both languages required; highlighted items sort first, `sort` orders within each group), `sort`, `published` | W | `donate` |
-| `donations` | `stripe_session_id` (unique), `amount_cents`, `currency`, `item_id` (set null on item delete), `donor_name` (only when the donor typed one at checkout), `locale`, `created_at` | select: `cms.website`; written by the webhook only | none |
+| `funding_categories` | `id`, `slug`, `name {en,ro}`, `sort` | `cms.donate` | `donate` |
+| `funding_items` | `id`, `category_id` (restrict), `slug`, `name`, `description`, `image` (CDN key), `image_x` / `image_y` (focus point of the photo, 0-100 percent, default 50: the CSS object-position when the card crops it), `image_fit` `cover`/`contain` (`contain` shows the whole photo on a white tile), `kind` `unit`/`single`, `unit_price_cents` + `unit_label` + `quantity` (unit) or `price_cents` (single), `offline_cents` (Form 230, transfers, sponsors: entered in the CMS), `status` `open`/`bought`, `bought_on`, `highlight {en,ro}` (nullable: a short tag on the card; an item is highlighted iff set, both languages required; highlighted items sort first, `sort` orders within each group), `sort`, `published` | `cms.donate` | `donate` |
+| `donations` | `stripe_session_id` (unique), `amount_cents`, `currency`, `item_id` (set null on item delete), `donor_name` (only when the donor typed one at checkout), `locale`, `created_at` | select: `cms.donate`; written by the webhook only | none |
 
 Check constraints enforce the unit/single fields (unit: price, quantity > 0 and label, no `price_cents`; single: `price_cents` > 0 and none of the unit fields). Goal of an item = `unit_price_cents * quantity` or `price_cents`.
 
@@ -302,7 +302,7 @@ Check constraints enforce the unit/single fields (unit: price, quantity > 0 and 
 4. A `bought` item counts as fully funded (`raised_cents` = goal); its own money is still capped at the goal, so it never drains the pool.
 `raised_cents` is total donations plus the `offline_cents` of published items (it can exceed the goal). The pgTAP test is `supabase/tests/funding_progress.test.sql` (`supabase test db`).
 
-**Publishing.** `donate` is a third publish target (`publish_runs.targets`, `publish_tables.target`, `publish_status().waiting.donate`, `DEPLOY_HOOK_DONATE`, permission `cms.website`). Progress is live (a client call), so a donation never needs a rebuild; only catalogue edits do.
+**Publishing.** `donate` is a third publish target (`publish_runs.targets`, `publish_tables.target`, `publish_status().waiting.donate`, `DEPLOY_HOOK_DONATE`, permission `cms.donate`). Progress is live (a client call), so a donation never needs a rebuild; only catalogue edits do.
 
 **Functions.**
 - `donate` (public, `verify_jwt = false`): POST `{ amount_cents, item_id?, locale }` -> `{ url }`. Origin must be `DONATE_URL` or `http://127.0.0.1:4323`. Integer 200..1,000,000 cents; an `item_id` must be a published open item. Calls Stripe Checkout with plain `fetch` (`mode=payment`, `submit_type=donate`, EUR, one line item, an optional `public_name` custom field: blank means anonymous). Stripe errors are logged by status only, never returned.
@@ -455,7 +455,7 @@ The scripts below do this themselves. The CLI reads `supabase/config.toml` (it c
 
 - **Local keys:** `supabase status -o env` prints `API_URL`, `ANON_KEY` (use as `SUPABASE_DEV_ANON_KEY`) and `SERVICE_ROLE_KEY`; they are the CLI's public demo keys.
 - **Types:** `supabase gen types typescript --local > packages/supabase/src/database.types.ts` (the output is unformatted).
-- **Test users:** `node scripts/dev-user.mjs dev-admin@example.test 'a-password-10+' cms.website cms.links admin` creates or updates a
+- **Test users:** `node scripts/dev-user.mjs dev-admin@example.test 'a-password-10+' cms.website cms.links cms.donate admin` creates or updates a
   confirmed local user, signs in, marks the session verified and prints `{ access_token, refresh_token, session_id }`.
   It refuses non-local URLs. Re-running it for the same email revokes that user's earlier sessions (Auth does this on a password update).
   Passwords need at least 10 characters.
@@ -542,8 +542,8 @@ Workers Builds: build ─► deploy ─► node scripts/publish-done.mjs <target
                                  publish_complete(): add target to run.completed; all targets in ─► 'live'
 ```
 
-**`start`** `{ targets: ('website'|'links')[] }` → `{ runId, targets }`. Needs a verified member holding `cms.website` for
-`website` and `cms.links` for `links`, for every requested target. Errors: 400 (bad targets), 403 `forbidden`,
+**`start`** `{ targets: ('website'|'links'|'donate')[] }` → `{ runId, targets }`. Needs a verified member holding `cms.website` for
+`website`, `cms.links` for `links` and `cms.donate` for `donate`, for every requested target. Errors: 400 (bad targets), 403 `forbidden`,
 409 `already-building` (a run containing any requested target is `building` and younger than 15 minutes),
 502 `build-not-started` (hook secret missing, not a URL, unreachable or refused: the run is marked `failed` with
 `finished_at`; the message names the site and never the hook URL). A successful start also writes an `activity` row as the caller.

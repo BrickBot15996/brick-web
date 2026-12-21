@@ -2,25 +2,27 @@
 -- role with crafted JWT claims, like core_rls.test.sql. The tests make their own rows, so they pass with or without the seed.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(48);
 
 -- Fixtures (as postgres): same cast as the core tests.
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000c1', 'admin@example.test',   'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000c2', 'links@example.test',   'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000c5', 'unver@example.test',   'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-0000000000c6', 'website@example.test', 'authenticated', 'authenticated');
--- c1 admin only, c2 cms.links, c5 admin + cms.website but NOT verified, c6 cms.website
+  ('00000000-0000-0000-0000-0000000000c6', 'website@example.test', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000c7', 'donate@example.test',  'authenticated', 'authenticated');
+-- c1 admin only, c2 cms.links, c5 admin + cms.website but NOT verified, c6 cms.website, c7 cms.donate
 insert into public.user_permissions (user_id, permission) values
   ('00000000-0000-0000-0000-0000000000c1', 'admin'),
   ('00000000-0000-0000-0000-0000000000c2', 'cms.links'),
   ('00000000-0000-0000-0000-0000000000c5', 'admin'),
   ('00000000-0000-0000-0000-0000000000c5', 'cms.website'),
-  ('00000000-0000-0000-0000-0000000000c6', 'cms.website');
+  ('00000000-0000-0000-0000-0000000000c6', 'cms.website'),
+  ('00000000-0000-0000-0000-0000000000c7', 'cms.donate');
 insert into auth.sessions (id, user_id) select ('10000000-0000-0000-0000-0000000000' || right(user_id::text, 2))::uuid, user_id
-  from public.members where user_id::text like '00000000-0000-0000-0000-0000000000c_' and right(user_id::text, 2) in ('c1', 'c2', 'c5', 'c6');
+  from public.members where user_id::text like '00000000-0000-0000-0000-0000000000c_' and right(user_id::text, 2) in ('c1', 'c2', 'c5', 'c6', 'c7');
 insert into public.verified_sessions (session_id, user_id, method)
-  select id, user_id, 'code' from auth.sessions where user_id::text like '00000000-0000-0000-0000-0000000000c_' and right(user_id::text, 2) in ('c1', 'c2', 'c6');
+  select id, user_id, 'code' from auth.sessions where user_id::text like '00000000-0000-0000-0000-0000000000c_' and right(user_id::text, 2) in ('c1', 'c2', 'c6', 'c7');
 
 create function pg_temp.as_user(n text) returns void language plpgsql as $$
 begin
@@ -119,6 +121,18 @@ select is((select updated_by from public.blog_topics where id = 'audited'), '000
 select is((public.publish_status() #>> '{waiting,website}')::int, (select n + 1 from pg_temp.waiting), 'publish_status: waiting.website counts the edit');
 select lives_ok($$select public.set_current_season('test-old')$$, 'cms.website: can switch the current season');
 select is((select array_agg(id order by id) from public.seasons where current), array['test-old'], 'exactly one current season after switching');
+-- the donation catalogue is not website content
+select throws_ok($$insert into public.funding_categories (slug, name) values ('web-cat', '{"en":"W","ro":"W"}')$$, '42501', null, 'cms.website: cannot write funding_categories');
+select is((select count(*) from public.donations)::int, 0, 'cms.website: cannot read donations');
+reset role;
+
+-- ── cms.donate ──
+select pg_temp.as_user('c7');
+select lives_ok($$insert into public.funding_categories (id, slug, name) values ('c7000000-0000-0000-0000-000000000001', 'don-cat', '{"en":"D","ro":"D"}')$$, 'cms.donate: can write funding_categories');
+select lives_ok($$insert into public.funding_items (category_id, slug, name, kind, price_cents) values ('c7000000-0000-0000-0000-000000000001', 'don-item', '{"en":"D","ro":"D"}', 'single', 1000)$$, 'cms.donate: can write funding_items');
+select throws_ok($$insert into public.blog_topics (id, slug, name) values ('nope-d', 'nope-d', '{"en":"N","ro":"N"}')$$, '42501', null, 'cms.donate: cannot write website content');
+select lives_ok($$select public.publish_status()$$, 'cms.donate: can read the publish status');
+select ok(public.has_any_cms(), 'cms.donate: counts as a CMS member (media library)');
 reset role;
 
 -- ── audit rows written by those edits ──

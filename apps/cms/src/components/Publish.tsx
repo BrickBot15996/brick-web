@@ -7,10 +7,10 @@ import { elapsed, publishedWhen } from '../lib/format';
 import { useShell } from '../lib/shell';
 import { Icon } from '@brickbot/ui';
 
-const TARGETS: { id: PublishTarget; label: string; site: string; needs: 'cms.website' | 'cms.links' }[] = [
+const TARGETS: { id: PublishTarget; label: string; site: string; needs: 'cms.website' | 'cms.links' | 'cms.donate' }[] = [
   { id: 'website', label: 'Website', site: 'brickbot.ro', needs: 'cms.website' },
   { id: 'links', label: 'Links', site: 'links.brickbot.ro', needs: 'cms.links' },
-  { id: 'donate', label: 'Donate site', site: 'donate.brickbot.ro', needs: 'cms.website' },
+  { id: 'donate', label: 'Donate site', site: 'donate.brickbot.ro', needs: 'cms.donate' },
 ];
 
 function useElapsed(startedAt: string | null, active: boolean) {

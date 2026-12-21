@@ -5,7 +5,7 @@ export type Target = 'website' | 'links' | 'donate';
 export const TARGETS: readonly Target[] = ['website', 'links', 'donate'];
 
 /** The permission a member needs to publish each site (CLAUDE.md §5). */
-export const PERMISSION_FOR: Record<Target, string> = { website: 'cms.website', links: 'cms.links', donate: 'cms.website' };
+export const PERMISSION_FOR: Record<Target, string> = { website: 'cms.website', links: 'cms.links', donate: 'cms.donate' };
 
 /** Name of the secret holding each target's Cloudflare deploy hook URL. */
 export const HOOK_SECRET: Record<Target, string> = { website: 'DEPLOY_HOOK_WEBSITE', links: 'DEPLOY_HOOK_LINKS', donate: 'DEPLOY_HOOK_DONATE' };

@@ -17,8 +17,7 @@ const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 const LINKS = import.meta.env.VITE_LINKS_URL;
 const brand = { '--logomark': `url(${cdn('brand/logo.svg')})`, '--wordmark': `url(${cdn('brand/wordmark.svg')})` } as CSSProperties;
 
-/** Rail order: Home and the website modules, a separator, Links, a separator, then Media (every cms.* member has it, so it is not part of Links). Admin pins to the bottom. */
-const RAIL_MID: ModuleGroup[] = ['links'];
+/** Rail order: Home and the website modules, a separator, Links, a separator, Donate, a separator, then Media (every cms.* member has it, so it is not part of the groups). Admin pins to the bottom. */
 
 /** Shown only while the in-memory preview client is active, so made-up records are never mistaken for real ones. */
 function SampleData() {
@@ -91,7 +90,7 @@ function Rail({ session, pathname }: { session: Session; pathname: string }) {
   const inGroups = (gs: ModuleGroup[]) => mods.filter((m) => gs.includes(m.group));
   const media = mods.filter((m) => m.id === 'media');
   const general = mods.filter((m) => m.group === 'general' && m.id !== 'media');
-  const website = inGroups(['website']), links = inGroups(RAIL_MID), admin = inGroups(['admin']);
+  const website = inGroups(['website']), links = inGroups(['links']), donate = inGroups(['donate']), admin = inGroups(['admin']);
   const current = moduleForPath(pathname)?.id;
 
   // The rail expands over the page while the mouse rests on it or keyboard focus is inside it ("peek"). The column keeps
@@ -126,7 +125,7 @@ function Rail({ session, pathname }: { session: Session; pathname: string }) {
       <Icon name={m.icon} /><span className="ri__label" aria-hidden={!peek}>{m.label}</span>
     </AppLink>
   );
-  // One list in both states, ordered with CSS `order`: Home, website, links, then Media behind its own separator (a caption when the
+  // One list in both states, ordered with CSS `order`: Home, website, links, donate, then Media behind its own separator (a caption when the
   // rail is open). Expanding only adds the labels and the group captions; nothing moves.
   const mediaOrder = 90;
 
@@ -145,6 +144,9 @@ function Rail({ session, pathname }: { session: Session; pathname: string }) {
         {links.length > 0 && <span className="sep" role="separator" style={{ order: 38 }} />}
         {links.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 39 }}>Links</span>}
         {links.map((m, i) => item(m, 40 + i))}
+        {donate.length > 0 && <span className="sep" role="separator" style={{ order: 58 }} />}
+        {donate.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 59 }}>Donate</span>}
+        {donate.map((m, i) => item(m, 60 + i))}
         {media.length > 0 && <span className="sep" role="separator" style={{ order: 80 }} />}
         {media.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 81 }}>Library</span>}
       </nav>
@@ -242,7 +244,7 @@ function Sheet({ session, pathname, onClose }: { session: Session; pathname: str
     else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   };
 
-  const groups: ModuleGroup[] = ['website', 'links', 'admin'];
+  const groups: ModuleGroup[] = ['website', 'links', 'donate', 'admin'];
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={box} onKeyDown={key}>
       <div className="sheet__head">

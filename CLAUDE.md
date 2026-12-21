@@ -67,6 +67,7 @@ docs/
 - **Permissions are strings** stored per user in a `user_permissions` table, backed by a `permissions` catalog so new platforms can add permissions without schema changes. Initial set:
   - `cms.website`: edit website content in the CMS
   - `cms.links`: edit the linktree and short URLs in the CMS
+  - `cms.donate`: edit the donation site catalogue and moderate donations in the CMS (the Donate module; publishes the donation site). Site settings, which the donation site also reads, stay under `cms.website`
   - `admin`: access the CMS's Admin section (users, permissions, audit log). It does not imply `cms.*`; an admin who also edits content holds those permissions too.
   - `stock`: full access to the parts inventory (`apps/stock`). **On by default for every member, including new invites** (`permissions.default_on`); admins can revoke it in the CMS Permissions page
 - A Supabase **custom access token hook** copies the user's permissions into the JWT. SPAs read them for UI gating; **RLS policies enforce them**.
@@ -341,8 +342,9 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 | Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the Nație prin Educație footer logo bar |
 | Linktree | `cms.links` | Link cards, social icon order |
 | Short URLs | `cms.links` | Create / edit / delete redirects |
+| Donate | `cms.donate` | The donation catalogue (categories, items, photos, prices), donations and moderation of donor names |
 | Media library | any `cms.*` | Browse and upload to R2 (client-side resize to WebP variants) |
-| **Publish** | any `cms.*` | Triggers website and/or links rebuilds via Cloudflare deploy hooks, through an Edge Function. Shows the last build status. |
+| **Publish** | any `cms.*` | Triggers website, links and/or donation site rebuilds (each target needs its own permission) via Cloudflare deploy hooks, through an Edge Function. Shows the last build status. |
 | **Admin → Users** | `admin` | User list, invite user, deactivate / reactivate |
 | **Admin → Permissions** | `admin` | Permission matrix (users × permissions) |
 | **Admin → Audit log** | `admin` | Audit log viewer, filterable by user, table and date |
