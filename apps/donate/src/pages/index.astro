@@ -1,8 +1,0 @@
----
-// A static site cannot negotiate the language; the English page is the default.
-import { isProduction } from '../lib/indexing';
-const canonical = new URL('/en/', Astro.site ?? 'https://donate.brickbot.ro').href;
----
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>BrickBot</title><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href={canonical}>{!isProduction(Astro.site) && <meta name="robots" content="noindex, nofollow">}</head>
-<body><a href="/en/">BrickBot donations</a></body></html>

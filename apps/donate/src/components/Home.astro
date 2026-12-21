@@ -8,6 +8,7 @@ import { ronFromEurCents, fmtDate, fmtRate, formatRon } from '../lib/ron';
 import { fill, itemState, progressText, form230Open, type ItemLite } from '../lib/calc';
 import { loadData } from '../lib/data';
 import { content } from '../lib/content';
+import { cdn } from '../lib/cdn';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -42,11 +43,28 @@ const f230 = form230Open(new Date());
 const a = settings.association;
 const iban = locale === 'ro' ? a.ibanRon : a.iban; // never falls back to the EUR account on RO
 const cfg = {
-  locale, eurRon: fx.eurRon, rateDate: fx.rateDate, season: { goalCents: p.season_goal_cents, raisedCents: p.raised_cents }, supabaseUrl: data.sample ? '' : import.meta.env.PUBLIC_SUPABASE_URL, // sample pages make no live calls: they would show the real totals anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+  locale, eurRon: fx.eurRon, rateDate: fx.rateDate, season: { goalCents: p.season_goal_cents, raisedCents: p.raised_cents }, // sample pages make no live calls: they would show the real totals
+  supabaseUrl: data.sample ? '' : import.meta.env.PUBLIC_SUPABASE_URL, anonKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
   t: { hero: t.hero, cat: t.cat, other: t.other, thanks: routes.thanks[locale] },
   items: openStates.map(({ it, st }) => ({ raisedCents: st.raisedCents, funded: raisedOf.get(it.id)?.funded ?? false, id: it.id, kind: it.kind, unitPriceCents: it.unitPriceCents, quantity: it.quantity, goalCents: it.goalCents, name: it.name[locale], unitLabel: it.unitLabel[locale] })),
 };
 const heroSizes = '100vw';
+// Who receives the money, for search engines and AI answers (schema.org NGO). Everything comes from the CMS site settings and the
+// CDN_URL build variable, so it follows the CMS and the CDN cutover (apps/donate/PUBLISH.md).
+const pageUrl = new URL(routes.home[locale], Astro.site ?? 'https://donate.brickbot.ro').href;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: a.name,
+  alternateName: 'BrickBot, FTC Team 15996',
+  url: `${siteUrl}/${locale}`,
+  logo: cdn('brand/logo.svg'),
+  taxID: a.cif,
+  email: settings.email,
+  address: settings.address[locale],
+  sameAs: settings.socials.map((s) => s.href).filter((h) => h.startsWith('https://') && !h.startsWith(siteUrl)),
+  potentialAction: { '@type': 'DonateAction', target: pageUrl, recipient: { '@type': 'NGO', name: a.name } },
+};
 ---
 <Base locale={locale} page="home" paths={routes.home} title={t.meta.title} description={t.meta.description}>
   <section class="hero" data-hero>
@@ -202,6 +220,7 @@ const heroSizes = '100vw';
         <p class="trust"><span>{t.hero.trust}</span></p>
       </div>
     </dialog>
+    <script type="application/ld+json" set:html={JSON.stringify(org).replace(/</g, '\\u003c')} />
     <script type="application/json" id="donate-cfg" set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')} />
     <script>import '../scripts/donate';
       import '../scripts/faq';</script>

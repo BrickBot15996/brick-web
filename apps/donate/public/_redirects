@@ -1,0 +1,3 @@
+# The bare domain opens the English page (a static site cannot read the browser language). 302, so a language-aware
+# redirect can replace it later without browsers having cached a permanent one.
+/ /en/ 302

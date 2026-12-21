@@ -14,7 +14,7 @@ export const siteRoutes = {
 
 const en = {
   skip: 'Skip to content',
-  meta: { title: 'Donate to BrickBot · BrickBot Catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give to the season; every euro is accounted for.' },
+  meta: { title: 'Donate to BrickBot, FTC Team 15996 · Catalogue', description: 'Help the FTC team BrickBot from Focșani build its season. Pick an item from the catalogue or give to the season; every euro is accounted for.' },
   thanksMeta: { title: 'Thank you · BrickBot', description: 'Thank you for supporting BrickBot.' },
   langSwitch: { short: 'RO', label: 'Română' },
   nav: { home: 'BrickBot donations home', catalogue: 'Catalogue', other: 'Other ways to give', companies: 'For companies', donate: 'Donate', menu: 'Menu', lang: 'Language', main: 'Main' },
@@ -70,7 +70,7 @@ const en = {
 
 const ro: typeof en = {
   skip: 'Sari la conținut',
-  meta: { title: 'Donează pentru BrickBot · Catalogul BrickBot', description: 'Ajută echipa FTC BrickBot din Focșani să-și construiască sezonul. Alege un articol din catalog sau donează pentru sezon; fiecare euro este contabilizat.' },
+  meta: { title: 'Donează pentru BrickBot, echipa FTC 15996 · Catalog', description: 'Ajută echipa FTC BrickBot din Focșani să-și construiască sezonul. Alege un articol din catalog sau donează pentru sezon; fiecare euro este contabilizat.' },
   thanksMeta: { title: 'Mulțumim · BrickBot', description: 'Mulțumim că sprijini BrickBot.' },
   langSwitch: { short: 'EN', label: 'English' },
   nav: { home: 'Donații BrickBot, acasă', catalogue: 'Catalog', other: 'Alte moduri de a dona', companies: 'Pentru companii', donate: 'Donează', menu: 'Meniu', lang: 'Limba', main: 'Principal' },
