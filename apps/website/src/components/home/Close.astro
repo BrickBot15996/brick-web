@@ -1,4 +1,5 @@
 ---
+import Img from '../Img.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
@@ -9,8 +10,9 @@ const t = copy[locale].close;
 const { email } = await content.loadSiteSettings();
 ---
 <div class="close">
+  <div class="close__photo" aria-hidden="true"><Img src="gallery/our-story.webp" width={1280} height={851} alt="" sizes="100vw" /></div>
   <div class="wrap">
-    <div class="close__board board">
+    <div class="close__board">
       <h2 class="close__h" data-reveal>{t.heading}</h2>
       <div class="close__actions">
         <a class="btn btn--primary" href={routes.contact[locale]}>{t.cta}<Arrow /></a>

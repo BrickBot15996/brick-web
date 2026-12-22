@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/pages.css';
 import '../styles/bricks.css';
+import '../styles/electric.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
@@ -82,7 +83,7 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
   </head>
   <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')}); --logoicon: url(${cdn('brand/logo-icon.svg')})`}>
-    <DevBanner show={import.meta.env.DEV || !isProduction(site)} locale={locale} />
+    <DevBanner show={!import.meta.env.DEV && !isProduction(site)} locale={locale} />
     <a class="skip-link" href="#main">{t.skip}</a>
     <Nav locale={locale} route={route} paths={paths} />
     <main id="main" tabindex="-1">

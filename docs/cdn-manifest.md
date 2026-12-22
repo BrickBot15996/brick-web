@@ -21,7 +21,7 @@ Files managed in the CMS are not listed here; upload those through the CMS. This
 | `gallery/balcescu-pit.webp` | Children interacting with BrickBot at the team's stand during a public event in Focșani. Used by: website home ("FIRST is about more than robots") | WebP, 1280×960 | uploaded |
 | `gallery/balcescu-field.webp` | BrickBot team members on the match field in Bălcescu Park. Used by: website home ("FIRST is about more than robots") | WebP, 1680×1120 | uploaded |
 | `gallery/june-first.webp` | Photo at the bottom of the Partner with us page (the reach section). Used by: website Partner with us | WebP, 1600×1067 | uploaded |
-| `gallery/our-story.webp` | Photo at the top of the Our story page. Used by: website Our story header | WebP, 1280×851 | uploaded |
+| `gallery/our-story.webp` | Photo at the top of the Our story page. Used by: website Our story header, home closing section | WebP, 1280×851 | uploaded |
 | `gallery/worlds-alliance.webp` | BrickBot and their alliance partners with their robots and a Romanian flag in front of the FIRST Tech Challenge stage, 2026 FIRST Championship. Used by: website home ("Putting Focșani on the World Map") | WebP, 1616×1080 | uploaded |
 | `gallery/made-at-cnu.webp` | Photo for the "Made at “Unirea” National College" section on Our Story. Used by: website Our Story | WebP, 1600×1066 | uploaded |
 | `gallery/load-robotics.webp` | BrickBot drivers high-fiving another team at the edge of a competition field. Used by: website Join header | WebP, 2048×1366 (owner's file is ~850 KB; ≤300 KB preferred) | uploaded |

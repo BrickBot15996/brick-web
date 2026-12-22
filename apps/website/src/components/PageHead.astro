@@ -1,10 +1,10 @@
 ---
 /**
  * Inner-page header: a large Expanded heading with its lede beside it, an optional people-first photo board below,
- * and an optional course of bricks carrying facts. Actions go in the "actions" slot.
+ * and an optional run of field tape carrying facts. Actions go in the "actions" slot.
  */
 import Img from './Img.astro';
-import BrickStrip from './BrickStrip.astro';
+import Tape from './Tape.astro';
 import type { ImageRef } from '@brickbot/content';
 import type { Locale } from '../lib/site';
 interface Photo { key: string | ImageRef; width?: number; height?: number; alt: string; position?: string; tall?: boolean; ratio?: string }
@@ -34,7 +34,7 @@ const { locale, title, lede, photo, strip, stripPlain, compact } = Astro.props;
   )}
   {strip && (
     <div class="phead__strip">
-      <BrickStrip items={strip} plain={stripPlain ?? strip.map((s) => `${s.hi ?? ''} ${s.text}`).join('. ')} />
+      <Tape items={strip} plain={stripPlain ?? strip.map((s) => `${s.hi ?? ''} ${s.text}`).join('. ')} />
     </div>
   )}
 </header>

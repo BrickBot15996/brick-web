@@ -5,7 +5,7 @@
  */
 import Img from '../Img.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
-import BrickStrip from '../BrickStrip.astro';
+import Tape from '../Tape.astro';
 import { routes, site, type Locale } from '../../lib/site';
 import { type Season } from '../../lib/seasons';
 import { content } from '../../lib/content';
@@ -162,14 +162,14 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
   {nextLd && <script type="application/ld+json" set:html={nextLd} />}
   {next && (
     <div class="phead__strip">
-      <BrickStrip items={[{ hi: t.nextH, text: `${fmt(next.start)} · ${next.name} · ${next.place}` }, { hi: '', text: t.nextIn(nextDays) }]}
+      <Tape items={[{ hi: t.nextH, text: `${next.name}, ${next.place}` }, { hi: fmt(next.start), text: t.nextIn(nextDays) }]}
            plain={`${t.nextH}: ${next.name}, ${fmt(next.start)}, ${next.place}`} repeat={2} />
     </div>
   )}
 </header>
 
 
-{season.ftc && <section class="sec" aria-labelledby="ev-h">
+{season.ftc && <section class="sec floor floor--coal" aria-labelledby="ev-h">
   <div class="wrap">
     <div class="sechead">
       <h2 id="ev-h" class="h-lg sechead__h">{t.eventsH}</h2>

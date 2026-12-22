@@ -1,0 +1,28 @@
+---
+/**
+ * Field tape: two crossed ribbons that roll in opposite directions. The yellow one in front carries the facts, the burgundy
+ * one behind it the team's name. Draggable and nudged by page scroll (site.ts). Both are decorative copies; `plain`
+ * carries the facts for assistive tech.
+ */
+interface Item { hi?: string; text: string }
+interface Props { items: Item[]; plain: string; repeat?: number }
+const { items, plain, repeat = 3 } = Astro.props;
+const run = Array.from({ length: repeat }, () => items).flat();
+---
+<div class="tape">
+  <p class="sr-only">{plain}</p>
+  <div class="tape__rib tape__rib--back" data-marquee="back" aria-hidden="true">
+    <div class="tape__run" data-marquee-run>
+      {[0, 1].map(() => (
+        <ul class="tape__track">{Array.from({ length: 6 }, () => <li><span class="wordmark tape__word"></span></li><li>#15996</li>)}</ul>
+      ))}
+    </div>
+  </div>
+  <div class="tape__rib tape__rib--front" data-marquee aria-hidden="true">
+    <div class="tape__run" data-marquee-run>
+      {[0, 1].map(() => (
+        <ul class="tape__track">{run.map((it) => <li>{it.hi && <b>{it.hi}</b>}{it.text}</li>)}</ul>
+      ))}
+    </div>
+  </div>
+</div>

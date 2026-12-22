@@ -1,4 +1,4 @@
-/** Site behaviour: menu, nav state, reveals, LED strip controls. */
+/** Site behaviour: menu, nav state, reveals, field tape. */
 import { formatImpact } from '../lib/impact';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Automated browsers (screenshots, audits) get the settled page: no scroll-gated states, no lazy gaps.
@@ -131,10 +131,10 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
   reveals.forEach((el) => el.classList.add('is-in'));
 }
 
-// Marquees (LED strips, sponsor board): one shared rAF loop, only for those in view.
+// Marquees (field tape; data-marquee="back" rolls the other way): one shared rAF loop, only for those in view.
 // Constant auto-scroll + nudged by page scroll + draggable (mouse and touch). Reduced motion: calmer, no scroll coupling.
 {
-  type M = { el: HTMLElement; run: HTMLElement; unit: number; off: number; speed: number; vel: number; drag: boolean; hover: boolean; seen: boolean };
+  type M = { el: HTMLElement; run: HTMLElement; dir: 1 | -1; unit: number; off: number; speed: number; vel: number; drag: boolean; hover: boolean; seen: boolean };
   const AUTO = reduce ? 18 : 42;   // px per second
   const all: M[] = [];
   const live = new Set<M>();
@@ -161,7 +161,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
     const nudge = reduce ? 0 : pending * 0.2; pending -= nudge;
     live.forEach((m) => {
       if (m.drag) return;
-      m.off += (m.hover ? 0 : AUTO * dt) + nudge + m.vel * dt;
+      m.off += ((m.hover ? 0 : AUTO * dt) + nudge) * m.dir + m.vel * dt;
       m.vel *= Math.exp(-dt * 3.5);
       if (Math.abs(m.vel) < 4) m.vel = 0;
       paint(m);
@@ -173,7 +173,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
   document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((el) => {
     const run = el.querySelector<HTMLElement>('[data-marquee-run]');
     if (!run) return;
-    const m: M = { el, run, unit: 0, off: 0, vel: 0, drag: false, hover: false, seen: false };
+    const m: M = { el, run, dir: el.dataset.marquee === 'back' ? -1 : 1, unit: 0, off: 0, vel: 0, drag: false, hover: false, seen: false };
     all.push(m);
     measure(m);
 

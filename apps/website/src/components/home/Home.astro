@@ -1,8 +1,8 @@
 ---
 import Img from '../Img.astro';
-import Led from '../Led.astro';
-import Arc from '../Arc.astro';
-import Perimeter from '../Perimeter.astro';
+import Tape from '../Tape.astro';
+import SponsorWall from '../SponsorWall.astro';
+import Bolt from '../Bolt.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
 import Impact from '../Impact.astro';
@@ -47,8 +47,7 @@ const r = (id: RouteId) => routes[id][locale];
     </div>
   </div>
   <div class="hero__base">
-    <Arc class="hero__arc" />
-    <Led items={t.hero.strip} plain={t.hero.stripPlain} />
+    <Tape items={t.hero.strip} plain={t.hero.stripPlain} />
   </div>
 </section>
 
@@ -77,22 +76,22 @@ const r = (id: RouteId) => routes[id][locale];
 
 <!-- ───────── Season scoreboard ───────── -->
 <section class="score" aria-labelledby="score-h">
-  <div class="wrap score__grid">
-    <div class="score__text">
-      <h2 id="score-h" class="h-lg" data-reveal>{t.season.heading}</h2>
-      <p>{t.season.body}</p>
-      <a class="link" href={`${r('seasons')}decode/`}>{t.season.link}<Arrow /></a>
-    </div>
+  <div class="score__photo">
+    <Img src="gallery/robot-on-field.webp" width={1600} height={1069} alt={t.season.photoAlt} sizes="100vw" />
+  </div>
+  <div class="wrap score__text">
+    <h2 id="score-h" class="h-xl" data-reveal>{t.season.heading}</h2>
+    <p class="lead">{t.season.body}</p>
+    <a class="link" href={`${r('seasons')}decode/`}>{t.season.link}<Arrow /></a>
+  </div>
+  <div class="wrap">
     <div class="score__board board">
-      <figure class="score__screen">
-        <Img src="gallery/robot-on-field.webp" width={1600} height={1069} alt={t.season.photoAlt} sizes="(min-width: 1020px) 45vw, 100vw" zoom />
-      </figure>
       {t.season.rows.filter((row) => row.hi).map((row) => (
-        <p class="score__readout"><span>{row.event}</span><strong>{row.result}</strong></p>
+        <p class="score__readout"><strong>{row.result}</strong><span>{row.event}</span></p>
       ))}
       <table class="score__table">
         <caption class="sr-only">{t.season.heading}</caption>
-        <thead><tr><th scope="col">{t.season.cols.event}</th><th scope="col">{t.season.cols.result}</th></tr></thead>
+        <thead class="sr-only"><tr><th scope="col">{t.season.cols.event}</th><th scope="col">{t.season.cols.result}</th></tr></thead>
         <tbody>
           {t.season.rows.filter((row) => !row.hi).map((row) => (
             <tr>
@@ -107,7 +106,7 @@ const r = (id: RouteId) => routes[id][locale];
 </section>
 
 <!-- ───────── Outreach ───────── -->
-<section class="reach" aria-labelledby="reach-h">
+<section class="reach floor" aria-labelledby="reach-h">
   <div class="wrap reach__grid">
     <figure class="reach__a board">
       <Img src="gallery/balcescu-pit.webp" width={1280} height={960} alt={t.outreach.photoA} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
@@ -127,8 +126,17 @@ const r = (id: RouteId) => routes[id][locale];
   </div>
 </section>
 
+<!-- ───────── Sponsors: the wall ───────── -->
+<section class="perimeter" aria-labelledby="spo-h">
+  <div class="wrap perimeter__head">
+    <h2 id="spo-h" class="h-md">{t.sponsors.heading(shown.sponsors.length, shown.season?.years ?? '')}</h2>
+    <a class="link" href={r('sponsors')}>{t.sponsors.link}<Arrow /></a>
+  </div>
+  <SponsorWall locale={locale} />
+</section>
+
 <!-- ───────── Support ───────── -->
-<section class="support" id="support" aria-labelledby="sup-h">
+<section class="support floor floor--coal" id="support" aria-labelledby="sup-h">
   <div class="wrap">
     <div class="support__head">
       <h2 id="sup-h" class="h-xl" data-reveal>{t.support.heading}</h2>
@@ -136,13 +144,13 @@ const r = (id: RouteId) => routes[id][locale];
     </div>
     <div class="support__grid">
       <a class="way way--sponsor board" href={r('partners')}>
-        <span class="way__led" aria-hidden="true"><span>{t.support.board}</span></span>
         <span class="way__body">
           <h3 class="way__title">{t.support.sponsor.title}</h3>
           <p>{t.support.sponsor.body}</p>
           <span class="btn btn--primary way__cta">{t.support.sponsor.cta}<Arrow /></span>
         </span>
       </a>
+      <div class="way__strike"><Bolt class="way__bolt" /></div>
       <a class="way way--donate board" href={r('donate')}>
         <h3 class="way__title">{t.support.donate.title}</h3>
         <p>{t.support.donate.body}</p>
@@ -154,16 +162,6 @@ const r = (id: RouteId) => routes[id][locale];
         <span class="way__link">{t.support.collab.cta}<Arrow /></span>
       </a>
     </div>
-  </div>
-</section>
-
-<!-- ───────── Sponsors: perimeter board ───────── -->
-<section class="perimeter" aria-labelledby="spo-h">
-  <div class="wrap perimeter__head">
-    <h2 id="spo-h" class="h-md">{t.sponsors.heading(shown.sponsors.length, shown.season?.years ?? '')}</h2>
-    <a class="link" href={r('sponsors')}>{t.sponsors.link}<Arrow /></a>
-  </div>
-  <Perimeter locale={locale} />
   </div>
 </section>
 

@@ -8,7 +8,7 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const { faq } = await content.loadHome();
 ---
-<section class="faq" aria-labelledby="faq-h">
+<section class="faq floor" aria-labelledby="faq-h">
   <div class="wrap faq__grid">
     <h2 id="faq-h" class="h-lg faq__h">{copy[locale].faq.heading}</h2>
     <div class="faq__list">

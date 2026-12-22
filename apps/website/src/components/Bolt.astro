@@ -1,0 +1,32 @@
+---
+/**
+ * A lightning strike, drawn at build time: midpoint displacement from the top to a point near the bottom, with branches.
+ * It strikes once when it scrolls into view (data-reveal, styles/electric.css) and then stays as a faint afterglow.
+ * The seed is fixed, so every build draws the same bolt.
+ */
+interface Props { class?: string; seed?: number }
+const { class: cls, seed = 11 } = Astro.props;
+let s = seed;
+const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+type P = [number, number];
+const jag = (a: P, b: P, sway: number): P[] => {
+  if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 16) return [a, b];
+  const m: P = [(a[0] + b[0]) / 2 + (rnd() - 0.5) * sway, (a[1] + b[1]) / 2 + (rnd() - 0.5) * sway * 0.35];
+  return [...jag(a, m, sway * 0.54).slice(0, -1), ...jag(m, b, sway * 0.54)];
+};
+const d = (pts: P[]) => 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L');
+const main = jag([190, 0], [150, 560], 150);
+const forks = [0.2, 0.36, 0.5, 0.64, 0.8].map((at, i) => {
+  const from = main[Math.floor(main.length * at)];
+  const side = i % 2 ? 1 : -1, len = 70 + rnd() * 90;
+  return jag(from, [Math.min(285, Math.max(15, from[0] + side * len * 0.75)), Math.min(585, from[1] + len)], len * 0.5);
+});
+---
+<svg class:list={['bolt', cls]} data-reveal viewBox="0 0 300 600" aria-hidden="true" focusable="false">
+  {/* an SVG filter, not CSS blur(): Safari ignores CSS filters on elements inside an SVG */}
+  <filter id={`glow-${seed}`} filterUnits="userSpaceOnUse" x="-60" y="-60" width="420" height="720"><feGaussianBlur stdDeviation="8" /></filter>
+  <g class="bolt__glow" filter={`url(#glow-${seed})`}><path pathLength="1" d={d(main)} />{forks.map((f) => <path pathLength="1" d={d(f)} />)}</g>
+  <g class="bolt__fork">{forks.map((f) => <path pathLength="1" d={d(f)} />)}</g>
+  <path class="bolt__main" pathLength="1" d={d(main)} />
+  <path class="bolt__core" pathLength="1" d={d(main)} />
+</svg>

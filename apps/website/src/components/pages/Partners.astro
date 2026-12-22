@@ -4,9 +4,8 @@ import SecHead from '../SecHead.astro';
 import Img from '../Img.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
-import SponsorWall from '../SponsorWall.astro';
 import { content } from '../../lib/content';
-import { currentSeasonOf, sponsorsShown } from '../../lib/seasons';
+import { currentSeasonOf } from '../../lib/seasons';
 import { steps } from '../../lib/md';
 import { routes, type Locale } from '../../lib/site';
 interface Props { locale: Locale }
@@ -18,8 +17,7 @@ const euro = (n: number) => {
   return locale === 'en' ? `€${n.toLocaleString('en-GB', f)}` : `${n.toLocaleString('ro-RO', f)} €`;
 };
 
-const [support, seasons, allSponsors, media] = await Promise.all([content.loadSupport(), content.loadSeasons(), content.loadSponsors(), content.loadMedia()]);
-const { sponsors } = sponsorsShown(seasons, allSponsors);
+const [support, seasons, media] = await Promise.all([content.loadSupport(), content.loadSeasons(), content.loadMedia()]);
 const benefits = support.benefits.map((b) => b.text[locale]);
 const tiers = support.tiers;
 // The sponsor deck of the current season, else of the newest season that has one.
@@ -44,7 +42,6 @@ const t = {
     from: 'from', benefit: 'Benefit', included: 'Included', notIncluded: 'Not included',
     howH: 'How a sponsorship works',
     sample: 'Download a sponsorship contract',
-    boardH: `${sponsors.length} partners are already on the board.`, boardLink: 'Meet our sponsors',
     reachH: 'Not here to fund us?',
     reachP: 'Partner with us on outreach instead. We bring the robot and the team to schools, fairs and company events, and we’re always looking for workshops, mentors and venues.',
     reachCta: 'Plan something with us',
@@ -66,7 +63,6 @@ const t = {
     from: 'de la', benefit: 'Beneficiu', included: 'Inclus', notIncluded: 'Neinclus',
     howH: 'Cum funcționează o sponsorizare',
     sample: 'Descarcă un contract de sponsorizare',
-    boardH: `${sponsors.length} de parteneri sunt deja pe tabelă.`, boardLink: 'Vezi sponsorii noștri',
     reachH: 'Nu vrei să ne finanțezi?',
     reachP: 'Fii partenerul nostru în proiectele de outreach. Venim cu robotul și echipa în școli, la târguri și la evenimente de firmă și căutăm mereu ateliere, mentori și spații.',
     reachCta: 'Hai să plănuim ceva',
@@ -96,7 +92,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
   </div>
 </section>
 
-<section class="sec" aria-labelledby="pkg-h">
+<section class="sec floor floor--coal" aria-labelledby="pkg-h">
   <div class="wrap">
     <SecHead id="pkg-h" title={t.pkgH} lede={t.pkgLede} />
     <div class="tiers board">
@@ -133,14 +129,6 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
       </ul>
     </div>
   </div>
-</section>
-
-<section class="sec" aria-labelledby="board-h">
-  <div class="wrap perimeter__head">
-    <h2 id="board-h" class="h-md">{t.boardH}</h2>
-    <a class="link" href={routes.sponsors[locale]}>{t.boardLink}<Arrow /></a>
-  </div>
-  <SponsorWall locale={locale} />
 </section>
 
 <section class="sec" aria-labelledby="how-h">
