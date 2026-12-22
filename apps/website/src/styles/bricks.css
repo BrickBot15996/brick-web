@@ -29,25 +29,25 @@ main { position: relative; isolation: isolate; }
 
 /* ───────── field tape ───────── */
 /* skewed, not rotated: the ribbons still span the page exactly and the marquee's width maths holds */
-.tape { --h: 66px; --rise: calc(100vw * 0.05); position: relative; z-index: 2; height: calc(var(--h) + var(--rise) * 0.6 + 26px); }
+.tape { --h: 56px; --rise: calc(100vw * 0.05); position: relative; z-index: 2; height: calc(var(--h) + var(--rise) * 0.6 + 26px); }
 .tape__rib { position: absolute; inset-inline: 0; top: 50%; height: var(--h); margin-top: calc(var(--h) / -2); overflow: hidden; display: flex; align-items: center; box-shadow: 0 22px 34px -14px rgb(0 0 0 / 0.8); }
 .tape__rib--front { transform: skewY(-1.9deg); color: var(--black); background: var(--yellow); }
-.tape__rib--front::before { content: ''; position: absolute; inset: 6px 0; border-block: 2px solid #000; pointer-events: none; }
-.tape__rib--back { --h: 54px; transform: skewY(2.9deg); color: var(--yellow); background: linear-gradient(90deg, var(--wine), var(--wine-lit) 50%, var(--wine)); }
+.tape__rib--front::before { content: ''; position: absolute; inset: 5px 0; border-block: 2px solid #000; pointer-events: none; }
+.tape__rib--back { --h: 46px; transform: skewY(2.9deg); color: var(--yellow); background: linear-gradient(90deg, var(--wine), var(--wine-lit) 50%, var(--wine)); }
 .tape__run { display: flex; width: max-content; }
 .tape__track { display: flex; flex: none; list-style: none; padding: 0; }
-.tape__track li { display: flex; align-items: center; white-space: nowrap; padding-top: 3px; font-weight: 700; font-size: 1.32rem; line-height: 1; font-stretch: 104%; }
+.tape__track li { display: flex; align-items: center; white-space: nowrap; padding-top: 3px; font-weight: 700; font-size: 1.24rem; line-height: 1; font-stretch: 104%; }
 .tape__track b { font-weight: 800; font-stretch: 120%; font-size: 1.12em; margin-right: 0.6em; }
-.tape__track li::after { content: ''; width: 25px; height: 36px; margin: -3px 30px 0; flex: none; background: currentColor; -webkit-mask: var(--logoicon) center / contain no-repeat; mask: var(--logoicon) center / contain no-repeat; }
-.tape__rib--back li { font-weight: 800; font-stretch: 118%; font-size: 1.2rem; }
-.tape__word { width: 128px; aspect-ratio: 1114.99 / 217.14; background: currentColor; -webkit-mask: var(--wordmark) center / contain no-repeat; mask: var(--wordmark) center / contain no-repeat; translate: 0 -13.8%; }
+.tape__track li::after { content: ''; width: 22px; height: 32px; margin: -3px 30px 0; flex: none; background: currentColor; -webkit-mask: var(--logoicon) center / contain no-repeat; mask: var(--logoicon) center / contain no-repeat; }
+.tape__rib--back li { font-weight: 800; font-stretch: 118%; font-size: 1.1rem; }
+.tape__word { width: 116px; aspect-ratio: 1114.99 / 217.14; background: currentColor; -webkit-mask: var(--wordmark) center / contain no-repeat; mask: var(--wordmark) center / contain no-repeat; translate: 0 -13.8%; }
 @media (max-width: 760px) {
-  .tape { --h: 54px; --rise: calc(100vw * 0.12); }
+  .tape { --h: 46px; --rise: calc(100vw * 0.12); }
   .tape__rib--front { transform: skewY(-3.6deg); }
-  .tape__rib--back { --h: 44px; transform: skewY(7deg); }
-  .tape__track li { font-size: 1.12rem; }
-  .tape__track li::after { margin-inline: 20px; width: 20px; height: 30px; }
-  .tape__word { width: 104px; }
+  .tape__rib--back { --h: 38px; transform: skewY(7deg); }
+  .tape__track li { font-size: 1.06rem; }
+  .tape__track li::after { margin-inline: 20px; width: 18px; height: 26px; }
+  .tape__word { width: 96px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .js:not(.settled) .tape__rib { animation: tape-out 1.1s var(--ease) 0.5s backwards; }
