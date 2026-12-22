@@ -1,7 +1,6 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Bricks: what replaced the LED boards. Solid slabs in running bond with a thin
-   joint: a rolling course of facts, the sponsor wall and signs. The proposed home
-   page's chapters are in story.css.
+   joint: a rolling course of facts, the sponsor wall and signs.
    ───────────────────────────────────────────────────────────────────────────── */
 :root {
   --joint: 5px;
@@ -61,9 +60,9 @@ a.swall__open:hover .arr { transform: translateX(4px); }
 
 /* bricks are laid one after another when their wall scrolls in */
 @media (prefers-reduced-motion: no-preference) {
-  .js:not(.settled) :is(.swall, .tally)[data-reveal] { opacity: 1; transform: none; transition: none; }
-  .js:not(.settled) :is(.swall, .tally)[data-reveal] > li { transition: opacity 0.35s calc(var(--i) * 38ms), translate 0.7s var(--ease) calc(var(--i) * 38ms), rotate 0.7s var(--ease) calc(var(--i) * 38ms); }
-  .js:not(.settled) :is(.swall, .tally)[data-reveal]:not(.is-in) > li { opacity: 0; translate: 0 -46px; rotate: -2.5deg; }
+  .js:not(.settled) .swall[data-reveal] { opacity: 1; transform: none; transition: none; }
+  .js:not(.settled) .swall[data-reveal] > li { transition: opacity 0.35s calc(var(--i) * 38ms), translate 0.7s var(--ease) calc(var(--i) * 38ms), rotate 0.7s var(--ease) calc(var(--i) * 38ms); }
+  .js:not(.settled) .swall[data-reveal]:not(.is-in) > li { opacity: 0; translate: 0 -46px; rotate: -2.5deg; }
 }
 
 @media (max-width: 760px) {
