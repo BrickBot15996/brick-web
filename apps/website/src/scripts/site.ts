@@ -131,6 +131,27 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
   reveals.forEach((el) => el.classList.add('is-in'));
 }
 
+// Groups that rise in item by item (styles/motion.css). Only what is still below the screen is held back, so nothing that
+// was already painted disappears, and without JS everything is simply there.
+const ENTER = ['.rows > li', '.steps > li', '.does > li', '.reach__list > li', '.awards > li', '.checks > li', '.timeline > li',
+  '.faq__item', '.pfacts > div', '.facts > div', '.projs > li', '.posts > li', '.masonry > li', '.groups > li', '.logos > li', '.kit > li',
+  '.dphotos > li', '.stable tbody tr', '.score__table tr', '.pstat', '.sbuild__card', '.give__card', '.desc', '.bank', '.way', '.note',
+  '.lead', '.intro__ftc', '.impact', '.tiers', '.score__board', 'figure.board'].join();
+if ('IntersectionObserver' in window && !reduce && !settled) {
+  const io = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      const el = e.target as HTMLElement;
+      el.style.setProperty('--d', String(Math.min(i, 6)));
+      el.classList.replace('wait', 'enter');
+      io.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  // measure first, then write; an item inside another one moves with it
+  [...document.querySelectorAll<HTMLElement>(ENTER)]
+    .filter((el) => el.getBoundingClientRect().top > window.innerHeight && !el.parentElement!.closest(ENTER))
+    .forEach((el) => { el.classList.add('wait'); io.observe(el); });
+}
+
 // Marquees (field tape; data-marquee="back" rolls the other way): one shared rAF loop, only for those in view.
 // Constant auto-scroll + nudged by page scroll + draggable (mouse and touch). Reduced motion: calmer, no scroll coupling.
 {
@@ -242,7 +263,13 @@ document.querySelectorAll<HTMLElement>('[data-filter-scope]').forEach((scope) =>
   chips.forEach((chip) => chip.addEventListener('click', () => {
     const v = chip.dataset.filter ?? '';
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-    scope.querySelectorAll<HTMLElement>('[data-item]').forEach((it) => { it.hidden = !!v && it.dataset.item !== v; });
+    let n = 0;
+    scope.querySelectorAll<HTMLElement>('[data-item]').forEach((it) => {
+      const was = it.hidden;
+      it.hidden = !!v && it.dataset.item !== v;
+      // what the filter brings back rises in, first ones first
+      if (was && !it.hidden) { it.classList.remove('wait'); it.classList.add('enter'); it.style.setProperty('--d', String(Math.min(n++, 8))); }
+    });
   }));
 });
 

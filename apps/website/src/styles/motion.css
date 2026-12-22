@@ -1,0 +1,65 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Motion. Scrolling: groups rise in item by item, framed photos settle, big photos drift behind their frame, the
+   timeline draws itself. Pointer: small answers on links, tiles, rows and chips.
+   Everything rests under reduced motion, without JS and for automated browsers (.settled).
+   Uses the individual translate / scale properties, so it never fights the hover transforms.
+   ───────────────────────────────────────────────────────────────────────────── */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* site.ts puts .wait on what is still below the screen and swaps it for .enter as it scrolls in; --d staggers a batch */
+  .js:not(.settled) .wait { opacity: 0; }
+  .js:not(.settled) .enter { animation: enter 0.75s var(--ease) calc(var(--d, 0) * 75ms) backwards; }
+  .js:not(.settled) figure.enter:not(.intro__photo, .reach__a, .reach__b) img { animation: photo-settle 1.3s var(--ease) calc(var(--d, 0) * 75ms) backwards; }
+  /* sponsorship packages: the ticks land column by column */
+  .js:not(.settled) .tiers.enter .tiers__table .tick { animation: tick 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.25s + var(--col, 0) * 90ms) backwards; }
+  .tiers__table td:nth-child(3) { --col: 1; }
+  .tiers__table td:nth-child(4) { --col: 2; }
+  .tiers__table td:nth-child(5) { --col: 3; }
+  .tiers__table td:nth-child(6) { --col: 4; }
+
+  /* inner pages open with the title, then its text, then the photo settling */
+  .js:not(.settled) :is(.phead__h, .shead__title) { animation: rise 0.7s var(--ease) both; }
+  .js:not(.settled) .phead__side { animation: rise 0.7s var(--ease) 0.1s both; }
+  .js:not(.settled) :is(.phead__photo, .shead__photo) img { animation: photo-settle 1.3s var(--ease) backwards; }
+
+  /* tied to the scroll position; decoration only, so other browsers simply show the photo still */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .hero__media { view-timeline: --hero; }
+    .js:not(.settled) .hero__img { animation: settle 1.8s var(--ease) both, sink linear both; animation-timeline: auto, --hero; animation-range: normal, exit; }
+    .score__photo, .close__photo { overflow: clip; }
+    .score__photo, .close, .intro__photo, .reach__a, .reach__b { view-timeline: --photo; }
+    .js:not(.settled) :is(.score__photo, .close__photo, .intro__photo, .reach__a, .reach__b) img { scale: 1.12; animation: drift linear both; animation-timeline: --photo; }
+    .timeline { view-timeline: --story; view-timeline-inset: 0 35%; }
+    .js:not(.settled) .timeline::before { transform-origin: 50% 0; animation: draw linear both; animation-timeline: --story; animation-range: entry-crossing 0% entry-crossing 100%; }
+  }
+
+  .faq__icon { transition: rotate 0.35s var(--ease); }
+  .faq__item:not(.is-open) summary:hover .faq__icon { rotate: 90deg; }
+  .tile > * { transition: scale 0.35s var(--ease), rotate 0.35s var(--ease); }
+  li:hover > .tile > *, a:hover > .tile > * { scale: 1.16; rotate: -6deg; }
+  .socials a svg { transition: translate 0.3s var(--ease); }
+  .socials a:hover svg { translate: 0 -2px; }
+  .logos__item img { transition: opacity 0.2s, scale 0.45s var(--ease); }
+  .logos__item a:hover img { scale: 1.05; }
+  .chip { transition: color 0.2s, border-color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
+  .chip:active { scale: 0.95; }
+  .way:active, .proj:active, .post:active { scale: 0.99; }
+}
+@keyframes enter { from { opacity: 0; translate: 0 30px; } }
+@keyframes photo-settle { from { scale: 1.09; } }
+@keyframes tick { from { opacity: 0; scale: 0.2; } }
+@keyframes sink { to { translate: 0 12%; } }
+@keyframes drift { from { translate: 0 -5%; } to { translate: 0 5%; } }
+@keyframes draw { from { transform: scaleY(0); } }
+
+/* underlines that draw from the left */
+.nav__link { position: relative; }
+.nav__link::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; }
+.nav__link:hover::after, .nav__link:focus-visible::after { transform: scaleX(1); }
+.footer__cols a:not(.footer__addr) { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1.5px no-repeat; }
+.footer__cols a:not(.footer__addr):is(:hover, :focus-visible) { background-size: 100% 1.5px; }
+.stable tbody tr { transition: background-color 0.2s; }
+@media (hover: hover) { .stable tbody tr:hover { background: rgb(255 255 255 / 0.04); } }
+@media (prefers-reduced-motion: no-preference) {
+  .nav__link::after { transition: transform 0.35s var(--ease); }
+  .footer__cols a { transition: color 0.2s, background-size 0.35s var(--ease); }
+}

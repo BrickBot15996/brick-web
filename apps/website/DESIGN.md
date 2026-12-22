@@ -141,6 +141,7 @@ Rules:
 - The Scale and Photo Rule. Depth comes from full-bleed photographs with panels hanging over their edge.
 - The Quiet Grounds Rule. Sections alternate black and coal (`.floor--coal`). No yellow or burgundy section grounds: solid yellow is for primary CTAs, the front tape and the one open sponsor brick; burgundy lives on the field tape's back ribbon and nowhere else. The owner tried it as lines, tiles and corner cuts and dropped it.
 - The Bricks Rule. Brick belongs to the sponsor wall, plus a faint patch behind project logos that fades out before any edge can cut it. It is never a page or section background.
+- The Motion Rule. All of it lives in `styles/motion.css`. Groups rise in once, item by item (add new list or card classes to `ENTER` in `site.ts`); only full-bleed and home photos drift with the scroll; pointer feedback stays under 6px or 16%. Never loop, never gate content on it: reduced motion, no JS and print show everything at rest.
 - The Tape Rule. Scrolling facts run on crossed field tape (Tape.astro): yellow in front with the key fact in Expanded, burgundy behind it rolling the other way. One tape per page.
 - The Width Is Hierarchy Rule. Rank comes from the width axis as much as size: Expanded (108–118) for headings and buttons, 100 for reading, Condensed (76–80) for labels and results.
 - The One Family Rule. Anek Latin is the only face.
