@@ -175,15 +175,15 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
       <h2 id="ev-h" class="h-lg sechead__h">{t.eventsH}</h2>
     </div>
     {rows.length ? (
-      <div class="board scoretable">
-        <table class="stable stable--events">
+      <div class="board scoretable" role="region" aria-labelledby="ev-h" tabindex="0">
+        <table class="stable">
           <caption class="sr-only">{t.eventsH} {season.years}</caption>
           <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.event}</th><th scope="col">{t.where}</th><th scope="col">{t.result}</th></tr></thead>
           <tbody>
             {rows.map((r) => r.e ? (
               <tr class:list={[r.e.alliance && 'is-hi', r.e.end >= today && 'is-next']}>
                 <td class="stable__date"><time datetime={r.e.start}>{fmt(r.e.start)}</time></td>
-                <th scope="row"><a href={r.e.url} rel="noopener" target="_blank">{r.e.name}</a><span class="stable__sub">{r.e.remote ? t.remote : r.e.place}</span></th>
+                <th scope="row"><a href={r.e.url} rel="noopener" target="_blank">{r.e.name}</a></th>
                 <td class="stable__where">{r.e.remote ? t.remote : <>{r.e.venue && <span class="stable__venue">{r.e.venue}</span>}{r.e.place}</>}</td>
                 <td class="stable__res">{r.e.end >= today
                   ? <>{t.upcoming} · <span data-countdown={r.e.start} data-locale={locale}>{t.nextIn(Math.max(0, Math.round((new Date(r.e.start + 'T00:00:00').getTime() - Date.now()) / 86400000)))}</span></>
@@ -192,7 +192,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
             ) : (
               <tr class="is-hi">
                 <td class="stable__date"><time datetime={r.x.date}>{fmtLoose(r.x.date)}</time></td>
-                <th scope="row">{r.x.name[locale]}<span class="stable__sub">{r.x.place[locale]}</span></th>
+                <th scope="row">{r.x.name[locale]}</th>
                 <td class="stable__where">{r.x.placeUrl ? <a href={r.x.placeUrl} rel="noopener" target="_blank">{r.x.place[locale]}</a> : r.x.place[locale]}</td>
                 <td class="stable__res">{r.x.result[locale]}</td>
               </tr>

@@ -430,8 +430,8 @@ a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { col
   .close__photo { inset: 0; }
   .close__photo::after { background: linear-gradient(rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.72)), linear-gradient(#000, transparent 30%, transparent 70%, #000); }
   /* the strike gets its own room above the copy instead of crossing it */
-  .way--sponsor { padding-top: 188px; }
-  .way__bolt { top: -34px; right: 10%; height: 212px; }
+  .way--sponsor { padding-top: 256px; }
+  .way__bolt { top: -46px; right: 6%; height: 310px; }
   .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
 }
 @media (max-width: 480px) {

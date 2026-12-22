@@ -87,9 +87,9 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 
 /* empty state: a sign */
 .empty { background: var(--surface); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; --pad: clamp(16px, 2vw, 24px); padding: var(--pad); align-items: center; }
-.empty__sign { position: relative; min-height: 180px; display: grid; place-items: center; background: var(--diode); border-radius: var(--r-in); overflow: hidden; }
+.empty__sign { position: relative; min-height: 180px; display: grid; place-items: center; align-self: stretch; }
 .empty__sign span {
-  position: relative; padding: 0 16px; text-align: center; font-weight: 800; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; font-stretch: 76%;
+  position: relative; z-index: 1; padding: 0 16px; text-align: center; font-weight: 800; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; font-stretch: 76%;
   letter-spacing: 0.05em; text-transform: uppercase; color: var(--yellow);
 }
 .empty__text { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 8px clamp(4px, 1.6vw, 24px); }
@@ -121,7 +121,6 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .stable tr.is-hi .stable__res { color: var(--yellow); }
 .stable tr.is-next th, .stable tr.is-next .stable__res { color: var(--yellow); }
 .stable tr[hidden] { display: none; }
-.stable__sub { display: none; }
 .stable__venue { display: block; color: var(--ink); }
 .stable__none { color: var(--ink-3); font-weight: 600; letter-spacing: 0.04em; }
 
@@ -270,7 +269,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .seasonnav__yrs { font-size: 0.92rem; color: var(--ink-3); }
 .seasonnav a[aria-current='page'] { background: var(--yellow); color: var(--black); }
 .seasonnav a[aria-current='page'] .seasonnav__yrs { color: rgb(0 0 0 / 0.7); }
-@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__table thead th:last-child, .tiers__table td:last-child, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie, .empty__sign { corner-shape: squircle; } }
+@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__table thead th:last-child, .tiers__table td:last-child, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie { corner-shape: squircle; } }
 .shead__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
 .shead__title { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
 .shead__h { max-width: none; }
@@ -392,14 +391,20 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 
 /* ───────── projects ───────── */
 .sec--tight { padding-top: clamp(32px, 4vw, 56px); }
-/* a logo on a faint patch of brick that fades out before any edge can cut it, lit on hover (the card) or always (the project page) */
+/* a logo (or the BrickLog's sign) on a faint patch of brick that fades out before any edge can cut it, lit on hover (the card) or always (the project page) */
 .proj__stage, .pstage { position: relative; display: grid; place-items: center; }
-.proj__stage::before, .pstage::before { content: ''; position: absolute; inset: 0; background: var(--courses) center / 180px 60px; -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 10%, transparent 92%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 10%, transparent 92%); }
-.proj__stage::after, .pstage::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.proj__stage::after, .pstage::after {
+.proj__stage::before, .pstage::before, .empty__sign::before { content: ''; position: absolute; inset: 0; background: var(--courses) center / 180px 60px; -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 10%, transparent 92%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 10%, transparent 92%); }
+.proj__stage::after, .pstage::after, .empty__sign::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.proj__stage::after, .pstage::after, .empty__sign::after {
   background: var(--yellow);
   -webkit-mask: radial-gradient(ellipse 46% 58% at 50% 50%, #000, transparent); mask: radial-gradient(ellipse 46% 58% at 50% 50%, #000, transparent);
   opacity: 0; transition: opacity 0.5s var(--ease);
+}
+/* the sign's text is wider than a logo: its patch reaches the panel's edges and stays lit past both ends of the words */
+.empty__sign::before, .empty__sign::after {
+  /* eased stops: a plain two-stop fade shows a bright disc with a visible rim */
+  --fade: radial-gradient(ellipse 50% 50% at 50% 50%, #000, rgb(0 0 0 / 0.93) 20%, rgb(0 0 0 / 0.74) 40%, rgb(0 0 0 / 0.45) 60%, rgb(0 0 0 / 0.17) 80%, rgb(0 0 0 / 0.05) 91%, transparent);
+  inset: calc(var(--pad) * -1); -webkit-mask-image: var(--fade); mask-image: var(--fade);
 }
 .proj__stage img, .pstage img { position: absolute; inset: 0; z-index: 1; margin: auto; width: auto; max-width: 70%; object-fit: contain; }
 
@@ -423,6 +428,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .pboard--stats { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .pstage { min-height: clamp(220px, 26vw, 380px); border-radius: var(--r-in); }
 .pstage::after { opacity: 0.1; }
+.empty__sign::after { opacity: 0.065; }
 .pstage img { height: 44%; max-height: 170px; }
 .pstats { margin: 0; display: grid; gap: 10px; grid-auto-rows: 1fr; }
 .pstat { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 22px 20px; border-radius: var(--r-in); overflow: hidden; background: var(--diode); }
@@ -510,15 +516,12 @@ a.sbuild__media--doc:hover img { transform: scale(1.02); }
   .pphotos[class] > li:first-child .pphoto { aspect-ratio: 4 / 3; }
   .cform__row { grid-template-columns: 1fr; }
   .bank__list > div, .facts-list > div { grid-template-columns: 1fr; gap: 4px; }
-  .stable--events thead th:nth-child(3), .stable--events .stable__where { display: none; }
-  .stable--events thead th:nth-child(4) { display: none; }
-  .stable--events tbody tr { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); column-gap: 12px; padding: 4px 0; border-top: 1px solid var(--unlit); }
-  .stable--events tbody tr > * { border-top: 0; padding-block: 8px 2px; }
-  .stable--events tbody .stable__res { grid-column: 2; padding-top: 2px; padding-bottom: 12px; }
-  .stable--events thead tr { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); column-gap: 12px; }
-  .stable--events .stable__sub { display: block; margin-top: 4px; font-weight: 400; font-size: 0.92rem; color: var(--ink-2); }
   .awards { grid-template-columns: 1fr; }
-  .stable th, .stable td { padding: 13px 8px; }
+  /* one line per row at its natural width; the panel scrolls sideways */
+  .scoretable { overscroll-behavior-x: contain; }
+  .stable__venue { display: none; }
+  .stable th, .stable td { padding: 14px 28px 14px 8px; white-space: nowrap; }
+  .stable th:last-child, .stable td:last-child { padding-right: 8px; }
   .stable__res { font-size: 1rem; }
   .kit { grid-template-columns: 1fr; }
   .timeline > li { grid-template-columns: 1fr; gap: 4px; }

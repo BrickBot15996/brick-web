@@ -72,7 +72,7 @@ const heroPhoto = latest ? { key: latest.teamPhoto!, alt: t.photoOf(latest.years
     <div class="chips" role="group" aria-label={t.season}>
       {withAwards.map((s, i) => <button class="chip" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={s.slug}>{s.years}</button>)}
     </div>
-    <div class="board scoretable">
+    <div class="board scoretable" role="region" aria-labelledby="awards-h" tabindex="0">
       <table class="stable">
         <caption class="sr-only">{t.awardsH}</caption>
         <thead><tr><th scope="col">{t.season}</th><th scope="col">{t.event}</th><th scope="col">{t.award}</th></tr></thead>
