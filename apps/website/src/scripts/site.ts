@@ -199,10 +199,13 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
     measure(m);
 
     // drag: capture the pointer only once it really moves, so plain clicks on links still work
+    // the ribbons of one tape move together: the other one mirrors the drag, as it does when they roll
+    const mate = () => all.find((o) => o !== m && o.el.parentElement === el.parentElement);
     let id = -1, x0 = 0, lx = 0, lt = 0, moved = false, v = 0;
     el.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       id = e.pointerId; x0 = lx = e.clientX; lt = e.timeStamp; moved = false; v = 0; m.vel = 0;
+      const o = mate(); if (o) o.vel = 0;
     });
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
@@ -214,6 +217,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
       const dx = e.clientX - lx, dts = Math.max(1, e.timeStamp - lt) / 1000;
       m.off -= dx; v = v * 0.6 + (-dx / dts) * 0.4; lx = e.clientX; lt = e.timeStamp;
       paint(m);
+      const o = mate(); if (o) { o.drag = true; o.off += dx; paint(o); }
     });
     const end = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
@@ -221,6 +225,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
       if (moved) {
         m.drag = false; el.classList.remove('is-dragging');
         m.vel = Math.abs(v) > 60 ? Math.max(-2500, Math.min(2500, v)) : 0;
+        const o = mate(); if (o) { o.drag = false; o.vel = -m.vel; }
         // the click that follows a drag must not activate a link
         const stop = (c: Event) => { c.preventDefault(); c.stopPropagation(); };
         el.addEventListener('click', stop, { capture: true, once: true });
