@@ -1,0 +1,71 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Bricks: what replaced the LED boards. Solid slabs in running bond with a thin
+   joint: a rolling course of facts, the sponsor wall and signs. The proposed home
+   page's chapters are in story.css.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  --joint: 5px;
+  --r-brick: 7px;
+  --brick: #1c1b18;
+  --brick-2: #23211d;
+  --brick-3: #171613;
+  /* a still wall for signs and logo stages: running bond in near-black tones */
+  --bond: var(--brick-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='96'%3E%3Cpath fill='%230b0b0a' d='M0 0h288v96H0z'/%3E%3Cg fill='%23171613'%3E%3Crect x='2' y='2' width='140' height='44' rx='4'/%3E%3Crect x='74' y='50' width='140' height='44' rx='4'/%3E%3C/g%3E%3Cg fill='%231b1a17'%3E%3Crect x='146' y='2' width='140' height='44' rx='4'/%3E%3Crect x='218' y='50' width='140' height='44' rx='4'/%3E%3Crect x='-70' y='50' width='140' height='44' rx='4'/%3E%3C/g%3E%3C/svg%3E") center / 216px 72px;
+}
+
+/* ───────── a rolling course of facts ───────── */
+.course { position: relative; overflow: hidden; padding-block: var(--joint); background: var(--black); }
+.course__run { display: flex; width: max-content; }
+.course__track { display: flex; flex: none; list-style: none; padding: 0; }
+.course__track li {
+  display: grid; place-items: center; height: var(--strip); padding: 3px clamp(20px, 2.2vw, 34px) 0; margin-right: var(--joint);
+  border-radius: var(--r-brick); background: var(--brick); color: var(--ink); white-space: nowrap;
+  font-weight: 700; font-size: 1.16rem; line-height: 1; font-stretch: 108%;
+}
+.course__track li:nth-child(3n):not(.course__key) { background: var(--brick-2); }
+.course__track .course__key { background: var(--yellow); color: var(--black); font-weight: 800; font-stretch: 116%; }
+
+/* ───────── the sponsor wall ───────── */
+/* n bricks, then n - 1 shifted by half a brick; the half bricks at the ends of the short courses are drawn, not content */
+.swall { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--joint); list-style: none; padding: 0; overflow: hidden; }
+.swall__brick { position: relative; grid-column: span 2; height: clamp(96px, 9.4vw, 148px); }
+.swall__face {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 14px 20px; border-radius: var(--r-brick);
+  background: var(--brick-3); color: var(--ink); text-align: center; text-decoration: none; font-weight: 700; font-stretch: 108%;
+  transition: background-color 0.25s, transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+.swall__brick:nth-child(3n + 1) > .swall__face { background: var(--brick); }
+.swall__face img { max-width: min(210px, 78%); height: clamp(36px, 3.8vw, 58px); object-fit: contain; }
+a.swall__face:hover, a.swall__face:focus-visible { z-index: 1; background: var(--brick-2); transform: scale(1.06); box-shadow: 0 22px 40px -14px rgb(0 0 0 / 0.9); }
+.swall__brick:hover, .swall__brick:focus-within { z-index: 2; }
+a.swall__face:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+a.swall__open.swall__open { display: flex; align-items: center; justify-content: center; gap: 0.5em; background: var(--yellow); color: var(--black); font-weight: 800; font-size: clamp(1.02rem, 1.55vw, 1.5rem); line-height: 1.05; font-stretch: 114%; }
+a.swall__open:hover .arr { transform: translateX(4px); }
+.swall__brick::before, .swall__brick::after { position: absolute; top: 0; bottom: 0; width: calc(50% - var(--joint) / 2); border-radius: var(--r-brick); background: var(--brick-3); }
+.swall__brick::before { right: calc(100% + var(--joint)); }
+.swall__brick::after { left: calc(100% + var(--joint)); }
+@media (min-width: 1021px) {
+  .swall__brick:nth-child(9n + 6) { grid-column: 2 / span 2; }
+  .swall__brick:nth-child(9n + 6)::before, .swall__brick:nth-child(9n)::after { content: ''; }
+}
+@media (max-width: 1020px) {
+  .swall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .swall__brick:nth-child(5n + 4) { grid-column: 2 / span 2; }
+  .swall__brick:nth-child(5n + 4)::before, .swall__brick:nth-child(5n)::after { content: ''; }
+}
+@media (max-width: 640px) {
+  .swall__brick { height: 80px; }
+  .swall__face { padding: 8px 10px; }
+  .swall__face img { max-width: 84%; }
+}
+
+/* bricks are laid one after another when their wall scrolls in */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.settled) :is(.swall, .tally)[data-reveal] { opacity: 1; transform: none; transition: none; }
+  .js:not(.settled) :is(.swall, .tally)[data-reveal] > li { transition: opacity 0.35s calc(var(--i) * 38ms), translate 0.7s var(--ease) calc(var(--i) * 38ms), rotate 0.7s var(--ease) calc(var(--i) * 38ms); }
+  .js:not(.settled) :is(.swall, .tally)[data-reveal]:not(.is-in) > li { opacity: 0; translate: 0 -46px; rotate: -2.5deg; }
+}
+
+@media (max-width: 760px) {
+  .course__track li { font-size: 1.04rem; }
+}

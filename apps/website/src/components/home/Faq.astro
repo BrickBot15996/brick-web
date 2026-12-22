@@ -1,0 +1,62 @@
+---
+/** The home page FAQ (CMS "Home & FAQ"). */
+import { copy } from '../../lib/copy';
+import { content } from '../../lib/content';
+import { inlineParagraphs } from '../../lib/md';
+import type { Locale } from '../../lib/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { faq } = await content.loadHome();
+---
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap faq__grid">
+    <h2 id="faq-h" class="h-lg faq__h">{copy[locale].faq.heading}</h2>
+    <div class="faq__list">
+      {faq.map((it, i) => (
+        <details class="faq__item">
+          <summary><span>{it.question[locale]}</span><span class="faq__icon" aria-hidden="true"></span></summary>
+          <p set:html={inlineParagraphs(it.answer[locale])} />
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // FAQ: one item open at a time, with a height animation. <details> alone snaps open and shut, and it can't animate its
+  // own closing, so the open attribute is only removed once the closing animation has finished.
+  const items = [...document.querySelectorAll<HTMLDetailsElement>('.faq__item')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new WeakMap<HTMLDetailsElement, Animation>();
+  const frame = (d: HTMLDetailsElement) => d.offsetHeight - d.clientHeight; // the border-top
+  const closedH = (d: HTMLDetailsElement) => d.querySelector('summary')!.offsetHeight + frame(d);
+
+  // Animate the item's height from where it is right now to `to`. A cancelled animation's events arrive late, so they only
+  // touch the item if they still belong to the current animation: otherwise a stale cancel would unclip an item mid-animation.
+  function run(d: HTMLDetailsElement, from: number, to: number, done?: () => void) {
+    running.get(d)?.cancel();
+    running.delete(d);
+    if (reduce.matches || from === to) { d.style.overflow = ''; done?.(); return; }
+    d.style.overflow = 'hidden';
+    const a = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    running.set(d, a);
+    a.onfinish = () => { if (running.get(d) !== a) return; running.delete(d); d.style.overflow = ''; done?.(); };
+  }
+  function show(d: HTMLDetailsElement) {
+    const from = d.offsetHeight;   // read before touching anything: mid-animation this is the height on screen
+    d.classList.add('is-open');
+    d.open = true;
+    run(d, from, d.querySelector('summary')!.offsetHeight + d.querySelector('p')!.offsetHeight + frame(d));
+  }
+  function hide(d: HTMLDetailsElement) {
+    const from = d.offsetHeight;
+    d.classList.remove('is-open');
+    run(d, from, closedH(d), () => { d.open = false; });
+  }
+  items.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (d.classList.contains('is-open')) { hide(d); return; }
+    items.forEach((o) => { if (o !== d && o.classList.contains('is-open')) hide(o); });
+    show(d);
+  }));
+</script>

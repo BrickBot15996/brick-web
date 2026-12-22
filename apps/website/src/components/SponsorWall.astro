@@ -1,0 +1,28 @@
+---
+/**
+ * The sponsor wall: every current sponsor is a brick, laid in running bond, with one yellow brick left open for the next
+ * partner. The bond comes from the grid (bricks.css), so it holds for any number of sponsors.
+ */
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import { content } from '../lib/content';
+import { copy } from '../lib/copy';
+import { sponsorsShown } from '../lib/seasons';
+import { routes, type Locale } from '../lib/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { sponsors } = sponsorsShown(await content.loadSeasons(), await content.loadSponsors());
+const half = Math.floor(sponsors.length / 2);
+const bricks = [...sponsors.slice(0, half), null, ...sponsors.slice(half)];
+---
+<ul class="swall" data-reveal>
+  {bricks.map((s, i) => {
+    const logo = s?.logo && <img src={s.logo.src} srcset={s.logo.srcset} sizes={s.logo.srcset ? '210px' : undefined} alt={s.name} loading="lazy" decoding="async" />;
+    return (
+      <li class="swall__brick" style={`--i:${i}`}>
+        {!s ? <a class="swall__face swall__open" href={routes.partners[locale]}>{copy[locale].support.board}<Arrow /></a>
+          : s.href ? <a class="swall__face" href={s.href} rel="noopener" target="_blank">{logo || s.name}</a>
+          : <span class="swall__face">{logo || s.name}</span>}
+      </li>
+    );
+  })}
+</ul>

@@ -4,7 +4,7 @@ import SecHead from '../SecHead.astro';
 import Img from '../Img.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
-import Perimeter from '../Perimeter.astro';
+import SponsorWall from '../SponsorWall.astro';
 import { content } from '../../lib/content';
 import { currentSeasonOf, sponsorsShown } from '../../lib/seasons';
 import { steps } from '../../lib/md';
@@ -140,7 +140,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
     <h2 id="board-h" class="h-md">{t.boardH}</h2>
     <a class="link" href={routes.sponsors[locale]}>{t.boardLink}<Arrow /></a>
   </div>
-  <Perimeter locale={locale} />
+  <SponsorWall locale={locale} />
 </section>
 
 <section class="sec" aria-labelledby="how-h">

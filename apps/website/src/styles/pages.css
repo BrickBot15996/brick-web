@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Inner pages: page headers, section scaffolds and the components they share.
-   Same world as the home page: black venue, squircle boards, LED readouts.
+   Same world as the home page: black venue, squircle boards, brick signs.
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* ───────── page header ───────── */
@@ -16,7 +16,6 @@
 .phead__photo--tall { aspect-ratio: var(--ratio, 2 / 1); }
 .phead__strip { position: relative; margin-top: clamp(28px, 3.4vw, 48px); }
 .phead--photo .phead__strip { margin-top: 20px; }
-.phead__arc { position: absolute; left: 0; right: 0; top: -12px; }
 
 /* ───────── sections ───────── */
 .sec { padding: clamp(80px, 9vw, 144px) 0 0; }
@@ -54,7 +53,6 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .does--icons > li { padding: 16px 0; align-items: center; }
 .does.does--icons > li::before { content: none; }
 .does.does--icons > li { padding-left: 0; }
-.sec > .perimeter__board { margin-top: 0; }
 
 /* numbered steps: the order carries information */
 .steps { list-style: none; padding: 0; counter-reset: step; border-bottom: 1px solid var(--rule); }
@@ -62,7 +60,6 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .steps > li::before {
   content: counter(step); grid-row: 1 / span 2;
   font-weight: 800; font-size: 2.6rem; line-height: 0.9; font-stretch: 76%; color: var(--yellow);
-  -webkit-mask: radial-gradient(circle, #000 1.45px, transparent 1.8px) 0 0 / 4px 4px; mask: radial-gradient(circle, #000 1.45px, transparent 1.8px) 0 0 / 4px 4px;
 }
 .steps h3 { font-size: 1.3rem; font-stretch: 110%; margin-bottom: 6px; }
 .steps p { color: var(--ink-2); }
@@ -88,14 +85,12 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .psample { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.86rem; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); background: var(--surface-2); border: 1px solid rgb(244 241 232 / 0.28); background-clip: padding-box; padding: 7px 13px; border-radius: var(--r-sm); }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 10px rgb(255 236 23 / 0.7); }
 
-/* LED empty state */
+/* empty state: a sign on the brick wall */
 .empty { background: var(--surface); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; --pad: clamp(16px, 2vw, 24px); padding: var(--pad); align-items: center; }
-.empty__led { --p: clamp(3px, 0.6vw + 0.8px, 5px); position: relative; min-height: 180px; display: grid; place-items: center; background: var(--diode); border-radius: var(--r-in); overflow: hidden; }
-.empty__led::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--unlit) calc(var(--p) * 0.26), transparent calc(var(--p) * 0.34)) 0 0 / var(--p) var(--p); }
-.empty__led span {
+.empty__sign { position: relative; min-height: 180px; display: grid; place-items: center; background: var(--bond); border-radius: var(--r-in); overflow: hidden; }
+.empty__sign span {
   position: relative; padding: 0 16px; text-align: center; font-weight: 800; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; font-stretch: 76%;
   letter-spacing: 0.05em; text-transform: uppercase; color: var(--yellow);
-  -webkit-mask: radial-gradient(circle, #000 calc(var(--p) * 0.34), transparent calc(var(--p) * 0.41)) 0 0 / var(--p) var(--p); mask: radial-gradient(circle, #000 calc(var(--p) * 0.34), transparent calc(var(--p) * 0.41)) 0 0 / var(--p) var(--p);
 }
 .empty__text { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 8px clamp(4px, 1.6vw, 24px); }
 .empty__text p { color: var(--ink-2); max-width: 52ch; }
@@ -275,7 +270,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .seasonnav__yrs { font-size: 0.92rem; color: var(--ink-3); }
 .seasonnav a[aria-current='page'] { background: var(--yellow); color: var(--black); }
 .seasonnav a[aria-current='page'] .seasonnav__yrs { color: rgb(0 0 0 / 0.7); }
-@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__table thead th:last-child, .tiers__table td:last-child, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie, .empty__led { corner-shape: squircle; } }
+@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__table thead th:last-child, .tiers__table td:last-child, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie, .empty__sign { corner-shape: squircle; } }
 .shead__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
 .shead__title { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
 .shead__h { max-width: none; }
@@ -390,20 +385,17 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .lost__grid .lead { color: var(--ink-2); margin-top: 18px; max-width: 46ch; }
 .lost__grid .lead + .lead { margin-top: 6px; color: var(--ink-3); }
 .lost__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.lost__led { --p: clamp(4px, 1.2vw + 0.6px, 7px); position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--diode); border-radius: var(--r-board); overflow: hidden; }
-.lost__led::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--unlit) calc(var(--p) * 0.23), transparent calc(var(--p) * 0.29)) 0 0 / var(--p) var(--p); }
-.lost__led span { position: relative; font-weight: 800; font-size: clamp(5rem, 14vw, 12rem); line-height: 1; font-stretch: 76%; color: var(--yellow);
-  -webkit-mask: radial-gradient(circle, #000 calc(var(--p) * 0.36), transparent calc(var(--p) * 0.43)) 0 0 / var(--p) var(--p); mask: radial-gradient(circle, #000 calc(var(--p) * 0.36), transparent calc(var(--p) * 0.43)) 0 0 / var(--p) var(--p); }
-@supports (corner-shape: squircle) { .lost__led { corner-shape: squircle; } }
+.lost__sign { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--bond); border-radius: var(--r-board); overflow: hidden; }
+.lost__sign span { position: relative; font-weight: 800; font-size: clamp(5rem, 14vw, 12rem); line-height: 1; font-stretch: 76%; color: var(--yellow); }
+@supports (corner-shape: squircle) { .lost__sign { corner-shape: squircle; } }
 
 /* ───────── projects ───────── */
 .sec--tight { padding-top: clamp(32px, 4vw, 56px); }
-/* a logo mounted on an LED board; the dots under it light up on hover (the card) or stay lit (the project page) */
-.proj__stage, .pstage { position: relative; display: grid; place-items: center; background: var(--diode); overflow: hidden; }
-.proj__stage::before, .pstage::before, .proj__stage::after, .pstage::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.proj__stage::before, .pstage::before { background: radial-gradient(circle, var(--unlit) calc(var(--p) * 0.26), transparent calc(var(--p) * 0.34)) 0 0 / var(--p) var(--p); }
+/* a logo mounted on the brick wall, lit on hover (the card) or always (the project page) */
+.proj__stage, .pstage { position: relative; display: grid; place-items: center; background: var(--bond); overflow: hidden; }
+.proj__stage::after, .pstage::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 .proj__stage::after, .pstage::after {
-  background: radial-gradient(circle, var(--yellow) calc(var(--p) * 0.26), transparent calc(var(--p) * 0.34)) 0 0 / var(--p) var(--p);
+  background: var(--yellow);
   -webkit-mask: radial-gradient(ellipse 46% 58% at 50% 50%, #000, transparent); mask: radial-gradient(ellipse 46% 58% at 50% 50%, #000, transparent);
   opacity: 0; transition: opacity 0.5s var(--ease);
 }
@@ -412,9 +404,9 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .projs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .proj { --pad: 10px; display: flex; flex-direction: column; height: 100%; padding: var(--pad); background: var(--surface); color: var(--ink); text-decoration: none; transition: transform 0.45s var(--ease); }
 .proj:hover { transform: translateY(-4px); }
-.proj__stage { --p: clamp(3px, 0.3vw + 1.4px, 5px); aspect-ratio: 16 / 10; border-radius: var(--r-in); }
+.proj__stage { aspect-ratio: 16 / 10; border-radius: var(--r-in); }
 .proj__stage img { height: 40%; transition: transform 0.6s var(--ease); }
-.proj:hover .proj__stage::after, .proj:focus-visible .proj__stage::after { opacity: 0.22; }
+.proj:hover .proj__stage::after, .proj:focus-visible .proj__stage::after { opacity: 0.14; }
 .proj:hover .proj__stage img { transform: scale(1.05); }
 .proj__body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 22px 16px 14px; }
 .proj__name { font-weight: 800; font-size: clamp(1.35rem, 1.7vw, 1.6rem); line-height: 1.08; font-stretch: 112%; text-wrap: balance; }
@@ -427,19 +419,16 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .psample { margin-top: clamp(24px, 3vw, 40px); }
 .pboard { --pad: 10px; margin-top: clamp(32px, 4vw, 56px); padding: var(--pad); background: var(--surface); display: grid; gap: 10px; }
 .pboard--stats { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.pstage { --p: clamp(4px, 0.5vw + 1.6px, 7px); min-height: clamp(220px, 26vw, 380px); border-radius: var(--r-in); }
-.pstage::after { opacity: 0.2; }
+.pstage { min-height: clamp(220px, 26vw, 380px); border-radius: var(--r-in); }
+.pstage::after { opacity: 0.1; }
 .pstage img { height: 44%; max-height: 170px; }
 .pstats { margin: 0; display: grid; gap: 10px; grid-auto-rows: 1fr; }
-.pstat { --p: clamp(2.8px, 0.45vw + 1.1px, 4px); position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 22px 20px; border-radius: var(--r-in); overflow: hidden; background: var(--diode); }
-.pstat::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--unlit) calc(var(--p) * 0.3), transparent calc(var(--p) * 0.4)) 0 0 / var(--p) var(--p); }
+.pstat { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 22px 20px; border-radius: var(--r-in); overflow: hidden; background: var(--diode); }
 .pstat dt { position: relative; font-size: 0.86rem; font-weight: 700; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
 .pstat dd {
   position: relative; margin: 0;
   font-weight: 800; font-size: clamp(2.4rem, 4.4vw, 4rem); line-height: 0.95; font-stretch: 76%; letter-spacing: 0.05em; color: var(--yellow);
   font-variant-numeric: tabular-nums;
-  -webkit-mask: radial-gradient(circle, #000 calc(var(--p) * 0.36), transparent calc(var(--p) * 0.45)) 0 0 / var(--p) var(--p);
-  mask: radial-gradient(circle, #000 calc(var(--p) * 0.36), transparent calc(var(--p) * 0.45)) 0 0 / var(--p) var(--p);
 }
 
 /* project page: about (facts beside the long description) */
@@ -483,10 +472,9 @@ a.sbuild__media:hover img { transform: scale(1.03); }
 .sbuild__media--doc img { object-fit: contain; }
 a.sbuild__media--doc:hover img { transform: scale(1.02); }
 .sbuild--one .sbuild__media--doc { aspect-ratio: var(--ar, 16 / 10); }
-/* a placeholder (or a logo) sits on the LED board instead of filling the frame */
-.sbuild__media--led { --p: clamp(4px, 0.5vw + 1.6px, 7px); background: var(--diode); }
-.sbuild__media--led::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, var(--unlit) calc(var(--p) * 0.26), transparent calc(var(--p) * 0.34)) 0 0 / var(--p) var(--p); }
-.sbuild__media--led img { position: absolute; inset: 0; margin: auto; width: auto; height: 40%; max-width: 60%; object-fit: contain; }
+/* a placeholder (or a logo) sits on the brick wall instead of filling the frame */
+.sbuild__media--bond { background: var(--bond); }
+.sbuild__media--bond img { position: absolute; inset: 0; margin: auto; width: auto; height: 40%; max-width: 60%; object-fit: contain; }
 .sbuild__body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 26px 22px 20px; }
 .sbuild__body p { color: var(--ink-2); max-width: 46ch; }
 .sbuild__body .btn { margin-top: 6px; }
