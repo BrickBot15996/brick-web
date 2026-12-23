@@ -6,13 +6,14 @@ import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { extraResults } from '../../lib/seasons';
 import { beforeList, inline, listItems } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const valueIcons = ['megaphone', 'bulb', 'trophy', 'users'] as const;
 const doIcons = ['cube', 'code', 'gamepad', 'document', 'camera', 'graduation'] as const;
 const [seasons, team] = await Promise.all([content.loadSeasons(), content.loadTeam()]);
-const withAwards = seasons.filter((s) => s.awards.length || s.extraEvents.length);
+const withAwards = seasons.filter((s) => s.awards.length || extraResults(s).length);
 const withPhotos = seasons.filter((s) => s.teamPhoto);
 const does = listItems(team.studentsDo[locale]);
 const t = {
@@ -79,7 +80,7 @@ const heroPhoto = latest ? { key: latest.teamPhoto!, alt: t.photoOf(latest.years
         <tbody>
           {withAwards.flatMap((s) => [
             ...s.awards.map((a) => ({ s, event: a.event[locale], award: a.award[locale] })),
-            ...s.extraEvents.map((x) => ({ s, event: x.name[locale], award: x.result[locale] })),
+            ...extraResults(s).map((x) => ({ s, event: x.name[locale], award: x.result[locale] })),
           ].map((a) => (
             <tr data-item={a.s.slug} hidden={a.s.slug !== withAwards[0]?.slug}>
               <td class="stable__season"><a href={`${routes.seasons[locale]}${a.s.slug}/`}>{a.s.name} <span>{a.s.years}</span></a></td>

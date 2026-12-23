@@ -6,8 +6,8 @@ export type { Award, ExtraEvent, EventOverride, Season } from '@brickbot/content
 /** The season flagged current in the CMS, else the newest. */
 export const currentSeasonOf = (seasons: Season[]): Season => seasons.find((s) => s.current) ?? seasons[0];
 export const seasonBySlug = (seasons: Season[], slug: string) => seasons.find((s) => s.slug === slug);
-/** Awards plus custom events with a result. */
-export const totalAwards = (seasons: Season[]) => seasons.reduce((n, s) => n + s.awards.length + s.extraEvents.length, 0);
+/** Custom events whose result counts as an award: those with a result and no award linked to them (it would show twice). */
+export const extraResults = (s: Season) => s.extraEvents.filter((x) => x.result.en.trim() && !s.awards.some((a) => a.extraId === x.id));
 
 /**
  * The sponsors the site shows: those of the current season, or, before that season has any, of the newest season that has
@@ -29,7 +29,7 @@ export function sponsorsShown(seasons: Season[], sponsors: Sponsor[]): { season:
  */
 export function seasonDescription(season: Season, locale: 'en' | 'ro'): string {
   const years = season.years.replace(/\u2060/g, '');
-  const n = season.awards.length + season.extraEvents.length;
+  const n = season.awards.length + extraResults(season).length;
   const en = locale === 'en';
   const parts = [
     n ? (en ? `${n} award${n === 1 ? '' : 's'}` : n === 1 ? 'un premiu' : `${n} premii`) : '',
