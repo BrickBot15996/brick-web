@@ -1,6 +1,6 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { toHex } from './crypto.ts';
-import { checkoutForm, donationFromIntent, donationFromSession, intentForm, parseDonate, parseIntent, verifyStripeSignature } from './stripe.ts';
+import { checkoutForm, donationFromIntent, donationFromSession, intentForm, parseDonate, parseIntent, refundFromCharge, verifyStripeSignature } from './stripe.ts';
 
 const secret = 'whsec_test';
 async function sign(body: string, t: number) {
@@ -68,4 +68,12 @@ Deno.test('donationFromIntent: only our own succeeded payments, RON stored as eu
   assertEquals(donationFromIntent({ ...p, metadata: {} }, 5), null); // a Checkout Session's payment: counted by its own event
   assertEquals(donationFromIntent({ ...p, status: 'processing' }, 5), null);
   assertEquals(donationFromIntent({ ...p, currency: 'usd' }, 5), null);
+});
+Deno.test('refundFromCharge: what is left of the donation, in euro cents', () => {
+  const c = { payment_intent: 'pi_1', amount: 10000, amount_refunded: 10000, currency: 'ron' };
+  assertEquals(refundFromCharge(c, 5), { intent: 'pi_1', left: 0 });
+  assertEquals(refundFromCharge({ ...c, amount_refunded: 5000 }, 5), { intent: 'pi_1', left: 1000 });
+  assertEquals(refundFromCharge({ ...c, amount_refunded: 2500, currency: 'eur' }, 5), { intent: 'pi_1', left: 7500 });
+  assertEquals(refundFromCharge({ ...c, amount_refunded: 0 }, 5), null);
+  assertEquals(refundFromCharge({ ...c, payment_intent: null }, 5), null);
 });

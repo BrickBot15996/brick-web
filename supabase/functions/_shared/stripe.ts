@@ -137,3 +137,16 @@ export function donationFromIntent(p: Record<string, any>, eurRon: number): Dona
     locale: locale === 'en' || locale === 'ro' ? locale : null,
   };
 }
+
+/**
+ * What is left of a donation after a refund (0 = all of it went back), from the refunded Charge. The charge carries running
+ * totals, so a repeated event gives the same answer. shortcut: a part-refunded RON donation is converted again at today's
+ * rate, so its euro value can move by a few cents; store the paid RON amount if that ever matters.
+ */
+export function refundFromCharge(c: Record<string, any>, eurRon: number): { intent: string; left: number } | null {
+  if (typeof c?.payment_intent !== 'string' || !Number.isInteger(c.amount) || !Number.isInteger(c.amount_refunded) || c.amount_refunded <= 0) return null;
+  const left = c.amount - c.amount_refunded;
+  if (left <= 0) return { intent: c.payment_intent, left: 0 };
+  if (c.currency !== 'eur' && c.currency !== 'ron') return null;
+  return { intent: c.payment_intent, left: c.currency === 'ron' ? Math.max(1, Math.round(left / eurRon)) : left };
+}
