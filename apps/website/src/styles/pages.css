@@ -143,28 +143,34 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 
 /* partners: tiers */
 .tiers { background: var(--surface); --pad: 10px; padding: var(--pad); }
-.tiers__table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.tiers__cols { --col-w: calc(72% / var(--n)); position: relative; overflow: hidden; border-radius: var(--r-in); }
+.tiers__lit { position: absolute; inset-block: 0; right: 0; width: var(--col-w); translate: calc((var(--at, var(--n)) - var(--n)) * 100%) 0; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--yellow); border-radius: var(--r-in); transition: translate 0.45s var(--ease); }
+.tiers__table { position: relative; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.tiers__table thead th:not(:first-child) { position: relative; width: var(--col-w); }
+.tiers__pick { display: block; color: inherit; text-decoration: none; outline: 0; }
+/* the link covers its whole column; .tiers__cols clips the excess */
+.tiers__pick::after { content: ''; position: absolute; inset: 0; height: 200vh; z-index: 1; }
+.tiers__pick:focus-visible .tiers__name { color: var(--yellow); text-decoration: underline; text-underline-offset: 0.3em; }
 .tiers__table th, .tiers__table td { padding: 16px 10px; border-top: 1px solid var(--unlit); text-align: center; }
 .tiers__table thead th { border-top: 0; vertical-align: bottom; padding-top: 22px; padding-bottom: 18px; }
 .tiers__table tbody th { text-align: left; font-weight: 500; color: var(--ink); font-size: 1.04rem; }
-.tiers__table thead th:last-child, .tiers__table td:last-child { background: var(--surface-2); }
-.tiers__table thead th:last-child { border-radius: var(--r-in) var(--r-in) 0 0; }
-.tiers__table tbody tr:last-child td:last-child { border-radius: 0 0 var(--r-in) var(--r-in); }
 .tiers__name { display: block; font-weight: 700; font-size: 0.86rem; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
-.tiers__price { display: block; margin-top: 4px; font-weight: 800; font-size: clamp(1.5rem, 2.3vw, 2.1rem); font-stretch: 112%; line-height: 1; color: var(--ink); white-space: nowrap; }
+.tiers__price { display: block; margin-top: 4px; font-weight: 800; font-size: clamp(1.15rem, 2.3vw, 2.1rem); font-stretch: 112%; line-height: 1; color: var(--ink); white-space: nowrap; }
 .tiers__price small { display: block; font-size: 0.82rem; font-weight: 500; font-stretch: 100%; color: var(--ink-3); margin-bottom: 4px; }
 .tick { width: 22px; height: 22px; margin-inline: auto; fill: none; stroke: var(--yellow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tiers__no { display: block; width: 12px; height: 2px; margin-inline: auto; background: var(--unlit); border-radius: 2px; }
 .tiers__list { display: none; list-style: none; padding: 0; }
-.tiers__card { padding: 20px 14px; border-top: 1px solid var(--unlit); }
+.tiers__card { position: relative; padding: 20px 14px; border-top: 1px solid var(--unlit); }
 .tiers__card:first-child, .tiers__card:last-child { border-top: 0; }
 .tiers__card:last-child { background: var(--surface-2); border-radius: var(--r-in); }
 .tiers__card:nth-last-child(2) { border-bottom: 0; }
 .tiers__cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; }
 .tiers__cardhead .tiers__price { margin-top: 0; font-size: 1.6rem; }
-.tiers__choose td { padding-block: 18px 22px; }
-.tiers__choose .btn { max-width: 100%; padding-inline: 10px; white-space: normal; text-align: center; }
-.tiers__card > .btn { margin-top: 18px; }
+.tiers__go .arr { display: block; margin-inline: auto; width: 20px; height: 20px; color: var(--yellow); }
+.tiers__card > .link { margin-top: 18px; }
+/* the link covers the card; the usual press scale would shrink that area mid-click */
+.tiers__card > .link::after { content: ''; position: absolute; inset: 0; }
+.tiers__card > .link:active:not(:disabled) { scale: none; }
 .tiers__card ul { list-style: none; padding: 0; display: grid; gap: 8px; }
 .tiers__card li { display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .tiers__card .tick { margin: 0; width: 18px; height: 18px; flex: none; }
@@ -275,7 +281,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .seasonnav__yrs { font-size: 0.92rem; color: var(--ink-3); }
 .seasonnav a[aria-current='page'] { background: var(--yellow); color: var(--black); }
 .seasonnav a[aria-current='page'] .seasonnav__yrs { color: rgb(0 0 0 / 0.7); }
-@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__table thead th:last-child, .tiers__table td:last-child, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie { corner-shape: squircle; } }
+@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__cols, .tiers__lit, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie { corner-shape: squircle; } }
 .shead__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
 .shead__title { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
 .shead__h { max-width: none; }

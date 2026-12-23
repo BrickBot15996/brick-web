@@ -97,6 +97,13 @@ const onScroll = () => {
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
+// Sponsorship packages: the highlight slides to the package pointed at or focused, and stays there
+document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
+  cols.querySelectorAll('.tiers__pick').forEach((a, i) => {
+    for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => cols.style.setProperty('--at', String(i + 1)));
+  });
+});
+
 // Heading reveals
 const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
 if ('IntersectionObserver' in window && !reduce && !settled) {

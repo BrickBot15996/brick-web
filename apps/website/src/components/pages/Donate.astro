@@ -14,10 +14,10 @@ const untilLabel = `${until.toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-R
 const t = {
   en: {
     title: 'Donate to BrickBot',
-    lede: 'Your donation helps us through the season: robot parts, field elements and travel. Here are two ways to give, and our bank details if you’d rather transfer.',
+    lede: 'Your donation helps us through the season: robot parts, field elements, merch and travel. Here are two ways to give, and our bank details if you’d rather transfer.',
     photoAlt: 'BrickBot members presenting the robot to a class of young pupils',
     f230H: 'Redirect 3.5% of your income tax',
-    f230P: 'If you pay income tax in Romania, you can send 3.5% of it to Asociația BrickBot through Form 230. It costs you nothing: the money would go to the state anyway.',
+    f230P: 'If you pay income tax in Romania, you can send 3.5% of it to Asociația BrickBot through Form 230.',
     f230Open: `Open until ${untilLabel}`,
     f230Closed: 'Reopens in January',
     f230Cta: 'Fill in Form 230',
@@ -35,10 +35,10 @@ const t = {
   },
   ro: {
     title: 'Donează pentru BrickBot',
-    lede: 'Donația ta ne ajută să ducem sezonul la capăt: piese pentru robot, elemente de teren și drumuri. Iată două moduri de a dona, plus datele bancare dacă preferi un transfer.',
+    lede: 'Donația ta ne ajută să ducem sezonul la capăt: piese pentru robot, elemente de teren, merch și drumuri. Iată două moduri de a dona, plus datele bancare dacă preferi un transfer.',
     photoAlt: 'Membri BrickBot prezentând robotul unei clase de elevi mici',
     f230H: 'Redirecționează 3,5% din impozitul pe venit',
-    f230P: 'Dacă plătești impozit pe venit în România, poți trimite 3,5% din el către Asociația BrickBot prin Formularul 230. Nu te costă nimic: banii ar ajunge oricum la stat.',
+    f230P: 'Dacă plătești impozit pe venit în România, poți trimite 3,5% din el către Asociația BrickBot prin Formularul 230.',
     f230Open: `Deschis până pe ${untilLabel}`,
     f230Closed: 'Se redeschide în ianuarie',
     f230Cta: 'Completează Formularul 230',
@@ -108,7 +108,7 @@ const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
         <h2 id="co-h" class="h-md">{t.companyH}</h2>
         <p>{t.companyP}</p>
       </div>
-      <a class="btn btn--ghost" href={routes.partners[locale]}>{t.companyCta}<Arrow /></a>
+      <a class="btn btn--primary" href={routes.partners[locale]}>{t.companyCta}<Arrow /></a>
     </div>
   </div>
 </section>
