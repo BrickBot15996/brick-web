@@ -27,8 +27,9 @@ const t = {
     deptH: 'Pick your department',
     deptLede: 'Most members end up helping in more than one.',
     reqH: 'Who can apply',
+    facts: [{ k: 'Time', v: 'About 12 hours a week' }, { k: 'Recruitment', v: 'May, July and September' }],
     applyH: 'Ready?',
-    applyP: 'Fill in the form and we’ll get back to you about the next recruitment round.',
+    applyP: 'Fill in the form any time and we’ll get back to you before the next recruitment round.',
   },
   ro: {
     title: 'Alătură-te BrickBot',
@@ -44,8 +45,9 @@ const t = {
     deptH: 'Alege-ți departamentul',
     deptLede: 'Cei mai mulți membri ajung să ajute în mai multe.',
     reqH: 'Cine poate aplica',
+    facts: [{ k: 'Timp', v: 'Cam 12 ore pe săptămână' }, { k: 'Recrutări', v: 'Mai, iulie și septembrie' }],
     applyH: 'Gata?',
-    applyP: 'Completează formularul și revenim cu detalii despre următoarea rundă de recrutare.',
+    applyP: 'Completează formularul oricând și revenim cu detalii înainte de următoarea rundă de recrutare.',
   },
 }[locale];
 ---
@@ -79,6 +81,7 @@ const t = {
     <div class="feature__text">
       <h2 id="req-h" class="h-lg" data-reveal>{t.reqH}</h2>
       <ul class="checks">{listItems(join.requirements[locale]).map((r) => <li set:html={inline(r)} />)}</ul>
+      <dl class="pfacts">{t.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
       <h3 class="h-md feature__sub">{t.applyH}</h3>
       <p>{t.applyP}</p>
       <a class="btn btn--primary" href={site.links.apply} rel="noopener" target="_blank">{t.apply}<Arrow /></a>

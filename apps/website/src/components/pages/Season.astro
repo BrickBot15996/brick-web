@@ -169,7 +169,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
 </header>
 
 
-{season.ftc && <section class="sec floor floor--coal" aria-labelledby="ev-h">
+{season.ftc && (rows.length > 0 || season.current) && <section class="sec floor floor--coal" aria-labelledby="ev-h">
   <div class="wrap">
     <div class="sechead">
       <h2 id="ev-h" class="h-lg sechead__h">{t.eventsH}</h2>
@@ -204,7 +204,8 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
   </div>
 </section>}
 
-{!season.ftc && season.awards.length > 0 && <section class="sec" aria-labelledby="aw-h">
+{/* with no events table to carry them, the awards get a list of their own */}
+{(!season.ftc || !rows.length) && season.awards.length > 0 && <section class="sec" aria-labelledby="aw-h">
   <div class="wrap">
     <div class="sechead"><h2 id="aw-h" class="h-lg sechead__h">{t.awardsH}</h2></div>
     <ul class="awards">

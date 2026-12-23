@@ -9,7 +9,7 @@ import { projectIcon } from '../lib/projects';
 import { currentSeasonOf } from '../lib/seasons';
 interface Props { locale: Locale; route: RouteId; paths?: Record<Locale, string> }
 const { locale, route, paths = routes[route] } = Astro.props;
-const [projects, seasons, media] = await Promise.all([content.loadProjects(), content.loadSeasons(), content.loadMedia()]);
+const [projects, seasons, media, { posts }] = await Promise.all([content.loadProjects(), content.loadSeasons(), content.loadMedia(), content.loadBlog()]);
 // There is no seasons index page: the Seasons link opens the current season, and the menu lists every season, newest first.
 const t = copy[locale].nav;
 const c = copy[locale];
@@ -25,7 +25,8 @@ const groups: Group[] = [
     items: seasons.map((s) => ({ label: s.name, sub: s.years, href: `${r('seasons')}${s.slug}/`, logo: s.gameLogo ?? media.img('brand/logo.svg') })) },
   { id: 'projects', label: t.projects, href: r('projects'), ids: ['projects'], grid: true,
     items: projects.map((p) => ({ label: p.name[locale], href: p.external ?? `${r('projects')}${p.slug}/`, logo: projectIcon(p, media), external: !!p.external })) },
-  { id: 'blog', label: t.blog, href: r('blog'), ids: ['blog'] },
+  // Hidden while no post is published (also in the footer and the sitemap); the first post brings it back.
+  ...(posts.length ? [{ id: 'blog', label: t.blog, href: r('blog'), ids: ['blog'] } satisfies Group] : []),
   { id: 'join', label: t.join, href: r('join'), ids: ['join'] },
   { id: 'support', label: t.support, href: r('partners'), ids: ['partners', 'donate', 'sponsors', 'press'],
     items: [{ label: t.partners, href: r('partners'), icon: 'coin' }, { label: t.donate, href: r('donate'), icon: 'heart' }, { label: t.sponsors, href: r('sponsors'), icon: 'star' }, { label: t.press, href: r('press'), icon: 'megaphone' }] },

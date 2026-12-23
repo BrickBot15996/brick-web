@@ -254,6 +254,11 @@ a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { col
 .score__readout { display: grid; gap: 14px; }
 .score__readout strong { text-wrap: balance; font-weight: 800; font-size: clamp(2.6rem, 5.4vw, 5.2rem); line-height: 0.94; font-stretch: 116%; letter-spacing: -0.02em; color: var(--yellow); }
 .score__readout span { color: var(--ink-2); }
+.score__moments { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+.score__moments figure { aspect-ratio: 3 / 2; background: var(--surface); }
+.score__moments img { width: 100%; height: 100%; object-fit: cover; }
+.score__moments h3 { margin-top: 18px; font-size: 1.28rem; font-stretch: 110%; font-weight: 700; line-height: 1.15; }
+.score__moments p { margin-top: 6px; color: var(--ink-2); }
 .score__table { width: 100%; border-collapse: collapse; }
 .score__table tbody th, .score__table tbody td { text-align: left; padding: 15px 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
 .score__table tbody tr:first-child > * { border-top: 0; }
@@ -271,6 +276,8 @@ a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { col
 .reach__list li > .tile { grid-row: 1 / span 2; }
 .reach__list li > :not(.tile) { grid-column: 2; }
 .reach__list h3 { font-size: 1.15rem; font-stretch: 108%; font-weight: 700; margin-bottom: 4px; }
+.reach__list h3 a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.reach__list h3 a:hover { color: var(--yellow); }
 .reach__list p { color: var(--ink-2); font-size: 1.04rem; }
 .reach__ask { font-weight: 600; font-size: 1.15rem; margin: 14px 0 20px; padding-top: 22px; border-top: 1px solid var(--rule); }
 
@@ -421,7 +428,7 @@ a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { col
   .score__photo { left: 0; height: 116vw; }
   .score__photo::after { background: linear-gradient(#000, transparent 22%, transparent 45%, #000 94%); }
   .score__text { min-height: 0; padding-top: 104vw; padding-bottom: 32px; }
-  .score__board { grid-template-columns: 1fr; }
+  .score__board, .score__moments { grid-template-columns: 1fr; }
   .reach__a { grid-column: 1 / span 11; }
   .reach__b { grid-column: 3 / span 10; outline-width: 6px; }
   .support__grid { grid-template-columns: 1fr; }

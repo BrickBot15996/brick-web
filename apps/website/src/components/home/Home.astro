@@ -10,11 +10,12 @@ import Faq from './Faq.astro';
 import { routes, type Locale, type RouteId } from '../../lib/site';
 import { copy } from '../../lib/copy';
 import { content } from '../../lib/content';
+import { projectPagesOf } from '../../lib/projects';
 import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
-const [home, seasons, allSponsors, media, team] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia(), content.loadTeam()]);
+const [home, seasons, allSponsors, media, team, projects] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia(), content.loadTeam(), content.loadProjects()]);
 const { hero } = home;
 const shown = sponsorsShown(seasons, allSponsors);
 // The tagline breaks over two lines at its midpoint ("We build our future" / "brick by brick!"); the second line is highlighted.
@@ -22,6 +23,10 @@ const words = hero.tagline[locale].trim().split(/\s+/);
 const cut = Math.ceil(words.length / 2);
 const mottoA = words.slice(0, cut).join(' ');
 const mottoB = words.slice(cut).join(' ');
+// Only the figures the rest of the page backs up; the people reached and event counts stay off the home page (owner, 2026-12-23).
+const impact = team.impact.filter((n) => n.id === 'years' || n.id === 'awards');
+// The page of the project behind an outreach item, if it has one.
+const projectHref = (slug?: string) => projectPagesOf(projects).some((p) => p.slug === slug) ? `${routes.projects[locale]}${slug}/` : undefined;
 const reachIcons = ['megaphone', 'graduation', 'bulb'] as const;
 const r = (id: RouteId) => routes[id][locale];
 // *words* in a heading (lib/copy.ts) are set in yellow
@@ -74,7 +79,7 @@ const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
 </section>
 
 <!-- ───────── Impact numbers (CMS) ───────── -->
-<Impact numbers={team.impact} locale={locale} />
+<Impact numbers={impact} locale={locale} />
 
 <!-- ───────── Season scoreboard ───────── -->
 <section class="score" aria-labelledby="score-h">
@@ -104,6 +109,15 @@ const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
         </tbody>
       </table>
     </div>
+    <ul class="score__moments" data-lightbox-group>
+      {t.season.highlights.map((h) => (
+        <li>
+          <figure class="board"><Img src={h.key} width={1600} height={1067} alt={h.alt} sizes="(min-width: 760px) 33vw, 100vw" zoom /></figure>
+          <h3>{h.t}</h3>
+          <p>{h.d}</p>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 
@@ -120,7 +134,10 @@ const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
       <h2 id="reach-h" class="h-lg" data-reveal>{t.outreach.heading}</h2>
       <p class="lead">{t.outreach.body}</p>
       <ul class="reach__list">
-        {t.outreach.items.map((it, i) => <li><span class="tile"><Icon name={reachIcons[i]} /></span><h3>{it.t}</h3><p>{it.d}</p></li>)}
+        {t.outreach.items.map((it, i) => {
+          const href = projectHref(it.project);
+          return <li><span class="tile"><Icon name={reachIcons[i]} /></span><h3>{href ? <a href={href}>{it.t}<Arrow /></a> : it.t}</h3><p>{it.d}</p></li>;
+        })}
       </ul>
       <p class="reach__ask">{t.outreach.ask}</p>
       <a class="btn btn--ghost" href={r('contact')}>{t.outreach.cta}<Arrow /></a>

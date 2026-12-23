@@ -36,7 +36,7 @@ const LEGACY_PROJECTS: [oldSlug: string, successor?: string][] = [['the-vault'],
 
 /** Top-level names a short URL must not take: the language prefixes, the page slugs, the legacy addresses and files the build writes. */
 function reservedSlugs(): Set<string> {
-  const out = new Set<string>(['en', 'ro', 'sitemap', 'sitemap-index', 'sitemap.xml', 'robots', 'robots.txt', '404', 'preview', 'fonts', '_astro', '_headers', '_redirects']);
+  const out = new Set<string>(['en', 'ro', 'sitemap', 'sitemap-index', 'sitemap.xml', 'robots', 'robots.txt', '404', 'preview', 'fonts', 'og', '_astro', '_headers', '_redirects']);
   // The pages live under /en and /ro; their names are reserved too, since the CMS keeps a short URL from imitating one.
   for (const r of Object.values(routes)) for (const p of [r.en, r.ro]) { const name = p.split('/')[2]; if (name) out.add(name); }
   for (const [from] of LEGACY_REDIRECTS) out.add(from.split('/')[1]);

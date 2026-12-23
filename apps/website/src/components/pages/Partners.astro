@@ -12,6 +12,7 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const whyIcons = ['globe', 'graduation', 'shield'] as const;
 const contact = (dept: string) => `${routes.contact[locale]}?dept=${dept}`;
+const choose = (name: string) => `${contact('sponsorships')}&package=${encodeURIComponent(name)}`;
 const euro = (n: number) => {
   const f = { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 };
   return locale === 'en' ? `€${n.toLocaleString('en-GB', f)}` : `${n.toLocaleString('ro-RO', f)} €`;
@@ -34,11 +35,12 @@ const t = {
     whyH: 'Why put your name on this team?',
     why: [
       { t: 'Your logo travels with us', d: 'We compete across Romania and abroad: the FIRST Championship in Houston, the Italy Championship, offseason cups in Bucharest. Depending on your package, your brand shows up in our posts, the portfolio, the website, the roll-up, on the robot and on the team shirts.' },
-      { t: 'You fund real engineering education', d: 'Students design, build and program a competition robot from scratch every season, then teach robotics to younger kids in Focșani schools. Your money turns into parts, tools and travel, not overhead.' },
+      { t: 'You fund real engineering education', d: 'Students design, build and program a competition robot from scratch every season, then teach robotics to younger kids in Focșani schools. Your sponsorship helps pay for parts, tools and travel.' },
       { t: 'It’s done properly', d: 'Every sponsorship is a written contract with Asociația BrickBot, a registered NGO (CIF 50846996). Payments go to the association’s bank account.' },
     ],
     pkgH: 'Sponsorship packages',
     pkgLede: 'Benefits stack up: every package includes everything in the ones before it. Products and services count too, so tell us what you have in mind.',
+    choose: (name: string) => `Choose ${name}`, reply: 'Pick a package or just ask a question: our fundraising team usually replies within 2 days.',
     from: 'from', benefit: 'Benefit', included: 'Included', notIncluded: 'Not included',
     howH: 'How a sponsorship works',
     sample: 'Download a sponsorship contract',
@@ -55,11 +57,12 @@ const t = {
     whyH: 'De ce să-ți pui numele pe echipa asta?',
     why: [
       { t: 'Logo-ul tău călătorește cu noi', d: 'Concurăm în toată țara și în străinătate: Campionatul Mondial FIRST din Houston, Campionatul Italiei, cupe offseason la București. În funcție de pachet, brandul tău apare în postările noastre, în portofoliu, pe site, pe roll-up, pe robot și pe tricourile echipei.' },
-      { t: 'Finanțezi educație reală în inginerie', d: 'Elevii proiectează, construiesc și programează de la zero un robot de competiție în fiecare sezon, apoi predau robotică celor mici în școlile din Focșani. Banii tăi devin piese, scule și drumuri, nu cheltuieli administrative.' },
+      { t: 'Finanțezi educație reală în inginerie', d: 'Elevii proiectează, construiesc și programează de la zero un robot de competiție în fiecare sezon, apoi predau robotică celor mici în școlile din Focșani. Sponsorizarea ta ajută la plata pieselor, a sculelor și a drumurilor.' },
       { t: 'Totul e făcut ca la carte', d: 'Fiecare sponsorizare are la bază un contract scris cu Asociația BrickBot, un ONG înregistrat (CIF 50846996). Plățile ajung în contul asociației.' },
     ],
     pkgH: 'Pachete de sponsorizare',
     pkgLede: 'Beneficiile se adună: fiecare pachet le include pe toate cele dinaintea lui. Contează și produsele sau serviciile, așa că spune-ne ce ai în minte.',
+    choose: (name: string) => `Alege ${name}`, reply: 'Alege un pachet sau pune-ne o întrebare: echipa de fundraising răspunde de obicei în 2 zile.',
     from: 'de la', benefit: 'Beneficiu', included: 'Inclus', notIncluded: 'Neinclus',
     howH: 'Cum funcționează o sponsorizare',
     sample: 'Descarcă un contract de sponsorizare',
@@ -117,6 +120,10 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
               ))}
             </tr>
           ))}
+          <tr class="tiers__choose">
+            <td></td>
+            {tiers.map((tier) => <td><a class="btn btn--sm btn--ghost" href={choose(tier.name[locale])}>{t.choose(tier.name[locale])}</a></td>)}
+          </tr>
         </tbody>
       </table>
       <ul class="tiers__list">
@@ -124,10 +131,12 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
           <li class="tiers__card">
             <p class="tiers__cardhead"><span class="tiers__name">{tier.name[locale]}</span><span class="tiers__price"><small>{t.from}</small> {euro(tier.amount)}</span></p>
             <ul>{benefits.slice(0, tier.benefits).map((b) => <li><Fragment set:html={tick} />{b}</li>)}</ul>
+            <a class="btn btn--ghost" href={choose(tier.name[locale])}>{t.choose(tier.name[locale])}<Arrow /></a>
           </li>
         ))}
       </ul>
     </div>
+    <p class="fine">{t.reply}</p>
   </div>
 </section>
 

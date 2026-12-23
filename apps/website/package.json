@@ -11,7 +11,8 @@
   "dependencies": {
     "@brickbot/content": "workspace:*",
     "@brickbot/ui": "workspace:*",
-    "astro": "^5.14.0"
+    "astro": "^5.14.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "wrangler": "^4.168.0"

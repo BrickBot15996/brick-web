@@ -11,12 +11,14 @@ import { routes, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
 import { isProduction } from '../lib/indexing';
+import { shareImages } from '../lib/share';
 import DevBanner from '@brickbot/ui/astro/DevBanner.astro';
 import { content } from '../lib/content';
 import { identityNodes, breadcrumbNode, jsonLd } from '../lib/schema';
 
 interface Props {
-  locale: Locale; route: RouteId; title?: string; description?: string; paths?: Record<Locale, string>; image?: string; noindex?: boolean;
+  locale: Locale; route: RouteId; title?: string; description?: string; paths?: Record<Locale, string>; image?: string; share?: string; noindex?: boolean;
+  /** `share`: this page's image in lib/share.ts; by default the route's own. `image` (a blog cover) wins over it. */
   /** Breadcrumb trail after Home, ending with this page (deep pages only). */
   crumbs?: { name: string; path: string }[];
   /** Extra JSON-LD nodes for this page (a blog post, an event…). */
@@ -24,7 +26,7 @@ interface Props {
   /** A blog post is shared as an article, with its dates (ISO). */
   article?: { published: string; modified?: string };
 }
-const { locale, route, title, description, paths: pathsProp, image, noindex, crumbs, schema, article } = Astro.props;
+const { locale, route, title, description, paths: pathsProp, image, share, noindex, crumbs, schema, article } = Astro.props;
 const paths = pathsProp ?? routes[route];
 const t = copy[locale];
 const site = Astro.site ?? new URL('https://brickbot.ro');
@@ -33,7 +35,9 @@ const other: Locale = locale === 'en' ? 'ro' : 'en';
 // U+2060 word joiners keep "2025–26" on one line in visible text; search results and shares get the plain string
 const pageTitle = (title ?? t.meta.title).replace(/\u2060/g, '');
 const pageDesc = (description ?? t.meta.description).replace(/\u2060/g, '');
-const og = abs(cdn(image ?? 'brand/og-default.jpg'));
+const shareName = share ?? route;
+const hasShare = !image && (await shareImages()).has(shareName);
+const og = hasShare ? abs(`/og/${shareName}.jpg`) : abs(cdn(image ?? 'brand/og-default.jpg'));
 const cdnOrigin = new URL(cdn('brand/logo.svg')).origin;
 // structured data (lib/schema.ts): who we are on every indexable page, plus this page's own nodes
 const origin = site.origin;
@@ -42,8 +46,8 @@ const ld = noindex ? null : jsonLd([
   ...(crumbs?.length ? [breadcrumbNode(origin, locale, crumbs)] : []),
   ...(schema ?? []),
 ]);
-// the default card (brand/og-default.jpg) is 1200×630; page images pass their own and carry no fixed size
-const ogAlt = locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
+// the default card (brand/og-default.jpg) and the share images are 1200×630; a blog cover carries no fixed size
+const ogAlt = hasShare ? pageTitle : locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>

@@ -567,12 +567,17 @@ document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
   el.textContent = days === 0 ? (ro ? 'azi' : 'today') : days === 1 ? (ro ? 'mâine' : 'tomorrow') : ro ? `peste ${days} zile` : `in ${days} days`;
 });
 
-// Contact form: preselect ?dept=, validate, send to the Edge Function (nothing is stored, CLAUDE.md §3.9)
+// Contact form: preselect ?dept= and ?package=, validate, send to the Edge Function (nothing is stored, CLAUDE.md §3.9)
 const form = document.querySelector<HTMLFormElement>('[data-contact]');
 if (form) {
-  const dept = new URLSearchParams(location.search).get('dept');
+  const query = new URLSearchParams(location.search);
+  const dept = query.get('dept');
   const select = form.querySelector<HTMLSelectElement>('[data-dept]');
   if (dept && select && [...select.options].some((o) => o.value === dept)) select.value = dept;
+  // "Choose Gold" on the Partners page: ?package=Gold starts the subject line.
+  const pkg = query.get('package')?.slice(0, 40);
+  const subject = form.querySelector<HTMLInputElement>('[data-package]');
+  if (pkg && subject && !subject.value) subject.value = `${subject.dataset.package}${pkg}`;
   const status = form.querySelector<HTMLElement>('[data-status]')!;
   const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const d = form.dataset;

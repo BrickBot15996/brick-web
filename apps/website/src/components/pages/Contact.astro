@@ -15,11 +15,11 @@ const social = (id: string) => settings.socials.find((s) => s.id === id);
 const t = {
   en: {
     title: 'Get in touch',
-    lede: 'Sponsorship, a school visit, a press question or just an idea: write to us and the right people on the team will get it.',
+    lede: 'Sponsorship, a school visit, a press question or just an idea: write to us and the right people on the team will get it. We usually reply within 2 days.', pkg: 'Sponsorship package: ',
     name: 'Your name', email: 'Your email', dept: 'What’s it about?', subject: 'Subject', message: 'Message',
     depts: { general: 'General', pr: 'PR', design: 'Design', engineering: 'Engineering', programming: 'Programming', sponsorships: 'Sponsorships' },
     send: 'Send message', sending: 'Sending…',
-    ok: 'Thanks, your message is on its way. We usually reply within a few days.',
+    ok: 'Thanks, your message is on its way. We usually reply within 2 days.',
     err: 'Something went wrong and your message wasn’t sent. Try again, or email us directly at',
     off: 'The form isn’t connected yet. Please email us directly at',
     invalid: 'Please fill in every field with a valid email address.',
@@ -30,11 +30,11 @@ const t = {
   },
   ro: {
     title: 'Scrie-ne',
-    lede: 'Sponsorizare, o vizită la școală, o întrebare de presă sau doar o idee: scrie-ne și mesajul ajunge la oamenii potriviți din echipă.',
+    lede: 'Sponsorizare, o vizită la școală, o întrebare de presă sau doar o idee: scrie-ne și mesajul ajunge la oamenii potriviți din echipă. De obicei răspundem în 2 zile.', pkg: 'Pachet de sponsorizare: ',
     name: 'Numele tău', email: 'E-mailul tău', dept: 'Despre ce e vorba?', subject: 'Subiect', message: 'Mesaj',
     depts: { general: 'General', pr: 'PR', design: 'Design', engineering: 'Inginerie', programming: 'Programare', sponsorships: 'Sponsorizări' },
     send: 'Trimite mesajul', sending: 'Se trimite…',
-    ok: 'Mulțumim, mesajul tău e pe drum. De obicei răspundem în câteva zile.',
+    ok: 'Mulțumim, mesajul tău e pe drum. De obicei răspundem în 2 zile.',
     err: 'Ceva n-a mers și mesajul nu s-a trimis. Încearcă din nou sau scrie-ne direct la',
     off: 'Formularul nu e conectat încă. Te rugăm să ne scrii direct la',
     invalid: 'Completează toate câmpurile, cu o adresă de e-mail validă.',
@@ -60,7 +60,7 @@ const t = {
           {Object.entries(t.depts).map(([v, l]) => <option value={v}>{l}</option>)}
         </select>
       </label>
-      <label class="field"><span>{t.subject}</span><input name="subject" type="text" required maxlength="160" /></label>
+      <label class="field"><span>{t.subject}</span><input name="subject" type="text" data-package={t.pkg} required maxlength="160" /></label>
       <label class="field"><span>{t.message}</span><textarea name="message" rows="7" required maxlength="5000"></textarea></label>
       {turnstile && <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language={locale}></div>}
       <div class="cform__foot">

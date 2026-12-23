@@ -15,6 +15,6 @@ const description = seasonDescription(season, 'en');
 // No Seasons level: there is no seasons index page, only one page per season.
 const crumbs = [{ name: `${season.name} ${season.years}`.replace(/\u2060/g, ''), path: paths.en }];
 ---
-<Base locale="en" route="seasons" paths={paths} title={title} description={description} crumbs={crumbs}>
+<Base locale="en" route="seasons" paths={paths} share={`season-${season.slug}`} title={title} description={description} crumbs={crumbs}>
   <Season locale="en" season={season} />
 </Base>

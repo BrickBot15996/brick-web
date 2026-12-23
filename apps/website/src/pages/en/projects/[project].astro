@@ -13,6 +13,6 @@ const paths = { en: `${routes.projects.en}${project.slug}/`, ro: `${routes.proje
 const title = `${project.name.en} · a BrickBot project, Focșani`;
 const crumbs = [{ name: copy.en.nav.projects, path: routes.projects.en }, { name: project.name.en, path: paths.en }];
 ---
-<Base locale="en" route="projects" paths={paths} title={title} description={project.summary.en} crumbs={crumbs}>
+<Base locale="en" route="projects" paths={paths} share={`project-${project.slug}`} title={title} description={project.summary.en} crumbs={crumbs}>
   <Project locale="en" project={project} />
 </Base>

@@ -1,7 +1,7 @@
 /**
  * Official events and results from the FTCScout public API, read at build time (CLAUDE.md §3.5).
- * Responses are cached on disk for a day so dev reloads don't hammer the API; any failure returns [] and the
- * page falls back to the manual data. No match lists or scores are shown, only rank and alliance result.
+ * Responses are cached on disk for a day so dev reloads don't hammer the API; a request that still fails after its
+ * retries is reported in the build log and the page falls back to the manual data. No match lists or scores are shown, only rank and alliance result.
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,21 +10,37 @@ const API = 'https://api.ftcscout.org/rest/v1';
 const TEAM = 15996;
 const CACHE = join(process.cwd(), 'node_modules', '.cache', 'ftcscout');
 const DAY = 24 * 60 * 60 * 1000;
+const TRIES = 8;
+/** FTCScout refuses bursts (HTTP 429 with Retry-After), and a build without a cache asks for every season at once: all requests wait it out together. */
+let resumeAt = 0;
+const sleep = (ms: number) => new Promise<void>((done) => { if (ms > 0) setTimeout(done, ms); else done(); });
 
 async function get<T>(path: string): Promise<T | null> {
   const file = join(CACHE, path.replace(/[^a-z0-9]+/gi, '_') + '.json');
   try {
     if (existsSync(file) && Date.now() - statSync(file).mtimeMs < DAY) return JSON.parse(readFileSync(file, 'utf8'));
   } catch { /* stale or unreadable cache: refetch */ }
-  try {
-    const res = await fetch(API + path, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) return null;
-    const data = (await res.json()) as T;
-    mkdirSync(CACHE, { recursive: true });
-    writeFileSync(file, JSON.stringify(data));
-    return data;
-  } catch {
-    return null;
+  for (let attempt = 1; ; attempt++) {
+    let why: string;
+    try {
+      await sleep(resumeAt - Date.now());
+      const res = await fetch(API + path, { signal: AbortSignal.timeout(15000) });
+      if (res.ok) {
+        const data = (await res.json()) as T;
+        mkdirSync(CACHE, { recursive: true });
+        writeFileSync(file, JSON.stringify(data));
+        return data;
+      }
+      why = `HTTP ${res.status}`;
+      if (res.status === 429) resumeAt = Math.max(resumeAt, Date.now() + (Number(res.headers.get('retry-after')) || 10) * 1000 + 500);
+      else if (res.status < 500) attempt = TRIES; // a 404 stays a 404
+    } catch (e) {
+      why = String(e);
+    }
+    if (attempt >= TRIES) {
+      console.warn(`[ftcscout] ${path}: ${why}. This data is missing from the season pages of this build.`);
+      return null;
+    }
   }
 }
 
@@ -62,6 +78,7 @@ const fixName = (n: string) => Object.entries({ Braila: 'Brăila', Focsani: 'Foc
   .reduce((acc, [a, b]) => acc.replace(new RegExp(`\\b${a}\\b`, 'g'), b), NAME_FIX[n] ?? n);
 const CITY_FIX: Record<string, string> = {
   'Piatra - Neamț': 'Piatra Neamț', 'Piatra Neamt': 'Piatra Neamț', 'Piatra Neamţ': 'Piatra Neamț', 'Piatra-Neamț': 'Piatra Neamț',
+  BRAILA: 'Brăila', FOCSANI: 'Focșani', SUCEAVA: 'Suceava', Iasi: 'Iași',
   Focsani: 'Focșani', Timisoara: 'Timișoara', Pitesti: 'Pitești', Braila: 'Brăila', Barlad: 'Bârlad', Botosani: 'Botoșani', Buzau: 'Buzău', Campina: 'Câmpina', Bucuresti: 'Bucharest',
 };
 const place = (city: string | null, state: string | null, country: string | null) => {
@@ -99,7 +116,7 @@ async function load(season: number): Promise<ScoutEvent[]> {
       start: info.start,
       end: info.end,
       place: place(info.city, info.state, info.country),
-      venue: info.venue ? info.venue.trim().replace(/[,\s]+$/, '') : null,
+      venue: info.venue && info.venue.trim() !== 'TBD' ? info.venue.trim().replace(/[,\s]+$/, '') : null,
       remote: info.remote,
       rank: ev.stats?.rank ?? null,
       played: (ev.stats?.qualMatchesPlayed ?? 0) > 0,

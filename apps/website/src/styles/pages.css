@@ -159,6 +159,9 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .tiers__card:nth-last-child(2) { border-bottom: 0; }
 .tiers__cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; }
 .tiers__cardhead .tiers__price { margin-top: 0; font-size: 1.6rem; }
+.tiers__choose td { padding-block: 18px 22px; }
+.tiers__choose .btn { max-width: 100%; padding-inline: 10px; white-space: normal; text-align: center; }
+.tiers__card > .btn { margin-top: 18px; }
 .tiers__card ul { list-style: none; padding: 0; display: grid; gap: 8px; }
 .tiers__card li { display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .tiers__card .tick { margin: 0; width: 18px; height: 18px; flex: none; }
