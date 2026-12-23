@@ -66,8 +66,8 @@ const en = {
       { event: 'Bucharest Twin Cup', result: 'Finalist alliance' },
     ],
     highlights: [
-      { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'We broke the world record', d: 'At the Romania National Championship, with our alliance partners AiCitizens.', alt: 'BrickBot and AiCitizens drivers celebrating at the edge of the field after breaking the world record' },
-      { key: 'gallery/decode/shared-from-lightroom-mobile-12.unmbtb', t: 'We won our division at Nationals', d: 'The Coandă Division of the Romania National Championship.', alt: 'BrickBot and AiCitizens members hugging after winning the Coandă Division' },
+      { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'We broke the world record', d: 'Together with AiCitizens, at the Romania National Championship. It was the world record at the time.', alt: 'BrickBot and AiCitizens drivers celebrating at the edge of the field after breaking the world record' },
+      { key: 'gallery/decode/dsc05774.mt6oe0', t: 'We won our division at Nationals', d: 'The Coandă Division of the Romania National Championship.', alt: 'BrickBot and their alliance partners on stage at the Romania National Championship, holding the team banner' },
       { key: 'gallery/decode/img-20260408-111111-051.gyecyn', t: 'We met the President', d: 'We showed our robot to Nicușor Dan, the President of Romania.', alt: 'BrickBot members holding their robot next to Nicușor Dan, the President of Romania' },
     ],
     link: 'See the full season',
@@ -193,8 +193,8 @@ const ro: Copy = {
       { event: 'Bucharest Twin Cup', result: 'Alianța finalistă' },
     ],
     highlights: [
-      { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'Am doborât recordul mondial', d: 'La Campionatul Național al României, alături de partenerii noștri de alianță, AiCitizens.', alt: 'Piloții BrickBot și AiCitizens sărbătorind la marginea terenului după doborârea recordului mondial' },
-      { key: 'gallery/decode/shared-from-lightroom-mobile-12.unmbtb', t: 'Ne-am câștigat divizia la Națională', d: 'Divizia Coandă a Campionatului Național al României.', alt: 'Membri BrickBot și AiCitizens îmbrățișându-se după câștigarea Diviziei Coandă' },
+      { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'Am doborât recordul mondial', d: 'Împreună cu AiCitizens, la Campionatul Național al României. Era recordul mondial la acel moment.', alt: 'Piloții BrickBot și AiCitizens sărbătorind la marginea terenului după doborârea recordului mondial' },
+      { key: 'gallery/decode/dsc05774.mt6oe0', t: 'Ne-am câștigat divizia la Națională', d: 'Divizia Coandă a Campionatului Național al României.', alt: 'BrickBot și partenerii de alianță pe scena Campionatului Național al României, cu bannerul echipei' },
       { key: 'gallery/decode/img-20260408-111111-051.gyecyn', t: 'L-am întâlnit pe Președinte', d: 'I-am arătat robotul nostru lui Nicușor Dan, Președintele României.', alt: 'Membri BrickBot ținând robotul lângă Nicușor Dan, Președintele României' },
     ],
     link: 'Vezi tot sezonul',
