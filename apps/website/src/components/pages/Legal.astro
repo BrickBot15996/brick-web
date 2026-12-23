@@ -6,8 +6,8 @@ const { locale, doc } = Astro.props;
 const files = import.meta.glob<{ Content: any }>('../../content/legal/*.md', { eager: true });
 const { Content } = files[`../../content/legal/${doc}.${locale}.md`];
 const title = {
-  terms: { en: 'Terms and conditions.', ro: 'Termeni și condiții.' },
-  privacy: { en: 'Privacy policy.', ro: 'Politica de confidențialitate.' },
+  terms: { en: 'Terms and conditions', ro: 'Termeni și condiții' },
+  privacy: { en: 'Privacy policy', ro: 'Politica de confidențialitate' },
 }[doc][locale];
 ---
 <PageHead locale={locale} title={title} compact />

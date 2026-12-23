@@ -136,6 +136,7 @@ export function mapSettings(r: R<typeof s.settings>, socials: T.Social[], m: Med
     email: r.email, address: r.address, mapsEmbed: r.maps_embed, mapsLink: r.maps_link,
     association: { name: r.association_name, cif: r.cif, bank: r.bank, branch: r.branch, iban: r.iban, ibanRon: r.iban_ron }, socials,
     natieBar: m.maybe(r.natie_bar) ?? undefined,
+    donatePhoto: m.img(r.donate_photo),
   };
 }
 

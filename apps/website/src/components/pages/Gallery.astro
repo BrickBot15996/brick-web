@@ -11,8 +11,8 @@ const hasGeneral = gallery.some((g) => !g.season);
 const items = [...gallery].sort((a, b) => Number(b.featured) - Number(a.featured) || (b.date ?? '').localeCompare(a.date ?? ''));
 const altOf = (g: (typeof gallery)[number]) => g.alt[locale] || g.caption[locale];
 const t = {
-  en: { title: 'Gallery.', lede: 'Competitions, classrooms and the moments in between.', season: 'Season', all: 'All', general: 'Other', open: 'Open photo', play: 'Play video' },
-  ro: { title: 'Galerie.', lede: 'Competiții, săli de clasă și momentele dintre ele.', season: 'Sezon', all: 'Toate', general: 'Altele', open: 'Deschide fotografia', play: 'Redă videoclipul' },
+  en: { title: 'Gallery', lede: 'Competitions, classrooms and the moments in between.', season: 'Season', all: 'All', general: 'Other', open: 'Open photo', play: 'Play video' },
+  ro: { title: 'Galerie', lede: 'Competiții, săli de clasă și momentele dintre ele.', season: 'Sezon', all: 'Toate', general: 'Altele', open: 'Deschide fotografia', play: 'Redă videoclipul' },
 }[locale];
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />

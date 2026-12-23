@@ -99,6 +99,7 @@ const USERS: { table: string; cols: string; hint: string; href: (r: Record<strin
   { table: 'sponsor_decks', cols: '*', hint: 'Support', href: () => '/support', label: (r) => `Sponsor deck, ${r.season_id}` },
   { table: 'home_hero', cols: '*', hint: 'Home & FAQ', href: () => '/home-faq', label: () => 'Home hero' },
   { table: 'press_kit', cols: '*', hint: 'Press kit', href: () => '/press', label: () => 'The press kit' },
+  { table: 'site_settings', cols: 'id, natie_bar, donate_photo', hint: 'Site settings', href: () => '/settings', label: () => 'Site settings' },
   { table: 'link_cards', cols: '*', hint: 'Linktree', href: () => '/linktree', label: (r) => String(r.title ?? 'A link card') },
 ];
 const en = (v: unknown, fallback: string) => (v && typeof v === 'object' && typeof (v as { en?: unknown }).en === 'string' && (v as { en: string }).en ? (v as { en: string }).en : fallback);

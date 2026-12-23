@@ -43,7 +43,7 @@ const en = {
     photoAlt: 'BrickBot students in yellow team shirts cheering with their arms up at the 2026 Romania National Championship',
   },
   intro: {
-    heading: 'Putting Focșani on the World Map',
+    heading: 'Putting *Focșani* on the *World Map*',
     ftcQ: 'What’s FIRST Tech Challenge?',
     ftcA: 'A worldwide robotics competition for students aged 12 to 18. Each September a new game is announced, and teams get a few months to build a robot that plays it. In Romania, it’s run by Nație prin Educație.',
     facts: [
@@ -54,7 +54,7 @@ const en = {
     photoAlt: 'The BrickBot team and their alliance partners with their robots and a Romanian flag in front of the FIRST Tech Challenge stage at the 2026 FIRST Championship',
   },
   season: {
-    heading: '2025⁠–⁠26, our best season yet.',
+    heading: '2025⁠–⁠26, our best season *yet*',
     body: 'Our DECODE robot took us all the way to the FIRST Championship, where we reached our division’s final and our engineering portfolio won 2nd place for the Design Award. We ended the season in the world’s top 10.',
     cols: { event: 'Event', result: 'Result' },
     rows: [
@@ -82,7 +82,7 @@ const en = {
     photoB: 'Students and visitors gathered around a red game element at Bălcescu Park, some in BrickBot yellow shirts',
   },
   support: {
-    heading: 'Power our season.',
+    heading: '*Power* our season',
     lede: 'A season costs parts, field elements, and travel and accommodation for competitions abroad. Here’s how you can be part of our season.',
     board: 'Your logo here',
     sponsor: {
@@ -102,14 +102,14 @@ const en = {
     },
   },
   sponsors: {
-    heading: (n: number, years: string) => `${n} partners powered our ${years} season.`,
+    heading: (n: number, years: string) => `*${n}* partners powered our ${years} season`,
     link: 'Meet our sponsors',
   },
   faq: {
     heading: 'Frequently asked questions',
   },
   close: {
-    heading: 'Got an idea? We’re one email away.',
+    heading: 'Got an idea? We’re one email away',
     cta: 'Write to us',
   },
   footer: {
@@ -165,7 +165,7 @@ const ro: Copy = {
     photoAlt: 'Elevii BrickBot în tricouri galbene, aclamând cu brațele ridicate la Campionatul Național de Robotică 2026',
   },
   intro: {
-    heading: 'Aducem Focșanii pe harta lumii',
+    heading: 'Aducem *Focșanii* pe *harta lumii*',
     ftcQ: 'Ce este FIRST Tech Challenge?',
     ftcA: 'O competiție internațională de robotică pentru elevi între 12 și 18 ani. În fiecare septembrie se anunță un joc nou, iar echipele au câteva luni să construiască un robot care să-l joace. În România, competiția este organizată de Nație prin Educație.',
     facts: [
@@ -176,7 +176,7 @@ const ro: Copy = {
     photoAlt: 'Echipa BrickBot și partenerii lor de alianță, cu roboții și un steag al României, în fața scenei FIRST Tech Challenge, la Campionatul Mondial FIRST 2026',
   },
   season: {
-    heading: '2025⁠–⁠26, cel mai bun sezon al nostru de până acum.',
+    heading: '2025⁠–⁠26, cel mai bun sezon al nostru *de până acum*',
     body: 'Robotul nostru DECODE ne-a dus până la Campionatul Mondial FIRST, unde am ajuns în finala diviziei, iar portofoliul nostru de inginerie a luat locul 2 la Design Award. Am încheiat sezonul în top 10 mondial.',
     cols: { event: 'Competiție', result: 'Rezultat' },
     rows: [
@@ -204,7 +204,7 @@ const ro: Copy = {
     photoB: 'Elevi și vizitatori adunați în jurul unui element roșu de joc din Parcul Bălcescu, unii în tricouri BrickBot',
   },
   support: {
-    heading: 'Susține sezonul nostru.',
+    heading: '*Susține* sezonul nostru',
     lede: 'Un sezon înseamnă piese, elemente de teren, transport și cazare la competiții în străinătate. Iată cum poți face parte din sezonul nostru.',
     board: 'Logo-ul tău aici',
     sponsor: {
@@ -224,14 +224,14 @@ const ro: Copy = {
     },
   },
   sponsors: {
-    heading: (n: number, years: string) => `${n} de parteneri ne-au susținut în sezonul ${years}.`,
+    heading: (n: number, years: string) => `*${n}* de parteneri ne-au susținut în sezonul ${years}`,
     link: 'Vezi sponsorii noștri',
   },
   faq: {
     heading: 'Întrebări frecvente',
   },
   close: {
-    heading: 'Ai o idee? Suntem la un e-mail distanță.',
+    heading: 'Ai o idee? Suntem la un e-mail distanță',
     cta: 'Scrie-ne',
   },
   footer: {

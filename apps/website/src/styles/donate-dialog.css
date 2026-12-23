@@ -1,0 +1,90 @@
+/* The donation pop-up: the team photo as a banner over a two-column form; a sheet from the bottom edge on phones. */
+html:has(.dd[open]) { overflow: hidden; }
+.dd {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0; width: min(940px, calc(100vw - 48px)); max-width: none; height: fit-content; max-height: calc(100dvh - 48px);
+  background: var(--surface); color: var(--ink); border-radius: var(--r-board); overflow: hidden; box-shadow: 0 40px 100px -20px #000;
+  opacity: 0; translate: 0 18px; scale: 0.98;
+  transition: opacity 0.28s, translate 0.4s var(--ease), scale 0.4s var(--ease), display 0.4s allow-discrete, overlay 0.4s allow-discrete;
+}
+.dd[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); opacity: 1; translate: none; scale: none; }
+.dd::backdrop { background: rgb(0 0 0 / 0.78); opacity: 0; transition: opacity 0.3s, display 0.4s allow-discrete, overlay 0.4s allow-discrete; }
+.dd[open]::backdrop { opacity: 1; }
+@starting-style { .dd[open] { opacity: 0; translate: 0 18px; scale: 0.98; } .dd[open]::backdrop { opacity: 0; } }
+
+.dd__photo { position: relative; height: clamp(120px, 100dvh - 530px, 330px); }
+.dd__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.dd__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 72%, var(--surface)); }
+.dd__main { display: grid; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+/* The form and the thank-you share one cell, so the pop-up keeps its size. */
+.dd__pane { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start; padding: 20px 40px 32px; min-width: 0; transition: opacity 0.25s, translate 0.4s var(--ease); }
+.dd__pane[inert] { opacity: 0; visibility: hidden; translate: 24px 0; transition: opacity 0.25s, translate 0.4s var(--ease), visibility 0.25s; }
+.dd__col { display: grid; gap: 20px; min-width: 0; }
+.dd__h { font-size: clamp(1.7rem, 2.6vw, 2.2rem); line-height: 1.05; font-stretch: 114%; }
+.dd__h:focus { outline: none; }
+.dd__pane--done p { color: var(--ink-2); max-width: 40ch; }
+.dd__x { position: absolute; z-index: 1; top: 18px; right: 18px; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: rgb(0 0 0 / 0.72); color: var(--ink); cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+.dd__x:hover { color: var(--yellow); background: var(--surface-2); }
+.dd__x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.dd__amts { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr); gap: 8px; }
+.dd__amts legend { padding: 0; margin-bottom: 12px; }
+.dd__amts label { position: relative; cursor: pointer; }
+.dd__amts input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.dd__amts label > span { height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--r-sm); background: var(--black); border: 2px solid transparent; font-weight: 800; font-size: 1.3rem; line-height: 1; transition: color 0.2s, border-color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
+.dd__amts small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-3); }
+.dd__amts label:hover > span { border-color: #4a4943; }
+.dd__amts label:active > span { scale: 0.97; }
+.dd__amts input:checked + span { background: var(--surface-2); border-color: var(--yellow); color: var(--yellow); }
+.dd__amts input:checked + span small { color: inherit; }
+.dd__amts input:focus-visible + span { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.dd__other { position: relative; }
+.dd__amts .dd__other input[type='text'], .dd__other small { display: none; position: absolute; text-align: center; color: var(--yellow); }
+.dd__amts .dd__other input[type='text'] { inset: 0; width: 100%; height: 100%; padding: 0 4px 18px; border: 0; background: none; opacity: 1; font: inherit; font-weight: 800; font-size: 1.3rem; outline: none; cursor: text; }
+.dd__other small { left: 0; width: 100%; bottom: 14px; line-height: 1; pointer-events: none; }
+.dd__amts .dd__other.is-on input[type='text'], .dd__other.is-on small { display: block; }
+.dd__other.is-on label > span { font-size: 0; }
+.dd__other:has(input[type='text']:focus-visible) label > span { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.dd__amts .dd__other:has([aria-invalid]) label > span { border-color: #ff7b8e; }
+.dd__err { color: #ff9aa9; font-size: 1rem; line-height: 1.4; }
+.dd__err:empty { display: none; }
+
+.dd__stripe { min-height: 240px; }
+/* While a payment is confirmed the pop-up is open but not modal, so the bank's window can sit above it (scripts/donate-dialog.ts). */
+.dd[open]:not(:modal) { z-index: 250; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.78); }
+.dd.dd--swap, .dd.dd--swap::backdrop { transition: none; }
+.dd .btn[aria-busy='true'] { pointer-events: none; }
+
+.dd__foot { margin-top: auto; display: grid; gap: 12px; }
+.dd__check { margin-top: -12px; } /* takes no room until it needs a click */
+.dd__check.is-on { margin-top: 0; }
+.dd__foot .btn { width: 100%; }
+.dd__fine { color: var(--ink-3); font-size: 0.95rem; line-height: 1.4; }
+.dd__foot .dd__fine { text-align: center; }
+.dd__fine a { text-underline-offset: 0.25em; }
+.dd__fine a:hover { color: var(--yellow); }
+.dd__pane--done { display: flex; flex-direction: column; gap: 14px; justify-content: center; align-items: flex-start; }
+.dd__bolt { width: 76px; height: 76px; margin-left: -12px; fill: var(--yellow); }
+.dd[data-step='done'] .dd__bolt { animation: dd-strike 0.7s 0.12s both; }
+@keyframes dd-strike { 0% { opacity: 0; translate: 0 -26px; } 35% { opacity: 1; translate: none; } 50% { opacity: 0.25; } 65%, 100% { opacity: 1; } }
+
+@supports (corner-shape: squircle) { .dd, .dd__amts label > span, .dd__x { corner-shape: squircle; } }
+
+@media (max-width: 760px) {
+  .dd { inset: auto 0 0; margin: 0; width: 100%; max-height: calc(100dvh - 24px); border-radius: var(--r-board) var(--r-board) 0 0; opacity: 1; translate: 0 100%; scale: none; }
+  @starting-style { .dd[open] { opacity: 1; translate: 0 100%; scale: none; } }
+  .dd__photo { height: clamp(0px, 100dvh - 715px, 170px); }
+  .dd__pane { padding: 28px var(--gut) calc(20px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .dd__col { gap: 16px; }
+  .dd__h { padding-right: 48px; font-size: 1.45rem; }
+  .dd__pane[inert] { display: none; } /* the sheet is as tall as its step */
+  .dd__pane--done { padding-top: 32px; }
+  .dd__pane--done .btn { width: 100%; }
+  .dd__x { top: 14px; right: 8px; }
+  .dd__amts { gap: 6px; }
+  .dd__amts label > span { height: 60px; }
+  .dd__amts label > span, .dd__amts .dd__other input[type='text'] { font-size: 1.12rem; }
+  .dd__other.is-on label > span { font-size: 0; }
+  .dd__other small { bottom: 11px; }
+}
+@media (max-width: 760px) and (max-height: 800px) { .dd__photo { height: 0; } } /* a thinner strip would cut the faces */
+@media (prefers-reduced-motion: reduce) { .dd, .dd::backdrop, .dd__pane { transition: none; } .dd .dd__bolt { animation: none; } }

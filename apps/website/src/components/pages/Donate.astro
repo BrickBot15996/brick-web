@@ -1,6 +1,7 @@
 ---
 import PageHead from '../PageHead.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import DonateDialog from '../DonateDialog.astro';
 import { routes, site, form230Open, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 interface Props { locale: Locale }
@@ -12,7 +13,7 @@ const until = new Date(form230.end + 'T12:00:00');
 const untilLabel = `${until.toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'long' })} ${until.getFullYear()}`;
 const t = {
   en: {
-    title: 'Donate to BrickBot.',
+    title: 'Donate to BrickBot',
     lede: 'Every euro goes into the season: robot parts, field elements, registration fees and travel. Here are two ways to give, and our bank details if you’d rather transfer.',
     photoAlt: 'BrickBot members presenting the robot to a class of young pupils',
     f230H: 'Redirect 3.5% of your income tax',
@@ -33,7 +34,7 @@ const t = {
     terms: 'Donations are covered by our Terms, including the refund policy.',
   },
   ro: {
-    title: 'Donează pentru BrickBot.',
+    title: 'Donează pentru BrickBot',
     lede: 'Fiecare euro merge în sezon: piese pentru robot, elemente de teren, taxe de înscriere și drumuri. Iată două moduri de a dona, plus datele bancare dacă preferi un transfer.',
     photoAlt: 'Membri BrickBot prezentând robotul unei clase de elevi mici',
     f230H: 'Redirecționează 3,5% din impozitul pe venit',
@@ -55,6 +56,8 @@ const t = {
   },
 }[locale];
 const iban = locale === 'ro' ? as.ibanRon : as.iban; // never falls back to the EUR account on RO
+// Without a Stripe key (STRIPE_PUBLISHABLE_KEY) and the bot check's site key (TURNSTILE_SITE_KEY) the button keeps opening the Stripe payment link.
+const popup = !!(import.meta.env.PUBLIC_STRIPE_KEY && import.meta.env.PUBLIC_TURNSTILE_SITE_KEY);
 const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
@@ -70,7 +73,7 @@ const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
     <article class="give__card give__card--stripe board" id="give-online">
       <h2 class="give__h">{t.stripeH}</h2>
       <p>{t.stripeP}</p>
-      <a class:list={['btn', open230 ? 'btn--ghost' : 'btn--primary']} href={site.links.stripe} rel="noopener" target="_blank">{t.stripeCta}<Arrow /></a>
+      <a class:list={['btn', open230 ? 'btn--ghost' : 'btn--primary']} href={site.links.stripe} data-donate-open rel="noopener" target="_blank">{t.stripeCta}<Arrow /></a>
       <p class="give__fine"><a href={routes.terms[locale]}>{t.terms}</a></p>
     </article>
   </div>
@@ -109,3 +112,5 @@ const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
     </div>
   </div>
 </section>
+
+{popup && <DonateDialog locale={locale} />}

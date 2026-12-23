@@ -1,6 +1,6 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { toHex } from './crypto.ts';
-import { checkoutForm, donationFromSession, parseDonate, verifyStripeSignature } from './stripe.ts';
+import { checkoutForm, donationFromIntent, donationFromSession, intentForm, parseDonate, parseIntent, verifyStripeSignature } from './stripe.ts';
 
 const secret = 'whsec_test';
 async function sign(body: string, t: number) {
@@ -31,7 +31,7 @@ Deno.test('signature: older than 5 minutes is refused (valid HMAC)', async () =>
 Deno.test('parseDonate validates amount, locale and item', () => {
   const id = '11111111-2222-3333-4444-555555555555';
   assertEquals(parseDonate({ amount_cents: 500, locale: 'ro', item_id: id }), { amountCents: 500, itemId: id, locale: 'ro' });
-  for (const b of [{ amount_cents: 199, locale: 'en' }, { amount_cents: 1_000_001, locale: 'en' }, { amount_cents: 5.5, locale: 'en' },
+  for (const b of [{ amount_cents: 149, locale: 'en' }, { amount_cents: 1_000_001, locale: 'en' }, { amount_cents: 5.5, locale: 'en' },
     { amount_cents: '500', locale: 'en' }, { amount_cents: 500, locale: 'fr' }, { amount_cents: 500, locale: 'en', item_id: 'x' }]) {
     assertEquals(typeof parseDonate(b), 'string');
   }
@@ -51,4 +51,21 @@ Deno.test('donationFromSession: paid only, name trimmed and capped', () => {
   assertEquals(d.item_id, null);
   assertEquals(donationFromSession({ ...s, payment_status: 'unpaid' }), null);
   assertEquals(donationFromSession({ ...s, custom_fields: [{ key: 'public_name', text: { value: '  ' } }] })!.donor_name, null);
+});
+Deno.test('parseIntent: the page language sets the currency and its range', () => {
+  const b = { amount: 10000, locale: 'ro', email: 'a@example.test' };
+  assertEquals(parseIntent(b), { amount: 10000, currency: 'ron', email: 'a@example.test', locale: 'ro' });
+  assertEquals((parseIntent({ ...b, locale: 'en', currency: 'ron' }) as { currency: string }).currency, 'eur');
+  for (const x of [{ amount: 999 }, { amount: 5_000_001 }, { amount: 10.5 }, { amount: '10000' }, { email: 'a@b' }, { email: null }, { locale: 'fr' }, { locale: 'en', amount: 199 }]) {
+    assertEquals(typeof parseIntent({ ...b, ...x }), 'string');
+  }
+  assertEquals(intentForm(parseIntent(b) as never).get('currency'), 'ron');
+});
+Deno.test('donationFromIntent: only our own succeeded payments, RON stored as euro cents', () => {
+  const p = { id: 'pi_1', status: 'succeeded', amount_received: 10000, currency: 'ron', metadata: { source: 'website', locale: 'ro' } };
+  assertEquals(donationFromIntent(p, 5)!.amount_cents, 2000);
+  assertEquals(donationFromIntent({ ...p, currency: 'eur' }, 5)!.amount_cents, 10000);
+  assertEquals(donationFromIntent({ ...p, metadata: {} }, 5), null); // a Checkout Session's payment: counted by its own event
+  assertEquals(donationFromIntent({ ...p, status: 'processing' }, 5), null);
+  assertEquals(donationFromIntent({ ...p, currency: 'usd' }, 5), null);
 });

@@ -222,7 +222,7 @@ Every table below has the four `created_at/created_by/updated_at/updated_by` col
 | `faq_items` | FAQ, `sort` | home-faq / `Faq` | W | website |
 | `form230_callout` | Single row: callout window, text, link | home-faq / `Form230` | W | website |
 | `press_kit` | Single row: marks, photos, descriptions, contact email | press / `PressKit` | W | website |
-| `site_settings` | Single row: email, address, maps, association; `natie_bar` (CDN key of the footer's Nație prin Educație logo bar, nullable: no bar) | settings / `SiteSettings` | W | website |
+| `site_settings` | Single row: email, address, maps, association; `natie_bar` (CDN key of the footer's Nație prin Educație logo bar, nullable: no bar), `donate_photo` (CDN key of the donation pop-up's photo) | settings / `SiteSettings` | W | website |
 | `social_links` | One row per network, `sort` = icon order; shared by both sites | settings + linktree / `SocialLink` | W +read (reorder through `reorder_socials`) | website + links |
 | `link_cards` | Linktree cards, `sort`; highlighted cards also use `image` (CDN key), `image_position` (`"50% 35%"` object-position) and `note` (<= 80 chars) | linktree / `LinkCard` | L | links |
 | `short_urls` | `brickbot.ro/<slug>` redirects; `slug` is the pk | short-urls / `ShortUrl` | L | links + website (`_redirects`) |
@@ -306,10 +306,11 @@ Check constraints enforce the unit/single fields (unit: price, quantity > 0 and 
 
 **Functions.**
 - `donate` (public, `verify_jwt = false`): POST `{ amount_cents, item_id?, locale }` -> `{ url }`. Origin must be `DONATE_URL` or `http://127.0.0.1:4323`. Integer 200..1,000,000 cents; an `item_id` must be a published open item. Calls Stripe Checkout with plain `fetch` (`mode=payment`, `submit_type=donate`, EUR, one line item, an optional `public_name` custom field: blank means anonymous). Stripe errors are logged by status only, never returned.
-- `stripe-webhook` (public, `verify_jwt = false`): verifies `Stripe-Signature` (HMAC-SHA256 over `t.rawBody`, constant-time, 5-minute tolerance), then on `checkout.session.completed` / `checkout.session.async_payment_succeeded` with `payment_status = paid` upserts into `donations` (ignoring duplicates, so retries are idempotent). If the earmarked item was deleted meanwhile the donation is kept un-earmarked. Other events get 200 and are ignored; a database failure returns 500 so Stripe retries.
+  The website's pop-up sends `{ embedded: true, amount, email, locale, token }` instead (`amount` in minor units; `ro` pays in RON 10–50,000, `en` in EUR 2–10,000) and gets `{ client_secret }` of a card PaymentIntent (`metadata.source = website`, `receipt_email`). `token` is a Turnstile token, checked first (`_shared/turnstile.ts`, 403 `turnstile-failed`), so the endpoint can't be scripted to try stolen cards. Its origins are the contact form's (`contactOrigins`). Apple Pay and Google Pay need each website domain registered in Stripe (Payment method domains), in test and live mode.
+- `stripe-webhook` (public, `verify_jwt = false`): verifies `Stripe-Signature` (HMAC-SHA256 over `t.rawBody`, constant-time, 5-minute tolerance), then on `checkout.session.completed` / `checkout.session.async_payment_succeeded` with `payment_status = paid` upserts into `donations` (ignoring duplicates, so retries are idempotent). If the earmarked item was deleted meanwhile the donation is kept un-earmarked. `payment_intent.succeeded` is recorded only with `metadata.source = website` (Checkout payments raise it too), with the `pi_…` id in `stripe_session_id`; RON is converted to euro cents at the stored `fx_rates` rate, because `funding_progress()` adds up euro cents. Other events get 200 and are ignored; a database failure returns 500 so Stripe retries.
 Helpers and tests: `_shared/stripe.ts`, `_shared/stripe_test.ts` (`deno test supabase/functions/_shared`).
 
-**Secrets** (Supabase function secrets): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `DONATE_URL`, `DEPLOY_HOOK_DONATE`. Never in browser code.
+**Secrets** (Supabase function secrets): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `DONATE_URL`, `DEPLOY_HOOK_DONATE`, and `TURNSTILE_SECRET_KEY` (shared with `contact`). Never in browser code.
 
 ## 9. Functions reference *(filled by the functions agent)*
 

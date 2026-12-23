@@ -13,7 +13,7 @@ La Asociația BrickBot construim roboți cu precizie și tratăm datele tale per
 
 - Mesajul tău este trimis prin e-mail la contact@brickbot.ro, cu o copie către departamentul echipei pe care l-ai ales. Nu este salvat într-o bază de date pe site-ul nostru.
 - E-mailurile rămân în căsuțele echipei doar cât avem nevoie ca să-ți răspundem și să continuăm discuția.
-- Pentru a opri spamul, formularul folosește Cloudflare Turnstile, care verifică semnale tehnice din browserul tău pentru a deosebi oamenii de roboți. Nu folosește cookie-uri de publicitate.
+- Pentru a opri spamul și fraudele cu carduri, acest formular și cel de donații folosesc Cloudflare Turnstile, care verifică semnale tehnice din browserul tău pentru a deosebi oamenii de roboți. Nu folosește cookie-uri de publicitate.
 
 **Vizitarea site-ului.** Folosim Cloudflare Web Analytics pentru a număra vizitele. Nu folosește cookie-uri, nu te urmărește pe alte site-uri și nu îți creează un profil; vedem doar cifre agregate, precum numărul de vizualizări și țările din care vin vizitele.
 

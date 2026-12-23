@@ -1,0 +1,84 @@
+---
+/**
+ * The donation pop-up (scripts/donate-dialog.ts): amount, email and card on one screen, then a thank-you. Any [data-donate-open] opens it.
+ * The card fields are Stripe's Payment Element: card details never touch this site.
+ */
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import Img from './Img.astro';
+import { routes, type Locale } from '../lib/site';
+import { content } from '../lib/content';
+import '../styles/donate-dialog.css';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ro = locale === 'ro';
+const { donatePhoto } = await content.loadSiteSettings(); // CMS: Site settings; any photo can be here, so it has no alt text
+// Whole units of the page's currency: RON on Romanian pages, EUR on English ones (same amounts as apps/donate).
+const presets = ro ? [50, 100, 250, 500] : [10, 25, 50, 100];
+const def = ro ? 100 : 25;
+const min = ro ? 10 : 2, max = ro ? 50000 : 10000;
+const money = (n: number) => (ro ? `${n} RON` : `€${n}`);
+const t = {
+  en: {
+    title: 'Donate to BrickBot',
+    amount: 'Choose an amount', other: 'Other', otherLabel: 'Amount in euros',
+    range: 'Enter an amount between €2 and €10,000.',
+    email: 'Email for the receipt', card: 'Card details', loading: 'Loading the secure card form…', failed: 'We could not reach the payment service. Please try again, or use a bank transfer.',
+    human: 'We could not confirm that you are human. Please try again, or use a bank transfer.',
+    pay: 'Donate {amt}', payNone: 'Donate', terms: 'One-off donation, paid securely through Stripe. By donating you accept our', termsLink: 'Terms',
+    doneH: 'Thank you!', doneP: 'Your {amt} donation is on its way to the team. The receipt will arrive by email.', done: 'Back to the website', close: 'Close',
+  },
+  ro: {
+    title: 'Donează pentru BrickBot',
+    amount: 'Alege suma', other: 'Alta', otherLabel: 'Suma în lei',
+    range: 'Introdu o sumă între 10 și 50.000 RON.',
+    email: 'E-mail pentru chitanță', card: 'Datele cardului', loading: 'Se încarcă formularul securizat…', failed: 'Nu am putut contacta serviciul de plată. Încearcă din nou sau folosește transferul bancar.',
+    human: 'Nu am putut confirma că ești om. Încearcă din nou sau folosește transferul bancar.',
+    pay: 'Donează {amt}', payNone: 'Donează', terms: 'Donație unică, plătită în siguranță prin Stripe. Prin donație accepți', termsLink: 'Termenii',
+    doneH: 'Mulțumim!', doneP: 'Donația ta de {amt} este în drum spre echipă. Chitanța va ajunge pe e-mail.', done: 'Înapoi la site', close: 'Închide',
+  },
+}[locale];
+const fill = (s: string) => s.replace('{amt}', money(def));
+---
+<dialog class="dd" data-donate data-step="form" data-min={min} data-max={max} data-key={import.meta.env.PUBLIC_STRIPE_KEY} data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY} data-endpoint={import.meta.env.PUBLIC_DONATE_ENDPOINT} aria-labelledby="dd-h">
+  <div class="dd__photo"><Img src={donatePhoto} width={1616} height={1080} alt="" sizes="(min-width: 760px) 940px, 100vw" /></div>
+  <div class="dd__main">
+    <button type="button" class="dd__x" data-donate-close aria-label={t.close}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5" /></svg></button>
+
+    <form class="dd__pane" data-pane="form" novalidate>
+      <div class="dd__col">
+      <h2 id="dd-h" class="dd__h" tabindex="-1" autofocus>{t.title}</h2>
+      <fieldset class="dd__amts">
+        <legend class="field__label">{t.amount}</legend>
+        {presets.map((n) => <label><input type="radio" name="amount" value={n} checked={n === def} /><span>{ro ? <>{n}<small>RON</small></> : money(n)}</span></label>)}
+        {/* picking Other turns its chip into the amount field */}
+        <div class="dd__other" data-other>
+          <label><input type="radio" name="amount" value="other" /><span>{t.other}</span></label>
+          <input type="text" inputmode="numeric" autocomplete="off" maxlength="5" aria-label={t.otherLabel} aria-describedby="dd-err" />
+          <small aria-hidden="true">{ro ? 'RON' : 'EUR'}</small>
+        </div>
+      </fieldset>
+      <p class="dd__err" id="dd-err" role="alert" data-range={t.range}></p>
+      <label class="field"><span>{t.email}</span><input type="email" name="email" autocomplete="email" required /></label>
+      </div>
+      <div class="dd__col">
+      <div class="field" role="group" aria-label={t.card}>
+        <div class="dd__stripe" data-payment><p class="dd__fine" data-loading>{t.loading}</p></div>
+      </div>
+      <div class="dd__foot">
+        <p class="dd__err" role="alert" data-pay-err data-failed={t.failed} data-human={t.human}></p>
+        <div class="dd__check" data-check></div>
+        <button class="btn btn--primary" type="submit"><span data-amt={t.pay} data-none={t.payNone}>{fill(t.pay)}</span></button>
+        <p class="dd__fine">{t.terms} <a href={routes.terms[locale]} target="_blank">{t.termsLink}</a>.</p>
+      </div>
+      </div>
+    </form>
+
+    <div class="dd__pane dd__pane--done" data-pane="done" inert>
+      <svg class="dd__bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5 4 13.8h6.6L9.2 22.5 20 9.6h-7.2z" /></svg>
+      <h2 class="dd__h" tabindex="-1">{t.doneH}</h2>
+      <p data-amt={t.doneP}>{fill(t.doneP)}</p>
+      <button type="button" class="btn btn--ghost" data-donate-close>{t.done}</button>
+    </div>
+  </div>
+</dialog>
+<script>import '../scripts/donate-dialog';</script>

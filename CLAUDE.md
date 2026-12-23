@@ -37,7 +37,7 @@ There is no separate admin app: user and permission management is a section of t
 | Analytics | Cloudflare Web Analytics | Replaces the old Vercel Analytics. |
 | Bot protection | Cloudflare Turnstile | Contact form. |
 | Forms | **Google Forms** (kept) | Recruiting, Academy, portfolio submission. Linked through short URLs. |
-| Donations | Stripe payment link (kept) | **When Stripe is added, the donate function must also take RON transactions.** The Romanian pages show RON (rounded up to the nearest 5 RON at the BNR rate, `fx_rates`), and their donations must be charged in RON, not EUR. Until then the donate function charges EUR only. On phones, the sticky Donate button opens a donation sheet (apps/donate); when Stripe is added, put Stripe's Payment Element in that sheet instead of the Checkout redirect. |
+| Donations | Stripe payment link (kept) | **When Stripe is added, the donate function must also take RON transactions.** The Romanian pages show RON (rounded up to the nearest 5 RON at the BNR rate, `fx_rates`), and their donations must be charged in RON, not EUR. The website's donation pop-up (Stripe's Payment Element, `components/DonateDialog.astro`) already charges RON on Romanian pages; the donation site's checkout still charges EUR only. On phones, the sticky Donate button opens a donation sheet (apps/donate); when Stripe is added, put Stripe's Payment Element in that sheet instead of the Checkout redirect. |
 
 ### Content flow
 
@@ -339,7 +339,7 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 | Support | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract |
 | Home & FAQ | `cms.website` | Hero media, FAQ items, Form 230 callout dates |
 | Press kit | `cms.website` | Assets and descriptions |
-| Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the Nație prin Educație footer logo bar |
+| Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the donation pop-up photo, the Nație prin Educație footer logo bar |
 | Linktree | `cms.links` | Link cards, social icon order |
 | Short URLs | `cms.links` | Create / edit / delete redirects |
 | Donate | `cms.donate` | The donation catalogue (categories, items, photos, prices), donations and moderation of donor names |

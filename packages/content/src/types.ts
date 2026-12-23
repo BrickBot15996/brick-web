@@ -150,6 +150,8 @@ export interface SiteSettings {
   socials: Social[];
   /** The footer's Nație prin Educație logo bar; absent when the CMS cleared it. */
   natieBar?: ImageRef;
+  /** The photo of the donation pop-up. */
+  donatePhoto: ImageRef;
 }
 
 // ───────── linktree, short urls ─────────

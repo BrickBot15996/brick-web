@@ -1,7 +1,7 @@
 -- Public read for the static sites (20261130100000_public_read.sql): exercised as `anon`.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(44);
 
 -- Fixtures (as postgres).
 insert into public.seasons (id, game, years) values ('pr-test', 'Test Game', '2090–91');
@@ -62,6 +62,7 @@ select throws_ok($$select * from public.publish_runs$$, '42501', null, 'publish_
 select throws_ok($$select * from public.season_summaries$$, '42501', null, 'season_summaries view denied');
 
 select lives_ok($$select iban_ron from public.site_settings$$, 'site_settings.iban_ron readable');
+select lives_ok($$select donate_photo from public.site_settings$$, 'site_settings.donate_photo readable');
 select lives_ok($$select eur_ron, rate_date, fetched_at from public.fx_rates$$, 'fx_rates readable');
 select throws_ok($$update public.fx_rates set eur_ron = 1$$, '42501', null, 'anon cannot change the rate');
 

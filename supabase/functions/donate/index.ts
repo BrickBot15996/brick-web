@@ -1,6 +1,9 @@
-// Public donation endpoint (docs/backend.md "Donations"): validates, then opens a Stripe Checkout Session and returns its URL.
+// Public donation endpoint (docs/backend.md "Donations"). The donation site gets a Stripe Checkout URL; the website's pop-up
+// (`embedded: true`) gets the client secret of a PaymentIntent and takes the card on the page.
 import { adminClient } from '../_shared/guard.ts';
-import { checkoutForm, parseDonate } from '../_shared/stripe.ts';
+import { clientIp, contactOrigins } from '../_shared/contact.ts';
+import { checkoutForm, intentForm, parseDonate, parseIntent } from '../_shared/stripe.ts';
+import { turnstileOk } from '../_shared/turnstile.ts';
 
 const TIMEOUT_MS = 15_000;
 const LOCAL_ORIGIN = 'http://127.0.0.1:4323';
@@ -19,7 +22,7 @@ function reply(origin: string | null, status: number, body: unknown, cors: boole
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
   const donateUrl = Deno.env.get('DONATE_URL')?.trim().replace(/\/+$/, '');
-  const allowed = [LOCAL_ORIGIN, ...(donateUrl ? [donateUrl] : [])];
+  const allowed = [LOCAL_ORIGIN, ...(donateUrl ? [donateUrl] : []), ...contactOrigins(Deno.env.get('SITE_URL'))];
   const cors = !!origin && allowed.includes(origin);
   const fail = (status: number, code: string, message: string) => reply(origin, status, { error: { code, message } }, cors);
 
@@ -31,17 +34,42 @@ Deno.serve(async (req) => {
     let body: Record<string, unknown>;
     try {
       const raw = await req.text();
-      if (raw.length > 2_000) return fail(413, 'too-large', 'The request is too large.');
+      if (raw.length > 4_000) return fail(413, 'too-large', 'The request is too large.');
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('shape');
       body = parsed;
     } catch {
       return fail(400, 'bad-request', 'The request body must be a JSON object.');
     }
+    const key = Deno.env.get('STRIPE_SECRET_KEY');
+    if (body.embedded === true) {
+      const intent = parseIntent(body);
+      if (typeof intent === 'string') return fail(400, 'bad-request', intent);
+      // Without this anyone could script the endpoint to try stolen cards.
+      if (typeof body.token !== 'string' || !body.token || !(await turnstileOk(body.token, clientIp(req.headers)))) {
+        return fail(403, 'turnstile-failed', 'The human check failed. Please try again.');
+      }
+      if (!key) {
+        console.error('donate: STRIPE_SECRET_KEY is not set');
+        return fail(500, 'server-error', 'Donations aren’t available right now. Please try again later.');
+      }
+      const res = await fetch('https://api.stripe.com/v1/payment_intents', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: intentForm(intent),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      const pi = await res.json().catch(() => null);
+      if (!res.ok || typeof pi?.client_secret !== 'string') {
+        console.error(`donate: stripe answered ${res.status}`);
+        return fail(502, 'checkout-failed', 'We couldn’t start the payment. Please try again in a moment.');
+      }
+      return reply(origin, 200, { client_secret: pi.client_secret }, cors);
+    }
+
     const input = parseDonate(body);
     if (typeof input === 'string') return fail(400, 'bad-request', input);
 
-    const key = Deno.env.get('STRIPE_SECRET_KEY');
     if (!key || !donateUrl) {
       console.error('donate: STRIPE_SECRET_KEY or DONATE_URL is not set');
       return fail(500, 'server-error', 'Donations aren’t available right now. Please try again later.');

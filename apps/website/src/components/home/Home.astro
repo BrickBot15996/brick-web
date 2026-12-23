@@ -24,6 +24,8 @@ const mottoA = words.slice(0, cut).join(' ');
 const mottoB = words.slice(cut).join(' ');
 const reachIcons = ['megaphone', 'graduation', 'bulb'] as const;
 const r = (id: RouteId) => routes[id][locale];
+// *words* in a heading (lib/copy.ts) are set in yellow
+const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
 ---
 <!-- ───────── Hero ───────── -->
 <section class="hero" aria-labelledby="hero-h">
@@ -54,7 +56,7 @@ const r = (id: RouteId) => routes[id][locale];
 <!-- ───────── Who we are ───────── -->
 <section class="intro" aria-labelledby="intro-h">
   <div class="wrap intro__grid">
-    <h2 id="intro-h" class="h-xl intro__h" data-reveal>{t.intro.heading}</h2>
+    <h2 id="intro-h" class="h-xl intro__h" data-reveal set:html={hl(t.intro.heading)} />
     <div class="intro__text">
       <p class="lead">{hero.intro[locale]}</p>
       <dl class="facts">
@@ -80,7 +82,7 @@ const r = (id: RouteId) => routes[id][locale];
     <Img src="gallery/robot-on-field.webp" width={1600} height={1069} alt={t.season.photoAlt} sizes="100vw" />
   </div>
   <div class="wrap score__text">
-    <h2 id="score-h" class="h-xl" data-reveal>{t.season.heading}</h2>
+    <h2 id="score-h" class="h-xl" data-reveal set:html={hl(t.season.heading)} />
     <p class="lead">{t.season.body}</p>
     <a class="link" href={`${r('seasons')}decode/`}>{t.season.link}<Arrow /></a>
   </div>
@@ -90,7 +92,7 @@ const r = (id: RouteId) => routes[id][locale];
         <p class="score__readout"><strong>{row.result}</strong><span>{row.event}</span></p>
       ))}
       <table class="score__table">
-        <caption class="sr-only">{t.season.heading}</caption>
+        <caption class="sr-only">{t.season.heading.replaceAll('*', '')}</caption>
         <thead class="sr-only"><tr><th scope="col">{t.season.cols.event}</th><th scope="col">{t.season.cols.result}</th></tr></thead>
         <tbody>
           {t.season.rows.filter((row) => !row.hi).map((row) => (
@@ -129,7 +131,7 @@ const r = (id: RouteId) => routes[id][locale];
 <!-- ───────── Sponsors: the wall ───────── -->
 <section class="perimeter" aria-labelledby="spo-h">
   <div class="wrap perimeter__head">
-    <h2 id="spo-h" class="h-md">{t.sponsors.heading(shown.sponsors.length, shown.season?.years ?? '')}</h2>
+    <h2 id="spo-h" class="h-md" set:html={hl(t.sponsors.heading(shown.sponsors.length, shown.season?.years ?? ''))} />
     <a class="link" href={r('sponsors')}>{t.sponsors.link}<Arrow /></a>
   </div>
   <SponsorWall locale={locale} />
@@ -139,7 +141,7 @@ const r = (id: RouteId) => routes[id][locale];
 <section class="support floor floor--coal" id="support" aria-labelledby="sup-h">
   <div class="wrap">
     <div class="support__head">
-      <h2 id="sup-h" class="h-xl" data-reveal>{t.support.heading}</h2>
+      <h2 id="sup-h" class="h-xl" data-reveal set:html={hl(t.support.heading)} />
       <p class="lead">{t.support.lede}</p>
     </div>
     <div class="support__grid">

@@ -1,8 +1,8 @@
-// Stripe webhook (docs/backend.md "Donations"): verifies the signature, records paid Checkout Sessions as donations.
+// Stripe webhook (docs/backend.md "Donations"): verifies the signature, records paid Checkout Sessions (donation site) and pop-up payments (website) as donations.
 import { adminClient } from '../_shared/guard.ts';
-import { donationFromSession, verifyStripeSignature } from '../_shared/stripe.ts';
+import { donationFromIntent, donationFromSession, verifyStripeSignature } from '../_shared/stripe.ts';
 
-const EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
+const EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'payment_intent.succeeded']);
 const plain = (status: number, text: string) => new Response(text, { status, headers: { 'Cache-Control': 'no-store' } });
 
 Deno.serve(async (req) => {
@@ -14,10 +14,19 @@ Deno.serve(async (req) => {
   try {
     const event = JSON.parse(raw);
     if (!EVENTS.has(event?.type)) return plain(200, 'ignored');
-    const row = donationFromSession(event.data?.object);
+    const db = adminClient();
+    const paid = event.data?.object;
+    let row;
+    if (event.type === 'payment_intent.succeeded') {
+      const { data: fx, error: fxError } = await db.from('fx_rates').select('eur_ron').eq('id', 1).single();
+      if (fxError || !(Number(fx?.eur_ron) > 0)) {
+        console.error('stripe-webhook: no exchange rate');
+        return plain(500, 'retry');
+      }
+      row = donationFromIntent(paid, Number(fx.eur_ron));
+    } else row = donationFromSession(paid);
     if (!row) return plain(200, 'ignored'); // e.g. an async payment that is still unpaid: a later event brings it
 
-    const db = adminClient();
     // Idempotent: a retried event changes nothing.
     let { error } = await db.from('donations').upsert(row, { onConflict: 'stripe_session_id', ignoreDuplicates: true });
     if (error?.code === '23503') {

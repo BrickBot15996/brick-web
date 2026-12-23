@@ -86,6 +86,10 @@ export default defineConfig({
       // The contact form posts to the `contact` Edge Function of that project only when CONTACT_FORM=on (CORS lets
       // only the website's origins through): without it the form shows "isn't connected yet, email us". The URL is the build's Supabase URL.
       'import.meta.env.PUBLIC_CONTACT_ENDPOINT': JSON.stringify(env.CONTACT_FORM === 'on' && supabaseUrl ? `${String(supabaseUrl).replace(/\/$/, '')}/functions/v1/contact` : ''),
+      // The donation pop-up: Stripe's public key and the `donate` Edge Function. Without a key the button opens the payment link.
+      // DONATE_FUNCTION_URL points `astro dev` at a locally served function.
+      'import.meta.env.PUBLIC_STRIPE_KEY': JSON.stringify(env.STRIPE_PUBLISHABLE_KEY ?? ''),
+      'import.meta.env.PUBLIC_DONATE_ENDPOINT': JSON.stringify(env.DONATE_FUNCTION_URL || `${String(supabaseUrl ?? '').replace(/\/$/, '')}/functions/v1/donate`),
       // The real key from SETUP.md "Turnstile". Cloudflare's always-pass test key (which shows a "For testing only" banner)
       // is used only under `astro dev`; a build without a key renders no widget (src/components/pages/Contact.astro).
       'import.meta.env.PUBLIC_TURNSTILE_SITE_KEY': JSON.stringify(env.TURNSTILE_SITE_KEY || (dev ? '1x00000000000000000000AA' : '')),

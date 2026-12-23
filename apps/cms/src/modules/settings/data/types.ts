@@ -32,5 +32,7 @@ export interface SiteSettings extends Edited {
   socials: SocialLink[];
   /** CDN key of the footer's Nație prin Educație logo bar; null shows no bar. */
   natieBar: string | null;
+  /** CDN key of the photo across the top of the website's donation pop-up. */
+  donatePhoto: string;
 }
 export type SiteSettingsInput = Omit<SiteSettings, keyof Edited>;

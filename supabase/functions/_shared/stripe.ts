@@ -46,6 +46,26 @@ export function parseDonate(body: Record<string, unknown>): DonateInput | string
   return { amountCents: a, itemId: (body.item_id as string | null | undefined) ?? null, locale: body.locale };
 }
 
+/** The website's pop-up pays in the page's currency: RON on Romanian pages, EUR on English ones. Minor units (cents, bani). */
+export interface IntentInput { amount: number; currency: 'eur' | 'ron'; email: string; locale: Locale }
+const RANGE = { eur: [200, 1_000_000], ron: [1_000, 5_000_000] } as const;
+
+export function parseIntent(body: Record<string, unknown>): IntentInput | string {
+  const { amount, locale, email } = body;
+  if (locale !== 'en' && locale !== 'ro') return 'Unknown language.';
+  const currency = locale === 'ro' ? 'ron' : 'eur';
+  const [min, max] = RANGE[currency];
+  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < min || amount > max) return 'The amount is out of range.';
+  if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Enter a valid email address.';
+  return { amount, currency, email, locale };
+}
+
+/** Form body for POST /v1/payment_intents. Cards only, which includes Apple Pay and Google Pay. */
+export const intentForm = (i: IntentInput): URLSearchParams => new URLSearchParams({
+  amount: String(i.amount), currency: i.currency, 'payment_method_types[0]': 'card', receipt_email: i.email,
+  description: COPY[i.locale].product, 'metadata[source]': 'website', 'metadata[locale]': i.locale,
+});
+
 const COPY = {
   en: { product: 'Donation to Asociația BrickBot', field: 'Name to show on the site (optional)', thanks: 'thank-you' },
   ro: { product: 'Donație pentru Asociația BrickBot', field: 'Numele afișat pe site (opțional)', thanks: 'multumim' },
@@ -97,5 +117,23 @@ export function donationFromSession(s: Record<string, any>): DonationRow | null 
     item_id: isUuid(meta.item_id) ? meta.item_id : null,
     donor_name: name || null,
     locale: meta.locale === 'en' || meta.locale === 'ro' ? meta.locale : null,
+  };
+}
+
+/**
+ * The donation a succeeded pop-up payment stands for, or null. Checkout Sessions raise payment_intent.succeeded too, without
+ * our `source`: they are recorded by their own event. The season total adds up euro cents, so RON is converted here at the
+ * stored BNR rate; the amount really charged stays in Stripe, under the payment's id.
+ */
+export function donationFromIntent(p: Record<string, any>, eurRon: number): DonationRow | null {
+  if (p?.status !== 'succeeded' || p.metadata?.source !== 'website' || typeof p.id !== 'string') return null;
+  const paid = p.amount_received;
+  if (!Number.isInteger(paid) || paid <= 0 || (p.currency !== 'eur' && p.currency !== 'ron')) return null;
+  const { locale } = p.metadata;
+  return {
+    stripe_session_id: p.id,
+    amount_cents: p.currency === 'ron' ? Math.max(1, Math.round(paid / eurRon)) : paid,
+    currency: 'eur', item_id: null, donor_name: null,
+    locale: locale === 'en' || locale === 'ro' ? locale : null,
   };
 }
