@@ -14,7 +14,7 @@ const firstIcons = ['globe', 'trophy', 'flag'] as const;
 const t = {
   en: {
     title: 'Our story',
-    lede: 'In 2016 a handful of students in Focșani started the first FIRST Tech Challenge team in Vrancea county. Ten seasons later, we were division finalists at the world championship.',
+    lede: 'In 2016 a handful of students from “Unirea” National College Focșani started the first FIRST Tech Challenge team in our town. Ten seasons later, we were division finalists at the World Championship.',
     photoAlt: 'The BrickBot team with a yellow BRICKBOT banner, a Romanian flag and their robot at a FIRST competition',
     firstH: 'What we compete in',
     first: [
@@ -23,16 +23,15 @@ const t = {
       { t: 'Nație prin Educație', href: site.links.natie, d: 'The organization that brought FTC to Romania, in partnership with BRD. They run the league and the national championship that every Romanian team, us included, plays through.' },
     ],
     timeH: 'Ten seasons, brick by brick',
-    timeLede: 'The moments that got us here.',
     seasonLink: 'See every season',
     schoolH: 'Made at “Unirea” National College',
-    schoolP: 'Most BrickBot members are students at “Unirea” National College in Focșani. The team started there in 2016 and the school has been home ever since: it’s where we build, test and break things, and where the next generation of members comes from.',
+    schoolP: 'Most BrickBot members are students at “Unirea” National College in Focșani. The team started here in 2016 and the school has been home ever since: it’s where we build, test and break things, and where the next generation of members comes from.',
     schoolAlt: 'The BrickBot team on stage at “Unirea” National College with their awards and a yellow BRICKBOT banner',
     teamCta: 'Meet the team',
   },
   ro: {
     title: 'Povestea noastră',
-    lede: 'În 2016, câțiva elevi din Focșani au pornit prima echipă FIRST Tech Challenge din județul Vrancea. Zece sezoane mai târziu, am ajuns finaliști de divizie la Campionatul Mondial.',
+    lede: 'În 2016, câțiva elevi ai Colegiului Național „Unirea” din Focșani au pornit prima echipă FIRST Tech Challenge din orașul nostru. Zece sezoane mai târziu, am ajuns finaliști de divizie la Campionatul Mondial.',
     photoAlt: 'Echipa BrickBot cu un banner galben BRICKBOT, un steag al României și robotul, la o competiție FIRST',
     firstH: 'În ce concurăm',
     first: [
@@ -41,10 +40,9 @@ const t = {
       { t: 'Nație prin Educație', href: site.links.natie, d: 'Organizația care a adus FTC în România, în parteneriat cu BRD. Ei organizează liga și campionatul național prin care trece fiecare echipă din țară, inclusiv noi.' },
     ],
     timeH: 'Zece sezoane, cărămidă cu cărămidă',
-    timeLede: 'Momentele care ne-au adus aici.',
     seasonLink: 'Vezi toate sezoanele',
     schoolH: 'Făcut la Colegiul Național „Unirea”',
-    schoolP: 'Majoritatea membrilor BrickBot sunt elevi ai Colegiul Național „Unirea” din Focșani. Echipa s-a născut acolo în 2016, iar școala a rămas casa noastră de atunci: acolo construim, testăm și stricăm lucruri și tot de acolo vin membrii generației următoare.',
+    schoolP: 'Majoritatea membrilor BrickBot sunt elevi ai Colegiului Național „Unirea” din Focșani. Echipa s-a născut aici în 2016, iar școala a rămas casa noastră de atunci: aici construim, testăm și stricăm lucruri și tot de aici vin membrii generației următoare.',
     schoolAlt: 'Echipa BrickBot pe scena Colegiului Național „Unirea”, cu premiile și un banner galben BRICKBOT',
     teamCta: 'Cunoaște echipa',
   },
@@ -68,7 +66,7 @@ const seasonHref = `${routes.seasons[locale]}${currentSeasonOf(seasons).slug}/`;
 
 <section class="sec floor floor--coal" aria-labelledby="time-h">
   <div class="wrap split">
-    <SecHead id="time-h" title={t.timeH} lede={t.timeLede}>
+    <SecHead id="time-h" title={t.timeH}>
       <a class="link" href={seasonHref}>{t.seasonLink}<Arrow /></a>
     </SecHead>
     <ol class="timeline" data-lightbox-group>
