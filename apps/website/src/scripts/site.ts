@@ -1,5 +1,4 @@
 /** Site behaviour: menu, nav state, reveals, field tape. */
-import { formatImpact } from '../lib/impact';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Automated browsers (screenshots, audits) get the settled page: no scroll-gated states, no lazy gaps.
 const settled = navigator.webdriver === true;
@@ -98,28 +97,6 @@ const onScroll = () => {
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
-// Impact numbers: count up from 0 the first time they are seen, formatted like the built text (200K, 1,200). Without an
-// observer or with reduced motion they stay put.
-const counters = document.querySelectorAll<HTMLElement>('[data-count]');
-if ('IntersectionObserver' in window && !reduce) {
-  const locale = document.documentElement.lang === 'ro' ? 'ro' : 'en';
-  const countUp = (el: HTMLElement) => {
-    const to = Number(el.dataset.count);
-    const start = performance.now();
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / 1400);
-      el.textContent = formatImpact(to * (1 - Math.pow(1 - p, 3)), locale);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    el.textContent = formatImpact(0, locale);
-    requestAnimationFrame(step);
-  };
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { countUp(e.target as HTMLElement); io.unobserve(e.target); }
-  }, { threshold: 0.6 });
-  counters.forEach((el) => io.observe(el));
-}
-
 // Heading reveals
 const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
 if ('IntersectionObserver' in window && !reduce && !settled) {
@@ -136,7 +113,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
 const ENTER = ['.rows > li', '.steps > li', '.does > li', '.reach__list > li', '.awards > li', '.checks > li', '.timeline > li',
   '.faq__item', '.pfacts > div', '.facts > div', '.projs > li', '.posts > li', '.masonry > li', '.groups > li', '.logos > li', '.kit > li',
   '.dphotos > li', '.stable tbody tr', '.score__table tr', '.pstat', '.sbuild__card', '.give__card', '.desc', '.bank', '.way', '.note',
-  '.lead', '.intro__ftc', '.impact', '.tiers', '.score__board', 'figure.board'].join();
+  '.lead', '.intro__ftc', '.tiers', '.score__board', 'figure.board'].join();
 if ('IntersectionObserver' in window && !reduce && !settled) {
   const io = new IntersectionObserver((entries) => {
     entries.filter((e) => e.isIntersecting).forEach((e, i) => {

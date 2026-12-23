@@ -5,7 +5,6 @@ import SponsorWall from '../SponsorWall.astro';
 import Bolt from '../Bolt.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
-import Impact from '../Impact.astro';
 import Faq from './Faq.astro';
 import { routes, type Locale, type RouteId } from '../../lib/site';
 import { copy } from '../../lib/copy';
@@ -15,7 +14,7 @@ import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
-const [home, seasons, allSponsors, media, team, projects] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia(), content.loadTeam(), content.loadProjects()]);
+const [home, seasons, allSponsors, media, projects] = await Promise.all([content.loadHome(), content.loadSeasons(), content.loadSponsors(), content.loadMedia(), content.loadProjects()]);
 const { hero } = home;
 const shown = sponsorsShown(seasons, allSponsors);
 // The tagline breaks over two lines at its midpoint ("We build our future" / "brick by brick!"); the second line is highlighted.
@@ -23,8 +22,6 @@ const words = hero.tagline[locale].trim().split(/\s+/);
 const cut = Math.ceil(words.length / 2);
 const mottoA = words.slice(0, cut).join(' ');
 const mottoB = words.slice(cut).join(' ');
-// Only the figures the rest of the page backs up; the people reached and event counts stay off the home page (owner, 2026-12-23).
-const impact = team.impact.filter((n) => n.id === 'years' || n.id === 'awards');
 // The page of the project behind an outreach item, if it has one.
 const projectHref = (slug?: string) => projectPagesOf(projects).some((p) => p.slug === slug) ? `${routes.projects[locale]}${slug}/` : undefined;
 const reachIcons = ['megaphone', 'graduation', 'bulb'] as const;
@@ -77,9 +74,6 @@ const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
     </aside>
   </div>
 </section>
-
-<!-- ───────── Impact numbers (CMS) ───────── -->
-<Impact numbers={impact} locale={locale} />
 
 <!-- ───────── Season scoreboard ───────── -->
 <section class="score" aria-labelledby="score-h">
