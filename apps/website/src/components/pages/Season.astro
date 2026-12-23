@@ -4,9 +4,11 @@
  * Official events come from FTCScout at build time (2020+); awards and media are manual.
  */
 import Img from '../Img.astro';
+import Icon from '../Icon.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Tape from '../Tape.astro';
 import { routes, site, type Locale } from '../../lib/site';
+import { awardParts, awardText } from '../../lib/awards';
 import { type Season } from '../../lib/seasons';
 import { content } from '../../lib/content';
 import { teamEvents, type ScoutEvent } from '../../lib/ftcscout';
@@ -52,6 +54,7 @@ const t = {
     upcoming: 'Upcoming', took: 'Took part',
     noEvents: 'No official events for this season yet.',
     awardsH: 'Awards',
+    kinds: { student: 'Individual student award', judged: 'Judged award', alliance: 'Robot matches', placement: 'Final ranking' },
     photosH: 'Gallery', postsH: 'From the BrickLog',
     supportH: season.current ? 'Help us build this season’s robot' : null,
     support: 'Support us',
@@ -70,18 +73,20 @@ const t = {
     upcoming: 'Urmează', took: 'Participare',
     noEvents: 'Încă nu există competiții oficiale în acest sezon.',
     awardsH: 'Premii',
+    kinds: { student: 'Premiu individual pentru elevi', judged: 'Premiu acordat de juriu', alliance: 'Meciurile cu roboți', placement: 'Clasament final' },
     photosH: 'Galerie', postsH: 'Din BrickLog',
     supportH: season.current ? 'Ajută-ne să construim robotul din acest sezon' : null,
     support: 'Susține-ne',
   },
 }[locale];
+const kindIcons = { student: 'graduation', judged: 'star', alliance: 'trophy', placement: 'flag' } as const;
 // An award line that is an alliance result ("Winning alliance", "Division finalist alliance", "Alianța finalistă").
 const allianceAward = /alliance|alianț/i;
 // Awards from our record lead; FTCScout's alliance result is added when our record has no alliance line for that event.
 // The qualification rank is dropped once the event has a final result: an alliance result (Winner, Finalist, division
 // placings) or an award that is itself a placing.
 const result = (e: ScoutEvent) => {
-  const aw = matched(e.code).map((a) => a.award[locale]);
+  const aw = matched(e.code).map((a) => awardText(a, locale));
   const o = override(e.code);
   const custom = o?.result[locale].trim();
   const rank = o && o.rank !== null ? o.rank : e.rank;
@@ -209,7 +214,13 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
   <div class="wrap">
     <div class="sechead"><h2 id="aw-h" class="h-lg sechead__h">{t.awardsH}</h2></div>
     <ul class="awards">
-      {season.awards.map((a) => <li><span class="awards__what">{a.award[locale]}</span><span class="awards__where">{a.event[locale]}</span></li>)}
+      {season.awards.map((a) => awardParts(a, locale)).map((p) => (
+        <li class="board">
+          <span class="tile"><Icon name={kindIcons[p.kind]} /></span>
+          <h3 class="awards__what">{p.title}{p.result && <span class="awards__result">{p.result}</span>}</h3>
+          <p class="awards__where">{p.event && <span>{p.event}</span>}<span>{t.kinds[p.kind]}</span></p>
+        </li>
+      ))}
     </ul>
   </div>
 </section>}

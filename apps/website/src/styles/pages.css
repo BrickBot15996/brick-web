@@ -124,11 +124,14 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .stable__venue { display: block; color: var(--ink); }
 .stable__none { color: var(--ink-3); font-weight: 600; letter-spacing: 0.04em; }
 
-/* awards with no matching event row: ruled list */
-.awards { list-style: none; padding: 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-.awards li { padding: 20px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; }
-.awards__what { font-weight: 800; font-size: 1.28rem; line-height: 1.12; font-stretch: 110%; }
-.awards__where { color: var(--ink-2); }
+/* awards of the seasons without an events table: one card per award, the award's name first */
+.awards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.awards li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; row-gap: 8px; align-content: start; padding: clamp(20px, 2.2vw, 28px); background: var(--surface); }
+.awards .tile { grid-row: 1 / span 2; }
+.awards__what { margin: 0; font-weight: 800; font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.12; font-stretch: 110%; }
+.awards__result { display: block; margin-top: 4px; color: var(--yellow); font-size: 0.78em; }
+.awards__where { margin: 0; color: var(--ink-2); }
+.awards__where span { display: block; }
 
 /* photo grids */
 .groups { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }

@@ -6,6 +6,7 @@ import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { awardText } from '../../lib/awards';
 import { extraResults } from '../../lib/seasons';
 import { beforeList, inline, listItems } from '../../lib/md';
 interface Props { locale: Locale }
@@ -79,7 +80,7 @@ const heroPhoto = latest ? { key: latest.teamPhoto!, alt: t.photoOf(latest.years
         <thead><tr><th scope="col">{t.season}</th><th scope="col">{t.event}</th><th scope="col">{t.award}</th></tr></thead>
         <tbody>
           {withAwards.flatMap((s) => [
-            ...s.awards.map((a) => ({ s, event: a.event[locale], award: a.award[locale] })),
+            ...s.awards.map((a) => ({ s, event: a.event[locale], award: awardText(a, locale) })),
             ...extraResults(s).map((x) => ({ s, event: x.name[locale], award: x.result[locale] })),
           ].map((a) => (
             <tr data-item={a.s.slug} hidden={a.s.slug !== withAwards[0]?.slug}>
