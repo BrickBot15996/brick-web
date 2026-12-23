@@ -30,7 +30,7 @@ if (dlg) {
   const currency = ro ? 'ron' : 'eur';
   const valid = (n: number) => n >= min && n <= max;
 
-  // Stripe's script and card form load the first time the pop-up opens, never with the page.
+  // Stripe's script and card form load when someone reaches for the Donate button, never run with the page (Stripe sets cookies).
   let stripe: StripeLike | undefined, elements: ElementsLike | undefined;
   let loading: Promise<void> | undefined;
   const mount = async () => {
@@ -60,7 +60,8 @@ if (dlg) {
       card.mount(at);
     });
   };
-  const ready = () => (loading ??= mount().catch((e) => { loading = undefined; elements = undefined; throw e; }));
+  // The bot check waits for the card form, so they don't compete for the connection. If it fails, paying tries again and reports it.
+  const ready = () => (loading ??= mount().then(() => { check().catch(() => {}); }).catch((e) => { loading = undefined; elements = undefined; throw e; }));
 
   // Cloudflare's bot check runs while the donor fills in the form and shows itself only if it needs a click. Tokens work once
   // and expire after 5 minutes (Turnstile then fetches a new one by itself).
@@ -184,12 +185,13 @@ if (dlg) {
     } else if (email.reportValidity()) void pay(n, email.value.trim());
   });
 
+  document.querySelectorAll('[data-donate-open]').forEach((b) => ['pointerenter', 'pointerdown', 'focus'].forEach((on) =>
+    b.addEventListener(on, () => { ready().catch(() => {}); }, { once: true, passive: true })));
   document.querySelectorAll('[data-donate-open]').forEach((b) => b.addEventListener('click', (e) => {
     e.preventDefault();
     if (dlg.dataset.step === 'done') go('form');
     paint(); // the browser may have restored another choice
     dlg.showModal();
-    check().catch(() => {}); // tried again, and reported, when paying
     ready().then(paint, () => { payErr.textContent = payErr.dataset.failed!; });
   }));
   const close = () => { if (!busy) dlg.close(); }; // never while a payment is on its way

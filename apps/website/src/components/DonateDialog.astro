@@ -39,6 +39,9 @@ const t = {
 }[locale];
 const fill = (s: string) => s.replace('{amt}', money(def));
 ---
+{/* Fetches Stripe's script ahead without running it, so a click has less to wait for. */}
+<link rel="preload" as="script" href="https://js.stripe.com/v3/" />
+<link rel="preconnect" href="https://api.stripe.com" crossorigin />
 <dialog class="dd" data-donate data-step="form" data-min={min} data-max={max} data-key={import.meta.env.PUBLIC_STRIPE_KEY} data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY} data-endpoint={import.meta.env.PUBLIC_DONATE_ENDPOINT} aria-labelledby="dd-h">
   <div class="dd__photo"><Img src={donatePhoto} width={1616} height={1080} alt="" sizes="(min-width: 760px) 940px, 100vw" /></div>
   <div class="dd__main">
@@ -62,7 +65,7 @@ const fill = (s: string) => s.replace('{amt}', money(def));
       </div>
       <div class="dd__col">
       <div class="field" role="group" aria-label={t.card}>
-        <div class="dd__stripe" data-payment><p class="dd__fine" data-loading>{t.loading}</p></div>
+        <div class="dd__stripe" data-payment><div class="dd__wait" role="status" aria-label={t.loading} data-loading><i /><i /><i /><i /></div></div>
       </div>
       <div class="dd__foot">
         <p class="dd__err" role="alert" data-pay-err data-failed={t.failed} data-human={t.human}></p>
