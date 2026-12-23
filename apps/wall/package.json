@@ -1,0 +1,14 @@
+{
+  "name": "@brickbot/wall",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4324",
+    "build": "astro build",
+    "test": "node --test src/lib/wall.test.mjs"
+  },
+  "dependencies": {
+    "@brickbot/ui": "workspace:*",
+    "astro": "^5.14.0"
+  }
+}

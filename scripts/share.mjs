@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Starts an app's dev server and a Cloudflare quick tunnel to it, and stops both on Ctrl+C.
- *   pnpm share:website     pnpm share:links
+ *   pnpm share:website     pnpm share:links     pnpm share:wall
  * The tunnel prints a fresh https://*.trycloudflare.com address each run. Anyone with it can open your dev server, so stop it when you're done.
  */
 import { spawn } from 'node:child_process';
 import net from 'node:net';
 
-const apps = { website: 4321, links: 4322 };
+const apps = { website: 4321, links: 4322, wall: 4324 };
 const app = process.argv[2];
 const port = apps[app];
 if (!port) { console.error(`Usage: node scripts/share.mjs <${Object.keys(apps).join('|')}>`); process.exit(1); }

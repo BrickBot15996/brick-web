@@ -5,7 +5,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "share:website": "node scripts/share.mjs website",
-    "share:links": "node scripts/share.mjs links"
+    "share:links": "node scripts/share.mjs links",
+    "share:wall": "node scripts/share.mjs wall"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

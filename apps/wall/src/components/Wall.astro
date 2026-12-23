@@ -1,0 +1,119 @@
+---
+import '../styles/wall.css';
+import Brand from '@brickbot/ui/astro/Brand.astro';
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import DevBanner from '@brickbot/ui/astro/DevBanner.astro';
+import { copy } from '../lib/copy';
+import { MAX_COLS, MAX_ROWS, MAX_TEXT, money, PALETTES, PATTERNS, type Locale } from '../lib/design';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const other = locale === 'en' ? 'ro' : 'en';
+const cdn = import.meta.env.PUBLIC_CDN_URL;
+const site = import.meta.env.PUBLIC_SITE_URL;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href={`${cdn}/brand/logo.svg`} type="image/svg+xml" />
+    <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/anek-latin-ro.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body style={`--wordmark: url(${cdn}/brand/wordmark.svg); --logomark: url(${cdn}/brand/logo.svg)`} data-locale={locale} data-mode="home">
+    <DevBanner show locale={locale} extra={t.dev} />
+    <a class="skip-link" href="#cta">{t.skip}</a>
+
+    <main class="stage" id="stage">
+      <canvas id="wall" tabindex="0" role="img" aria-label={t.wallLabel}></canvas>
+      <button class="grip" id="grip" type="button" aria-label={t.resize} hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M10.5 6H18v7.5M13.5 18H6v-7.5" /></svg>
+      </button>
+    </main>
+
+    <header class="top">
+      <Brand class="top__brand" href={`${site}/${locale}/`} label={t.home} />
+      <button class="top__how" type="button" data-how>{t.how}</button>
+      <a class="top__lang" href={`/${other}/`} hreflang={other} lang={other} aria-label={t.lang}>{t.langShort}</a>
+    </header>
+
+    <div class="intro" id="intro">
+      <h1>{t.h1}</h1>
+      <p>{t.lede}</p>
+    </div>
+
+    <div class="dock" id="dock">
+      <p class="dock__count" id="count"></p>
+      <button class="btn btn--primary" id="cta" type="button">{t.cta}<Arrow /></button>
+    </div>
+
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" data-zoom="home" aria-label={t.whole} id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 13.5 12 8.5l5 5" /></svg></button>
+      <button type="button" data-zoom="in" aria-label={t.zoomIn}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+      <button type="button" data-zoom="out" aria-label={t.zoomOut}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+    </div>
+
+    <div class="who board" id="who" role="status" hidden></div>
+
+    <section class="panel" id="panel" aria-labelledby="panel-h" hidden>
+      <form class="step" id="design">
+        <div class="panel__top">
+          <h2 id="panel-h" class="sr-only" tabindex="-1">{t.designer}</h2>
+          <p class="sum" aria-live="polite"><b id="sum-price"></b> <span id="sum-bricks"></span></p>
+          <button class="x" type="button" data-close aria-label={t.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        </div>
+        <label class="row"><span class="cap">{t.letters} <i id="letters-hint">{t.lettersHint}</i></span>
+          <input class="input" id="text" type="text" maxlength={MAX_TEXT} autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder={t.lettersPh} /></label>
+        <fieldset class="row opts"><legend class="cap">{t.pattern} <i id="pattern-name"></i></legend>
+          <div class="sw sw--7">{PATTERNS.map((p) => <label title={t.patterns[p]}><input type="radio" name="pattern" value={p} /><canvas data-pattern={p} aria-hidden="true"></canvas><span class="sr-only">{t.patterns[p]}</span></label>)}</div>
+        </fieldset>
+        <fieldset class="row opts"><legend class="cap">{t.colour} <i id="palette-name"></i></legend>
+          <div class="sw sw--6">{PALETTES.map((p) => <label title={t.palettes[p]}><input type="radio" name="palette" value={p} /><canvas data-palette={p} aria-hidden="true"></canvas><span class="sr-only">{t.palettes[p]}</span></label>)}</div>
+        </fieldset>
+        <div class="row opts sizes">
+          {([['cols', t.width, MAX_COLS], ['rows', t.rows, MAX_ROWS]] as const).map(([k, label]) => (
+            <div class="size" role="group" aria-label={label}><span class="cap">{label}</span>
+              <button type="button" data-step={k} data-by="-1" aria-label={`${label}: ${t.less}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg></button>
+              <output id={`n-${k}`}></output>
+              <button type="button" data-step={k} data-by="1" aria-label={`${label}: ${t.more}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg></button>
+            </div>
+          ))}
+        </div>
+        <button class="btn btn--primary go" type="submit">{t.next}<Arrow /></button>
+      </form>
+
+      <form class="step" id="details" hidden>
+        <div class="panel__top"><h2 tabindex="-1">{t.last}</h2>
+          <button class="x" type="button" data-close aria-label={t.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+        <label class="row"><span class="cap">{t.name} <i>{t.optional}</i></span><input class="input" id="name" type="text" maxlength="24" autocomplete="given-name" /></label>
+        <label class="row"><span class="cap">{t.msg} <i>{t.optional}</i></span><input class="input" id="msg" type="text" maxlength="80" autocomplete="off" aria-describedby="msg-hint" /><small id="msg-hint">{t.msgHint}</small></label>
+        <p class="fine">{t.fine}</p>
+        <p class="fine fine--test">{t.test}</p>
+        <div class="pair"><button class="btn btn--ghost" type="button" id="back">{t.back}</button><button class="btn btn--primary go" type="submit" id="pay"></button></div>
+      </form>
+
+      <div class="step" id="done" hidden>
+        <div class="panel__top"><h2 tabindex="-1">{t.doneH}</h2>
+          <button class="x" type="button" data-close aria-label={t.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+        <p class="done__p" id="done-p"></p>
+        <button class="btn btn--primary go" type="button" id="clip" disabled>{t.clipWait}</button>
+        <div class="pair"><button class="btn btn--ghost" type="button" id="link">{t.link}</button><button class="btn btn--ghost" type="button" id="again">{t.again}</button></div>
+        <p class="fine" id="link-out" hidden></p>
+      </div>
+    </section>
+
+    <dialog class="how board" id="how" aria-labelledby="how-h" closedby="any">
+      <div class="panel__top"><h1 id="how-h">{t.howH}</h1>
+        <form method="dialog"><button class="x" aria-label={t.close} autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></form></div>
+      <dl>{t.howL.map(([h, p]) => <div><dt>{h}</dt><dd>{p(money(1, locale))}</dd></div>)}</dl>
+    </dialog>
+
+    <section class="sr-only" aria-labelledby="donors-h"><h2 id="donors-h">{t.donors}</h2><ul id="donors"></ul></section>
+    <script src="../scripts/wall.ts"></script>
+  </body>
+</html>
