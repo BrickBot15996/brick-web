@@ -22,9 +22,9 @@ export function useLinkClick(onBefore?: () => void) {
 /** Open a part (the sheet on phones, the panel on desktop) keeping the list's search and filters; `null` goes back to the list. */
 export function usePartNav() {
   const router = useRouter();
-  return (id: number | null, opts?: { replace?: boolean }) => {
+  return (id: number | null, opts?: { replace?: boolean; ignoreBlocker?: boolean }) => {
     const search = (prev: Record<string, unknown>) => prev;
-    if (id == null) void router.navigate({ to: '/', search, replace: opts?.replace } as never);
-    else void router.navigate({ to: '/part/$id', params: { id: String(id) }, search, replace: opts?.replace } as never);
+    if (id == null) void router.navigate({ to: '/', search, ...opts } as never);
+    else void router.navigate({ to: '/part/$id', params: { id: String(id) }, search, ...opts } as never);
   };
 }

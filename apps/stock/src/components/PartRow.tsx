@@ -1,9 +1,9 @@
 import { useRemoteChangedAt } from '../lib/data/remote';
 import type { Part } from '../lib/data';
 import { AppLink } from './AppLink';
-import { StatusBar, describeBuckets } from './bits';
+import { StatusLine, describeBuckets } from './bits';
 
-/** One part in the list: name, total, [SHELF] TYPE, and the segmented bar. The whole row is the link that opens the part. */
+/** One part in the list: name, total, shelf and type, and the status line. The whole row is the link that opens the part. */
 export function PartRow({ part, href, current }: { part: Part; href: string; current: boolean }) {
   const at = useRemoteChangedAt(part.id);
   const flash = at > 0 && Date.now() - at < 2500;
@@ -16,10 +16,10 @@ export function PartRow({ part, href, current }: { part: Part; href: string; cur
         <span className="prow__name">{part.name}</span>
         <span key={flash ? at : 0} className={`prow__tot tnum${flash ? ' prow__tot--flash' : ''}`} aria-hidden="true">{part.total}</span>
         <span className="prow__meta" aria-hidden="true">
-          {part.location && <span className="shelf"><small>Shelf</small><b>{part.location}</b></span>}
+          {part.location && <span className="shelf">Shelf <b>{part.location}</b></span>}
           <span className="prow__type">{part.typeName ?? 'No type'}</span>
         </span>
-        <StatusBar buckets={part.buckets} total={part.total} />
+        <span className="prow__status" aria-hidden="true"><StatusLine buckets={part.buckets} /></span>
       </AppLink>
     </li>
   );

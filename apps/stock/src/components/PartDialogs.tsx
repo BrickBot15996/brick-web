@@ -10,7 +10,7 @@ import { TypeField, resolveType } from './TypeField';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.');
 
-/** Move…: some pieces from one bucket to another status, and/or to the same part under another type. Moving back is one tap on Undo. */
+/** Other move: some pieces from one status to another status, and/or to the same part under another type. Moving back is one tap on Undo. */
 export function MoveDialog({ part, onClose }: { part: Part; onClose: () => void }) {
   const uid = useId();
   const toast = useToast();
@@ -37,10 +37,9 @@ export function MoveDialog({ part, onClose }: { part: Part; onClose: () => void 
     try {
       const toType = type === '' ? null : await resolveType(type, newType, types, (n) => createType.mutateAsync(n));
       const r = await move.mutateAsync({ partId: part.id, fromStatus: src.status, quantity: q, toStatus, toType });
-      const back = () => move.mutate(
-        { partId: r.toPartId, fromStatus: toStatus, quantity: q, toStatus: src.status, toType: toType ? (part.typeName ?? '') : null },
-        { onSuccess: () => toast({ message: 'Moved back' }), onError: (er) => toast({ message: errText(er) }) },
-      );
+      // mutateAsync: callbacks given to mutate() never run once this dialog has closed.
+      const back = () => void move.mutateAsync({ partId: r.toPartId, fromStatus: toStatus, quantity: q, toStatus: src.status, toType: toType ? (part.typeName ?? '') : null })
+        .then(() => toast({ message: 'Moved back' }), (er) => toast({ message: errText(er) }));
       toast({ message: `Moved ${q} to ${STATUS_LABEL[toStatus]}`, action: { label: 'Undo', run: back } });
       onClose();
       if (r.toPartId !== part.id) openPart(r.toPartId);
@@ -51,10 +50,10 @@ export function MoveDialog({ part, onClose }: { part: Part; onClose: () => void 
   }
 
   if (!src) {
-    return <Dialog title="Move pieces" onClose={onClose} actions={<button type="button" className="btn btn--ghost" onClick={onClose}>Close</button>}><p>There are no pieces to move yet.</p></Dialog>;
+    return <Dialog title="Other move" onClose={onClose} actions={<button type="button" className="btn btn--ghost" onClick={onClose}>Close</button>}><p>There are no pieces to move yet.</p></Dialog>;
   }
   return (
-    <Dialog title="Move pieces" onClose={onClose} initialFocus="select"
+    <Dialog title="Other move" onClose={onClose} initialFocus="select"
       actions={<>
         <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
         <button type="submit" form={`${uid}-form`} className="btn btn--primary" disabled={busy}>{busy ? 'Moving…' : 'Move'}</button>
@@ -150,10 +149,10 @@ export function DeletePartDialog({ part, onClose }: { part: Part; onClose: () =>
     <Dialog title={`Delete ${part.name}?`} role="alertdialog" onClose={onClose}
       actions={<>
         <button type="button" className="btn btn--ghost" onClick={onClose}>Keep it</button>
-        <button type="button" className="btn btn--primary" disabled={del.isPending} onClick={() => {
+        <button type="button" className="btn btn--danger" disabled={del.isPending} onClick={() => {
           setError('');
           del.mutate(part.id, {
-            onSuccess: () => { toast({ message: `Deleted ${part.name}` }); onClose(); openPart(null, { replace: true }); },
+            onSuccess: () => { toast({ message: `Deleted ${part.name}` }); onClose(); openPart(null, { replace: true, ignoreBlocker: true }); },
             onError: (e) => setError(errText(e)),
           });
         }}>{del.isPending ? 'Deleting…' : 'Delete part'}</button>

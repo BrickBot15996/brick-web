@@ -61,9 +61,11 @@ export function useSetBuckets() {
     onError: () => { void refresh(); },
   });
 }
+export const MOVE_KEY = ['stock', 'move'];
 export function useMovePart() {
   const refresh = useRefresh();
   return useMutation({
+    mutationKey: MOVE_KEY,
     mutationFn: (i: MoveInput) => stock.movePart(i),
     onSuccess: async (r) => { markLocal([r.partId, r.toPartId]); await refresh(); },
     onError: () => { void refresh(); },
@@ -88,6 +90,10 @@ export function useCreateType() {
   return useMutation({ mutationFn: (name: string) => stock.createType(name), onSuccess: () => refresh() });
 }
 
+export function useRenameType() {
+  const refresh = useRefresh();
+  return useMutation({ mutationFn: (a: { typeId: number; name: string }) => stock.renameType(a.typeId, a.name), onSuccess: () => refresh() });
+}
 export function useDeleteType() {
   const refresh = useRefresh();
   return useMutation({ mutationFn: (typeId: number) => stock.deleteType(typeId), onSuccess: () => refresh() });

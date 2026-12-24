@@ -94,41 +94,13 @@ export function Shell({ session, children }: { session: Session; children: React
 // ───────── desktop rail ─────────
 
 function Rail({ session, current }: { session: Session; current?: string }) {
-  // The rail expands over the page while the mouse rests on it or keyboard focus is inside it ("peek"). The column keeps
-  // its width, so the page doesn't move, and the captions stay hidden, so no icon shifts under the pointer.
-  const rail = useRef<HTMLElement>(null);
-  const hovered = useRef(false);
-  const timer = useRef<number | undefined>(undefined);
-  const [peek, setPeek] = useState(false);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const keyboardInside = () => {
-    const a = document.activeElement;
-    return !!a && !!rail.current?.contains(a) && a.matches(':focus-visible');
-  };
-  const enter = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    hovered.current = true;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setPeek(true), 140);
-  };
-  const leave = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    hovered.current = false;
-    window.clearTimeout(timer.current);
-    if (!keyboardInside()) setPeek(false);
-  };
-  const focusIn = (e: React.FocusEvent) => { if ((e.target as HTMLElement).matches(':focus-visible')) setPeek(true); };
-  const focusOut = (e: React.FocusEvent) => {
-    if (!hovered.current && !rail.current?.contains(e.relatedTarget as Node | null)) setPeek(false);
-  };
   const item = (m: StockModule) => (
-    <AppLink key={m.id} href={m.path} className="ri" aria-label={peek ? undefined : m.label} aria-current={current === m.id ? 'page' : undefined}>
-      <Glyph name={m.icon} /><span className="ri__label" aria-hidden={!peek}>{m.label}</span>
+    <AppLink key={m.id} href={m.path} className="ri" aria-current={current === m.id ? 'page' : undefined}>
+      <Glyph name={m.icon} /><span className="ri__label">{m.label}</span>
     </AppLink>
   );
   return (
-    <aside id="rail" ref={rail} className="rail" data-peek={peek ? '' : undefined} aria-label="Screens"
-      onPointerEnter={enter} onPointerLeave={leave} onFocus={focusIn} onBlur={focusOut} onKeyDown={(e) => { if (e.key === 'Escape') { window.clearTimeout(timer.current); setPeek(false); } }}>
+    <aside id="rail" className="rail" aria-label="Screens">
       <AppLink href="/" className="rail__brand" aria-label="BrickBot Stock home">
         <span className="mark rail__mark" aria-hidden="true" />
         <span className="word rail__word" aria-hidden="true" />

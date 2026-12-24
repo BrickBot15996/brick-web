@@ -69,21 +69,21 @@ export function History() {
             <option value="">All changes</option>
             {VERB_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
           </select>
-          {filtered && <button type="button" className="link hist__clear" onClick={clear}>Clear filters</button>}
+          {filtered && <button type="button" className="btn btn--ghost btn--sm hist__clear" onClick={clear}>Clear filters</button>}
         </form>
 
         {feed.isPending && <div aria-busy="true" aria-label="Loading history">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton hrow-skel" style={{ opacity: 1 - i * 0.16 }} />)}</div>}
         {feed.isError && (
           <div className="notice" role="alert">
             <span>{feed.error instanceof Error ? feed.error.message : 'Couldn’t load the history.'}</span>
-            <button type="button" className="link" onClick={() => void feed.refetch()}>Try again</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => void feed.refetch()}>Try again</button>
           </div>
         )}
         {feed.isSuccess && rows.length === 0 && (
           <div className="pg__empty">
             <p className="pg__empty-t">{filtered ? 'No change matches' : 'Nothing has happened yet'}</p>
             <p>{filtered ? 'Try another member or kind of change, or search for part of the name.' : 'Counts, moves, imports and edits show up here as the team makes them.'}</p>
-            {filtered && <button type="button" className="link" onClick={clear}>Clear filters</button>}
+            {filtered && <button type="button" className="btn btn--ghost btn--sm" onClick={clear}>Clear filters</button>}
           </div>
         )}
         {groups.map((g) => (

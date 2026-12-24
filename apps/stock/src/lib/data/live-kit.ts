@@ -23,7 +23,7 @@ export function fail(error: DbError): never {
   if (code === 'PT404' || code === '404') {
     if (/shipment/i.test(msg)) throw new Error('That shipment is gone. The list was reloaded.');
     if (/type/i.test(msg)) throw new Error('That type is gone. The list was reloaded.');
-    throw new Error(/bucket/i.test(msg) ? 'That bucket is empty now. It was reloaded.' : 'That part is gone. It was reloaded.');
+    throw new Error(/bucket/i.test(msg) ? 'Those pieces are gone. The part was reloaded.' : 'That part is gone. It was reloaded.');
   }
   if (code === '22023') throw new Error(msg || "One of the values isn't allowed.");
   if (!code && /fetch|network|load failed|timeout/i.test(msg)) throw new Error("Can't reach the server. Check your connection.");

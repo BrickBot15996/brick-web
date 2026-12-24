@@ -1413,6 +1413,9 @@ isOneToOne: false
 "stock_move":
 { Args: { "p_from_status": Database["public"]['Enums']["stock_status"],"p_part_id": number,"p_quantity": number,"p_to_status": Database["public"]['Enums']["stock_status"],"p_to_type"?: string }; Returns: Json
                            },
+"stock_rename_type":
+{ Args: { "p_name": string,"p_type_id": number }; Returns: Json
+                           },
 "stock_set_buckets":
 { Args: { "p_changes": Json,"p_part_id": number }; Returns: Json
                            },

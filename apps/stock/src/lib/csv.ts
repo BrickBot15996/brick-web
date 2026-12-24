@@ -60,9 +60,11 @@ export function parseImport(text: string): ParsedImport {
       status: cStatus === -1 ? '' : (v[cStatus] ?? '').trim(),
       location: cShelf === -1 ? '' : (v[cShelf] ?? '').trim(),
     };
-    if (!r.name) r.error = 'NAME is required';
-    else if (!/^[0-9]{1,9}$/.test(r.quantity)) r.error = 'QTY must be a non-negative whole number';
-    else if (!STATUS_OK.includes(normStatus(r.status))) r.error = `Unknown status “${r.status}”`;
+    const wrong: string[] = [];
+    if (!r.name) wrong.push('NAME is missing');
+    if (!/^[0-9]{1,9}$/.test(r.quantity)) wrong.push('QTY must be a whole number, 0 or more');
+    if (!STATUS_OK.includes(normStatus(r.status))) wrong.push(`Unknown status “${r.status}”. Use Available, In use, Broken or In shipment`);
+    if (wrong.length) r.error = wrong.join('. ');
     return r;
   });
   return { rows };

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Dialog, FieldShell, Icon } from '@brickbot/ui';
 import type { StockType } from '../lib/data';
-import { useCreateType, useDeleteType, useTypes } from '../lib/data/hooks';
+import { useCreateType, useDeleteType, useRenameType, useTypes } from '../lib/data/hooks';
 import { useToast } from '../lib/toast';
 import { AppLink } from '../components/AppLink';
 import { PageHeader } from '../components/PageHeader';
@@ -12,6 +12,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function Types() {
   const types = useTypes();
   const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState<StockType | null>(null);
   const [deleting, setDeleting] = useState<StockType | null>(null);
   const list = types.data ?? [];
   const add = () => setAdding(true);
@@ -26,7 +27,7 @@ export function Types() {
         {types.isError && (
           <div className="notice" role="alert">
             <span>{errText(types.error)}</span>
-            <button type="button" className="link" onClick={() => void types.refetch()}>Try again</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => void types.refetch()}>Try again</button>
           </div>
         )}
         {types.data && list.length === 0 && (
@@ -44,43 +45,50 @@ export function Types() {
                 {t.parts > 0
                   ? <AppLink href={`/?type=${encodeURIComponent(t.name)}`} className="trow__n link tnum" aria-label={`${plural(t.parts, 'part')} of type ${t.name}, show them`}>{plural(t.parts, 'part')}</AppLink>
                   : <span className="trow__n tnum">No parts</span>}
+                <button type="button" className="btn btn--ghost btn--sm" aria-label={`Rename type ${t.name}`} onClick={() => setRenaming(t)}>Rename</button>
                 <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete type ${t.name}`} onClick={() => setDeleting(t)}><Icon name="trash" /></button>
               </li>
             ))}
           </ul>
         )}
       </section>
-      {adding && <NewTypeDialog onClose={() => setAdding(false)} />}
+      {adding && <TypeNameDialog onClose={() => setAdding(false)} />}
+      {renaming && <TypeNameDialog type={renaming} onClose={() => setRenaming(null)} />}
       {deleting && <DeleteTypeDialog t={deleting} onClose={() => setDeleting(null)} />}
     </>
   );
 }
 
-function NewTypeDialog({ onClose }: { onClose: () => void }) {
+/** New type, or Rename when `type` is given. */
+function TypeNameDialog({ type, onClose }: { type?: StockType; onClose: () => void }) {
   const uid = useId();
   const toast = useToast();
   const create = useCreateType();
-  const [name, setName] = useState('');
+  const rename = useRenameType();
+  const [name, setName] = useState(type?.name ?? '');
   const [error, setError] = useState('');
+  const busy = create.isPending || rename.isPending;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (create.isPending) return;
+    if (busy) return;
     const n = name.trim();
     if (!n) { setError('Give the type a name.'); return; }
+    if (n === type?.name) { onClose(); return; }
     setError('');
     try {
-      await create.mutateAsync(n);
-      toast({ message: `Created type ${n}` });
+      if (type) await rename.mutateAsync({ typeId: type.id, name: n });
+      else await create.mutateAsync(n);
+      toast({ message: type ? `Renamed ${type.name} to ${n}` : `Created type ${n}` });
       onClose();
     } catch (err) { setError(errText(err)); }
   }
 
   return (
-    <Dialog title="New type" onClose={onClose} initialFocus="input"
+    <Dialog title={type ? `Rename ${type.name}` : 'New type'} onClose={onClose} initialFocus="input"
       actions={<>
         <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
-        <button type="submit" form={`${uid}-form`} className="btn btn--primary" disabled={create.isPending}>{create.isPending ? 'Creating…' : 'Create type'}</button>
+        <button type="submit" form={`${uid}-form`} className="btn btn--primary" disabled={busy}>{type ? (busy ? 'Renaming…' : 'Rename') : busy ? 'Creating…' : 'Create type'}</button>
       </>}>
       <form id={`${uid}-form`} className="pform" onSubmit={submit} noValidate>
         <FieldShell id={`${uid}-name`} label="Name" error={error || undefined}>
@@ -99,7 +107,7 @@ function DeleteTypeDialog({ t, onClose }: { t: StockType; onClose: () => void })
     <Dialog title={`Delete ${t.name}?`} role="alertdialog" onClose={onClose}
       actions={<>
         <button type="button" className="btn btn--ghost" onClick={onClose}>Keep it</button>
-        <button type="button" className="btn btn--primary" disabled={del.isPending} onClick={() => {
+        <button type="button" className="btn btn--danger" disabled={del.isPending} onClick={() => {
           setError('');
           del.mutate(t.id, {
             onSuccess: (r) => {
@@ -110,7 +118,7 @@ function DeleteTypeDialog({ t, onClose }: { t: StockType; onClose: () => void })
           });
         }}>{del.isPending ? 'Deleting…' : 'Delete type'}</button>
       </>}>
-      <p>Parts of this type become untyped. Parts that then share a name are merged.</p>
+      <p>Parts of this type are left with no type. Parts that then share a name are merged.</p>
       {t.parts > 0 && <p className="dlg__note">{plural(t.parts, 'part')} {t.parts === 1 ? 'is' : 'are'} of this type. No pieces are removed.</p>}
       {error && <p className="field__error" role="alert">{error}</p>}
     </Dialog>

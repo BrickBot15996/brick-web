@@ -2,11 +2,9 @@
 export interface Session { email: string; permissions: string[] }
 
 export type Status = 'available' | 'in_use' | 'broken' | 'in_shipment';
-/** Display order everywhere: the bar, the sheet, the legend. */
+/** Display order everywhere. */
 export const STATUSES: Status[] = ['available', 'in_use', 'broken', 'in_shipment'];
 export const STATUS_LABEL: Record<Status, string> = { available: 'Available', in_use: 'In use', broken: 'Broken', in_shipment: 'In shipment' };
-/** The short word for the legend and the aria label ("1 in shipment" reads better than "1 shipping"). */
-export const STATUS_SHORT: Record<Status, string> = { available: 'Available', in_use: 'In use', broken: 'Broken', in_shipment: 'Shipping' };
 
 /** One of a part's four fixed buckets: the pieces in that status, summed across shipments. Zeros are included. */
 export interface Bucket { status: Status; quantity: number }
@@ -27,7 +25,7 @@ export interface Part {
 
 export interface StockType { id: number; name: string; /** How many parts carry it. */ parts: number }
 
-export type EventVerb = 'added' | 'merged' | 'adjusted' | 'moved' | 'edited' | 'deleted' | 'imported' | 'batch_status' | 'batch_deleted' | 'type_created' | 'type_deleted';
+export type EventVerb = 'added' | 'merged' | 'adjusted' | 'moved' | 'edited' | 'deleted' | 'imported' | 'batch_status' | 'batch_deleted' | 'type_created' | 'type_renamed' | 'type_deleted';
 
 /** A row of `stock_events` (append-only history). */
 export interface StockEvent {
@@ -82,6 +80,7 @@ export interface EventQuery { partId?: number; limit?: number; offset?: number; 
 
 export interface UpdatePartResult { partId: number; merged: boolean }
 export interface CreateTypeResult { typeId: number; name: string }
+export type RenameTypeResult = CreateTypeResult;
 
 /** What the realtime channel reports (the data layer only says "something changed"). */
 export type Connection = 'connecting' | 'live' | 'offline';

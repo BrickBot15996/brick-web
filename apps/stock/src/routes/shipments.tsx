@@ -39,7 +39,7 @@ export function Shipments() {
         {ships.isError && (
           <div className="notice" role="alert">
             <span>{errText(ships.error)}</span>
-            <button type="button" className="link" onClick={() => void ships.refetch()}>Try again</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => void ships.refetch()}>Try again</button>
           </div>
         )}
         {ships.data && list.length === 0 && (
@@ -66,10 +66,10 @@ function ShipmentCard({ s, me, fresh, onSeen, onDelete }: { s: Shipment; me: str
   const toast = useToast();
   const set = useBatchSetStatus();
   const li = useRef<HTMLLIElement>(null);
-  const [target, setTarget] = useState<Status>('available');
+  const [target, setTarget] = useState<Status | ''>('');
+  const [asking, setAsking] = useState<Status | null>(null);
   const [error, setError] = useState('');
-  const arriving = s.statuses.length === 1 && s.statuses[0] === 'in_shipment';
-  const nothingToDo = s.statuses.length === 1 && s.statuses[0] === target;
+  const only = s.statuses.length === 1 ? s.statuses[0] : undefined;
 
   // A shipment that was just imported scrolls into view and glows once.
   useEffect(() => {
@@ -91,6 +91,10 @@ function ShipmentCard({ s, me, fresh, onSeen, onDelete }: { s: Shipment; me: str
     });
   }
 
+  // With one status before, the change can be put back exactly; with several it can't, so it is asked first.
+  const choose = (to: Status) => { setTarget(''); if (only) apply(to, only); else setAsking(to); };
+  const list = s.statuses.map((x) => STATUS_LABEL[x]);
+
   return (
     <li ref={li} className="ship" data-fresh={fresh || undefined}>
       <div className="ship__head">
@@ -107,20 +111,32 @@ function ShipmentCard({ s, me, fresh, onSeen, onDelete }: { s: Shipment; me: str
         {s.statuses.map((x) => <span key={x}><StatusLamp status={x} />{STATUS_LABEL[x]}</span>)}
       </p>
       <div className="ship__acts">
-        {arriving && (
-          <button type="button" className="btn btn--ghost btn--sm" disabled={set.isPending} onClick={() => apply('available', 'in_shipment')}>
-            <Icon name="check" />Mark all as Available
+        {s.statuses.includes('in_shipment') && (
+          <button type="button" className="btn btn--ghost btn--sm" disabled={set.isPending} onClick={() => choose('available')}>
+            <Icon name="check" />Mark all as arrived
           </button>
         )}
-        <div className="ship__set">
-          <select className="input input--select input--sm" aria-label={`Status for all of ${name(s)}`} value={target} onChange={(e) => setTarget(e.target.value as Status)}>
-            {STATUSES.map((x) => <option key={x} value={x}>{STATUS_LABEL[x]}</option>)}
-          </select>
-          <button type="button" className="btn btn--ghost btn--sm" disabled={set.isPending || nothingToDo || s.statuses.length === 0} onClick={() => apply(target)}>Set status</button>
-        </div>
+        {s.statuses.length > 0 && (
+          <div className="ship__set">
+            <select className="input input--select input--sm" aria-label={`Change status of all of ${name(s)}`} value={target === only ? '' : target} onChange={(e) => setTarget(e.target.value as Status | '')}>
+              <option value="">Change status to…</option>
+              {STATUSES.filter((x) => x !== only).map((x) => <option key={x} value={x}>{STATUS_LABEL[x]}</option>)}
+            </select>
+            <button type="button" className="btn btn--ghost btn--sm" disabled={set.isPending || !target || target === only} onClick={() => target && choose(target)}>Change</button>
+          </div>
+        )}
+        <button type="button" className="btn btn--ghost btn--sm ship__del" onClick={onDelete}><Icon name="trash" />Delete shipment</button>
       </div>
-      <button type="button" className="pe__del ship__del" onClick={onDelete}><Icon name="trash" />Delete shipment</button>
       {error && <p className="field__error" role="alert">{error}</p>}
+      {asking && (
+        <Dialog title={`Set all of ${name(s)} to ${STATUS_LABEL[asking]}?`} role="alertdialog" onClose={() => setAsking(null)}
+          actions={<>
+            <button type="button" className="btn btn--ghost" onClick={() => setAsking(null)}>Cancel</button>
+            <button type="button" className="btn btn--primary" onClick={() => { setAsking(null); apply(asking); }}>Set all to {STATUS_LABEL[asking]}</button>
+          </>}>
+          <p><b>{plural(s.totalPieces, 'piece')}</b> {s.totalPieces === 1 ? 'is' : 'are'} {list.slice(0, -1).join(', ')} and {list[list.length - 1]}. All of them become {STATUS_LABEL[asking]}. This can’t be undone.</p>
+        </Dialog>
+      )}
     </li>
   );
 }
@@ -133,7 +149,7 @@ function DeleteShipmentDialog({ s, onClose }: { s: Shipment; onClose: () => void
     <Dialog title={`Delete ${name(s)}?`} role="alertdialog" onClose={onClose}
       actions={<>
         <button type="button" className="btn btn--ghost" onClick={onClose}>Keep it</button>
-        <button type="button" className="btn btn--primary" disabled={del.isPending} onClick={() => {
+        <button type="button" className="btn btn--danger" disabled={del.isPending} onClick={() => {
           setError('');
           del.mutate(s.id, {
             onSuccess: (r) => { toast({ message: `Deleted ${name(s)} and ${plural(r.pieces, 'piece')}` }); onClose(); },

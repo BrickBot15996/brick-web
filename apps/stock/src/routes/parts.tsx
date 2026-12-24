@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { Icon, useMedia } from '@brickbot/ui';
-import { STATUSES, STATUS_LABEL, STATUS_SHORT } from '../lib/data';
+import { STATUSES, STATUS_LABEL } from '../lib/data';
 import type { Part, Status } from '../lib/data';
 import { useParts } from '../lib/data/hooks';
 import { useShell } from '../lib/shell';
@@ -10,9 +10,9 @@ import { AppLink } from '../components/AppLink';
 import { BottomSheet } from '../components/BottomSheet';
 import { DownloadCsv } from '../components/DownloadCsv';
 import { PageHeader } from '../components/PageHeader';
-import { PartEditor } from '../components/PartEditor';
+import { LeaveDialog, PartEditor } from '../components/PartEditor';
 import { PartRow } from '../components/PartRow';
-import { StatusLamp } from '../components/bits';
+import { useCountDraft } from '../lib/useCountDraft';
 
 /** The list's state lives in the URL, so a search or a filter survives a reload, a share and the Back button. */
 export interface PartsSearch { q?: string; type?: string; status?: Status }
@@ -37,11 +37,10 @@ export function Parts() {
   const search = useSearch({ strict: false }) as PartsSearch;
   const params = useParams({ strict: false }) as { id?: string };
   const navigate = useNavigate();
-  const split = useMedia('(min-width: 1100px)');
+  const split = useMedia('(min-width: 1200px)');
   const parts = useParts();
   const openPart = usePartNav();
   const selectedId = params.id ? Number(params.id) : null;
-  const [dirty, setDirty] = useState(false);
 
   const q = search.q ?? '';
   const [text, setText] = useState(q);
@@ -58,15 +57,18 @@ export function Parts() {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const all = useMemo(() => parts.data ?? [], [parts.data]);
-  const bySearch = useMemo(() => all.filter((p) => matches(p, q) && (!search.status || p.buckets.some((b) => b.status === search.status && b.quantity > 0))), [all, q, search.status]);
-  const shown = useMemo(
-    () => bySearch.filter((p) => !search.type || (search.type === NO_TYPE ? p.typeId == null : p.typeName === search.type)).sort((a, b) => collator.compare(a.name, b.name)),
-    [bySearch, search.type],
-  );
+  const found = useMemo(() => all.filter((p) => matches(p, q)), [all, q]);
+  const ofType = (p: Part, type?: string) => !type || (type === NO_TYPE ? p.typeId == null : p.typeName === type);
+  const ofStatus = (p: Part, status?: Status) => !status || p.buckets.some((b) => b.status === status && b.quantity > 0);
+  // Each select's counts follow the search and the other select.
+  const byStatus = found.filter((p) => ofStatus(p, search.status));
+  const byType = found.filter((p) => ofType(p, search.type));
+  const shown = byType.filter((p) => ofStatus(p, search.status)).sort((a, b) => collator.compare(a.name, b.name));
   const typeNames = useMemo(() => [...new Set(all.map((p) => p.typeName).filter((n): n is string => !!n))].sort((a, b) => collator.compare(a, b)), [all]);
-  const untyped = bySearch.filter((p) => p.typeId == null).length;
+  const untyped = byStatus.filter((p) => p.typeId == null).length;
   const pieces = all.reduce((s, p) => s + p.total, 0);
   const selected = selectedId != null ? all.find((p) => p.id === selectedId) : undefined;
+  const draft = useCountDraft(selected);
 
   // Row hrefs keep the list's search.
   const qs = (() => {
@@ -89,30 +91,27 @@ export function Parts() {
           <Icon name="search" />
           <input className="input input--search" type="search" value={text} onChange={(e) => onType(e.target.value)} placeholder="Search parts, types, shelves…" aria-label="Search parts, types and shelves" enterKeyHint="search" autoComplete="off" />
         </div>
-        {parts.data && (
-          <div className="tchips" role="group" aria-label="Type">
-            <TypeChip on={!search.type} onClick={() => setSearch({ type: undefined })} count={bySearch.length}>All</TypeChip>
-            {typeNames.map((n) => <TypeChip key={n} on={search.type === n} onClick={() => setSearch({ type: search.type === n ? undefined : n })} count={bySearch.filter((p) => p.typeName === n).length}>{n}</TypeChip>)}
-            {untyped > 0 && <TypeChip on={search.type === NO_TYPE} onClick={() => setSearch({ type: search.type === NO_TYPE ? undefined : NO_TYPE })} count={untyped}>No type</TypeChip>}
-          </div>
-        )}
-        <div className="legend label" aria-hidden="true">
-          {STATUSES.map((s) => <span key={s}><StatusLamp status={s} />{STATUS_SHORT[s]}</span>)}
-        </div>
-        <div className="lp__meta">
-          <span className="label" aria-live="polite">{parts.data ? (filtered ? `${shown.length} of ${all.length} parts` : `${all.length} ${all.length === 1 ? 'part' : 'parts'}`) : ' '}</span>
-          <select className="input input--select input--sm lp__status" aria-label="Show status" value={search.status ?? ''} onChange={(e) => setSearch({ status: (e.target.value || undefined) as Status | undefined })}>
-            <option value="">Any status</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        <div className="lp__selects">
+          <select className="input input--select" aria-label="Type" value={search.type ?? ''} onChange={(e) => setSearch({ type: e.target.value || undefined })}>
+            <option value="">All types ({byStatus.length})</option>
+            {typeNames.map((n) => <option key={n} value={n}>{n} ({byStatus.filter((p) => p.typeName === n).length})</option>)}
+            {(untyped > 0 || search.type === NO_TYPE) && <option value={NO_TYPE}>No type ({untyped})</option>}
+            {/* A filter left in the address after a type was renamed or deleted still shows in the box. */}
+            {search.type && search.type !== NO_TYPE && !typeNames.includes(search.type) && <option value={search.type}>{search.type} (0)</option>}
+          </select>
+          <select className="input input--select" aria-label="Status" value={search.status ?? ''} onChange={(e) => setSearch({ status: (e.target.value || undefined) as Status | undefined })}>
+            <option value="">Any status ({byType.length})</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]} ({byType.filter((p) => ofStatus(p, s)).length})</option>)}
           </select>
         </div>
+        <p className="lp__count" aria-live="polite">{parts.data && filtered ? `${shown.length} of ${all.length} parts` : ''}</p>
       </div>
 
       {parts.isPending && <div aria-busy="true" aria-label="Loading parts">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton prow-skel" />)}</div>}
       {parts.isError && (
         <div className="notice" role="alert">
           <span>{parts.error instanceof Error ? parts.error.message : 'Couldn’t load the parts.'}</span>
-          <button type="button" className="link" onClick={() => void parts.refetch()}>Try again</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => void parts.refetch()}>Try again</button>
         </div>
       )}
       {parts.data && all.length === 0 && (
@@ -121,7 +120,7 @@ export function Parts() {
           <p>Add the first one, or bring in a whole delivery from a CSV file.</p>
           <div className="lp__empty-acts">
             <button type="button" className="btn btn--ghost" onClick={openAdd}><Icon name="plus" />Add part</button>
-            <AppLink href="/shipments" className="link">Import CSV</AppLink>
+            <AppLink href="/shipments" className="btn btn--ghost">Import CSV</AppLink>
           </div>
         </div>
       )}
@@ -129,7 +128,7 @@ export function Parts() {
         <div className="lp__empty">
           <p className="lp__empty-t">{q ? `Nothing matches “${q}”` : 'No parts match'}</p>
           <p>Check the spelling, or look under another type or status.</p>
-          <button type="button" className="link" onClick={() => { setText(''); void navigate({ to: '.', search: {} as never, replace: true } as never); }}>Clear search and filters</button>
+          <button type="button" className="btn btn--ghost btn--sm lp__clear" onClick={() => { setText(''); void navigate({ to: '.', search: {} as never, replace: true } as never); }}>Clear search and filters</button>
         </div>
       )}
       {shown.length > 0 && (
@@ -142,7 +141,7 @@ export function Parts() {
 
   const gone = detailOpen && parts.data && !selected;
   const editor = selected
-    ? <PartEditor key={selected.id} part={selected} variant={split ? 'panel' : 'sheet'} onDirty={setDirty} />
+    ? <PartEditor key={selected.id} part={selected} variant={split ? 'panel' : 'sheet'} draft={draft} />
     : gone
       ? <div className="ed-empty"><p className="ed-empty__t">That part isn’t here any more</p><p>Someone may have deleted or merged it.</p><AppLink href={`/${qs}`} className="link ed-empty__back"><Icon name="arrow" className="i flip" />Back to Parts</AppLink></div>
       : <div className="skeleton pe-skel" aria-busy="true" />;
@@ -159,23 +158,16 @@ export function Parts() {
           <div className="md__detail">
             {detailOpen
               ? <div className="ed">{editor}</div>
-              : <div className="ed-empty"><p className="ed-empty__t">Pick a part</p><p>Its buckets open here: count, move, fix.</p></div>}
+              : <div className="ed-empty"><p className="ed-empty__t">Pick a part</p><p>Take, return or count its pieces here.</p></div>}
           </div>
         )}
       </div>
       {!split && detailOpen && (
-        <BottomSheet key={selectedId} label={selected?.name ?? 'Part'} dirty={dirty} onClose={() => openPart(null)}>
+        <BottomSheet key={selectedId} label={selected?.name ?? 'Part'} onClose={() => openPart(null)}>
           <div className="ed">{editor}</div>
         </BottomSheet>
       )}
+      {selected && <LeaveDialog name={selected.name} draft={draft} />}
     </>
-  );
-}
-
-function TypeChip({ on, onClick, count, children }: { on: boolean; onClick: () => void; count: number; children: string }) {
-  return (
-    <button type="button" className="chip" aria-pressed={on} onClick={onClick}>
-      {children}<small>{count}</small>
-    </button>
   );
 }

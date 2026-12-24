@@ -2,7 +2,7 @@
    (a container sets --ro and --pad, what sits inside takes --ri). */
 @layer components {
   /* ───────── page body (as the CMS table pages: 40px gutter, 16px on phones) ───────── */
-  .pg { padding: 12px 40px 72px; max-width: 920px; }
+  .pg { padding: 12px 32px 72px; max-width: 920px; }
   .pg--wide { max-width: 1040px; }
   .pg > .notice { margin-top: 18px; }
   .pg__empty { margin-top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 46ch; color: var(--color-ink-2); }
@@ -24,12 +24,12 @@
   .ship__lamps { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--color-ink-2); font-size: 0.95rem; }
   .ship__lamps span { display: inline-flex; align-items: center; gap: 7px; }
   .ship__none { color: var(--color-ink-3); }
-  .ship__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .ship__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
   .ship__acts .btn, .ship__acts .input { border-radius: var(--ri); }
   .ship__set { display: flex; align-items: center; gap: 8px; }
-  .ship__set .input { width: auto; min-width: 140px; }
+  .ship__set .input { width: auto; min-width: 200px; }
   .ship__acts .btn--sm, .ship__acts .input--sm { min-height: 44px; height: 44px; }
-  .ship__del { margin: -4px 0 -6px -4px; }
+  .ship__del { margin-left: auto; }
 
   /* ───────── types ───────── */
   .trows { list-style: none; margin-top: 8px; max-width: 640px; border-top: 1px solid var(--rule); }
@@ -37,7 +37,9 @@
   .trow__name { flex: 1; min-width: 0; color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.05rem; overflow-wrap: anywhere; }
   .trow__n { color: var(--color-ink-3); font-size: 0.95rem; white-space: nowrap; }
   a.trow__n { color: var(--color-ink-2); }
-  .trow .iconbtn { flex: none; margin-right: -8px; }
+  .trow .btn, .trow .iconbtn { flex: none; }
+  .trow .iconbtn { width: 44px; height: 44px; margin: 0 -8px 0 -6px; }
+  .hday.label, .hrow .tag { font-size: 0.9rem; font-stretch: 102%; letter-spacing: 0; text-transform: none; color: var(--color-ink-2); }
 
   /* ───────── history ───────── */
   .hist__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 6px 0 4px; }
@@ -52,7 +54,7 @@
   .hrow__text { min-width: 0; display: flex; white-space: pre; }
   .hrow__who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: 56%; }
   .hrow__what { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .hrow__tm { text-align: right; font-size: 0.9rem; color: var(--color-ink-3); }
+  .hrow__tm { white-space: nowrap; text-align: right; font-size: 0.9rem; color: var(--color-ink-3); }
   .hrow__arrow { color: var(--color-yellow); opacity: 0; transition: opacity 0.2s; }
   .hrow[data-link]:hover, .hrow[data-link]:focus-visible { background: var(--color-surface); }
   .hrow[data-link]:hover .hrow__arrow, .hrow[data-link]:focus-visible .hrow__arrow { opacity: 1; }
@@ -77,7 +79,7 @@
   .imp__tbl { --ro: var(--r-md); --pad: 1px; max-width: 100%; overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--ro); outline: none; }
   .imp__tbl:focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
   .imp__t { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.95rem; }
-  .imp__t th { height: 38px; padding: 0 12px; text-align: left; white-space: nowrap; background: var(--color-surface); color: var(--color-ink-3); font-weight: 700; font-size: 0.74rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
+  .imp__t th { height: 40px; padding: 0 12px; text-align: left; white-space: nowrap; background: var(--color-surface); color: var(--color-ink-2); font-weight: 700; font-size: 0.92rem; }
   .imp__t td { padding: 9px 12px; border-top: 1px solid var(--rule); color: var(--color-ink-2); vertical-align: top; }
   .imp__t .imp__num { text-align: right; }
   .imp__n { color: var(--color-ink-3); width: 1%; white-space: nowrap; }
@@ -88,6 +90,11 @@
   .imp__t tr[data-bad] .imp__n { color: var(--color-alarm); font-weight: 700; }
 }
 
+@media (max-width: 420px) {
+  .trow { flex-wrap: wrap; gap: 6px 14px; padding-block: 10px; }
+  .trow__name { flex-basis: 100%; }
+  .trow__n { flex: 1; }
+}
 @media (max-width: 899px) {
   .pg { padding: 12px 16px 56px; }
 }
@@ -95,9 +102,8 @@
   /* Two or more header actions (Import / Download) share the row equally on a phone. */
   .phead__actions:has(> :nth-child(2)) { display: flex; flex: 1 1 100%; gap: 10px; }
   .phead__actions:has(> :nth-child(2)) .btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; }
-  .ship__acts > .btn, .ship__set { flex: 1 1 100%; }
-  .ship__set .input { flex: 1; }
-  .ship__acts > .btn { justify-content: center; }
+  .ship__acts > .btn, .ship__set { flex: 1 1 100%; justify-content: center; }
+  .ship__set .input { flex: 1; min-width: 0; }
   .hist__tools .input--select, .hist__q { flex: 1 1 100%; max-width: none; width: 100%; }
   .hrow { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding-block: 8px; }
   .hrow .tag, .hrow__arrow { display: none; }

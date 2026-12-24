@@ -92,7 +92,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
           <span className="csvz__ico" aria-hidden="true"><Icon name="file" /></span>
           <div className="csvz__text">
             <p className="csvz__t">{file ? file.name : over ? 'Drop the file' : 'Drag a .csv file here'}</p>
-            <p className="csvz__hint">Needs NAME and QTY columns. TAG, Status and SHELF (or LOCATION) are optional; a missing TAG becomes Misc.</p>
+            <p className="csvz__hint">Needs NAME and QTY columns. TAG (the type), Status and SHELF (or LOCATION) are optional. A part with no TAG goes under the type Misc, which is added if there isn’t one.</p>
             {!file && <p className="csvz__hint"><ExampleCsv /></p>}
           </div>
           <input ref={pick} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
@@ -119,7 +119,7 @@ export function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone:
                       <td className="imp__num tnum">{r.quantity || <i>missing</i>}</td>
                       <td>{r.tag || 'Misc'}</td>
                       <td>{r.location || <i>none</i>}</td>
-                      <td>{r.error && /status/i.test(r.error) ? r.status : statusWord(r.status)}</td>
+                      <td>{r.error && /unknown status/i.test(r.error) ? r.status : statusWord(r.status)}</td>
                     </tr>
                   ))}
                 </tbody>

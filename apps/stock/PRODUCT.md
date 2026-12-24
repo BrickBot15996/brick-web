@@ -15,13 +15,14 @@ BrickBot team members: CNU students (about 13–19) and a few mentors, signed in
 stock.brickbot.ro tracks the team's parts: what they have, how many, where it lives, and whether it is available, in use, broken or still in shipment. It replaces the standalone brick-stock app (Express + SQLite) and keeps all of its functions:
 
 - parts with a name, one type and one **shelf** (owner, 2026-11-30: all parts of a kind live in the same place), counted in four fixed buckets, always the same: Available, In use, Broken, In shipment. The shelf shows on the part's card in the list;
-- search across names, types and shelves; filter by status;
+- search across names, types and shelves; filter by type and by status (one row of two selects);
+- on an open part, one tap moves pieces with Undo: Take (Available → In use), Return, Mark broken and, for pieces on the way, Arrived;
 - add a part; a part that matches an existing one by name and type is merged into it (quantities add up), on add and on edit; a part's shelf is set when it has none, never creates a second part;
-- edit a part (name, type, shelf), change its bucket counts with +/- steppers, delete it;
+- edit a part (name, type, shelf), correct its counts after a recount ("Correct the count": steppers, Save or Discard, asked before anything would lose them), delete it;
 - move some of a part's pieces to another bucket, or to the same part under another type (e.g. 2 of 6 servos go from Available to In use);
-- types (tags): create and delete; deleting one leaves its parts untyped;
+- types (tags): create, rename and delete; deleting one leaves its parts with no type;
 - CSV import (NAME and QTY required; TAG, Status and SHELF optional; missing TAG becomes Misc); each import is a shipment batch; CSV export (NAME, QTY, TAG, Status, Shelf), confirmed before it downloads;
-- shipments: list imported batches, set the status of every part in a batch at once (e.g. a delivery arrives: In shipment → Available), delete a batch with its parts;
+- shipments: list imported batches, set the status of every part in a batch at once (e.g. a delivery arrives: In shipment → Available; a batch with mixed statuses is confirmed first), delete a batch with its parts;
 - a change history: who changed what, in the app (owner, 2026-11-30), and in the CMS audit log for admins.
 
 Success: a member in the workshop finds a part and records what they did to it in a couple of taps, and anyone can see who last touched it.
@@ -50,4 +51,4 @@ Must match the CMS exactly (owner, 2026-11-30): `apps/cms/DESIGN.md` governs, i.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA. Touch targets at least 44px (48px for the count steppers), keyboard reachable, visible focus, reduced motion respected. Works from 320px wide.
+WCAG 2.2 AA. No text under 14px; status is told apart by shape as well as colour. Touch targets at least 44px (48px for the count steppers), keyboard reachable, visible focus, reduced motion respected. Works from 320px wide.

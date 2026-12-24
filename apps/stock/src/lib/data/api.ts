@@ -1,5 +1,5 @@
 import type {
-  AddPartInput, AddPartResult, BatchDeleteResult, BatchStatusResult, BucketChange, Connection, CreateTypeResult, DeleteTypeResult, EventQuery, ImportResult, ImportRow, MoveInput, MoveResult, Part, Session, SetBucketsResult,
+  AddPartInput, AddPartResult, BatchDeleteResult, BatchStatusResult, BucketChange, Connection, CreateTypeResult, DeleteTypeResult, RenameTypeResult, EventQuery, ImportResult, ImportRow, MoveInput, MoveResult, Part, Session, SetBucketsResult,
   Shipment, Status, StockEvent, StockType, UpdatePartResult,
 } from './types';
 
@@ -33,6 +33,7 @@ export interface StockApi {
   updatePart(partId: number, name: string, type: string | null, location: string | null): Promise<UpdatePartResult>;
   deletePart(partId: number): Promise<{ pieces: number }>;
   createType(name: string): Promise<CreateTypeResult>;
+  renameType(typeId: number, name: string): Promise<RenameTypeResult>;
   /** Parts of the type become untyped; parts that then share a name merge. */
   deleteType(typeId: number): Promise<DeleteTypeResult>;
   /** A parsed CSV as one shipment. All rows are checked first; a bad one rejects with "Row N: …". */

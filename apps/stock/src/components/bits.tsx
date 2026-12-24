@@ -2,7 +2,7 @@ import { Glyph } from '../lib/icons';
 import { STATUS_LABEL } from '../lib/data';
 import type { Bucket, Status } from '../lib/data';
 
-/** The status lamp: Available solid and lit, In use a yellow ring, Broken faint, In shipment a dashed ring. */
+/** The status mark, told apart by shape as well as colour: Available a dot, In use a ring, Broken a cross, In shipment a dashed box. */
 export function StatusLamp({ status }: { status: Status }) {
   return <i className={`lamp lamp--${status}`} aria-hidden="true" />;
 }
@@ -20,13 +20,14 @@ export function describeBuckets(total: number, buckets: Bucket[]): string {
   return `${total} total: ${statusTotals(buckets).map((t) => `${t.quantity} ${STATUS_LABEL[t.status].toLowerCase()}`).join(', ')}`;
 }
 
-/** The 22px segmented bar: one segment per status that has pieces, its count printed inside, flex-grow = count, 28px minimum. */
-export function StatusBar({ buckets, total }: { buckets: Bucket[]; total: number }) {
-  if (total === 0) return <div className="sbars sbars--empty" aria-hidden="true" />;
+/** The row's status line: shape, count and words for every status that has pieces. */
+export function StatusLine({ buckets }: { buckets: Bucket[] }) {
+  const t = statusTotals(buckets);
   return (
-    <div className="sbars" aria-hidden="true">
-      {statusTotals(buckets).map((t) => <i key={t.status} className={`sbars__seg sbars__seg--${t.status}`} style={{ flexGrow: t.quantity }}>{t.quantity}</i>)}
-    </div>
+    <span className="slist">
+      {t.length === 0 && <span className="slist__none">No pieces</span>}
+      {t.map((x) => <span key={x.status}><StatusLamp status={x.status} />{x.quantity} {STATUS_LABEL[x.status].toLowerCase()}</span>)}
+    </span>
   );
 }
 

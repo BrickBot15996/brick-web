@@ -119,6 +119,16 @@ export const liveApi: StockApi = {
     return { typeId: num(r.type_id), name: String(r.name ?? name) };
   },
 
+  async renameType(typeId, name) {
+    let res;
+    try { res = await sb().rpc('stock_rename_type', { p_type_id: typeId, p_name: name }); } catch (e) { return fail({ message: e instanceof Error ? e.message : String(e) }); }
+    // PGRST202: the function's migration has not been applied to this database yet.
+    if (res.error?.code === 'PGRST202') throw new Error("Renaming isn't switched on yet. Ask a team admin.");
+    if (res.error) return fail(res.error);
+    const r = obj(res.data);
+    return { typeId: num(r.type_id), name: String(r.name ?? name) };
+  },
+
   async deleteType(typeId) {
     const r = obj(await unwrap(sb().rpc('stock_delete_type', { p_type_id: typeId })));
     return { untyped: num(r.untyped), merged: num(r.merged) };

@@ -172,7 +172,7 @@ function put(p: P, status: Status, n: number): boolean {
 /** Removes pieces from a bucket without touching shipments (a status change that moves a whole lot along). */
 function rawTake(p: P, status: Status, n: number): void {
   const b = p.buckets.find((x) => x.status === status);
-  if (!b || b.quantity < n) throw new Error('Not enough pieces in that bucket');
+  if (!b || b.quantity < n) throw new Error('Not enough pieces. The part was reloaded.');
   b.quantity -= n;
   if (b.quantity === 0) p.buckets = p.buckets.filter((x) => x !== b);
   touch(p);
@@ -180,7 +180,7 @@ function rawTake(p: P, status: Status, n: number): void {
 /** Takes pieces out of a bucket: plain pieces first, then shipment lots, newest shipment first. Returns what came from where. */
 function take(p: P, status: Status, n: number): { batch: string | null; n: number }[] {
   const have = qtyOf(p, status);
-  if (have < n) throw new Error('Not enough pieces in that bucket');
+  if (have < n) throw new Error('Not enough pieces. The part was reloaded.');
   const here = lots.filter((l) => l.partId === p.id && l.status === status)
     .sort((a, b) => batchTime(b.batch).localeCompare(batchTime(a.batch)));
   const plain = have - here.reduce((s, l) => s + l.quantity, 0);
@@ -317,7 +317,7 @@ export const previewApi: StockApi = {
     await delay(); guard();
     const p = find(i.partId);
     const have = qtyOf(p, i.fromStatus);
-    if (have === 0) throw new Error('That bucket is empty now. It was reloaded.');
+    if (have === 0) throw new Error('Those pieces are gone. The part was reloaded.');
     if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > have) throw new Error(`Quantity must be between 1 and ${have}`);
     const tid = i.toType === undefined || i.toType === null ? p.typeId : typeId(i.toType);
     if (tid === p.typeId && i.toStatus === i.fromStatus) throw new Error('Nothing to move: pick another status or type');
@@ -374,6 +374,17 @@ export const previewApi: StockApi = {
     log('type_created', { detail: { name: n } });
     emit();
     return { typeId: t.id, name: n };
+  },
+
+  async renameType(typeId, name) {
+    await delay(); guard();
+    const n = name.trim();
+    if (!n) throw new Error('Name is required');
+    const t = types.find((x) => x.id === typeId);
+    if (!t) throw new Error('That type is gone. The list was reloaded.');
+    if (types.some((x) => x !== t && x.name.toLowerCase() === n.toLowerCase())) throw new Error(`Type "${n}" already exists`);
+    if (t.name !== n) { log('type_renamed', { detail: { from: t.name, name: n } }); t.name = n; emit(); }
+    return { typeId, name: n };
   },
 
   async deleteType(typeId) {

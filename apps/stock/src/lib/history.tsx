@@ -9,7 +9,7 @@ export const VERB_GROUPS: { id: VerbGroup; label: string; verbs: EventVerb[] }[]
   { id: 'moves', label: 'Moves', verbs: ['moved'] },
   { id: 'parts', label: 'Parts', verbs: ['added', 'merged', 'edited', 'deleted'] },
   { id: 'shipments', label: 'Shipments', verbs: ['imported', 'batch_status', 'batch_deleted'] },
-  { id: 'types', label: 'Types', verbs: ['type_created', 'type_deleted'] },
+  { id: 'types', label: 'Types', verbs: ['type_created', 'type_renamed', 'type_deleted'] },
 ];
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -99,8 +99,10 @@ export function describeEvent(e: StockEvent): Line {
       return { tag: 'Shipment', what: <>deleted shipment {label ? <B>{label}</B> : null}{q > 0 && ` · ${plural(q, 'piece')}`}</> };
     case 'type_created':
       return { tag: 'Type', what: <>created type <B>{str(d.name) ?? 'a type'}</B>{d.via === 'import' && ' while importing'}</> };
+    case 'type_renamed':
+      return { tag: 'Type', what: <>renamed type <B>{str(d.from) ?? 'a type'}</B> to <B>{str(d.name) ?? 'another name'}</B></> };
     case 'type_deleted': {
-      const bits = [typeof d.untyped === 'number' && d.untyped > 0 ? `${plural(d.untyped, 'part')} now untyped` : '', typeof d.merged === 'number' && d.merged > 0 ? `${plural(d.merged, 'part')} merged` : ''].filter(Boolean);
+      const bits = [typeof d.untyped === 'number' && d.untyped > 0 ? `${plural(d.untyped, 'part')} now with no type` : '', typeof d.merged === 'number' && d.merged > 0 ? `${plural(d.merged, 'part')} merged` : ''].filter(Boolean);
       return { tag: 'Type', what: <>deleted type <B>{str(d.name) ?? 'a type'}</B>{bits.length > 0 && ` · ${bits.join(' · ')}`}</> };
     }
   }
