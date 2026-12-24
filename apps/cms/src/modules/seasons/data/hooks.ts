@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useContentMutation } from '../../../lib/data/hooks';
 import { seasonsApi } from './api';
-import type { AwardInput, ExtraEventInput, OverrideInput, SeasonInput } from './types';
+import type { AwardInput, ExtraEventInput, NewSeason, OverrideInput, SeasonInput } from './types';
 
 /**
  * Query keys. Core's season reference list lives at ['seasons'], so every key here nests under it: invalidating
@@ -24,6 +24,9 @@ export function useAwards() {
   return useQuery({ queryKey: seasonKeys.awards, queryFn: () => seasonsApi.awards() });
 }
 
+export function useCreateSeason() {
+  return useContentMutation((input: NewSeason) => seasonsApi.create(input), seasonKeys.all);
+}
 export function useUpdateSeason() {
   return useContentMutation((a: { id: string; input: SeasonInput }) => seasonsApi.update(a.id, a.input), seasonKeys.all);
 }

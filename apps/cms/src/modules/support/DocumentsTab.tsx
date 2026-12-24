@@ -3,7 +3,7 @@ import type { SupportDocs, SupportDocsInput } from './data/types';
 import { useSeasons } from '../../lib/data/hooks';
 import { BilingualMarkdownField, FileField, Repeater, Section, SelectField, SettingsError, SettingsPage, SettingsSkeleton } from '../../components/edit';
 import type { Errors } from '../../lib/form';
-import { uid, useEditForm, useForm } from '../../lib/form';
+import { uid, useEditForm } from '../../lib/form';
 
 interface DocsForm {
   decks: { k: string; season: string; file: string | null }[];
@@ -35,9 +35,6 @@ const toInput = (f: DocsForm): SupportDocsInput => ({
   contractText: { en: f.contractText.en.trim(), ro: f.contractText.ro.trim() },
 });
 
-/** "2026–27" → "2026-27", the §11 file name part. */
-const fileYears = (years: string) => years.replace(/[–—]/g, '-');
-
 export function DocumentsTab() {
   const q = useSupportDocs();
   const seasons = useSeasons();
@@ -53,28 +50,19 @@ function DocsEditor({ docs }: { docs: SupportDocs }) {
   return (
     <SettingsPage form={form} title="Documents" edited={{ by: docs.editedBy, at: docs.editedAt }} viewHref={`${import.meta.env.VITE_WEBSITE_URL}/en/partners`}>
       <Section title="Sponsor deck" note="One PDF per season. Until a deck is uploaded, Partner with Us offers to email it instead.">
-        <Repeater name="decks" label="Decks" itemLabel="Deck" addLabel="Add a deck" empty="No deck yet." blank={() => ({ k: uid(), season: seasons.find((s) => s.current)?.id ?? '', file: null })}>
+        <Repeater name="decks" label="Decks" itemLabel="Deck" addLabel="Add a deck" empty="No deck yet." summary={(i) => { const s = seasons.find((x) => x.id === form.values.decks[i]?.season); return s ? `${s.game} ${s.years}` : ''; }} blank={() => ({ k: uid(), season: seasons.find((s) => s.current)?.id ?? '', file: null })}>
           {(i) => (
             <>
               <SelectField name={`decks.${i}.season`} label="Season" placeholder="Choose a season" options={seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}${s.current ? ' (current)' : ''}` }))} />
-              <FileField name={`decks.${i}.file`} label="Deck (PDF)" kind="pdf" folders={['documents/']} hint={<DeckName i={i} />} />
+              <FileField name={`decks.${i}.file`} label="Deck (PDF)" kind="pdf" folders={['documents/']} />
             </>
           )}
         </Repeater>
       </Section>
       <Section title="Sample contract" note="The Partner with Us page links it under “How sponsorship contracts work”.">
-        <FileField name="contract" label="Sample contract (PDF)" kind="pdf" folders={['documents/']} optional hint="Stored as documents/sample-contract.pdf." />
-        <BilingualMarkdownField name="contractText" label="How sponsorship contracts work" hint="Shown beside the sample contract. Markdown: a blank line starts a new paragraph, “1.” starts a numbered list." />
+        <FileField name="contract" label="Sample contract (PDF)" kind="pdf" folders={['documents/']} optional />
+        <BilingualMarkdownField name="contractText" label="How sponsorship contracts work" hint="Shown beside the sample contract. A blank line starts a new paragraph, and lines starting with “1.” make a numbered list." />
       </Section>
     </SettingsPage>
   );
-}
-
-/** The hand-upload name the §11 tree expects for the chosen season. */
-function DeckName({ i }: { i: number }) {
-  const form = useForm();
-  const seasons = useSeasons().data ?? [];
-  const id = (form.get(`decks.${i}.season`) as string) ?? '';
-  const years = seasons.find((s) => s.id === id)?.years;
-  return <>{years ? <>Stored as documents/sponsor-deck-{fileYears(years)}.pdf.</> : 'Pick the season first to see the file name.'}</>;
 }

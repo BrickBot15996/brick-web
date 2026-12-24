@@ -43,12 +43,12 @@ function MissionEditor({ mission }: { mission: Mission }) {
   const form = useEditForm<Form>({ initial: toForm(mission), validate, save: (v) => save.mutateAsync(fromForm(v)) });
   return (
     <SettingsPage form={form} title="Mission" edited={{ by: mission.editedBy, at: mission.editedAt }} viewHref={`${WEBSITE}/en/team`}>
-      <Section title="Mission and what drives us" note="The two paragraphs at the top of The Team page.">
+      <Section id="mission" title="Mission and what drives us" note="The two paragraphs at the top of The Team page.">
         <BilingualMarkdownField name="mission" label="Mission" />
         <BilingualMarkdownField name="drive" label="What drives us" />
       </Section>
-      <Section title="Values" note="Legacy values: outreach, creativity, ambition, team spirit.">
-        <Repeater name="values" label="Values" itemLabel="Value" addLabel="Add a value" max={6} empty="No values yet." blank={() => ({ k: uid(), name: pair(), line: pair() })}>
+      <Section id="values" title="Values">
+        <Repeater name="values" label="Values" itemLabel="Value" addLabel="Add a value" max={6} empty="No values yet." summary={(i) => form.values.values[i]?.name.en ?? ''} blank={() => ({ k: uid(), name: pair(), line: pair() })}>
           {(i) => (
             <>
               <BilingualField name={`values.${i}.name`} label="Name" placeholder="Outreach" />
@@ -57,10 +57,10 @@ function MissionEditor({ mission }: { mission: Mission }) {
           )}
         </Repeater>
       </Section>
-      <Section title="What our students do" note="The range of things people get to do here, told as experiences, not as a list of departments.">
-        <BilingualMarkdownField name="studentsDo" label="Copy" />
+      <Section id="students" title="What our students do" note="The range of things people get to do here, told as experiences, not as a list of departments.">
+        <BilingualMarkdownField name="studentsDo" label="Text" />
       </Section>
-      <Section title="Team photo" note="The current team photo on The Team page. Season group photos live in Seasons.">
+      <Section id="photo" title="Team photo" note="The current team photo on The Team page. Season group photos live in Seasons.">
         <ImageField name="teamPhoto" label="Current team photo" tile="dark" folders={['site/team/']} optional />
       </Section>
     </SettingsPage>

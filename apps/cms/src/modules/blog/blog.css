@@ -1,10 +1,5 @@
 /* Blog module: the rich-text editor surface, the body language switch, publishing controls. Shared list/editor styles live in styles/edit.css. */
 @layer components {
-  .lp__mode { display: inline-flex; align-items: center; gap: 8px; }
-  .lp__mode .i { width: 16px; height: 16px; }
-  .lrow--order { padding-right: 4px; }
-  .lrow--order .iconbtn { --pad: 4px; border-radius: var(--ri); }
-  .lrow--order:hover { background: none; }
   .blog-tpos { font-weight: 800; font-stretch: 112%; font-size: 1rem; color: var(--color-ink-2); }
 
   /* Three filters: status and topic share a row; season (the longest option) takes its own, so the selects keep the shared face. */
@@ -18,12 +13,15 @@
   .blog-body { display: flex; flex-direction: column; gap: 14px; }
   .blog-lt { align-self: flex-start; display: inline-flex; gap: 4px; padding: 4px; --ro: var(--r-md); --pad: 5px; border: 1px solid var(--line); border-radius: var(--ro); background: var(--color-black); }
   .blog-lt__tab { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--ri); background: none; color: var(--color-ink-2); font: inherit; font-weight: 700; font-stretch: 106%; cursor: pointer; }
+  @media (pointer: coarse), (max-width: 899px) { .blog-lt__tab { min-height: 44px; } }
   .blog-lt__tab:hover { color: var(--color-yellow); }
   .blog-lt__tab[aria-selected='true'] { background: var(--color-surface-2); color: var(--color-ink); }
   .blog-lt__flag { font-weight: 400; font-stretch: 100%; opacity: 0.8; }
   .blog-body__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .blog-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .blog-col[data-on='false'] { display: none; }
+  /* A hidden language with a message shows, so the save bar's count and Next can reach it. */
+  .blog-col[data-on='false']:has(.field__error) { display: flex; }
   @container (min-width: 780px) {
     .blog-lt { display: none; }
     .blog-body__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -35,25 +33,21 @@
   .blog-rt:hover { border-color: var(--color-ink-3); }
   .blog-rt:focus-within { border-color: var(--color-yellow); box-shadow: 0 0 0 1px var(--color-yellow); }
 
-  .blog-tb { position: relative; padding: 6px; --pad: 7.5px; border-bottom: 1px solid var(--rule); }
-  .blog-tb__row { display: flex; align-items: center; gap: 0; }
+  /* Stays on screen while the text does; phones have the sticky top bar above it. */
+  .blog-tb { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; --pad: 7.5px; background: var(--color-black); border-radius: var(--ri) var(--ri) 0 0; border-bottom: 1px solid var(--rule); }
+  @media (max-width: 899px) { .blog-tb { top: 60px; } }
   .blog-alt { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--color-surface); }
   .blog-alt__label { flex: none; margin: 0; }
   .blog-alt__lang { color: var(--color-ink-3); margin-left: 4px; }
   .blog-alt .input { flex: 1; min-width: 0; }
-  .blog-tb__menu { position: absolute; z-index: 20; right: 6px; top: calc(100% - 2px); min-width: 210px; padding: 6px; --ro: var(--r-sm); --pad: 7px; border-radius: var(--ro); background: var(--color-surface); border: 1px solid var(--line); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85); display: flex; flex-direction: column; }
-  .blog-tb__item { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--ri); background: none; color: var(--color-ink-2); font: inherit; font-size: 1rem; text-align: left; cursor: pointer; }
-  .blog-tb__item:hover:not(:disabled) { background: var(--color-surface-2); color: var(--color-ink); }
-  .blog-tb__item[aria-pressed='true'] { color: var(--color-yellow); }
-  .blog-tb__item:disabled { opacity: 0.4; cursor: default; }
-  .blog-tb__ico .i { width: 18px; height: 18px; }
-  .blog-tb__btn { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--ri); background: none; color: var(--color-ink-2); cursor: pointer; }
+  .blog-tb__btn { min-width: 40px; height: 40px; display: grid; place-items: center; padding: 0 6px; border: 0; border-radius: var(--ri); background: none; color: var(--color-ink-2); font: inherit; cursor: pointer; }
+  @media (pointer: coarse), (max-width: 899px) { .blog-tb__btn { min-width: 44px; height: 44px; } }
   .blog-tb__btn .i { width: 18px; height: 18px; }
   .blog-tb__btn:hover:not(:disabled) { color: var(--color-yellow); background: var(--color-surface); }
   .blog-tb__btn[aria-pressed='true'] { background: var(--color-yellow); color: var(--color-black); }
   .blog-tb__btn:disabled { opacity: 0.32; cursor: default; }
   .blog-tb__btn:focus-visible { outline-offset: 1px; }
-  .blog-tb__txt { font-weight: 800; font-stretch: 112%; font-size: 0.92rem; line-height: 1; }
+  .blog-tb__txt { font-weight: 700; font-size: 0.92rem; line-height: 1; }
   .blog-tb__sep { width: 1px; height: 22px; margin: 0 3px; background: var(--rule); }
   
 
@@ -84,15 +78,21 @@
   .blog-status__opt:has(input:checked) .blog-status__chip { border-color: var(--color-yellow); box-shadow: 0 0 0 1px var(--color-yellow); }
   .blog-status__opt:has(input:checked) .blog-status__name { color: var(--color-yellow); }
   .blog-status__opt:has(input:focus-visible) .blog-status__chip { outline: 2px solid var(--color-yellow); outline-offset: 3px; }
-  .blog-status__opt:has(input[aria-invalid='true']) .blog-status__chip { border-color: var(--color-alarm); box-shadow: 0 0 0 1px var(--color-alarm); }
   @container (max-width: 560px) { .blog-status { grid-template-columns: minmax(0, 1fr); } }
 
-  .blog-ready { padding: 12px 14px; border-radius: var(--r-sm); background: var(--color-surface); border: 1px solid var(--line); color: var(--color-ink-2); font-size: 1rem; }
-  .blog-ready p { display: flex; align-items: flex-start; gap: 10px; }
-  .blog-ready .i { width: 18px; height: 18px; margin-top: 2px; }
-  .blog-ready ul { margin: 6px 0 0 28px; display: flex; flex-direction: column; gap: 2px; color: var(--color-ink); }
-  .blog-ready--block { border: 1.5px solid var(--color-alarm); }
-  .blog-ready--block .i { color: var(--color-alarm); }
+  .blog-pub { --ro: var(--r-md); --pad: 15px; border: 1px solid var(--line); border-radius: var(--ro); }
+  .blog-pub > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 52px; padding: 6px 14px; border-radius: var(--ro); list-style: none; cursor: pointer; }
+  .blog-pub > summary::-webkit-details-marker { display: none; }
+  .blog-pub__status { font-weight: 800; font-stretch: 110%; font-size: 1.05rem; }
+  .blog-pub__left, .blog-pub__open { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink-2); }
+  .blog-pub__left[data-missing] { color: var(--color-ink); }
+  .blog-pub__open { margin-left: auto; font-weight: 700; color: var(--color-ink); }
+  .blog-pub .i { width: 18px; height: 18px; flex: none; }
+  .blog-pub[open] .blog-pub__open .i { rotate: 180deg; }
+  .blog-pub__body { display: flex; flex-direction: column; gap: var(--gap-field); padding: 14px; border-top: 1px solid var(--rule); }
+  .blog-pub__body .blog-status__chip, .blog-pub__body .btn, .blog-pub__body .input { border-radius: var(--ri); }
+  .blog-ready { color: var(--color-ink-2); }
+  .blog-ready ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .blog-read { color: var(--color-ink-2); font-size: 0.98rem; }
   .blog-by { color: var(--color-ink-2); font-size: 0.98rem; overflow-wrap: anywhere; }
   .blog-by b { color: var(--color-ink); font-weight: 700; }
@@ -106,4 +106,10 @@
   .blog-seo[open] > summary::after { rotate: 180deg; }
   .blog-seo__note { color: var(--color-ink-3); font-size: 0.95rem; }
   .blog-seo__body { display: flex; flex-direction: column; gap: var(--gap-field); margin-top: 18px; }
+}
+/* Reordering in the narrow list column (projects, topics): the arrows go under the name so it stays readable. */
+@layer components {
+  .lp__rows .ro:has(.lrow__text) { flex-wrap: wrap; row-gap: 4px; padding-block: 8px; }
+  .lp__rows .ro:has(.lrow__text) .ro__main { flex-basis: 100%; }
+  .lp__rows .ro:has(.lrow__text) .ro__btns { margin-left: auto; }
 }

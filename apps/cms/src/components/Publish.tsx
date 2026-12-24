@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { usePublish, usePublishStatus } from '../lib/data/hooks';
+import { useActivity, usePublish, usePublishStatus } from '../lib/data/hooks';
 import { cms } from '../lib/data';
 import type { PublishTarget } from '../lib/data';
 import { can, hasCms } from '../lib/modules';
+import { useDirtyForms } from '../lib/dirty';
+import { AppLink } from './AppLink';
 import { elapsed, publishedWhen } from '../lib/format';
 import { useShell } from '../lib/shell';
 import { Icon } from '@brickbot/ui';
 
 const TARGETS: { id: PublishTarget; label: string; site: string; needs: 'cms.website' | 'cms.links' | 'cms.donate' }[] = [
   { id: 'website', label: 'Website', site: 'brickbot.ro', needs: 'cms.website' },
-  { id: 'links', label: 'Links', site: 'links.brickbot.ro', needs: 'cms.links' },
-  { id: 'donate', label: 'Donate site', site: 'donate.brickbot.ro', needs: 'cms.donate' },
+  { id: 'links', label: 'Linktree', site: 'links.brickbot.ro', needs: 'cms.links' },
+  { id: 'donate', label: 'Donation site', site: 'donate.brickbot.ro', needs: 'cms.donate' },
 ];
 
 function useElapsed(startedAt: string | null, active: boolean) {
@@ -67,13 +69,13 @@ function PublishOff() {
   );
 }
 
-/** "Live · published yesterday 18:42", "Building… 0:12" or "Publish failed · Try again". */
+/** "Live · published yesterday 18:42", "Publishing 0:12" or "Publish failed · Try again". */
 export function PublishStatus() {
   return cms.canPublish ? <PublishState /> : <PublishOff />;
 }
 
 function PublishState() {
-  const { session } = useShell();
+  const { session, setPublishOpen } = useShell();
   const status = usePublishStatus();
   const publish = usePublish();
   const s = status.data;
@@ -84,7 +86,7 @@ function PublishState() {
     return (
       <span className="pstat" role="status">
         <span className="led led--busy" aria-hidden="true" />
-        <b>Building…</b>
+        <b>Publishing</b>
         <span className="tnum" aria-hidden="true">{elapsed(sec)}</span>
         <span className="sr-only">Publishing, usually 1 to 2 minutes</span>
       </span>
@@ -102,23 +104,35 @@ function PublishState() {
     );
   }
   const waiting = s.waiting.website + s.waiting.links + s.waiting.donate;
-  if (waiting > 0) {
-    return (
-      <span className="pstat" role="status">
-        <span className="led led--dirty" aria-hidden="true" />
-        <b className="tnum">{waiting} {waiting === 1 ? 'change' : 'changes'} waiting</b>
-        <span className="pstat__when">· {s.lastPublishedAt ? `live since ${publishedWhen(s.lastPublishedAt)}` : 'never published'}</span>
-      </span>
-    );
-  }
+  const Tag = hasCms(session.permissions) ? 'button' : 'span';
+  const open = Tag === 'button' ? { type: 'button' as const, onClick: () => setPublishOpen(true) } : {};
   return (
-    <span className="pstat" role="status">
-      <span className="led" aria-hidden="true" />
-      <b>Live</b>
-      <span className="pstat__when">· {s.lastPublishedAt ? `published ${publishedWhen(s.lastPublishedAt)}` : 'never published'}</span>
+    <span role="status">
+      {waiting > 0 ? (
+        <Tag {...open} className="pstat">
+          <span className="led led--dirty" aria-hidden="true" />
+          <b className="tnum">{waiting} {waiting === 1 ? 'change' : 'changes'} waiting</b>
+          <span className="pstat__when">· {s.lastPublishedAt ? `live since ${publishedWhen(s.lastPublishedAt)}` : 'never published'}</span>
+        </Tag>
+      ) : (
+        <Tag {...open} className="pstat pstat--live">
+          <span className="led" aria-hidden="true" />
+          <b>Live</b>
+          <span className="pstat__when">· {s.lastPublishedAt ? `published ${publishedWhen(s.lastPublishedAt)}` : 'never published'}</span>
+        </Tag>
+      )}
     </span>
   );
 }
+
+/** The sites a logged change can touch, by the name it was logged under. Only used to list edits; the counts come from the server. */
+const touches = (module: string): PublishTarget[] => {
+  if (module === 'Linktree') return ['links'];
+  if (module === 'Donate') return ['donate'];
+  if (module === 'Site settings') return ['website', 'links'];
+  if (['Media', 'Media library', 'Users', 'Permissions', 'Publish', 'Audit log'].includes(module)) return [];
+  return ['website'];
+};
 
 /** The Publish button and its popover (not a modal): pick what goes live, then go. Absent while publishing isn't available. */
 export function PublishControl() {
@@ -130,14 +144,23 @@ function PublishPopover() {
   const status = usePublishStatus();
   const publish = usePublish();
   const available = TARGETS.filter((t) => can(session.permissions, t.needs));
-  const [picked, setPicked] = useState<PublishTarget[]>(() => available.map((t) => t.id));
+  // null until the member ticks a box: then only the sites with something waiting, or all of them if none has.
+  const [chosen, setChosen] = useState<PublishTarget[] | null>(null);
+  const defaults = (w: Record<PublishTarget, number> | undefined) => {
+    const changed = available.filter((t) => (w?.[t.id] ?? 0) > 0);
+    return (changed.length ? changed : available).map((t) => t.id);
+  };
+  const picked = chosen ?? defaults(status.data?.waiting);
+  const dirty = useDirtyForms();
+  const activity = useActivity();
+  const [saving, setSaving] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLInputElement>(null);
   const id = useId();
   const busy = status.data?.state === 'building' || publish.isPending;
 
-  useEffect(() => { if (publishOpen) first.current?.focus(); }, [publishOpen]);
+  useEffect(() => { if (publishOpen) first.current?.focus(); else setChosen(null); }, [publishOpen]);
   const close = useCallback(() => setPublishOpen(false), [setPublishOpen]);
   useDismiss(publishOpen, close, wrap, btn);
 
@@ -146,7 +169,19 @@ function PublishPopover() {
   const count = (t: PublishTarget) => { const n = waiting?.[t] ?? 0; return n === 0 ? 'up to date' : `${n} ${n === 1 ? 'change' : 'changes'} waiting`; };
 
   // The popover stays open until the request has been accepted, so a failure is read where it happened.
-  const go = () => publish.mutate(picked, { onSuccess: () => setPublishOpen(false) });
+  // Saving may move focus (and, for a new record, the address), which closes the popover: a refusal reopens it.
+  const go = (targets: PublishTarget[]) => publish.mutate(targets, { onSuccess: () => setPublishOpen(false), onError: () => setPublishOpen(true) });
+  const saveAndGo = async () => {
+    setSaving(true);
+    const saved = await Promise.all(dirty.map((f) => f.save().catch(() => false)));
+    setSaving(false);
+    // Not saved: get out of the way so the editor's own error shows.
+    if (!saved.every(Boolean)) return setPublishOpen(false);
+    go(chosen ?? defaults((await status.refetch()).data?.waiting));
+  };
+  const since = status.data?.lastPublishedAt ?? '';
+  const edits = (activity.data ?? []).filter((a) => (!since || Date.parse(a.at) > Date.parse(since)) && touches(a.module).some((t) => available.some((x) => x.id === t)));
+  const sending = publish.isPending || saving;
   const error = publish.isError ? (publish.error instanceof Error && publish.error.message ? publish.error.message : 'Try again.') : null;
 
   return (
@@ -166,17 +201,37 @@ function PublishPopover() {
                 ref={i === 0 ? first : undefined}
                 type="checkbox"
                 checked={picked.includes(t.id)}
-                onChange={(e) => setPicked((p) => (e.target.checked ? [...p, t.id] : p.filter((x) => x !== t.id)))}
+                onChange={(e) => setChosen(e.target.checked ? [...picked, t.id] : picked.filter((x) => x !== t.id))}
               />
               <span className="pop__txt"><b>{t.label}</b> <span className="pop__site">{t.site}</span></span>
               <span className="pop__count tnum">{count(t.id)}</span>
             </label>
           ))}
+          {edits.length > 0 && (
+            <details className="pop__more">
+              <summary>See what’s waiting<Icon name="down" /></summary>
+              <p className="pop__note">Latest edits since {since ? `the last publish, ${publishedWhen(since)}` : 'the start'}.</p>
+              <ul>
+                {edits.map((a) => (
+                  <li key={a.id}>
+                    <AppLink href={a.href} className="pop__edit" onClick={close}>
+                      {a.action} <b>{a.targetLabel}</b>
+                      <small>{a.actorEmail === session.email ? 'You' : a.actorEmail} · {publishedWhen(a.at)}</small>
+                    </AppLink>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {dirty.length > 0 && (
+            <p className="pop__warn"><Icon name="alert" /><span>You have unsaved changes in {dirty.map((d) => d.title).join(', ')}. They won’t go live until you save them.</span></p>
+          )}
           <p className="pop__note">Saved changes go live in about 1–2 minutes.</p>
           {error && <p className="pop__err" role="alert"><Icon name="alert" /><span>Couldn’t publish. {error}</span></p>}
-          <button type="button" className="btn btn--primary pop__go" disabled={picked.length === 0 || publish.isPending} onClick={go}>
-            {publish.isPending ? <><span className="spin" aria-hidden="true" />Publishing</> : error ? 'Try again' : 'Publish now'}
+          <button type="button" className="btn btn--primary pop__go" disabled={sending || (!dirty.length && !picked.length)} onClick={() => (dirty.length ? void saveAndGo() : go(picked))}>
+            {sending ? <><span className="spin" aria-hidden="true" />{saving ? 'Saving' : 'Publishing'}</> : dirty.length ? 'Save and publish' : error ? 'Try again' : 'Publish now'}
           </button>
+          {dirty.length > 0 && <button type="button" className="btn btn--ghost pop__alt" disabled={sending || !picked.length} onClick={() => go(picked)}>Publish without them</button>}
         </div>
       )}
     </div>

@@ -36,14 +36,14 @@ function HeroEditor({ hero }: { hero: Hero }) {
   const video = form.values.mediaType === 'video';
   return (
     <SettingsPage form={form} title="Hero" edited={{ by: hero.editedBy, at: hero.editedAt }} viewHref={`${WEBSITE}/en`}>
-      <Section title="Tagline and intro" note="The first thing visitors read. The legacy tagline is “We build our future Brick by Brick!”.">
+      <Section id="words" title="Tagline and intro" note="The first thing visitors read.">
         <BilingualField name="tagline" label="Tagline" multiline softMax={60} />
         <BilingualField name="intro" label="Short intro" multiline optional hint="FTC team #15996, CNU Focșani, the first FTC team in Vrancea county." />
       </Section>
-      <Section title="Hero media">
+      <Section id="media" title="Main photo or video">
         <SelectField name="mediaType" label="Type" options={[{ value: 'image', label: 'Photo' }, { value: 'video', label: 'Video clip' }]} />
         {video
-          ? <FileField name="media" label="Video" kind="video" folders={['site/home/']} optional hint="MP4, H.264, 1080p at most, under about 50 MB." />
+          ? <FileField name="media" label="Video" kind="video" folders={['site/home/']} optional hint="An MP4 file, under about 50 MB." />
           : <ImageField name="media" label="Photo" tile="dark" folders={['site/home/']} optional />}
         {video && <ImageField name="poster" label="Poster" tile="dark" folders={['site/home/']} optional hint="Shown before the video plays." />}
       </Section>

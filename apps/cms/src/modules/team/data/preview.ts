@@ -55,7 +55,7 @@ export const previewTeam: TeamApi = {
     await previewDelay();
     previewFailSave();
     impact = { ...input, editedBy: ME, editedAt: nowIso() };
-    logActivity({ action: 'edited', targetLabel: 'the impact numbers', module: 'Team & story', href: '/team/impact' });
+    logActivity({ action: 'edited', targetLabel: 'the impact numbers', module: 'Team & story', href: '/home-faq/impact' });
     return impact;
   },
   async getJoin() { await previewDelay(); return join; },
@@ -63,14 +63,14 @@ export const previewTeam: TeamApi = {
     await previewDelay();
     previewFailSave();
     join = { ...input, editedBy: ME, editedAt: nowIso() };
-    logActivity({ action: 'edited', targetLabel: 'the Join page', module: 'Team & story', href: '/team/join' });
+    logActivity({ action: 'edited', targetLabel: 'the Join page', module: 'Team & story', href: '/join' });
     return join;
   },
   async search(query) {
     await previewDelay(60);
     return rankSearch(query, [
       ...milestones.map((m) => ({ item: { id: m.id, label: m.title.en, hint: `Milestone · ${m.when.slice(0, 4)}`, href: `/team/timeline/${m.id}` }, text: `${m.title.en} ${m.title.ro} ${m.when}` })),
-      ...join.departments.map((d) => ({ item: { id: d.id, label: d.name.en, hint: 'Join page · Department', href: '/team/join' }, text: `${d.name.en} ${d.name.ro}` })),
+      ...join.departments.map((d) => ({ item: { id: d.id, label: d.name.en, hint: 'Join page · Department', href: '/join' }, text: `${d.name.en} ${d.name.ro}` })),
     ]);
   },
 };

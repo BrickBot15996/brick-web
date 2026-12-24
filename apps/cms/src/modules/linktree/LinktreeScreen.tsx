@@ -27,8 +27,8 @@ const toForm = (t: Linktree, s: SiteSettings): LinktreeForm => ({
 function validate(f: LinktreeForm): Errors {
   const e: Errors = {};
   f.cards.forEach((c, i) => {
-    if (!c.title.trim()) e[`cards.${i}.title`] = 'Write the text of the card.';
-    if (!c.href.trim()) e[`cards.${i}.href`] = 'Enter where the card goes.';
+    if (!c.title.trim()) e[`cards.${i}.title`] = 'Write the title of the card.';
+    if (!c.href.trim()) e[`cards.${i}.href`] = 'Enter the address the card opens.';
     else if (!isUrl(c.href) || !/^https?:\/\//i.test(c.href.trim())) e[`cards.${i}.href`] = 'Enter a full address that starts with https://.';
     if (c.highlighted && c.note.trim().length > NOTE_MAX) e[`cards.${i}.note`] = `Keep it to one short line, ${NOTE_MAX} characters at most.`;
     if (c.start && c.end && c.end < c.start) e[`cards.${i}.end`] = 'The end must be on or after the start.';
@@ -72,18 +72,19 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
         </div>
       </div>
       <SettingsPage form={form} title="Linktree" edited={latest} viewHref={import.meta.env.VITE_LINKS_URL}>
-        <p className="lt__lead">English only. Cards with dates appear and disappear by themselves; the page checks the dates in the visitor’s browser too, so no rebuild is needed.</p>
-        <Section title="Link cards" note="From top to bottom as on the page. Highlighted cards stand out.">
-          <Repeater name="cards" label="Cards" itemLabel="Card" addLabel="Add a card" empty="No cards yet. The page shows only the logo and the social icons."
+        <p className="lt__lead">English only. A card with dates appears and disappears by itself on those days.</p>
+        <Section title="Link cards" note="Same order as on the page. Highlighted cards always come first.">
+          <Repeater name="cards" label="Cards" itemLabel="Card" addLabel="Add a card" empty="No cards yet. The page shows only the logo, the team name and the social icons."
+            summary={(i) => cardSummary(form.values.cards[i])} thumb={(i) => { const c = form.values.cards[i]; return (c?.highlighted && c.image) || c?.icon || null; }}
             blank={() => ({ k: uid(), title: '', display: '', href: '', icon: null, highlighted: false, image: null, position: '', note: '', start: '', end: '' })}>
             {(i) => (
               <>
                 <CardStatusLine i={i} />
-                <TextField name={`cards.${i}.title`} label="Text" multiline />
-                <TextField name={`cards.${i}.href`} label="Goes to" type="url" placeholder="https://" />
-                <TextField name={`cards.${i}.display`} label="Shown address" optional placeholder="brickbot.ro/apply" hint="The short address under the text. Empty shows the target without https://." />
-                <FileField name={`cards.${i}.icon`} label="Icon" kind="svg" folders={['links/icons/']} tile="dark" optional compact />
-                <ToggleField name={`cards.${i}.highlighted`} label="Highlighted" hint="Pins the card to the top as a large photo card." />
+                <TextField name={`cards.${i}.title`} label="Title" multiline />
+                <TextField name={`cards.${i}.href`} label="Opens" type="url" placeholder="https://" />
+                <TextField name={`cards.${i}.display`} label="Address shown under the title" optional placeholder="brickbot.ro/apply" hint="Leave empty to show the address it opens, without https://." />
+                <FileField name={`cards.${i}.icon`} label="Icon" kind="svg" folders={['links/icons/']} tile="dark" optional compact hint="Without one the card shows a link mark." />
+                <ToggleField name={`cards.${i}.highlighted`} label="Highlighted" hint="Moves the card to the top with a yellow border and, if you add one, a photo." />
                 <HighlightFields i={i} />
                 <div className="lt__dates">
                   <DateField name={`cards.${i}.start`} label="Visible from" optional hint="Empty: from now on." />
@@ -93,7 +94,7 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
             )}
           </Repeater>
         </Section>
-        <Section title="Social icons" note="The order of the icons under the logo.">
+        <Section title="Social icons" note="The order of the icons on the page. The Website icon is left off there, because the logo already links to the website.">
           <Callout>The addresses are edited in <AppLink href="/settings#socials" className="link">Site settings</AppLink>, because the website uses the same list. Only the order is set here.</Callout>
           <SocialOrder />
         </Section>
@@ -110,11 +111,18 @@ function HighlightFields({ i }: { i: number }) {
   if (!c?.highlighted) return null;
   return (
     <>
-      <ImageField name={`cards.${i}.image`} label="Backing image" folders={['links/', 'site/', 'seasons/', 'gallery/']} tile="dark" optional hint="The photo behind the card. Without one the card is plain dark." />
+      <ImageField name={`cards.${i}.image`} label="Photo" folders={['links/', 'site/', 'seasons/', 'gallery/']} tile="dark" optional hint="Shown above the title." />
       {c.image && <FocalPoint name={`cards.${i}.position`} image={c.image} />}
-      <TextField name={`cards.${i}.note`} label="Note" optional hint="One short line under the title." />
+      <TextField name={`cards.${i}.note`} label="Note" optional hint="One short line between the title and the address." />
     </>
   );
+}
+
+/** The title of a folded card, with its status when visitors don't see it today. */
+function cardSummary(c: CardRow | undefined): string {
+  if (!c?.title.trim()) return '';
+  const s = cardStatus(c, todayKey());
+  return s === 'visible' ? c.title : `${s === 'scheduled' ? 'Scheduled' : 'Expired'}: ${c.title}`;
 }
 
 /** "Visible now", "Scheduled" or "Expired", from the card's own dates. */

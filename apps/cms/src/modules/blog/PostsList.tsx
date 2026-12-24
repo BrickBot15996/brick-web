@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { usePosts, useTopics } from './data/hooks';
 import { publishIssues } from './data/rules';
 import type { Post, PostStatus } from './data/types';
 import { shortDate, shortDateTime } from './dates';
 import { useSeasons } from '../../lib/data/hooks';
+import { useUrlState } from '../../lib/url-state';
 import { AppLink } from '../../components/AppLink';
 import { Icon } from '@brickbot/ui';
 import { EditorEmpty, ListPane, ListRow, MasterDetail, Thumb } from '../../components/edit';
@@ -31,10 +32,12 @@ export function PostsLayout() {
   const topics = useTopics().data ?? [];
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selected = pathname.startsWith(`${POSTS_BASE}/`) && !pathname.endsWith('/new') ? decodeURIComponent(pathname.slice(POSTS_BASE.length + 1).replace(/\/$/, '')) : null;
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('all');
-  const [season, setSeason] = useState('all');
-  const [topic, setTopic] = useState('all');
+  const [url, setUrl] = useUrlState(POSTS_BASE, { q: '', status: 'all', season: 'all', topic: 'all' });
+  const query = url.q;
+  // An old address may name something that is gone: treat it as "all".
+  const status = url.status in STATUS_LABEL ? url.status : 'all';
+  const season = !seasons.length || seasons.some((s) => s.id === url.season) ? url.season : 'all';
+  const topic = !topics.length || topics.some((t) => t.id === url.topic) ? url.topic : 'all';
   const all = q.data ?? [];
 
   // Opening a post from the palette or home that the filters hide clears them.
@@ -44,9 +47,9 @@ export function PostsLayout() {
     seen.current = selected;
     const p = q.data.find((x) => x.id === selected);
     if (!p) return;
-    if (status !== 'all' && p.status !== status) setStatus('all');
-    if (season !== 'all' && p.season !== season) setSeason('all');
-    if (topic !== 'all' && !p.topics.includes(topic)) setTopic('all');
+    if (status !== 'all' && p.status !== status) setUrl({ status: 'all' });
+    if (season !== 'all' && p.season !== season) setUrl({ season: 'all' });
+    if (topic !== 'all' && !p.topics.includes(topic)) setUrl({ topic: 'all' });
   }, [selected, q.data, status, season, topic]);
 
   const shown = useMemo(() => {
@@ -64,12 +67,12 @@ export function PostsLayout() {
       <ListPane
         title="Posts"
         count={`${shown.length} ${shown.length === 1 ? 'post' : 'posts'}`}
-        search={{ value: query, onChange: setQuery, label: 'Search posts' }}
+        search={{ value: query, onChange: (v) => setUrl({ q: v }), label: 'Search posts' }}
         action={<AppLink href={`${POSTS_BASE}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New post</AppLink>}
         filters={
           <>
             <label className="lp__filter"><span className="label">Status</span>
-              <select className="input input--select input--sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select className="input input--select input--sm" value={status} onChange={(e) => setUrl({ status: e.target.value })}>
                 <option value="all">All statuses</option>
                 <option value="draft">Draft</option>
                 <option value="scheduled">Scheduled</option>
@@ -77,13 +80,13 @@ export function PostsLayout() {
               </select>
             </label>
             <label className="lp__filter"><span className="label">Season</span>
-              <select className="input input--select input--sm" value={season} onChange={(e) => setSeason(e.target.value)}>
+              <select className="input input--select input--sm" value={season} onChange={(e) => setUrl({ season: e.target.value })}>
                 <option value="all">All seasons</option>
                 {seasons.map((s) => <option key={s.id} value={s.id}>{s.game} {s.years}</option>)}
               </select>
             </label>
             <label className="lp__filter"><span className="label">Topic</span>
-              <select className="input input--select input--sm" value={topic} onChange={(e) => setTopic(e.target.value)}>
+              <select className="input input--select input--sm" value={topic} onChange={(e) => setUrl({ topic: e.target.value })}>
                 <option value="all">All topics</option>
                 {topics.map((t) => <option key={t.id} value={t.id}>{t.name.en}</option>)}
               </select>

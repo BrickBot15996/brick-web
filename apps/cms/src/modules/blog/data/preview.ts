@@ -30,7 +30,7 @@ export const previewBlog: BlogApi = {
   async createPost(input) {
     await previewDelay();
     previewFailSave();
-    if (posts.some((p) => p.slug === input.slug)) throw new Error('Another post already uses that slug.');
+    if (posts.some((p) => p.slug === input.slug)) throw new Error('Another post already uses that page address.');
     assertPublishable(input);
     const now = nowIso();
     const p: Post = { ...input, id: input.slug, ...settle(input), createdBy: ME, createdAt: now, editedBy: ME, editedAt: now };
@@ -43,7 +43,7 @@ export const previewBlog: BlogApi = {
     previewFailSave();
     const old = posts.find((p) => p.id === id);
     if (!old) throw new Error('This post no longer exists.');
-    if (posts.some((p) => p.id !== id && p.slug === input.slug)) throw new Error('Another post already uses that slug.');
+    if (posts.some((p) => p.id !== id && p.slug === input.slug)) throw new Error('Another post already uses that page address.');
     assertPublishable(input);
     const p: Post = { ...old, ...input, ...settle(input, old), editedBy: ME, editedAt: nowIso() };
     posts = posts.map((x) => (x.id === id ? p : x));
@@ -63,7 +63,7 @@ export const previewBlog: BlogApi = {
   async createTopic(input) {
     await previewDelay();
     previewFailSave();
-    if (topics.some((t) => t.slug === input.slug || t.id === input.slug)) throw new Error('Another topic already uses that slug.');
+    if (topics.some((t) => t.slug === input.slug || t.id === input.slug)) throw new Error('Another topic already uses that page address.');
     const t: Topic = { ...input, id: input.slug, order: Math.max(-1, ...topics.map((x) => x.order)) + 1, editedBy: ME, editedAt: nowIso() };
     topics = [...topics, t];
     logActivity({ action: 'added topic', targetLabel: t.name.en, module: 'Blog', href: `/blog/topics/${t.id}` });
@@ -74,7 +74,7 @@ export const previewBlog: BlogApi = {
     previewFailSave();
     const old = topics.find((t) => t.id === id);
     if (!old) throw new Error('This topic no longer exists.');
-    if (topics.some((t) => t.id !== id && t.slug === input.slug)) throw new Error('Another topic already uses that slug.');
+    if (topics.some((t) => t.id !== id && t.slug === input.slug)) throw new Error('Another topic already uses that page address.');
     const t: Topic = { ...old, ...input, editedBy: ME, editedAt: nowIso() };
     topics = topics.map((x) => (x.id === id ? t : x));
     logActivity({ action: 'edited topic', targetLabel: t.name.en, module: 'Blog', href: `/blog/topics/${t.id}` });

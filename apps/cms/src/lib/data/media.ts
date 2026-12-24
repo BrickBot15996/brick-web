@@ -72,6 +72,8 @@ export interface MediaApi {
   /** Content that uses the file. Empty when nothing is known to. */
   usage(key: string): Promise<MediaUsage[]>;
   storage(): Promise<{ usedBytes: number; limitBytes: number }>;
+  /** Reads which WebP widths exist for every image, for `mediaUrl`. Resolves to how many there are. */
+  loadWidths(): Promise<number>;
   /** Files for the jump palette (≤ 5). */
   search(query: string): Promise<SearchItem[]>;
 }
@@ -101,13 +103,14 @@ const previewUploads: MediaFile[] = [];
 
 /**
  * A displayable URL for a key: the in-memory copy of a preview upload, else the CDN. For a CMS raster base key it picks
- * the smallest stored variant that is at least `want` px wide (default 960); with no record it assumes the 960 variant.
+ * the smallest stored variant that is at least `want` px wide (default 960); with no record it takes the 480 one, which
+ * every image at least that wide has.
  */
 export function mediaUrl(key: string, want = 960): string {
   const own = blobUrls.get(key);
   if (own) return own;
   if (isVariantBase(key)) {
-    const widths = previewUploads.find((u) => u.key === key)?.widths ?? widthsOf(key) ?? [960];
+    const widths = previewUploads.find((u) => u.key === key)?.widths ?? widthsOf(key) ?? [480];
     const w = widths.find((x) => x >= want) ?? widths[widths.length - 1];
     const vk = `${key}-${w}.webp`;
     return blobUrls.get(vk) ?? cdn(vk);
@@ -193,6 +196,7 @@ const previewMedia: MediaApi = {
     const sum = allPreviewFiles().reduce((n, f) => n + (f.size ?? 0), 0);
     return { usedBytes: Math.round(PREVIEW_BASELINE_BYTES + sum), limitBytes: STORAGE_LIMIT_BYTES };
   },
+  loadWidths: () => Promise.resolve(0), // preview uploads carry their own widths
   async search(query) {
     await previewDelay(60);
     return rankSearch(query, allPreviewFiles().map((f) => ({
@@ -212,4 +216,10 @@ export function useMediaFiles(prefixes: string[], kinds?: FileKind[], enabled = 
     enabled,
     staleTime: 60_000,
   });
+}
+
+/** True once the stored widths are known (or couldn't be read). Pages wait for it: image URLs are built while rendering. */
+export function useMediaWidths(enabled: boolean): boolean {
+  const q = useQuery({ queryKey: ['media', 'widths'], queryFn: () => mediaApi.loadWidths(), enabled, retry: 1, staleTime: 5 * 60_000 });
+  return !enabled || !q.isPending;
 }

@@ -13,7 +13,7 @@ export const previewProjects: ProjectsApi = {
   async create(input) {
     await previewDelay();
     previewFailSave();
-    if (projects.some((p) => p.slug === input.slug)) throw new Error('Another project already uses that slug.');
+    if (projects.some((p) => p.slug === input.slug)) throw new Error('Another project already uses that page address.');
     const p: Project = { ...input, id: input.slug, order: Math.max(-1, ...projects.map((x) => x.order)) + 1, editedBy: ME, editedAt: nowIso() };
     projects = [...projects, p];
     logActivity({ action: 'added project', targetLabel: p.name.en, module: 'Projects', href: `/projects/${p.id}` });
@@ -24,7 +24,7 @@ export const previewProjects: ProjectsApi = {
     previewFailSave();
     const old = projects.find((p) => p.id === id);
     if (!old) throw new Error('This project no longer exists.');
-    if (projects.some((p) => p.id !== id && p.slug === input.slug)) throw new Error('Another project already uses that slug.');
+    if (projects.some((p) => p.id !== id && p.slug === input.slug)) throw new Error('Another project already uses that page address.');
     const p: Project = { ...old, ...input, editedBy: ME, editedAt: nowIso() };
     projects = projects.map((x) => (x.id === id ? p : x));
     logActivity({ action: 'edited project', targetLabel: p.name.en, module: 'Projects', href: `/projects/${p.id}` });

@@ -1,31 +1,45 @@
 /* Permissions matrix. Prefix .perm. Shared pieces live in ../users/users.css. */
 @layer components {
-  .perm { margin-top: 14px; }
-  .dt.perm .dt__scroll.perm__scroll { overflow: auto; max-height: none; }
-  .perm__table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; }
-  .perm__corner, .perm__colh { position: sticky; top: 0; z-index: 3; padding: 14px 16px; text-align: left; vertical-align: bottom; background: var(--color-surface); border-bottom: 1px solid var(--line); font-weight: 400; }
-  .perm__corner { left: 0; z-index: 4; width: 38%; font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-3); vertical-align: bottom; }
-  .perm__colh { min-width: 150px; }
+  .perm { margin-top: 14px; container-type: inline-size; }
+  .dt.perm .dt__scroll.perm__scroll { overflow: auto; max-height: calc(100svh - 190px); min-height: 320px; }
+  .perm__table { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0; }
+  .perm__corner, .perm__colh { position: sticky; top: 0; z-index: 3; padding: 12px; text-align: left; vertical-align: bottom; background: var(--color-surface); border-bottom: 1px solid var(--line); font-weight: 400; }
+  .perm__corner { left: 0; z-index: 4; width: 24%; font-weight: 700; font-size: 0.95rem; color: var(--color-ink-2); }
   .perm__colh > * { display: block; }
-  .perm__colh .tag { display: inline-flex; background: var(--color-black); }
-  .perm__label { margin-top: 8px; color: var(--color-ink); font-weight: 800; font-stretch: 108%; font-size: 1.02rem; line-height: 1.2; }
-  .perm__desc { margin-top: 4px; color: var(--color-ink-3); font-size: 0.88rem; line-height: 1.35; }
+  .perm__label { color: var(--color-ink); font-weight: 800; font-size: 1rem; line-height: 1.2; }
+  .perm__desc { margin-top: 4px; color: var(--color-ink-2); font-size: 0.875rem; line-height: 1.35; }
   .perm__colh[data-hl] { background: var(--color-surface-2); }
 
-  .perm__user { min-width: 220px; position: sticky; left: 0; z-index: 1; padding: 10px 16px; text-align: left; background: var(--color-black); border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: middle; }
+  .perm__user { position: sticky; left: 0; z-index: 1; padding: 10px 12px; text-align: left; background: var(--color-black); border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: middle; }
   .perm__user > * { display: flex; }
-  .perm__user .adm-email { overflow-wrap: normal; }
+  .perm__user .adm-email, .dt .perm__user .adm-email { min-width: 0; overflow-wrap: anywhere; }
   .perm__user .adm-status { margin-top: 2px; font-size: 0.9rem; font-weight: 400; color: var(--color-ink-2); }
   .perm__cell { padding: 0; border-bottom: 1px solid var(--rule); background: var(--color-black); vertical-align: middle; transition: background 0.12s; }
   .perm__table tbody tr:last-child > * { border-bottom: 0; }
   .perm__cell[data-hl='row'], .perm__cell[data-hl='col'] { background: var(--color-surface); }
   .perm__cell[data-hl='both'] { background: var(--color-surface-2); }
   .perm__row[data-hl] .perm__user { background: var(--color-surface); }
-  .perm__box { display: grid; place-items: center; min-height: 56px; width: 100%; cursor: pointer; }
-  .perm__box input { width: 22px; height: 22px; cursor: pointer; margin: 0; }
+  .perm__box { position: relative; display: grid; place-items: center; min-height: 56px; width: 100%; cursor: pointer; }
+  .perm__box input { width: 24px; height: 24px; cursor: pointer; margin: 0; }
   .perm__box input:disabled { cursor: not-allowed; opacity: 0.5; }
-  .perm__cell[data-changed] .perm__box { position: relative; }
-  .perm__cell[data-changed] .perm__box::after { content: ''; position: absolute; left: calc(50% + 18px); top: calc(50% - 3px); width: 7px; height: 7px; border-radius: 50%; corner-shape: round; background: var(--color-yellow); }
+  .perm__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .perm__cell[data-changed] .perm__box::after { content: ''; position: absolute; left: calc(50% + 19px); top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; corner-shape: round; background: var(--color-yellow); }
+
+  /* Too narrow for the matrix: one card per member with a labelled box for each permission. */
+  @container (max-width: 759px) {
+    .dt.perm .dt__scroll.perm__scroll { max-height: none; min-height: 0; overflow: visible; }
+    .perm__table, .perm__table tbody, .perm__row, .perm__user, .perm__cell { display: block; }
+    .perm__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .perm__row { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .perm__row:last-child { border-bottom: 0; }
+    .perm__user, .perm__row[data-hl] .perm__user { position: static; padding: 8px 14px; border: 0; background: none; }
+    .perm__cell, .perm__cell[data-hl] { border: 0; background: none; }
+    .perm__box { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; padding: 6px 14px; }
+    .perm__name { position: static; width: auto; height: auto; clip-path: none; color: var(--color-ink); }
+    .perm__name small { display: block; color: var(--color-ink-2); font-size: 0.875rem; }
+    .perm__box input { flex: none; }
+    .perm__cell[data-changed] .perm__box::after { left: auto; right: 46px; }
+  }
 
   .perm-page { display: flex; flex-direction: column; min-height: 100svh; }
   .perm-page > .tp { flex: 1; }
@@ -35,11 +49,4 @@
   .perm__bar .sbar__status { color: var(--color-ink); }
   .perm__sum { color: var(--color-ink-2); font-weight: 400; font-stretch: 100%; }
   @media (max-width: 760px) { .perm__bar { padding: 12px 16px; } }
-}
-@layer components {
-  @media (max-width: 520px) {
-    .perm__user { min-width: 0; width: 140px; padding: 10px 12px; }
-    .perm__user .adm-email, .dt .perm__user .adm-email { min-width: 0; overflow-wrap: anywhere; font-size: 0.92rem; }
-    .perm__corner { padding-inline: 12px; width: 140px; }
-  }
 }

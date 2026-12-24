@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { AppLink } from '../../components/AppLink';
 import { Icon } from '@brickbot/ui';
-import { BilingualField, BilingualMarkdownField, EditorEmpty, EditorFrame, EditorMissing, EditorSkeleton, ListPane, ListRow, MasterDetail, Section } from '../../components/edit';
+import { BilingualField, BilingualMarkdownField, EditorEmpty, EditorFrame, EditorMissing, EditorSkeleton, ListPane, ListRow, MasterDetail, ReorderRow, Section, useReorder } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
-import { homeFaqKeys, useCreateFaq, useDeleteFaq, useFaq, useReorderFaq, useUpdateFaq } from './data/hooks';
+import { useCreateFaq, useDeleteFaq, useFaq, useReorderFaq, useUpdateFaq } from './data/hooks';
 import type { Faq, FaqInput } from './data/types';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -18,37 +17,24 @@ const base = '/home-faq/faq';
 
 export function FaqLayout() {
   const q = useFaq();
-  const qc = useQueryClient();
   const reorder = useReorderFaq();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selected = pathname.startsWith(`${base}/`) ? decodeURIComponent(pathname.slice(base.length + 1).replace(/\/$/, '')) : null;
   const [query, setQuery] = useState('');
   const [ordering, setOrdering] = useState(false);
   const [note, setNote] = useState('');
-  const focusNext = useRef<string | null>(null);
 
-  const all = q.data ?? [];
+  const order = useReorder((q.data ?? []).map((x) => x.id), (ids) => reorder.mutateAsync(ids));
+  const all = order.ids.map((id) => q.data!.find((x) => x.id === id)!);
   const shown = useMemo(() => {
     const n = norm(query.trim());
     return n ? all.filter((x) => norm(`${x.question.en} ${x.question.ro}`).includes(n)) : all;
-  }, [all, query]);
+  }, [q.data, order.ids.join(' '), query]); // eslint-disable-line react-hooks/exhaustive-deps
   const state: ListState = q.isPending ? 'loading' : q.isError ? 'error' : all.length === 0 ? 'empty' : shown.length === 0 ? 'noresults' : 'ready';
 
-  useEffect(() => {
-    if (!focusNext.current) return;
-    document.querySelector<HTMLElement>(`[data-act="${focusNext.current}"]:not(:disabled)`)?.focus();
-    focusNext.current = null;
-  });
-
-  const move = (i: number, to: number) => {
-    const ids = all.map((x) => x.id);
-    const id = ids[i];
-    [ids[i], ids[to]] = [ids[to], ids[i]];
-    qc.setQueryData<Faq[]>(homeFaqKeys.faq, (cur) => (cur ? ids.map((x, order) => ({ ...cur.find((p) => p.id === x)!, order })) : cur));
-    reorder.mutate(ids);
+  const move = (from: number, to: number) => {
+    order.move(from, to);
     setNote(`Question moved to position ${to + 1} of ${all.length}.`);
-    const dir = to < i ? 'up' : 'down';
-    focusNext.current = `${id}:${(dir === 'up' && to === 0) || (dir === 'down' && to === all.length - 1) ? (dir === 'up' ? 'down' : 'up') : dir}`;
   };
 
   return (
@@ -59,7 +45,7 @@ export function FaqLayout() {
         search={{ value: query, onChange: setQuery, label: 'Search questions', disabled: ordering }}
         action={<AppLink href={`${base}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New</AppLink>}
         toolbar={all.length > 1 && (
-          <button type="button" className="link lp__mode" aria-pressed={ordering} onClick={() => { setOrdering(!ordering); setQuery(''); }}>
+          <button type="button" className="btn btn--ghost btn--sm lp__mode" aria-pressed={ordering} onClick={() => { setOrdering(!ordering); setQuery(''); }}>
             {ordering ? 'Done' : <><Icon name="reorder" />Reorder</>}
           </button>
         )}
@@ -68,14 +54,14 @@ export function FaqLayout() {
         noResults={`No question matches “${query.trim()}”.`}
         onRetry={() => void q.refetch()}
       >
+        {order.error && <li className="field__error" role="alert">{order.error}</li>}
         {(ordering ? all : shown).map((x, i) => ordering ? (
-          <li key={x.id} className="lrow lrow--order">
-            <span className="lrow__text"><span className="lrow__name">{x.question.en}</span><span className="lrow__meta">Position {i + 1}</span></span>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${x.id}:up`} aria-label={`Move “${x.question.en}” up`} disabled={i === 0} onClick={() => move(i, i - 1)}><Icon name="up" /></button>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${x.id}:down`} aria-label={`Move “${x.question.en}” down`} disabled={i === all.length - 1} onClick={() => move(i, i + 1)}><Icon name="down" /></button>
-          </li>
+          <ReorderRow key={x.id} name={`“${x.question.en}”`} index={i} count={all.length} onMove={move}>
+            <span className="hf-num" aria-hidden="true">{i + 1}</span>
+            <span className="lrow__name">{x.question.en}</span>
+          </ReorderRow>
         ) : (
-          <ListRow key={x.id} href={`${base}/${x.id}`} selected={selected === x.id} thumb={<span className="hf-num" aria-hidden="true">{x.order + 1}</span>} name={x.question.en} meta={x.question.ro || 'No Romanian yet'} />
+          <ListRow key={x.id} href={`${base}/${x.id}`} selected={selected === x.id} thumb={<span className="hf-num" aria-hidden="true">{all.indexOf(x) + 1}</span>} name={x.question.en} meta={x.question.ro || 'No Romanian yet'} />
         ))}
         <li className="sr-only" role="status" aria-live="polite">{note}</li>
       </ListPane>
@@ -136,10 +122,10 @@ function FaqEditor({ item }: { item?: Faq }) {
       viewHref={item ? `${WEBSITE}/en` : undefined}
       remove={item ? { noun: 'question', run: () => del.mutateAsync(item.id), then: base } : undefined}
     >
-      <Section title="Question">
+      <Section id="question" title="Question">
         <BilingualField name="question" label="Question" multiline />
       </Section>
-      <Section title="Answer" note="New questions go to the end of the list. Use Reorder in the list to move them.">
+      <Section id="answer" title="Answer" note="New questions go to the end of the list. Use Reorder in the list to move them.">
         <BilingualMarkdownField name="answer" label="Answer" />
       </Section>
     </EditorFrame>

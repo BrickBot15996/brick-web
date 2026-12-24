@@ -4,12 +4,12 @@ import { useRouterState } from '@tanstack/react-router';
 import { cdn } from '../lib/cdn';
 import { cms } from '../lib/data';
 import type { Session } from '../lib/data';
-import { GROUP_LABEL, hasCms, moduleForPath, modulesFor } from '../lib/modules';
-import type { CmsModule, ModuleGroup } from '../lib/modules';
+import { GROUPS, hasCms, moduleForPath, modulesFor } from '../lib/modules';
 import { initials } from '../lib/format';
 import { Icon, Tag, WIDE, useMedia } from '@brickbot/ui';
 import { ShellContext, useShell } from '../lib/shell';
 import { AppLink } from './AppLink';
+import { JUMP_FOCUS, MOD_KEY } from './JumpCombobox';
 import { JumpPalette } from './JumpPalette';
 import { PublishControl, PublishStatus } from './Publish';
 
@@ -17,12 +17,10 @@ const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 const LINKS = import.meta.env.VITE_LINKS_URL;
 const brand = { '--logomark': `url(${cdn('brand/logo.svg')})`, '--wordmark': `url(${cdn('brand/wordmark.svg')})` } as CSSProperties;
 
-/** Rail order: Home and the website modules, a separator, Links, a separator, Donate, a separator, then Media (every cms.* member has it, so it is not part of the groups). Admin pins to the bottom. */
-
 /** Shown only while the in-memory preview client is active, so made-up records are never mistaken for real ones. */
 function SampleData() {
   if (!cms.preview) return null;
-  return <span className="sample" title="Preview mode: this is sample data. Nothing here is saved to the team’s database."><Tag>Sample data</Tag></span>;
+  return <span className="sample" title="Preview mode: this is sample data. Nothing here is saved to the team’s database."><Tag><span className="sample__long">Sample data</span><span className="sample__short">Sample</span></Tag></span>;
 }
 
 export function Shell({ session, children }: { session: Session; children: ReactNode }) {
@@ -36,7 +34,12 @@ export function Shell({ session, children }: { session: Session; children: React
   const main = useRef<HTMLElement>(null);
   const lastPath = useRef(pathname);
 
-  const openPalette = useCallback(() => { setSheetOpen(false); setPaletteOpen(true); }, []);
+  // On Home the search field is already on the page: focus it instead of stacking an overlay above a copy of it.
+  const openPalette = useCallback(() => {
+    setSheetOpen(false);
+    if (document.querySelector('.jump--inline')) window.dispatchEvent(new Event(JUMP_FOCUS));
+    else setPaletteOpen(true);
+  }, []);
   const api = useMemo(() => ({ session, openPalette, publishOpen, setPublishOpen, headerSub, headerActions }), [session, openPalette, publishOpen, headerSub, headerActions]);
   const mod = moduleForPath(pathname);
   const title = mod && mod.id !== 'home' ? mod.label : null;
@@ -61,7 +64,7 @@ export function Shell({ session, children }: { session: Session; children: React
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus({ preventScroll: true }); }}>Skip to content</a>
         {wide ? <Rail session={session} pathname={pathname} /> : <TopBar session={session} onMenu={() => setSheetOpen(true)} />}
         <main id="main" ref={main} tabIndex={-1} className="main">
-          {!wide && (cms.preview || hasCms(session.permissions)) && <div className="pubstrip">{hasCms(session.permissions) && <PublishStatus />}<SampleData /></div>}
+          {!wide && hasCms(session.permissions) && <div className="pubstrip"><PublishStatus /></div>}
           {/* The page header: one row for every module. Title left (the module's name), the page's own actions, and on
               desktop the publish group as its rightmost items. Pages fill the sub line and the actions through PageHeader. */}
           <div className="phead" data-bare={title ? undefined : ''}>
@@ -83,81 +86,44 @@ export function Shell({ session, children }: { session: Session; children: React
   );
 }
 
-// ───────── desktop rail ─────────
+// ───────── desktop sidebar ─────────
+
+/** The member's modules under their captions, in sidebar order. */
+const grouped = (permissions: Session['permissions']) => {
+  const mods = modulesFor(permissions);
+  return GROUPS.map((g) => ({ ...g, items: mods.filter((m) => m.group === g.id) })).filter((g) => g.items.length);
+};
 
 function Rail({ session, pathname }: { session: Session; pathname: string }) {
-  const mods = modulesFor(session.permissions);
-  const inGroups = (gs: ModuleGroup[]) => mods.filter((m) => gs.includes(m.group));
-  const media = mods.filter((m) => m.id === 'media');
-  const general = mods.filter((m) => m.group === 'general' && m.id !== 'media');
-  const website = inGroups(['website']), links = inGroups(['links']), donate = inGroups(['donate']), admin = inGroups(['admin']);
+  const { openPalette } = useShell();
   const current = moduleForPath(pathname)?.id;
+  const nav = useRef<HTMLElement>(null);
 
-  // The rail expands over the page while the mouse rests on it or keyboard focus is inside it ("peek"). The column keeps
-  // its width, so the page doesn't move, and the captions stay hidden, so no icon shifts under the pointer.
-  const rail = useRef<HTMLElement>(null);
-  const hovered = useRef(false);
-  const timer = useRef<number | undefined>(undefined);
-  const [peek, setPeek] = useState(false);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const keyboardInside = () => {
-    const a = document.activeElement;
-    return !!a && !!rail.current?.contains(a) && a.matches(':focus-visible');
-  };
-  const enter = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    hovered.current = true;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setPeek(true), 140);
-  };
-  const leave = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    hovered.current = false;
-    window.clearTimeout(timer.current);
-    if (!keyboardInside()) setPeek(false);
-  };
-  const focusIn = (e: React.FocusEvent) => { if ((e.target as HTMLElement).matches(':focus-visible')) setPeek(true); };
-  const focusOut = (e: React.FocusEvent) => {
-    if (!hovered.current && !rail.current?.contains(e.relatedTarget as Node | null)) setPeek(false);
-  };
-  const item = (m: CmsModule, order?: number) => (
-    <AppLink key={m.id} href={m.path} className="ri" style={order === undefined ? undefined : { order }} aria-label={peek ? undefined : m.label} aria-current={current === m.id ? 'page' : undefined}>
-      <Icon name={m.icon} /><span className="ri__label" aria-hidden={!peek}>{m.label}</span>
-    </AppLink>
-  );
-  // One list in both states, ordered with CSS `order`: Home, website, links, donate, then Media behind its own separator (a caption when the
-  // rail is open). Expanding only adds the labels and the group captions; nothing moves.
-  const mediaOrder = 90;
+  // On a short window the list scrolls: keep the current entry in sight.
+  useEffect(() => { nav.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [current]);
 
   return (
-    <aside id="rail" ref={rail} className="rail" data-peek={peek ? '' : undefined} aria-label="Modules"
-      onPointerEnter={enter} onPointerLeave={leave} onFocus={focusIn} onBlur={focusOut} onKeyDown={(e) => { if (e.key === 'Escape') { window.clearTimeout(timer.current); setPeek(false); } }}>
+    <aside id="rail" className="rail">
       <AppLink href="/" className="rail__brand" aria-label="BrickBot CMS home">
         <span className="mark rail__mark" aria-hidden="true" />
         <span className="word rail__word" aria-hidden="true" />
       </AppLink>
-      <nav className="rail__nav" aria-label="CMS modules">
-        {general.map((m) => item(m, 10))}
-        {media.map((m) => item(m, mediaOrder))}
-        {website.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 18 }}>Website</span>}
-        {website.map((m, i) => item(m, 20 + i))}
-        {links.length > 0 && <span className="sep" role="separator" style={{ order: 38 }} />}
-        {links.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 39 }}>Links</span>}
-        {links.map((m, i) => item(m, 40 + i))}
-        {donate.length > 0 && <span className="sep" role="separator" style={{ order: 58 }} />}
-        {donate.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 59 }}>Donate</span>}
-        {donate.map((m, i) => item(m, 60 + i))}
-        {media.length > 0 && <span className="sep" role="separator" style={{ order: 80 }} />}
-        {media.length > 0 && <span className="rail__cap label" aria-hidden="true" style={{ order: 81 }}>Library</span>}
+      <button type="button" className="rail__search" onClick={openPalette} aria-keyshortcuts="Meta+K Control+K">
+        <Icon name="search" /><span>Search</span><kbd aria-hidden="true">{MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'}</kbd>
+      </button>
+      <nav ref={nav} className="rail__nav" aria-label="CMS sections">
+        {grouped(session.permissions).map((g) => (
+          <div key={g.id} role="group" aria-label={g.label || 'General'} style={{ display: 'contents' }}>
+            {g.label && <span className="rail__cap" aria-hidden="true">{g.label}</span>}
+            {g.items.map((m) => (
+              <AppLink key={m.id} href={m.path} className="ri" aria-current={current === m.id ? 'page' : undefined}>
+                <Icon name={m.icon} /><span className="ri__label">{m.label}</span>
+              </AppLink>
+            ))}
+          </div>
+        ))}
       </nav>
       <div className="rail__bot">
-        {admin.length > 0 && (
-          <nav aria-label="Admin" className="rail__admin">
-            <span className="sep" role="separator" />
-            <span className="rail__cap label" aria-hidden="true">Admin</span>
-            {admin.map((m) => item(m))}
-          </nav>
-        )}
         <AccountMenu session={session} />
       </div>
     </aside>
@@ -208,8 +174,9 @@ function TopBar({ session, onMenu }: { session: Session; onMenu: () => void }) {
   return (
     <header className="topbar">
       <AppLink href="/" className="topbar__mark" aria-label="BrickBot CMS home"><span className="mark" aria-hidden="true" /></AppLink>
+      <SampleData />
       <span className="topbar__space" />
-      <button type="button" className="iconbtn" aria-label="Search and jump" onClick={openPalette}><Icon name="search" /></button>
+      <button type="button" className="iconbtn" aria-label="Search" onClick={openPalette}><Icon name="search" /></button>
       {hasCms(session.permissions) && <PublishControl />}
       <button type="button" className="iconbtn" aria-label="Open menu" onClick={onMenu}><Icon name="menu" /></button>
     </header>
@@ -217,7 +184,6 @@ function TopBar({ session, onMenu }: { session: Session; onMenu: () => void }) {
 }
 
 function Sheet({ session, pathname, onClose }: { session: Session; pathname: string; onClose: () => void }) {
-  const mods = modulesFor(session.permissions);
   const current = moduleForPath(pathname)?.id;
   const box = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -244,7 +210,6 @@ function Sheet({ session, pathname, onClose }: { session: Session; pathname: str
     else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   };
 
-  const groups: ModuleGroup[] = ['website', 'links', 'donate', 'admin'];
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={box} onKeyDown={key}>
       <div className="sheet__head">
@@ -252,28 +217,25 @@ function Sheet({ session, pathname, onClose }: { session: Session; pathname: str
         <button ref={close} type="button" className="iconbtn" aria-label="Close menu" onClick={onClose}><Icon name="close" /></button>
       </div>
       <div className="sheet__body">
-        {mods.filter((m) => m.group === 'general').map((m) => (
-          <AppLink key={m.id} href={m.path} className="sheet__link" aria-current={m.id === 'home' ? (pathname === '/' ? 'page' : undefined) : current === m.id ? 'page' : undefined} onClick={onClose}><Icon name={m.icon} />{m.label}</AppLink>
-        ))}
-        {groups.map((g) => {
-          const list = mods.filter((m) => m.group === g);
-          if (!list.length) return null;
-          return (
-            <section key={g} aria-label={GROUP_LABEL[g]}>
-              <h2 className="label sheet__group">{GROUP_LABEL[g]}</h2>
-              {list.map((m) => (
+        {grouped(session.permissions).map((g) => (
+          <section key={g.id} aria-label={g.label || 'General'}>
+            {g.label && <h2 className="label sheet__group">{g.label}</h2>}
+            <div className="sheet__grid">
+              {g.items.map((m) => (
                 <AppLink key={m.id} href={m.path} className="sheet__link" aria-current={current === m.id ? 'page' : undefined} onClick={onClose}>
                   <Icon name={m.icon} />{m.label}
                 </AppLink>
               ))}
-            </section>
-          );
-        })}
+            </div>
+          </section>
+        ))}
         {hasCms(session.permissions) && <div className="sheet__status"><PublishStatus /></div>}
         <section className="sheet__acct" aria-label="Account">
           <div className="sheet__me"><span className="tile tile--me" aria-hidden="true">{initials(session.email)}</span><span className="sheet__email">{session.email}</span></div>
-          <a className="sheet__link" href={WEBSITE} target="_blank" rel="noreferrer"><Icon name="external" />Open brickbot.ro</a>
-          <a className="sheet__link" href={LINKS} target="_blank" rel="noreferrer"><Icon name="external" />Open links.brickbot.ro</a>
+          <div className="sheet__grid">
+            <a className="sheet__link" href={WEBSITE} target="_blank" rel="noreferrer"><Icon name="external" />Open website</a>
+            <a className="sheet__link" href={LINKS} target="_blank" rel="noreferrer"><Icon name="external" />Open linktree</a>
+          </div>
           <button type="button" className="sheet__link" onClick={() => void cms.signOut()}><Icon name="signout" />Sign out</button>
         </section>
       </div>

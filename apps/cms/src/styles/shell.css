@@ -1,12 +1,21 @@
 @layer components {
   /* ───────── publish ───────── */
   .phead__pub { display: flex; align-items: center; gap: 16px; }
-  /* a narrow main area (rail expanded, 1100–1280px): the status keeps its word, the time is left to the popover */
-  @container phead (max-width: 920px) { .phead__pub .pstat__when { display: none; } }
+  /* beside the sidebar there is rarely room for both: the status keeps its word, the time is left to the popover */
+  @container phead (max-width: 1240px) { .phead__pub .pstat__when { display: none; } }
   .phead__actions + .phead__pub { padding-left: 24px; border-left: 1px solid var(--rule); }
   .phead__actions:empty + .phead__pub { padding-left: 0; border-left: 0; }
+  .phead__pub { margin-left: auto; }
+  /* a narrow window: no divider, tighter, so title, actions and Publish stay on one row */
+  @container phead (max-width: 860px) {
+    .phead__id { flex-basis: 140px; }
+    .phead__actions + .phead__pub { padding-left: 0; border-left: 0; gap: 12px; }
+  }
   .pubctl { position: relative; }
   .pstat { display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--color-ink-2); min-height: 44px; }
+  /* the status is itself the way into the Publish popover */
+  button.pstat { border: 0; padding: 0 4px; background: none; font-family: inherit; cursor: pointer; }
+  button.pstat:hover, button.pstat:hover b { color: var(--color-yellow); }
   .pstat b { color: var(--color-ink); font-weight: 700; }
   .pstat .i { width: 18px; height: 18px; }
   .pstat--failed, .pstat--failed b, .pstat--failed .i { color: var(--color-alarm); }
@@ -15,15 +24,27 @@
   .pubctl .btn .i { width: 20px; height: 20px; }
   .pop .pop__title, .pop__title { padding: 6px 10px 4px; font-weight: 700; font-stretch: 108%; font-size: 1rem; }
   .pubctl .pop:focus { outline: none; }
-  .pubctl .pop { right: 0; top: calc(100% + 10px); width: 320px; }
-  .pop__opt { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; cursor: pointer; color: var(--color-ink-2); }
+  .pubctl .pop { right: 0; top: calc(100% + 10px); width: 340px; max-height: calc(100svh - 90px); overflow-y: auto; }
+  .pop__warn { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 10px; color: var(--color-ink); font-size: 0.95rem; line-height: 1.4; }
+  .pop__warn .i { flex: none; color: var(--color-yellow); margin-top: 1px; }
+  .pop__alt { width: 100%; margin-top: 6px; }
+  .pop__more summary { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 10px; border-radius: var(--ri); cursor: pointer; color: var(--color-ink); font-weight: 700; list-style: none; }
+  .pop__more summary::-webkit-details-marker { display: none; }
+  .pop__more summary:hover { background: var(--color-surface-2); }
+  .pop__more[open] summary .i { rotate: 180deg; }
+  .pop__more ul { list-style: none; max-height: 240px; overflow-y: auto; margin-bottom: 6px; }
+  .pop__edit { display: block; min-height: 44px; padding: 6px 10px; border-radius: var(--ri); color: var(--color-ink-2); text-decoration: none; font-size: 0.95rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .pop__edit:hover { background: var(--color-surface-2); }
+  .pop__edit b { color: var(--color-ink); }
+  .pop__edit small { display: block; color: var(--color-ink-3); font-size: 0.875rem; }
+  .pop__opt { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 10px; cursor: pointer; color: var(--color-ink-2); }
   .pop__opt:hover { background: var(--color-surface-2); }
   .pop__opt input { width: 22px; height: 22px; flex: none; }
   .pop__opt b { color: var(--color-ink); font-weight: 700; }
   .pop__txt { flex: 1; min-width: 0; }
   .pop__count { color: var(--color-ink-3); font-size: 0.88rem; white-space: nowrap; }
   .pop__opt:has(input:checked) .pop__count { color: var(--color-ink-2); }
-  .pop__site { color: var(--color-ink-3); font-size: 0.9rem; margin-left: 4px; }
+  .pop__site { display: block; color: var(--color-ink-3); font-size: 0.9rem; line-height: 1.25; }
   .pop__note { padding: 6px 10px 10px; color: var(--color-ink-3); font-size: 0.92rem; }
   .pop__go { width: 100%; }
   .pop__err { display: flex; align-items: flex-start; gap: 8px; padding: 2px 10px 10px; color: var(--color-alarm); font-size: 0.92rem; line-height: 1.4; }
@@ -41,33 +62,39 @@
   .pubinfo .pop__note { padding-bottom: 8px; }
 
   /* ───────── page column ───────── */
-  .col { width: min(880px, 100%); margin: 0 auto; padding: 36px 0 72px; }
+  .col { width: min(1008px, 100%); margin: 0 auto; padding: 16px 32px 72px; }
   .h1 { font-size: 2.7rem; font-weight: 800; font-stretch: 116%; line-height: 1; letter-spacing: -0.012em; }
   .holder { margin-top: 28px; max-width: 560px; padding: 22px 24px 24px; border-radius: var(--r-sm); background: var(--color-surface); color: var(--color-ink-2); display: flex; flex-direction: column; gap: 6px; }
   .holder__lead { color: var(--color-ink); font-size: 1.15rem; font-weight: 700; font-stretch: 106%; }
   .holder__back { margin-top: 14px; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
   .holder__arr { transform: scaleX(-1); }
 
-  .rl { padding: 12px 40px 56px; }
+  .rl { padding: 12px 32px 56px; }
   .rl__bars { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
 
   /* ───────── phones ───────── */
-  .topbar .pubctl > .btn { height: 40px; padding: 0 14px; font-size: 1rem; }
+  .topbar .pubctl > .btn { height: 44px; padding: 0 14px; font-size: 1rem; }
+  /* narrow phones: the bolt alone (the word stays for screen readers) */
+  @media (max-width: 379px) { .topbar .pubctl > .btn { width: 44px; padding: 0; gap: 0; font-size: 0; } }
   .topbar .pubctl .pop { position: fixed; right: 16px; left: 16px; top: 68px; width: auto; }
   .pubstrip, .sheet__status { position: relative; }
   .pubstrip .pubinfo, .sheet__status .pubinfo { position: static; }
   .pubstrip .pubinfo .pop { left: 16px; right: 16px; width: auto; top: calc(100% + 4px); }
   .sheet__status .pubinfo .pop { left: 0; right: 0; width: auto; top: calc(100% + 4px); }
-  .pubstrip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 6px 16px 0; }
-  .sample { display: inline-flex; flex: none; margin-left: auto; }
-  .pubstrip .pstat { min-width: 0; flex: 0 1 auto; flex-wrap: wrap; row-gap: 0; }
-  .pubstrip .pstat { min-height: 32px; font-size: 0.88rem; }
+  /* phones: the strip appears only when there is something to say; "Live" alone would just push the page down */
+  .pubstrip { display: flex; align-items: center; padding: 4px 16px 0; }
+  .pubstrip:not(:has(.pstat:not(.pstat--live, .pstat--idle))) { display: none; }
+  .sample { display: inline-flex; flex: none; }
+  .sample__short { display: none; }
+  @media (max-width: 419px) { .sample__long { display: none; } .sample__short { display: inline; } }
+  .pubstrip .pstat { min-width: 0; flex-wrap: wrap; row-gap: 0; text-align: left; }
+  .pubstrip .pstat .pstat__when { display: none; }
 
   .sheet__status { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
 }
 
 @media (max-width: 899px) {
-  .col { width: auto; margin: 0; padding: 22px 16px 56px; }
+  .col { width: auto; margin: 0; padding: 16px 16px 56px; }
   .rl { padding: 12px 16px 56px; }
   .h1 { font-size: 2.1rem; }
 }

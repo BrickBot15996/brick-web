@@ -2,6 +2,13 @@
 @layer components {
   .aud-filters { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: start; gap: 12px 14px; }
   .aud-clear { justify-self: start; align-self: center; margin-top: 22px; }
+  /* phones: one change reads as a short block, not five labelled lines */
+  @media (max-width: 760px) {
+    .aud-list .dt--stack .dt__row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 14px; }
+    .aud-list .dt--stack .dt__td[data-label]::before { content: none; }
+    .aud-list .dt--stack .dt__td:nth-child(2), .aud-list .dt--stack .dt__td:nth-child(5) { flex-basis: 100%; }
+    .aud-list .dt--stack .dt__td--act { margin-left: auto; --pad: 15px; }
+  }
   .aud-when b { color: var(--color-ink); font-weight: 700; font-stretch: 100%; }
   .aud-item { color: var(--color-ink); overflow-wrap: anywhere; }
   .aud-more { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; color: var(--color-ink-3); }
@@ -9,9 +16,9 @@
   .aud-sum { line-height: 1.5; }
   .aud-diff { list-style: none; display: flex; flex-direction: column; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
   .aud-diff__row { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  .aud-diff__label { color: var(--color-ink); font-weight: 700; font-size: 0.86rem; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; }
+  .aud-diff__label { color: var(--color-ink); font-weight: 700; font-size: 0.95rem; }
   .aud-diff__line { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: baseline; gap: 10px; }
-  .aud-diff__tag { color: var(--color-ink-3); font-weight: 700; font-size: 0.74rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
+  .aud-diff__tag { color: var(--color-ink-2); font-weight: 700; font-size: 0.9rem; }
   .aud-diff__val { overflow-wrap: anywhere; line-height: 1.5; }
   .aud-diff__val--old { color: var(--color-ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
   .aud-hi { background: var(--color-yellow); color: var(--color-black); padding: 1px 6px; border-radius: calc(var(--k) * 4px); box-decoration-break: clone; -webkit-box-decoration-break: clone; font-weight: 700; }

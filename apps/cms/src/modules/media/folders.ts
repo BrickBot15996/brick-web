@@ -1,17 +1,28 @@
 import type { MediaFile } from '../../lib/data/media';
 import { folderOf } from '../../lib/data/media';
 
-/** The §11 tree, so folders show up before they hold a file. Season and other entity folders appear as files arrive. */
-const SEASONS = ['velocity-vortex', 'relic-recovery', 'rover-ruckus', 'skystone', 'ultimate-goal', 'freight-frenzy', 'powerplay', 'centerstage', 'into-the-deep', 'decode', 'biobuzz'];
+/** The §11 tree, so folders show up before they hold a file. Season folders come from `seasonFolders`, other entity folders appear as files arrive. */
 export const CANONICAL_FOLDERS: string[] = [
   'brand/', 'brand/graphics/', 'brand/fonts/',
   'site/', 'site/home/', 'site/story/', 'site/story/timeline/', 'site/team/', 'site/join/', 'site/og/',
-  'seasons/', ...SEASONS.map((s) => `seasons/${s}/`),
-  'gallery/', 'gallery/general/', ...SEASONS.map((s) => `gallery/${s}/`),
+  'seasons/',
+  'gallery/', 'gallery/general/',
   'blog/', 'sponsors/', 'documents/', 'press/', 'press/photos/', 'projects/', 'links/', 'links/icons/', 'external/', 'donate/',
 ];
 
-export interface FolderNode { path: string; name: string; depth: number; parent: string | null; count: number; children: FolderNode[] }
+/** Both folders of every season, oldest first. */
+export const seasonFolders = (seasons: { id: string }[] | undefined): string[] => [...(seasons ?? [])].reverse().flatMap((s) => [`seasons/${s.id}/`, `gallery/${s.id}/`]);
+
+const NAMES: Record<string, string> = {
+  'brand/': 'Brand and logos', 'brand/fonts/': 'Fonts', 'site/': 'Website pages', 'site/home/': 'Home page', 'site/story/': 'Our story', 'site/team/': 'Team page', 'site/join/': 'Join page', 'site/og/': 'Social previews',
+  'gallery/general/': 'No season', 'blog/': 'BrickLog posts', 'press/': 'Press kit', 'links/': 'Linktree', 'external/': 'Other organisations', 'donate/': 'Donation site',
+};
+/** A folder as a member reads it: "Home page", "Into The Deep". */
+export const folderName = (path: string) => NAMES[path] ?? path.replace(/\/$/, '').split('/').pop()!.split('-').map((w, i) => (i === 0 || path.startsWith('seasons/') || path.startsWith('gallery/') ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ');
+/** The whole way down: "Website pages / Home page". */
+export const folderTrail = (path: string) => (path ? ancestors(path).map(folderName).join(' / ') : 'Top folder');
+
+export interface FolderNode { path: string; name: string; label: string; depth: number; parent: string | null; count: number; children: FolderNode[] }
 
 const ancestors = (path: string): string[] => {
   const parts = path.replace(/\/$/, '').split('/');
@@ -24,11 +35,11 @@ export function buildTree(files: MediaFile[], extra: string[] = []): FolderNode[
   for (const p of extra) if (p) ancestors(p).forEach((a) => paths.add(a));
   for (const p of CANONICAL_FOLDERS) ancestors(p).forEach((a) => paths.add(a));
   for (const f of files) { const d = folderOf(f.key); if (d) ancestors(d).forEach((a) => paths.add(a)); }
-  const order = new Map(CANONICAL_FOLDERS.map((p, i) => [p, i]));
+  const order = new Map([...CANONICAL_FOLDERS, ...extra].map((p, i) => [p, i]));
   const nodes = new Map<string, FolderNode>();
   for (const path of paths) {
     const parts = path.replace(/\/$/, '').split('/');
-    nodes.set(path, { path, name: parts[parts.length - 1], depth: parts.length - 1, parent: parts.length > 1 ? `${parts.slice(0, -1).join('/')}/` : null, count: 0, children: [] });
+    nodes.set(path, { path, name: parts[parts.length - 1], label: folderName(path), depth: parts.length - 1, parent: parts.length > 1 ? `${parts.slice(0, -1).join('/')}/` : null, count: 0, children: [] });
   }
   for (const f of files) { const d = folderOf(f.key); if (d) for (const a of ancestors(d)) nodes.get(a)!.count++; }
   const cmp = (a: FolderNode, b: FolderNode) => (order.get(a.path) ?? 1e6) - (order.get(b.path) ?? 1e6) || a.name.localeCompare(b.name);

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { useSearch } from '../lib/data/search';
+import { searchPlaces, useSearch } from '../lib/data/search';
 import { hasCms, moduleById, modulesFor } from '../lib/modules';
 import type { Session } from '../lib/data';
 import { useGo } from '../lib/nav';
@@ -13,57 +13,30 @@ interface Group { id: string; label: string; options: Option[] }
 /** Dispatched by the ⌘K / "/" shortcut: the inline field takes focus, selects its text and drops its results. */
 export const JUMP_FOCUS = 'brickbot:jump-focus';
 
-const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+/** The modifier the shortcut hint shows. */
+export const MOD_KEY = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
 
-/** Extra words a module answers to, besides its label. Descriptions are not searched: they matched too much. */
-const ALIASES: Record<string, string[]> = {
-  blog: ['posts', 'bricklog', 'news', 'topics'],
-  seasons: ['events', 'awards', 'results'],
-  team: ['team', 'story', 'timeline', 'mission', 'impact', 'join'],
-  gallery: ['photos', 'videos', 'clips'],
-  projects: ['project tags'],
-  support: ['sponsors', 'tiers', 'deck', 'contract'],
-  'home-faq': ['hero', 'faq', 'form 230'],
-  press: ['press', 'logos'],
-  settings: ['contact', 'address', 'iban', 'socials'],
-  linktree: ['links', 'cards'],
-  'short-urls': ['redirects', 'slugs', 'urls'],
-  media: ['files', 'upload', 'images', 'cdn'],
-  users: ['invite', 'members', 'accounts'],
-  permissions: ['roles', 'access'],
-  audit: ['history', 'changes'],
-};
-/** With item hits on screen, no more than this many module matches sit beside them. */
-const MAX_MODULES_WITH_ITEMS = 3;
-
-/** The options for a query: items (projects, sponsors, posts, seasons), modules matched by label and aliases (permission-filtered), actions. */
+/** The options for a query: places (modules, tabs, sections), items (projects, sponsors, posts, seasons), actions. Permission-filtered. */
 function useJumpGroups(query: string, session: Session): { groups: Group[]; searching: boolean } {
-  const q = norm(query.trim());
-  const search = useSearch(q ? query : '', session);
+  const q = query.trim().toLowerCase();
+  const search = useSearch(query, session);
   return useMemo(() => {
     const groups: Group[] = [];
-    const hits = q ? search.data ?? [] : [];
-    let mods = modulesFor(session.permissions).filter((m) => m.id !== 'home');
-    if (q) {
-      const exact = (m: { id: string; label: string }) => norm(m.label).startsWith(q) || (ALIASES[m.id] ?? []).some((al) => norm(al) === q);
-      const rank = (m: { id: string; label: string }) => (exact(m) ? 0 : norm(m.label).includes(q) ? 1 : 2);
-      mods = mods
-        .filter((m) => norm(m.label).includes(q) || (ALIASES[m.id] ?? []).some((al) => norm(al).includes(q)))
-        .sort((a, b) => rank(a) - rank(b));
-      if (hits.length) mods = mods.slice(0, MAX_MODULES_WITH_ITEMS);
-    }
-    const exactFirst = !!q && mods.length > 0 && (norm(mods[0].label).startsWith(q) || (ALIASES[mods[0].id] ?? []).some((al) => norm(al) === q));
-    const modGroup: Group | null = mods.length ? { id: 'modules', label: 'Modules', options: mods.map((m) => ({ id: `m-${m.id}`, label: m.label, hint: m.blurb, icon: m.icon, href: m.path })) } : null;
-
     // Items come from the modules' search providers (the aggregator already limits them to what the member may use).
+    const found = q ? search.data ?? [] : [];
+    const places = q
+      ? searchPlaces(q, session.permissions).slice(0, found.length ? 6 : 10)
+      : modulesFor(session.permissions).filter((m) => m.id !== 'home').map((m) => ({ label: m.label, hint: m.blurb, href: m.path, icon: m.icon, rank: 0 }));
+    const hits = found.filter((h) => !places.some((p) => p.href === h.href));
+
+    const placeGroup: Group | null = places.length ? { id: 'places', label: 'Pages', options: places.map((p, i) => ({ id: `p-${i}`, label: p.label, hint: p.hint, icon: p.icon, href: p.href })) } : null;
     const itemGroup: Group | null = hits.length ? { id: 'items', label: 'Items', options: hits.map((h) => ({ id: `i-${h.module}-${h.id}`, label: h.label, hint: h.hint, icon: moduleById(h.module)?.icon ?? 'arrow', href: h.href })) } : null;
+    // A page whose name or keyword starts with the query leads: typing "blog" goes to BrickLog. Otherwise the real items do.
+    const placesLead = !q || (places[0]?.rank ?? 9) <= 1;
+    for (const g of placesLead ? [placeGroup, itemGroup] : [itemGroup, placeGroup]) if (g) groups.push(g);
 
-    // A module whose name starts with the query (or that has it as an alias) leads: typing "blog" goes to Blog. Otherwise the real items do.
-    const modulesLead = !q || (mods.length > 0 && exactFirst);
-    for (const g of modulesLead ? [modGroup, itemGroup] : [itemGroup, modGroup]) if (g) groups.push(g);
-
-    if (q && hasCms(session.permissions) && ['publish', 'go live', 'deploy', 'build'].some((k) => k.includes(q))) {
-      groups.push({ id: 'actions', label: 'Actions', options: [{ id: 'a-publish', label: 'Publish…', hint: 'Make saved changes live', icon: 'bolt', action: 'publish' }] });
+    if (q && hasCms(session.permissions) && ['publish', 'go live', 'deploy', 'build', 'publica'].some((k) => k.startsWith(q))) {
+      groups.push({ id: 'actions', label: 'Actions', options: [{ id: 'a-publish', label: 'Publish', hint: 'Make saved changes live', icon: 'bolt', action: 'publish' }] });
     }
     return { groups, searching: !!q && search.isFetching && !search.data };
   }, [q, session.permissions, search.data, search.isFetching]);
@@ -133,7 +106,6 @@ export function JumpCombobox({ session, variant, autoFocus, onClose, onPublish, 
     }
   };
 
-  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   let n = -1;
 
   return (
@@ -145,12 +117,12 @@ export function JumpCombobox({ session, variant, autoFocus, onClose, onPublish, 
           className="cmd__input"
           type="text"
           role="combobox"
-          aria-label="Jump to a module, post, sponsor, season"
+          aria-label="Search pages, posts, sponsors and seasons"
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={open && flat.length ? optId(active) : undefined}
-          placeholder={narrow ? 'Jump to a module or item…' : 'Jump to a module, post, sponsor, season…'}
+          placeholder={narrow ? 'Search…' : 'Search pages, posts, sponsors, seasons…'}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -161,7 +133,7 @@ export function JumpCombobox({ session, variant, autoFocus, onClose, onPublish, 
           onBlur={() => setSummoned(false)}
         />
         <span className="kbd" aria-hidden="true">
-          <kbd>{mac ? '⌘' : 'Ctrl'}</kbd><kbd>K</kbd>
+          <kbd>{MOD_KEY}</kbd><kbd>K</kbd>
         </span>
       </div>
       <div className="jump__list" id={listId} role="listbox" aria-label="Results" hidden={!open}>
@@ -192,7 +164,7 @@ export function JumpCombobox({ session, variant, autoFocus, onClose, onPublish, 
           </div>
         ))}
         {!flat.length && (
-          <p className="jump__empty">{searching ? 'Searching…' : <>Nothing matches <b>{query.trim()}</b>. Try a module name, a sponsor or a post title.</>}</p>
+          <p className="jump__empty">{searching ? 'Searching…' : <>Nothing matches <b>{query.trim()}</b>. Try a page name, a sponsor or a post title.</>}</p>
         )}
       </div>
       <p className="sr-only" role="status" aria-live="polite">{open ? (flat.length ? `${flat.length} results` : searching ? '' : 'No results') : ''}</p>

@@ -34,7 +34,7 @@ export type SortState = { id: string; dir: 'asc' | 'desc' };
  * - `loading`, `error` and an empty list have their own states; `filtered` picks the "no match" wording when a search
  *   or filter emptied the list.
  */
-export function DataTable<T>({ label, rows, columns, rowKey, rowHref, actions, actionsLabel = 'Actions', loading, error, onRetry, empty, noResults = 'Nothing matches.', filtered, defaultSort, selectedKey, stack }: {
+export function DataTable<T>({ label, rows, columns, rowKey, rowHref, actions, actionsLabel = 'Actions', loading, error, onRetry, empty, noResults = 'Nothing matches.', filtered, defaultSort, selectedKey, stack, onOpen }: {
   /** Names the table for screen readers (it is its caption). */
   label: string;
   rows: T[];
@@ -56,6 +56,8 @@ export function DataTable<T>({ label, rows, columns, rowKey, rowHref, actions, a
   selectedKey?: string | null;
   /** Under ~760px render each row as a stacked card (labelled cells, actions visible) instead of scrolling sideways. */
   stack?: boolean;
+  /** Opens a row that has no page of its own (a dialog, a panel): click anywhere on it, or Enter while it has focus. */
+  onOpen?: (row: T) => void;
 }) {
   const [sort, setSort] = useState<SortState | null>(defaultSort ?? null);
   const scroll = useRef<HTMLDivElement>(null);
@@ -136,7 +138,10 @@ export function DataTable<T>({ label, rows, columns, rowKey, rowHref, actions, a
               const key = rowKey(row);
               const href = rowHref?.(row);
               return (
-                <tr key={key} className="dt__row" data-link={href ? true : undefined} aria-current={selectedKey === key ? 'true' : undefined}>
+                <tr key={key} className="dt__row" data-link={href || onOpen ? true : undefined} aria-current={selectedKey === key ? 'true' : undefined} tabIndex={onOpen ? 0 : undefined}
+                  // A click that ends a text selection, or lands on the row's own controls, is not "open".
+                  onClick={onOpen && ((e) => { if (!(e.target as Element).closest('a, button, input, select, textarea, label') && !window.getSelection()?.toString()) onOpen(row); })}
+                  onKeyDown={onOpen && ((e) => { if (e.key === 'Enter' && e.target === e.currentTarget) { e.preventDefault(); onOpen(row); } })}>
                   {columns.map((c, i) => (
                     <td key={c.id} data-label={typeof c.header === 'string' ? c.header : undefined} className={`dt__td ${c.align === 'end' ? 'dt__td--end' : ''} ${c.secondary ? 'dt__sec' : ''}`}>
                       {i === 0 && href ? <AppLink href={href} className="dt__link">{c.cell(row)}</AppLink> : c.cell(row)}

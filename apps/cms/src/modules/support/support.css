@@ -4,7 +4,7 @@
   .sup-none { color: var(--color-ink-2); }
 
   /* tier × benefit matrix */
-  .sup-scroll { --ro: var(--r-md); --pad: 1px; overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--ro); background: var(--color-surface); }
+  .sup-scroll { --ro: var(--r-md); --pad: 1px; position: relative; min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--ro); background: var(--color-surface); }
   .sup-scroll:focus-visible { outline-offset: 2px; }
   .sup-matrix { width: 100%; min-width: 560px; border-collapse: collapse; }
   .sup-matrix th, .sup-matrix td { padding: 12px 14px; border-bottom: 1px solid var(--rule); text-align: center; vertical-align: middle; }
@@ -14,10 +14,22 @@
   .sup-matrix__price { display: block; margin-top: 2px; font-weight: 400; font-size: 0.9rem; color: var(--color-ink-2); }
   .sup-matrix tbody th { text-align: left; font-weight: 400; color: var(--color-ink); min-width: 12rem; }
   .sup-matrix td[data-on='true'] .i { width: 20px; height: 20px; color: var(--color-yellow); }
+  .sup-matrix td .i { display: block; margin-inline: auto; }
   .sup-matrix__no { display: inline-block; width: 12px; height: 2px; border-radius: 2px; background: var(--line); vertical-align: middle; }
 }
 @media (max-width: 640px) {
   @layer components {
     .sup-pair { grid-template-columns: minmax(0, 1fr); }
+    /* phones: the benefit takes its own line, so all packages fit without sideways scroll */
+    .sup-matrix, .sup-matrix thead, .sup-matrix tbody { display: block; min-width: 0; }
+    .sup-matrix tr { display: flex; flex-wrap: wrap; }
+    .sup-matrix th, .sup-matrix td { flex: 1 1 0; min-width: 0; }
+    .sup-matrix tbody th { flex-basis: 100%; min-width: 0; }
+    .sup-matrix thead th:first-child { display: none; }
+    .sup-matrix th, .sup-matrix td { padding: 8px 2px; border-bottom: 0; }
+    .sup-matrix tbody th { padding: 10px 12px 0; }
+    .sup-matrix tr { border-bottom: 1px solid var(--rule); }
+    .sup-matrix tbody tr:last-child { border-bottom: 0; }
+    .sup-matrix__name, .sup-matrix__price { font-size: 0.875rem; overflow-wrap: anywhere; font-stretch: 100%; }
   }
 }

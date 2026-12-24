@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useBlocker, useRouter } from '@tanstack/react-router';
-import { FormContext, missingSummary } from '../../lib/form';
+import { FormContext, focusError, missingSummary } from '../../lib/form';
+import { useRegisterDirty } from '../../lib/dirty';
+import { OnThisPage } from './OnThisPage';
 import type { FormApi } from '../../lib/form';
 import { editedWhen } from '../../lib/format';
 import { useShell } from '../../lib/shell';
@@ -19,9 +21,9 @@ export function EditorFrame<T>({ form, title, edited, back, viewHref, remove, in
   form: FormApi<T>;
   /** The item's name, or "New project" while unsaved. */
   title: string;
-  /** Who saved it last and when; null for an item that has not been saved yet. */
+  /** Who saved it last and when; null for a new record, which can be saved right away. */
   edited: { by: string; at: string } | null;
-  /** The link back to the list (shown below 1100px, where the list is a separate screen). Omit for a single-record page. */
+  /** The link back to the list (shown below 1200px, where the list is a separate screen). Omit for a single-record page. */
   back?: { href: string; label: string };
   /** The public page, when it exists. */
   viewHref?: string;
@@ -34,19 +36,24 @@ export function EditorFrame<T>({ form, title, edited, back, viewHref, remove, in
   const { session } = useShell();
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  // A single-record page that was never saved has a header row, not a new record.
+  const isNew = edited === null && !inHeader && !form.savedAt;
+  useRegisterDirty(form.dirty, title, form.save);
 
-  const blocker = useBlocker({ shouldBlockFn: () => form.isDirty(), withResolver: true, enableBeforeUnload: () => form.isDirty() });
+  // Only another page loses the edits; a list's search and filters change the query alone.
+  const blocker = useBlocker({ shouldBlockFn: ({ current, next }) => form.isDirty() && current.pathname !== next.pathname, withResolver: true, enableBeforeUnload: () => form.isDirty() });
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (form.dirty && !form.saving) void form.save();
+        if ((form.dirty || isNew) && !form.saving) void form.save();
       }
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [form]);
+  }, [form, isNew]);
 
   const by = edited?.by ? (edited.by === session.email ? 'You' : edited.by) : null;
 
@@ -73,8 +80,11 @@ export function EditorFrame<T>({ form, title, edited, back, viewHref, remove, in
         )}
 
         <form className="ed__form" noValidate onSubmit={(e) => { e.preventDefault(); void form.save(); }}>
-          <div className="ed__body">{children}</div>
-          <SaveBar form={form} />
+          <div className="ed__cols" data-new={isNew || undefined}>
+            <OnThisPage body={body} />
+            <div className="ed__body" ref={body}>{children}</div>
+          </div>
+          <SaveBar form={form} isNew={isNew} />
         </form>
 
         {confirm && remove && (
@@ -89,8 +99,8 @@ export function EditorFrame<T>({ form, title, edited, back, viewHref, remove, in
           <Dialog role="alertdialog" title="Leave without saving?" onClose={() => blocker.reset()} initialFocus="[data-stay]"
             actions={
               <>
-                <button type="button" className="btn btn--ghost" onClick={() => blocker.proceed()}>Leave and discard</button>
-                <button type="button" className="btn btn--primary" data-stay onClick={() => blocker.reset()}>Keep editing</button>
+                <button type="button" className="btn btn--ghost" data-stay onClick={() => blocker.reset()}>Keep editing</button>
+                <button type="button" className="btn btn--danger" onClick={() => blocker.proceed()}>Leave and discard</button>
               </>
             }>
             <p>You have unsaved changes to <b>{title}</b>. If you leave now they are lost.</p>
@@ -116,8 +126,8 @@ function DeleteDialog({ noun, name, onCancel, onConfirm }: { noun: string; name:
   );
 }
 
-/** The sticky bar: saved, unsaved (Discard + Save), busy, error; plus how many translations are missing. */
-export function SaveBar<T>({ form }: { form: FormApi<T> }) {
+/** The sticky bar: saved, unsaved (Discard + Save), busy, fields to fix, error, discarded (Undo); plus missing translations. */
+export function SaveBar<T>({ form, isNew }: { form: FormApi<T>; isNew?: boolean }) {
   const [flash, setFlash] = useState(false);
   useEffect(() => {
     if (!form.savedAt) return;
@@ -126,23 +136,37 @@ export function SaveBar<T>({ form }: { form: FormApi<T> }) {
     return () => clearTimeout(t);
   }, [form.savedAt]);
 
+  const bar = useRef<HTMLDivElement>(null);
+  const at = useRef(0);
+  const shown = () => [...(bar.current?.closest('form') ?? document).querySelectorAll('.field__error')];
+  // Counted from the page: a message that no field shows must not be counted.
+  const [bad, setBad] = useState(0);
+  useEffect(() => { setBad(form.saveError && form.invalid ? shown().length : 0); }, [form.saveError, form.invalid, form.errors]);
+  useEffect(() => { at.current = 0; }, [form.invalid]);
+  // The first failed save already focused the first field, so Next starts from the second.
+  const next = () => { const all = shown(); if (all.length) focusError(all[++at.current % all.length]); };
+
   const gap = missingSummary(form.missing);
   let status: ReactNode;
   if (form.saving) status = <><span className="spin spin--sm" aria-hidden="true" />Saving…</>;
+  else if (bad) status = <><span className="sbar__err" role="alert"><Icon name="alert" /><span>{bad === 1 ? '1 field needs fixing' : `${bad} fields need fixing`}</span></span><button type="button" className="btn btn--ghost btn--sm" onClick={next}>Next</button></>;
+  else if (form.saveError && form.invalid) status = <span className="sbar__err" role="alert"><Icon name="alert" /><span>{Object.values(form.errors)[0] ?? form.saveError}</span></span>;
   else if (form.saveError) status = <span className="sbar__err" role="alert"><Icon name="alert" /><span>{form.saveError}<span className="sbar__next"> Your changes are still here. Press Save to try again.</span></span></span>;
+  else if (form.canUndo) status = <>Changes discarded.<button type="button" className="btn btn--ghost btn--sm" onClick={form.undoDiscard}>Undo</button></>;
   else if (form.dirty) status = <><span className="led led--dirty" aria-hidden="true" />Unsaved changes</>;
   else if (flash) status = <><Icon name="check" className="i sbar__ok" />Saved. It goes live on the next Publish.</>;
+  else if (isNew) status = <><span className="led led--idle" aria-hidden="true" />Not saved yet</>;
   else status = <><span className="led led--idle" aria-hidden="true" />All changes saved</>;
 
   return (
-    <div className="sbar" data-state={form.saving ? 'busy' : form.saveError ? 'error' : form.dirty ? 'dirty' : 'clean'}>
+    <div className="sbar" ref={bar} data-state={form.saving ? 'busy' : form.saveError ? 'error' : form.dirty ? 'dirty' : 'clean'}>
       <div className="sbar__info">
-        <p className="sbar__status" role="status">{status}</p>
+        <div className="sbar__status" role="status">{status}</div>
         {gap && <p className="sbar__gap"><Icon name="alert" />{gap}</p>}
       </div>
       <div className="sbar__btns">
         {form.dirty && !form.saving && <button type="button" className="btn btn--ghost btn--sm" onClick={form.discard}>Discard</button>}
-        <button type="submit" className="btn btn--primary btn--sm sbar__save" disabled={!form.dirty || form.saving}>
+        <button type="submit" className="btn btn--primary btn--sm sbar__save" disabled={(!form.dirty && !isNew) || form.saving}>
           {form.saving ? <><span className="spin spin--sm" aria-hidden="true" />Saving</> : 'Save'}
         </button>
       </div>

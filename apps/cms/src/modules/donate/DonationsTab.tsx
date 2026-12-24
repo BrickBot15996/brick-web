@@ -21,7 +21,7 @@ export function DonationsTab() {
     { id: 'amount', header: 'Amount', width: '7rem', align: 'end', cell: (d) => <span className="tnum">{eur(d.amountCents)}</span>, sort: (a, b) => a.amountCents - b.amountCents },
     { id: 'item', header: 'Item', cell: (d) => itemName(d.itemId), sort: (a, b) => itemName(a.itemId).localeCompare(itemName(b.itemId)) },
     { id: 'name', header: 'Public name', cell: (d) => d.donorName ?? <span className="don-none">Anonymous</span>, sort: (a, b) => (a.donorName ?? '').localeCompare(b.donorName ?? '') },
-    { id: 'locale', header: 'Locale', width: '6rem', secondary: true, cell: (d) => (d.locale ?? '').toUpperCase() },
+    { id: 'locale', header: 'Language', width: '7rem', secondary: true, cell: (d) => ({ en: 'English', ro: 'Romanian' }[d.locale ?? ''] ?? '') },
   ];
 
   return (

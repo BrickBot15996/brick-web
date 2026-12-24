@@ -56,6 +56,12 @@ const seasonSearchLabel = (list: SeasonRecord[], id: string) => { const s = list
 
 export const liveSeasons: SeasonsApi = {
   list: seasons,
+  async create(input) {
+    const row = await unwrap(sb().from('seasons').insert({ id: input.id, game: input.game, years: input.years, ftc: input.ftc }).select(SELECT).single(), { seasons_pkey: 'page address' });
+    const s = mapSeason(row as SeasonRow);
+    logActivity({ action: 'added season', targetLabel: `${s.game} ${s.years}`, module: 'Seasons', href: href(s.id) });
+    return s;
+  },
   async update(id, input) {
     const old = await unwrap(sb().from('seasons').select('id').eq('id', id).maybeSingle());
     if (!old) throw new Error('This season no longer exists.');

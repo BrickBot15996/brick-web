@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { AutoTextarea, FieldShell, Icon, Tag, describe, fid } from '@brickbot/ui';
 import type { ReactNode } from 'react';
 import { getPath, missingIn, setPath, useForm } from '../../lib/form';
@@ -7,6 +7,7 @@ import type { Bilingual } from '../../lib/data';
 import { KIND_FILTER } from './FileField';
 import type { FileFieldKind } from './FileField';
 import { MediaPicker } from './MediaPicker';
+import { FilePreview } from './FilePreview';
 import { suggestAlt, takePicked } from '../../lib/data/alt';
 import { fileKind } from '../../lib/cdn';
 
@@ -38,8 +39,14 @@ export function TextField({ name, label, hint, optional, type = 'text', inputMod
   );
 }
 
-export function SlugField({ name, label = 'Slug', hint, prefix, onManualEdit }: { name: string; label?: string; hint?: ReactNode; prefix?: string; onManualEdit?: () => void }) {
+/**
+ * The address of a page. `saved` is the address stored now ('' or undefined for a new record) and `suggest` the one the
+ * name would give. A saved address never changes by itself: a button offers the new one, and a note warns about old links.
+ */
+export function SlugField({ name, label = 'Page address', hint, prefix, onManualEdit, saved, suggest }: { name: string; label?: string; hint?: ReactNode; prefix?: string; onManualEdit?: () => void; saved?: string; suggest?: string }) {
   const form = useForm();
+  // The suggestion is offered only after a rename: unasked, it would invite breaking old links.
+  const opened = useRef(suggest);
   const id = fid(name);
   const value = (getPath(form.values, name) as string | undefined) ?? '';
   const error = form.errors[name];
@@ -50,6 +57,10 @@ export function SlugField({ name, label = 'Slug', hint, prefix, onManualEdit }: 
         <input id={id} className="input slug__in" value={value} autoComplete="off" spellCheck={false} aria-invalid={error ? true : undefined} aria-describedby={describe(id, hint, error)}
           onChange={(e) => { onManualEdit?.(); form.set(name, e.target.value); }} onBlur={() => form.blur(name)} />
       </span>
+      {saved && suggest && suggest !== value && suggest !== opened.current && (
+        <button type="button" className="btn btn--ghost btn--sm slug__use" onClick={() => { onManualEdit?.(); form.set(name, suggest); }}>Use “{suggest}”</button>
+      )}
+      {saved && value !== saved && <p className="field__warn" role="status"><Icon name="alert" /><span>Old links to this page stop working.</span></p>}
     </FieldShell>
   );
 }
@@ -72,27 +83,24 @@ export function SelectField({ name, label, hint, options, placeholder, optional 
   );
 }
 
-/** EN | RO side by side under one label; a missing language is flagged on its own column. Phones stack EN above RO. */
+/** English and Romanian side by side, each column under its own label; a missing language is flagged on its own column. Phones stack EN above RO. */
 export function BilingualField({ name, label, hint, optional, multiline, softMax, placeholder, markdown, image }: {
   name: string; label: string; hint?: ReactNode; optional?: boolean; multiline?: boolean;
   /** Alt text fields: the photo's library key. Adds a Suggest button, and a photo just picked is described on its own. */
   image?: string | null;
   /** A soft character count: it informs, it never blocks. */
   softMax?: number; placeholder?: string;
-  /** Long copy written in Markdown (use BilingualMarkdownField). */
+  /** Long copy that takes formatting, stored as Markdown (use BilingualMarkdownField). */
   markdown?: boolean;
 }) {
   const form = useForm();
   const base = fid(name);
-  const labelId = `${base}-label`;
   const pair = (getPath(form.values, name) as Bilingual | undefined) ?? { en: '', ro: '' };
   // The gap is read from the settled values: it appears after the typing pause, on blur or on save, never mid-word.
   const gap = missingIn((getPath(form.settled, name) as Bilingual | undefined) ?? pair);
   const ai = useAltSuggest(name, image);
   return (
-    <div className="field field--bi" role="group" aria-labelledby={labelId} aria-describedby={hint ? `${base}-hint` : undefined}>
-      <span className="field__label" id={labelId}>{label}{optional && <span className="field__opt"> Optional</span>}{markdown && <Tag className="field__md">Markdown</Tag>}
-        {ai.can && <button type="button" className="field__suggest" onClick={ai.run} disabled={ai.busy} aria-describedby={ai.note ? `${base}-ai` : undefined}>{ai.busy ? 'Describing…' : pair.en.trim() || pair.ro.trim() ? 'Replace with a suggestion' : 'Suggest from photo'}</button>}</span>
+    <div className="field field--bi" role="group" aria-label={label} aria-describedby={hint ? `${base}-hint` : undefined}>
       <div className="bi">
         {(['en', 'ro'] as const).map((lang) => {
           const path = `${name}.${lang}`;
@@ -101,7 +109,7 @@ export function BilingualField({ name, label, hint, optional, multiline, softMax
           const flagged = gap === lang && !error;
           const text = pair[lang];
           const common = {
-            id, value: text, placeholder: lang === 'en' ? placeholder : undefined, 'aria-label': `${label}, ${lang === 'en' ? 'English' : 'Romanian'}`,
+            id, value: text, placeholder: lang === 'en' ? placeholder : undefined,
             'aria-invalid': error ? true : undefined,
             'aria-describedby': [error ? `${id}-err` : '', flagged ? `${id}-gap` : ''].filter(Boolean).join(' ') || undefined,
             'data-missing': gap === lang ? true : undefined,
@@ -110,15 +118,24 @@ export function BilingualField({ name, label, hint, optional, multiline, softMax
           };
           return (
             <div className="bi__col" key={lang}>
-              <Tag className="langtag" decorative>{lang.toUpperCase()}</Tag>
-              {multiline ? <AutoTextarea className={`input input--area${markdown ? ' input--long' : ''}`} lang={lang} {...common} /> : <input className="input" lang={lang} autoComplete="off" {...common} />}
-              {error && <p className="field__error" id={`${id}-err`}>{error}</p>}
-              {flagged && <p className="field__gap" id={`${id}-gap`}><Icon name="alert" />{lang === 'ro' ? 'Romanian is missing.' : 'English is missing.'}</p>}
-              {softMax !== undefined && (
-                <p className={`field__count tnum ${text.trim().length > softMax ? 'field__count--over' : ''}`} aria-hidden={text.trim().length <= softMax}>
-                  {text.trim().length} / {softMax}{text.trim().length > softMax ? ' · try one short sentence' : ''}
-                </p>
-              )}
+              <div className="bi__lab">
+                {lang === 'en'
+                  ? <label className="field__label" htmlFor={id}>{label}<span className="sr-only">,</span> <span className="bi__lang">English</span></label>
+                  : <label className="field__label" htmlFor={id}><span className="bi__again">{label}, </span><span className="bi__lang">Romanian</span></label>}
+                {lang === 'en' && optional && <span className="field__opt">Optional</span>}
+                {lang === 'en' && markdown && <Tag>Formatting</Tag>}
+                {lang === 'en' && ai.can && <button type="button" className="field__suggest" onClick={ai.run} disabled={ai.busy} aria-describedby={ai.note ? `${base}-ai` : undefined}>{ai.busy ? 'Describing…' : pair.en.trim() || pair.ro.trim() ? 'Replace with a suggestion' : 'Suggest from photo'}</button>}
+              </div>
+              <div className="bi__body">
+                {multiline ? <AutoTextarea className={`input input--area${markdown ? ' input--long' : ''}`} lang={lang} {...common} /> : <input className="input" lang={lang} autoComplete="off" {...common} />}
+                {error && <p className="field__error" id={`${id}-err`}>{error}</p>}
+                {flagged && <p className="field__gap" id={`${id}-gap`}><Icon name="alert" />{lang === 'ro' ? 'Romanian is missing.' : 'English is missing.'}</p>}
+                {softMax !== undefined && (
+                  <p className={`field__count tnum ${text.trim().length > softMax ? 'field__count--over' : ''}`} aria-hidden={text.trim().length <= softMax}>
+                    {text.trim().length} / {softMax}{text.trim().length > softMax ? ' · try one short sentence' : ''}
+                  </p>
+                )}
+              </div>
             </div>
           );
         })}
@@ -162,15 +179,18 @@ function useAltSuggest(name: string, image: string | null | undefined) {
 }
 
 /**
- * Longer copy in both languages: one plain textarea per language, stored as Markdown text. A short "Markdown" tag
- * beside the label says what it accepts; the hint (if any) sits under it. Use it for descriptions, never for names.
+ * Longer copy in both languages: one plain textarea per language, stored as Markdown text. A short "Formatting" tag
+ * beside the label says it takes some; the hint (if any) sits under it. Use it for descriptions, never for names.
  */
 export function BilingualMarkdownField(props: Omit<React.ComponentProps<typeof BilingualField>, 'multiline' | 'markdown'>) {
-  return <BilingualField {...props} multiline markdown hint={props.hint ?? 'Markdown: **bold**, *italic*, lists with “-”, [links](https://…). A blank line starts a new paragraph.'} />;
+  return <BilingualField {...props} multiline markdown hint={props.hint ?? 'Formatting: **bold**, *italic*, lines starting with “-” make a list, [link text](https://…). A blank line starts a new paragraph.'} />;
 }
 
-/** A repeatable group: add, remove, move up and down. Items need a stable `k` (see `uid`). */
-export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, blank, pick, children }: {
+/**
+ * A repeatable group: add, remove (with undo), move up and down. Items fold to one line; a new one opens and takes
+ * focus, one with an error opens. Items need a stable `k` (see `uid`).
+ */
+export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, blank, pick, summary, thumb, children }: {
   name: string; label: string; hint?: ReactNode; itemLabel: string; addLabel: string; max?: number; empty: string;
   blank: () => { k: string };
   /**
@@ -178,73 +198,125 @@ export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, b
    * each chosen file becomes a row built by `make`. Cancelling adds nothing.
    */
   pick?: { folders: string[]; make: (key: string) => { k: string }; kind?: FileFieldKind; tile?: 'light' | 'dark' };
+  /** The item's title on its bar; empty falls back to "Card 2". */
+  summary?: (index: number) => string;
+  /** A media key shown beside the title. */
+  thumb?: (index: number) => string | null;
   children: (index: number) => ReactNode;
 }) {
   const form = useForm();
   const items = (getPath(form.values, name) as { k: string }[] | undefined) ?? [];
   const root = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState('');
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [gone, setGone] = useState<{ item: { k: string }; at: number } | null>(null);
   const focusNext = useRef<string | null>(null);
+  const reveal = useRef<string | null>(null);
   const id = useId();
   const full = max !== undefined && items.length >= max;
   const [picking, setPicking] = useState(false);
+  const error = form.errors[name];
+  // An item the form has removed and undone (or discarded back) needs no undo any more.
+  const undo = gone && !items.some((it) => it.k === gone.item.k) ? gone : null;
+
+  const paths = Object.keys(form.errors);
+  const bad = items.filter((_, i) => paths.some((p) => p.startsWith(`${name}.${i}.`))).map((it) => it.k).join(' ');
+  useEffect(() => { if (bad) setOpen((o) => new Set([...o, ...bad.split(' ')])); }, [bad, form.invalid]);
 
   useEffect(() => {
+    if (reveal.current) {
+      const li = root.current?.querySelector<HTMLElement>(`[data-k="${reveal.current}"]`);
+      reveal.current = null;
+      li?.scrollIntoView({ block: 'nearest' });
+      li?.querySelector<HTMLElement>('.rep__fields :is(input:not([type="file"]), textarea, select, button)')?.focus({ preventScroll: true });
+    }
     if (!focusNext.current) return;
     const el = root.current?.querySelector<HTMLElement>(`[data-act="${focusNext.current}"]:not(:disabled)`);
     focusNext.current = null;
     el?.focus();
   });
 
+  const put = (next: unknown[]) => form.update((v) => setPath(v, name, next));
+  const toggle = (k: string) => setOpen((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });
+  const add = (added: { k: string }[]) => {
+    if (!added.length) return;
+    put([...items, ...added]);
+    setOpen((o) => new Set([...o, ...added.map((a) => a.k)]));
+    reveal.current = added[0].k;
+  };
   const swap = (i: number, to: number) => {
     const k = items[i].k;
-    form.update((v) => {
-      const arr = [...(getPath(v, name) as unknown[])];
-      [arr[i], arr[to]] = [arr[to], arr[i]];
-      return setPath(v, name, arr);
-    });
+    const arr = [...items];
+    [arr[i], arr[to]] = [arr[to], arr[i]];
+    put(arr);
     setNote(`${itemLabel} moved to position ${to + 1} of ${items.length}.`);
     const dir = to < i ? 'up' : 'down';
-    focusNext.current = `${k}:${dir}`;
     // If the item hit the end it can't go further that way, so land on the other arrow.
-    if ((dir === 'up' && to === 0) || (dir === 'down' && to === items.length - 1)) focusNext.current = `${k}:${dir === 'up' ? 'down' : 'up'}`;
+    const end = (dir === 'up' && to === 0) || (dir === 'down' && to === items.length - 1);
+    focusNext.current = `${k}:${end ? (dir === 'up' ? 'down' : 'up') : dir}`;
   };
   const remove = (i: number) => {
-    form.update((v) => setPath(v, name, (getPath(v, name) as unknown[]).filter((_, j) => j !== i)));
-    setNote(`${itemLabel} ${i + 1} removed.`);
-    focusNext.current = 'add';
-    if (full) root.current?.focus();
+    setGone({ item: items[i], at: i });
+    put(items.filter((_, j) => j !== i));
+    focusNext.current = 'undo';
   };
+  const restore = () => {
+    if (!undo) return;
+    put([...items.slice(0, undo.at), undo.item, ...items.slice(undo.at)]);
+    setNote(`${itemLabel} restored.`);
+    focusNext.current = `${undo.item.k}:head`;
+    setGone(null);
+  };
+  const goneRow = undo && (
+    <li className="rep__gone" key="gone">
+      <span role="status">{itemLabel} {undo.at + 1} removed.</span>
+      <button type="button" className="btn btn--ghost btn--sm" data-act="undo" disabled={full} onClick={restore}>Undo</button>
+    </li>
+  );
 
   return (
-    <div className="field rep" role="group" aria-labelledby={`${id}-l`} ref={root} tabIndex={-1}>
+    <div className="field rep" role="group" aria-labelledby={`${id}-l`} ref={root}>
       <span className="field__label" id={`${id}-l`}>{label}{max !== undefined && <span className="field__opt tnum"> {items.length} of {max}</span>}</span>
       {hint && <p className="field__hint">{hint}</p>}
-      {items.length === 0 && <p className="rep__empty">{empty}</p>}
+      {items.length === 0 && !undo && <p className="rep__empty">{empty}</p>}
       <ol className="rep__list">
-        {items.map((it, i) => (
-          <li key={it.k} className="rep__item">
-            <div className="rep__bar">
-              <span className="rep__n">{itemLabel} {i + 1}</span>
-              <span className="rep__btns">
-                <button type="button" className="iconbtn iconbtn--sm" data-act={`${it.k}:up`} aria-label={`Move ${itemLabel.toLowerCase()} ${i + 1} up`} disabled={i === 0} onClick={() => swap(i, i - 1)}><Icon name="up" /></button>
-                <button type="button" className="iconbtn iconbtn--sm" data-act={`${it.k}:down`} aria-label={`Move ${itemLabel.toLowerCase()} ${i + 1} down`} disabled={i === items.length - 1} onClick={() => swap(i, i + 1)}><Icon name="down" /></button>
-                <button type="button" className="iconbtn iconbtn--sm" aria-label={`Remove ${itemLabel.toLowerCase()} ${i + 1}`} onClick={() => remove(i)}><Icon name="trash" /></button>
-              </span>
-            </div>
-            <div className="rep__fields">{children(i)}</div>
-          </li>
-        ))}
+        {items.map((it, i) => {
+          const isOpen = open.has(it.k);
+          const n = `${itemLabel.toLowerCase()} ${i + 1}`;
+          const pic = thumb?.(i);
+          return (
+            <Fragment key={it.k}>
+              {undo?.at === i && goneRow}
+              <li className="rep__item" data-k={it.k} data-folded={isOpen ? undefined : ''}>
+                <div className="rep__bar">
+                  <button type="button" className="rep__head" data-act={`${it.k}:head`} aria-expanded={isOpen} aria-controls={`${id}-${it.k}`} onClick={() => toggle(it.k)}>
+                    <Icon name="down" />
+                    {pic && <span className="rep__thumb"><FilePreview value={pic} tile="dark" /></span>}
+                    <span className="rep__n">{summary?.(i).trim() || `${itemLabel} ${i + 1}`}</span>
+                  </button>
+                  <span className="rep__btns">
+                    <button type="button" className="iconbtn iconbtn--sm" data-act={`${it.k}:up`} aria-label={`Move ${n} up`} disabled={i === 0} onClick={() => swap(i, i - 1)}><Icon name="up" /></button>
+                    <button type="button" className="iconbtn iconbtn--sm" data-act={`${it.k}:down`} aria-label={`Move ${n} down`} disabled={i === items.length - 1} onClick={() => swap(i, i + 1)}><Icon name="down" /></button>
+                    <button type="button" className="iconbtn iconbtn--sm" aria-label={`Remove ${n}`} onClick={() => remove(i)}><Icon name="trash" /></button>
+                  </span>
+                </div>
+                <div className="rep__fields" id={`${id}-${it.k}`} hidden={!isOpen}>{children(i)}</div>
+              </li>
+            </Fragment>
+          );
+        })}
+        {undo && undo.at >= items.length && goneRow}
       </ol>
-      <button type="button" className="btn btn--ghost btn--sm rep__add" data-act="add" disabled={full} onClick={() => { if (pick) setPicking(true); else form.update((v) => setPath(v, name, [...((getPath(v, name) as unknown[]) ?? []), blank()])); }}>
+      <button type="button" className="btn btn--ghost btn--sm rep__add" data-act="add" disabled={full} onClick={() => { if (pick) setPicking(true); else add([blank()]); }}>
         <Icon name="plus" />{full ? `Up to ${max} ${label.toLowerCase()}` : addLabel}
       </button>
+      {error && <p className="field__error">{error}</p>}
       <p className="sr-only" role="status">{note}</p>
       {pick && picking && (
         <MediaPicker multiple prefixes={pick.folders} kinds={KIND_FILTER[pick.kind ?? 'image']} current={null} tile={pick.tile ?? 'dark'} onClose={() => setPicking(false)}
           onPick={(keys) => {
             const room = max === undefined ? keys.length : Math.max(0, max - items.length);
-            form.update((v) => setPath(v, name, [...((getPath(v, name) as unknown[]) ?? []), ...keys.slice(0, room).map(pick.make)]));
+            add(keys.slice(0, room).map(pick.make));
             setNote(`${Math.min(room, keys.length)} added.`);
             setPicking(false);
           }} />
@@ -254,11 +326,12 @@ export function Repeater({ name, label, hint, itemLabel, addLabel, max, empty, b
 }
 
 /** A titled group of fields inside an editor. `off` greys it out and disables everything in it. */
-export function Section({ title, note, off, offNote, children }: { title: string; note?: ReactNode; off?: boolean; offNote?: string; children: ReactNode }) {
-  const id = useId();
+export function Section({ id, title, note, off, offNote, children }: { id?: string; title: string; note?: ReactNode; off?: boolean; offNote?: string; children: ReactNode }) {
+  const own = useId();
+  const at = id ?? own;
   return (
-    <fieldset className="esec" aria-labelledby={id} disabled={off}>
-      <h3 className="esec__title" id={id}>{title}</h3>
+    <fieldset className="esec" id={at} data-title={title} aria-labelledby={`${at}-t`} disabled={off}>
+      <h3 className="esec__title" id={`${at}-t`} tabIndex={-1}>{title}</h3>
       {off && offNote && <p className="esec__off">{offNote}</p>}
       {note && <p className="esec__note">{note}</p>}
       <div className="esec__body">{children}</div>
@@ -266,7 +339,7 @@ export function Section({ title, note, off, offNote, children }: { title: string
   );
 }
 
-/** A calm note inside an editor, for a state the editor should explain (not an error). */
-export function Callout({ children }: { children: ReactNode }) {
-  return <p className="callout"><Icon name="alert" /><span>{children}</span></p>;
+/** A calm note inside an editor, for a state the editor should explain (not an error). `warn` for something to watch out for. */
+export function Callout({ warn, children }: { warn?: boolean; children: ReactNode }) {
+  return <p className={`callout${warn ? ' callout--warn' : ''}`}><Icon name={warn ? 'alert' : 'info'} /><span>{children}</span></p>;
 }

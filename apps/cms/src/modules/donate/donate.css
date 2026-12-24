@@ -1,6 +1,10 @@
-/* Donate module: only the muted "Anonymous" text. */
+/* Donate module: list group captions and the muted "Anonymous" text. */
 @layer components {
-  .don-cap { padding: 14px 4px 4px; color: var(--color-ink-3); font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
+  .don-cap { padding: 14px 4px 4px; color: var(--color-ink-2); font-weight: 700; font-size: 0.95rem; }
+  /* the list column is narrow: the name gets its own line above the move buttons */
+  .md__list .ro { flex-wrap: wrap; padding-block: 6px; }
+  .md__list .ro__main { flex-basis: 100%; }
+  .md__list .ro__btns { margin-left: auto; }
   .don-none { color: var(--color-ink-2); }
 }
 
@@ -9,7 +13,7 @@
   .frm { display: grid; gap: 14px; }
   .frm__row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
   .frm__col { display: grid; gap: 8px; justify-items: start; min-width: 0; }
-  .frm__cap { color: var(--color-ink-3); font-weight: 700; font-size: 0.78rem; font-stretch: 78%; letter-spacing: 0.14em; text-transform: uppercase; }
+  .frm__cap { color: var(--color-ink-2); font-weight: 700; font-size: 0.95rem; }
   .frm__pick { position: relative; display: inline-block; max-width: 100%; line-height: 0; cursor: crosshair; touch-action: none; border-radius: 10px; outline-offset: 3px; }
   .frm__pick img { display: block; max-width: 100%; max-height: 300px; border-radius: 10px; user-select: none; }
   .frm__dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid var(--color-yellow); background: rgb(0 0 0 / 0.45); box-shadow: 0 0 0 2px #000; pointer-events: none; }

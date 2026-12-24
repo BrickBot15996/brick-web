@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
+import { NewSeasonDialog } from './NewSeasonDialog';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useSeasonRecords } from './data/hooks';
 import { AppLink } from '../../components/AppLink';
 import { EditorEmpty, ListPane, MasterDetail, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
-import { Tag } from '@brickbot/ui';
+import { Icon, Tag } from '@brickbot/ui';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -13,7 +14,8 @@ export function SeasonsLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selected = pathname.startsWith('/seasons/') ? decodeURIComponent(pathname.slice('/seasons/'.length).replace(/\/$/, '')) : null;
   const [query, setQuery] = useState('');
-  const all = q.data ?? [];
+  const [adding, setAdding] = useState(false);
+  const all = useMemo(() => [...(q.data ?? [])].sort((a, b) => Number(b.current) - Number(a.current)), [q.data]);
   const shown = useMemo(() => {
     const n = norm(query.trim());
     return n ? all.filter((s) => norm(`${s.game} ${s.years} ${s.id}`).includes(n)) : all;
@@ -26,7 +28,7 @@ export function SeasonsLayout() {
         title="Seasons"
         count={`${shown.length} ${shown.length === 1 ? 'season' : 'seasons'}`}
         search={{ value: query, onChange: setQuery, label: 'Search seasons' }}
-        action={null}
+        action={<button type="button" className="btn btn--primary btn--sm" disabled={!q.data} onClick={() => setAdding(true)}><Icon name="plus" />New season</button>}
         state={state}
         empty={{ title: 'No seasons yet.', body: 'Seasons appear here once they are added.' }}
         noResults={`No season matches “${query.trim()}”.`}
@@ -47,6 +49,7 @@ export function SeasonsLayout() {
       </ListPane>
     }>
       <Outlet />
+      {adding && <NewSeasonDialog seasons={all} onClose={() => setAdding(false)} />}
     </MasterDetail>
   );
 }

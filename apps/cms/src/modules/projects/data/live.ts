@@ -9,7 +9,7 @@ type J = NonNullable<Json>;
 /** The row of a `.single()` query is never null: a miss throws inside `unwrap`. */
 
 const SELECT = `*, ${EDITED_BY}` as const;
-const NAMES = { projects_pkey: 'slug', projects_slug_key: 'slug', slug: 'slug' };
+const NAMES = { projects_pkey: 'page address', projects_slug_key: 'page address', slug: 'page address' };
 
 type Row = {
   id: string; slug: string; name: unknown; summary: unknown; logo: string | null; icon: string | null; external: string | null;
@@ -45,7 +45,7 @@ async function slugTaken(slug: string, exceptId?: string): Promise<boolean> {
 export const liveProjects: ProjectsApi = {
   list,
   async create(input) {
-    if (await slugTaken(input.slug)) throw new Error('Another project already uses that slug.');
+    if (await slugTaken(input.slug)) throw new Error('Another project already uses that page address.');
     const top = await unwrap(sb().from('projects').select('sort').order('sort', { ascending: false }).limit(1));
     const row = await unwrap(sb().from('projects').insert({ ...columns(input), id: input.slug, sort: (top[0]?.sort ?? -1) + 1 }).select(SELECT).single(), NAMES);
     const p = map(row as Row);
@@ -55,7 +55,7 @@ export const liveProjects: ProjectsApi = {
   async update(id, input) {
     const old = await unwrap(sb().from('projects').select('id').eq('id', id).maybeSingle());
     if (!old) throw new Error('This project no longer exists.');
-    if (await slugTaken(input.slug, id)) throw new Error('Another project already uses that slug.');
+    if (await slugTaken(input.slug, id)) throw new Error('Another project already uses that page address.');
     const row = await unwrap(sb().from('projects').update(columns(input)).eq('id', id).select(SELECT).single(), NAMES);
     const p = map(row as Row);
     logActivity({ action: 'edited project', targetLabel: p.name.en, module: 'Projects', href: `/projects/${p.id}` });

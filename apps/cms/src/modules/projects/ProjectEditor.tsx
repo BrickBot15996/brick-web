@@ -78,9 +78,9 @@ function validate(f: ProjectForm, taken: string[]): Errors {
   const e: Errors = {};
   if (!f.name.en.trim()) e['name.en'] = 'Give the project a name.';
   const slug = f.slug.trim();
-  if (!slug) e.slug = 'A slug is needed for the page address.';
+  if (!slug) e.slug = 'Type a page address, like robot-school.';
   else if (!isSlug(slug)) e.slug = 'Use lowercase letters, numbers and single hyphens.';
-  else if (taken.includes(slug)) e.slug = 'Another project already uses this slug.';
+  else if (taken.includes(slug)) e.slug = 'Another project already uses this address. Change it a little.';
   if (!f.summary.en.trim()) e['summary.en'] = 'Add a one-sentence summary.';
   if (!isUrl(f.external)) e.external = 'Enter a full address that starts with https://.';
   f.stats.forEach((s, i) => {
@@ -121,7 +121,7 @@ function ProjectEditor({ project }: { project?: Project }) {
   const create = useCreateProject();
   const update = useUpdateProject();
   const del = useDeleteProject();
-  const autoSlug = useRef(!project || project.slug === slugify(project.name.en));
+  const autoSlug = useRef(!project);
 
   const form = useEditForm<ProjectForm>({
     initial: toForm(project),
@@ -145,16 +145,16 @@ function ProjectEditor({ project }: { project?: Project }) {
     >
       <Section title="Basics">
         <BilingualField name="name" label="Name" />
-        <SlugField name="slug" prefix="/projects/" hint="The page address. It starts as the English name; change it by hand if you like." onManualEdit={() => { autoSlug.current = false; }} />
-        <BilingualField name="summary" label="Summary" multiline softMax={140} hint="One sentence. It is the card text and the page’s first line." />
+        <SlugField name="slug" prefix="/projects/" saved={project?.slug} suggest={slugify(form.values.name.en)} hint={project ? undefined : 'It starts as the English name.'} onManualEdit={() => { autoSlug.current = false; }} />
+        <BilingualField name="summary" label="Summary" multiline softMax={140} hint="One sentence. It is the card text and the first line of the page." />
         <ImageField name="logo" label="Logo" tile="dark" folders={['projects/', 'brand/']} hint="Until you choose one, the team logo stands in." />
         <ImageField name="icon" label="Icon" tile="dark" folders={['projects/', 'brand/']} optional hint="Shown in the website menu. Leaves the logo there if empty." />
-        <TextField name="external" label="External address" type="url" optional placeholder="https://" hint="Only for a project that lives somewhere else, like BrickDocs." />
+        <TextField name="external" label="Its own website" type="url" optional placeholder="https://" hint="Only for a project that lives somewhere else, like BrickDocs." />
         {external && <Callout>This project has no page of its own. Its card links straight to <b>{host(form.values.external.trim())}</b>, so the sections below are not used.</Callout>}
       </Section>
 
       <Section title="Impact numbers" off={external} offNote={off} note="Up to four big numbers beside the logo, like people reached or editions.">
-        <Repeater name="stats" label="Numbers" itemLabel="Number" addLabel="Add a number" max={4} empty="No numbers yet." blank={() => ({ k: uid(), value: '', label: blankPair() })}>
+        <Repeater name="stats" label="Numbers" itemLabel="Number" addLabel="Add a number" max={4} summary={(i) => `${form.values.stats[i]?.value ?? ''} ${form.values.stats[i]?.label.en ?? ''}`} empty="No numbers yet." blank={() => ({ k: uid(), value: '', label: blankPair() })}>
           {(i) => (
             <>
               <TextField name={`stats.${i}.value`} label="Value" placeholder="1,200+" />
@@ -167,7 +167,7 @@ function ProjectEditor({ project }: { project?: Project }) {
       <Section title="About" off={external} offNote={off}>
         <BilingualField name="body" label="Description" multiline optional hint="Separate paragraphs with a blank line." />
         <DateField name="nextEdition" label="Next edition" optional hint="For a project that happens on a date, like a competition. The page lists it under At a glance until the day passes." />
-        <Repeater name="facts" label="At a glance" itemLabel="Fact" addLabel="Add a fact" empty="No facts yet. Good ones: Started, How often, Who it’s for, Where." blank={() => ({ k: uid(), label: blankPair(), value: blankPair() })}>
+        <Repeater name="facts" label="At a glance" itemLabel="Fact" addLabel="Add a fact" summary={(i) => form.values.facts[i]?.label.en ?? ''} empty="No facts yet. Good ones: Started, How often, Who it’s for, Where." blank={() => ({ k: uid(), label: blankPair(), value: blankPair() })}>
           {(i) => (
             <>
               <BilingualField name={`facts.${i}.label`} label="Label" placeholder="Started" />
@@ -177,13 +177,13 @@ function ProjectEditor({ project }: { project?: Project }) {
         </Repeater>
       </Section>
 
-      <Section title="Photos" off={external} offNote={off} note="A mosaic on the project page that opens in the lightbox, in this order. Captions are optional.">
-        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: blankPair(), caption: blankPair() })}
+      <Section title="Photos" off={external} offNote={off} note="Shown on the project page in this order; a tap opens them full screen. Captions are optional.">
+        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add photos" summary={(i) => form.values.photos[i]?.caption.en || form.values.photos[i]?.alt.en || ''} thumb={(i) => form.values.photos[i]?.file ?? null} empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: blankPair(), caption: blankPair() })}
           pick={{ folders: [`projects/${form.values.slug || 'project'}/`, 'projects/'], make: (file) => ({ k: uid(), file, alt: blankPair(), caption: blankPair() }) }}>
           {(i) => (
             <>
               <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={[`projects/${form.values.slug || 'project'}/`, 'projects/']} compact />
-              <BilingualField name={`photos.${i}.alt`} label="Alt text" image={form.values.photos[i]?.file} />
+              <BilingualField name={`photos.${i}.alt`} label="Describe the photo" image={form.values.photos[i]?.file} />
               <BilingualField name={`photos.${i}.caption`} label="Caption" optional />
             </>
           )}
@@ -191,7 +191,7 @@ function ProjectEditor({ project }: { project?: Project }) {
       </Section>
 
       <Section title="Partners" off={external} offNote={off} note="Who makes the project possible. They show as logos on the project page.">
-        <Repeater name="partners" label="Partners" itemLabel="Partner" addLabel="Add a partner" empty="No partners yet." blank={() => ({ k: uid(), name: '', logo: null, href: '' })}>
+        <Repeater name="partners" label="Partners" itemLabel="Partner" addLabel="Add a partner" summary={(i) => form.values.partners[i]?.name ?? ''} thumb={(i) => form.values.partners[i]?.logo ?? null} empty="No partners yet." blank={() => ({ k: uid(), name: '', logo: null, href: '' })}>
           {(i) => (
             <>
               <TextField name={`partners.${i}.name`} label="Name" />

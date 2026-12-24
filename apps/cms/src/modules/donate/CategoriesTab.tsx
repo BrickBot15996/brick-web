@@ -1,4 +1,4 @@
-import { BilingualField, Callout, Repeater, Section, SettingsError, SettingsPage, SettingsSkeleton, TextField } from '../../components/edit';
+import { BilingualField, Callout, Repeater, Section, SettingsError, SettingsPage, SettingsSkeleton, SlugField } from '../../components/edit';
 import type { Errors } from '../../lib/form';
 import { uid, useEditForm } from '../../lib/form';
 import { isSlug, slugify } from '../../lib/slug';
@@ -18,8 +18,8 @@ function validate(f: CatsForm): Errors {
     if (!r.name.en.trim()) e[`categories.${i}.name.en`] = 'Give the category a name.';
     if (!r.name.ro.trim()) e[`categories.${i}.name.ro`] = 'Add the Romanian name.';
     const s = slugOf(r);
-    if (r.slug.trim() && !isSlug(s)) e[`categories.${i}.slug`] = 'Use lowercase letters, numbers and single hyphens.';
-    else if (s && seen.has(s)) e[`categories.${i}.slug`] = 'Another category already uses this slug.';
+    if (r.slug.trim() && !isSlug(s)) e[`categories.${i}.slug`] = 'Use lowercase letters, numbers and single hyphens, like robot-parts.';
+    else if (s && seen.has(s)) e[`categories.${i}.slug`] = 'Another category already uses this address. Pick another one.';
     seen.add(s);
   });
   return e;
@@ -41,13 +41,13 @@ function CategoriesEditor({ plan }: { plan: CategoryPlan }) {
   const form = useEditForm<CatsForm>({ initial: toForm(plan), validate, save: (v) => save.mutateAsync(toInput(v)) });
   return (
     <SettingsPage form={form} title="Categories" edited={{ by: plan.editedBy, at: plan.editedAt }}>
-      <Callout>Categories group the items on the donation site, in this order. A category that still has items cannot be deleted: move them first.</Callout>
+      <Callout>Categories group the items on the donation site, in this order. To delete one that still has items, move them to another category first.</Callout>
       <Section title="Categories">
-        <Repeater name="categories" label="Categories" itemLabel="Category" addLabel="Add a category" empty="No categories yet." blank={() => ({ k: uid(), id: null, slug: '', name: { en: '', ro: '' } })}>
+        <Repeater name="categories" label="Categories" itemLabel="Category" addLabel="Add a category" empty="No categories yet." summary={(i) => form.values.categories[i]?.name.en ?? ''} blank={() => ({ k: uid(), id: null, slug: '', name: { en: '', ro: '' } })}>
           {(i) => (
             <>
               <BilingualField name={`categories.${i}.name`} label="Name" />
-              <TextField name={`categories.${i}.slug`} label="Slug" optional hint="Left empty, it follows the English name." />
+              <SlugField name={`categories.${i}.slug`} saved={plan.categories.find((c) => c.id === form.values.categories[i]?.id)?.slug} suggest={slugify(form.values.categories[i]?.name.en ?? '')} hint="Leave empty to make it from the English name." />
             </>
           )}
         </Repeater>

@@ -5,6 +5,7 @@ import type { ModuleDef } from './types';
 import blog from './blog';
 import seasons from './seasons';
 import team from './team';
+import join from './join';
 import gallery from './gallery';
 import projects from './projects';
 import support from './support';
@@ -20,7 +21,7 @@ import permissions from './permissions';
 import audit from './audit';
 
 /** Every module of lib/modules.ts except Home (a core screen), in rail order. */
-export const registry: ModuleDef[] = [blog, seasons, team, gallery, projects, support, donate, homeFaq, press, settings, linktree, shortUrls, media, users, permissions, audit];
+export const registry: ModuleDef[] = [blog, seasons, team, join, gallery, projects, support, donate, homeFaq, press, settings, linktree, shortUrls, media, users, permissions, audit];
 
 // The jump palette searches through whatever the modules offer.
 setSearchProviders(registry.flatMap((m) => (m.search ? [{ module: m.id, search: m.search }] : [])));

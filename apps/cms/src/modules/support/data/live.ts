@@ -87,7 +87,7 @@ export const liveSupport: SupportApi = {
     const ids = new Set(input.tiers.map((t) => t.id));
     for (const gone of oldTiers.filter((t) => !ids.has(t.id))) {
       const n = sponsors.filter((s) => s.tier_id === gone.id).length;
-      if (n) throw new Error(`${bilingual(gone.name).en} still has ${n} ${n === 1 ? 'sponsor' : 'sponsors'}. Move ${n === 1 ? 'it' : 'them'} to another tier first.`);
+      if (n) throw new Error(`${bilingual(gone.name).en} still has ${n} ${n === 1 ? 'sponsor' : 'sponsors'}. Move ${n === 1 ? 'it' : 'them'} to another package first.`);
     }
     const goneIds = oldTiers.filter((t) => !ids.has(t.id)).map((t) => t.id);
     if (goneIds.length) await unwrap(sb().from('sponsor_tiers').delete().in('id', goneIds));
@@ -102,7 +102,7 @@ export const liveSupport: SupportApi = {
     }
     const extra = oldBenefits.slice(input.benefits.length).map((b) => b.id);
     if (extra.length) await unwrap(sb().from('sponsor_benefits').delete().in('id', extra));
-    logActivity({ action: 'edited', targetLabel: 'sponsorship tiers', module: 'Support', href: '/support/tiers' });
+    logActivity({ action: 'edited', targetLabel: 'sponsorship packages', module: 'Support', href: '/support/tiers' });
     return loadPlan();
   },
 
@@ -128,10 +128,10 @@ export const liveSupport: SupportApi = {
         text: s.name,
       })),
       ...plan.tiers.map((t) => ({
-        item: { id: `tier-${t.id}`, label: `${t.name.en} tier`, hint: `Tier · €${t.amount.toLocaleString('en-GB')}`, href: '/support/tiers' },
-        text: `${t.name.en} ${t.name.ro} tier tiers pachet sponsorship`,
+        item: { id: `tier-${t.id}`, label: `${t.name.en} package`, hint: `Package · €${t.amount.toLocaleString('en-GB')}`, href: '/support/tiers' },
+        text: `${t.name.en} ${t.name.ro} tier tiers package packages pachet sponsorship`,
       })),
-      { item: { id: 'docs', label: 'Sponsor deck and sample contract', hint: 'Support · Documents', href: '/support/documents' }, text: 'sponsor deck sample contract documents pdf how contracts work' },
+      { item: { id: 'docs', label: 'Sponsor deck and sample contract', hint: 'Sponsors · Documents', href: '/support/documents' }, text: 'sponsor deck sample contract documents pdf how contracts work' },
     ]);
   },
 };

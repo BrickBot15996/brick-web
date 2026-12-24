@@ -1,18 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter, useRouterState } from '@tanstack/react-router';
 import { useAwards, useClearOverride, useRemoveExtra, useSaveExtra, useSeasonEvents, useSetOverride } from './data/hooks';
 import type { ExtraEvent, SeasonRecord } from './data/types';
-import { buildRows, HIDDEN_WHY, importedResult, isValidEventDate, nextEvent, showDate } from './events';
+import { buildRows, HIDDEN_WHY, importedResult, nextEvent, showDate } from './events';
 import type { EventRow } from './events';
 import { PREVIEW } from '../../lib/data';
 import { isUrl } from '../../lib/format';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
-import { BilingualField, Callout, ConfirmDialog, DataTable, NumberField, Section, TextField } from '../../components/edit';
+import { BilingualField, Callout, ConfirmDialog, DataTable, NumberField, PartialDateField, Section, TextField } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { Icon, Tag } from '@brickbot/ui';
 import { FormDialog } from './ui';
 
-const FTC_EVENTS = 'https://ftc-events.firstinspires.org';
 const startYear = (years: string) => Number(years.slice(0, 4));
 
 /** The events table of one season, the next event (current season) and the dialogs that edit them. */
@@ -24,13 +24,22 @@ export function EventsSection({ season }: { season: SeasonRecord }) {
   const [extra, setExtra] = useState<{ row: ExtraEvent | null } | null>(null);
   const [del, setDel] = useState<ExtraEvent | null>(null);
 
+  // Home's "Add an event" lands here with ?event=new.
+  const router = useRouter();
+  const asked = useRouterState({ select: (s) => (s.location.search as { event?: string }).event === 'new' });
+  useEffect(() => {
+    if (!asked) return;
+    setExtra({ row: null });
+    router.history.replace(`/seasons/${season.id}`);
+  }, [asked, season.id, router]);
+
   const rows = useMemo(() => (events.data ? buildRows(events.data, (awards.data ?? []).filter((a) => a.season === season.id)) : []), [events.data, awards.data, season.id]);
   const next = season.current ? nextEvent(rows) : null;
 
   if (noEvents) {
     return (
-      <Section title="Events">
-        <Callout>Seasons before 2020 have no events table: FTC Events holds no data for them, so the website shows only the awards. Add them in the Awards tab.</Callout>
+      <Section id="events" title="Events">
+        <Callout>Seasons before 2020 have no events table: FTC Events holds no data for them, so the website shows only the awards. Add them under Awards, below.</Callout>
       </Section>
     );
   }
@@ -45,7 +54,7 @@ export function EventsSection({ season }: { season: SeasonRecord }) {
             {r.placeUrl ? <a className="link" href={r.placeUrl} target="_blank" rel="noreferrer">{r.place}<span className="sr-only"> (opens in a new tab)</span></a> : r.place}
           </span>
           <span className="sea-ev__tags">
-            {r.kind === 'extra' ? <Tag>Added by hand</Tag> : <Tag>FTC Events{PREVIEW ? ' · sample' : ''}</Tag>}
+            {r.kind === 'extra' ? <Tag>Added by hand</Tag> : <Tag>Official{PREVIEW ? ' · sample' : ''}</Tag>}
             {r.override && <Tag lit>Custom result</Tag>}
             {r.upcoming && <Tag lit>Upcoming</Tag>}
             {r.awards > 0 && <Tag>{r.awards} {r.awards === 1 ? 'award' : 'awards'}</Tag>}
@@ -59,49 +68,41 @@ export function EventsSection({ season }: { season: SeasonRecord }) {
       id: 'result', header: 'Result', cell: (r) => (
         <span className={`sea-res ${r.hidden ? 'sea-dim' : ''}`}>
           <span>{r.result || <span className="sea-none">{r.upcoming ? 'Not played yet' : 'No result'}</span>}</span>
-          {r.original && <span className="sea-res__was">FTC Events says: {r.original}</span>}
+          {r.original && <span className="sea-res__was">Official result: {r.original}</span>}
           {r.extra && r.extra.result.en && !r.extra.result.ro && <span className="sea-res__was">Romanian missing</span>}
         </span>
       ),
     },
   ];
 
+  const open = (r: EventRow) => (r.extra ? setExtra({ row: r.extra }) : setOverride(r));
   const actions = (r: EventRow) => (
     <>
-      {r.imported && (
-        <>
-          <button type="button" className="link" onClick={() => setOverride(r)}>{r.override ? 'Edit result' : 'Custom result'}</button>
-          <a className="iconbtn iconbtn--sm" href={r.imported.url} target="_blank" rel="noreferrer" aria-label={`${r.name} on FTC Events (opens in a new tab)`}><Icon name="external" /></a>
-        </>
-      )}
-      {r.extra && (
-        <>
-          <button type="button" className="link" onClick={() => setExtra({ row: r.extra! })}>Edit<span className="sr-only"> {r.name}</span></button>
-          <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete ${r.name}`} onClick={() => setDel(r.extra!)}><Icon name="trash" /></button>
-        </>
-      )}
+      <button type="button" className="btn btn--ghost btn--sm" onClick={() => open(r)}>{r.extra ? 'Edit' : r.override ? 'Edit result' : 'Change result'}<span className="sr-only"> {r.name}</span></button>
+      {r.imported && <a className="iconbtn iconbtn--sm" href={r.imported.url} target="_blank" rel="noreferrer" aria-label={`Official page of ${r.name} (opens in a new tab)`}><Icon name="external" /></a>}
+      {r.extra && <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete ${r.name}`} onClick={() => setDel(r.extra!)}><Icon name="trash" /></button>}
     </>
   );
 
   return (
     <>
       {season.current && (
-        <Section title="Next event" note="The next event still ahead, from FTC Events or added by hand. The website shows it on the current season.">
+        <Section id="next" title="Next event" note="The website shows it on the current season.">
           {events.isPending ? <div className="skeleton" style={{ height: 68 }} aria-hidden="true" />
             : next ? (
               <div className="sea-next">
                 <span className="sea-next__name">{next.name}</span>
                 <span className="sea-next__meta tnum">{showDate(next.date)}{next.place ? ` · ${next.place}` : ''}</span>
-                <span className="sea-next__src">{next.kind === 'extra' ? 'Added by hand' : `From FTC Events${PREVIEW ? ' (sample)' : ''}`}</span>
+                <span className="sea-next__src">{next.kind === 'extra' ? 'Added by hand' : `Official event${PREVIEW ? ' (sample)' : ''}`}</span>
               </div>
             )
-              : <Callout>No upcoming event on record. It appears here as soon as FTC Events lists one, or add it below as an extra event.</Callout>}
+              : <Callout>{PREVIEW ? 'No upcoming event yet.' : 'No upcoming event added by hand. The website also shows official events, which aren’t listed here.'}</Callout>}
         </Section>
       )}
 
-      <Section title="Events" note={<>Official events come from <a className="link" href={FTC_EVENTS} target="_blank" rel="noreferrer">FTC Events<span className="sr-only"> (opens in a new tab)</span></a> at every build and can’t be edited; set a custom result when the imported one is not the whole story. Event data: FTC Events.</>}>
+      <Section id="events" title="Events" note={PREVIEW ? 'Official events and results come in on their own. Add the ones that are missing, or change a result.' : 'Official events and results show on the website on their own and aren’t listed here. Add only the ones that are missing, like offseason cups.'}>
         <div className="sea-evtools">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setExtra({ row: null })}><Icon name="plus" />Add extra event</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setExtra({ row: null })}><Icon name="plus" />Add event</button>
         </div>
         <DataTable<EventRow>
           label={`Events of ${season.game}`}
@@ -110,11 +111,12 @@ export function EventsSection({ season }: { season: SeasonRecord }) {
           rowKey={(r) => r.key}
           stack
           actions={actions}
+          onOpen={open}
           loading={events.isPending}
           error={events.isError}
           onRetry={() => void events.refetch()}
           defaultSort={{ id: 'date', dir: 'asc' }}
-          empty={{ title: 'No events yet.', body: 'FTC Events lists the team’s events once the season starts. Offseason cups and other unofficial events are added as extra events.' }}
+          empty={{ title: 'No events yet.', body: 'Add offseason cups and other events that official results don’t cover.' }}
         />
       </Section>
 
@@ -147,14 +149,14 @@ function OverrideDialog({ season, row, onClose }: { season: string; row: EventRo
   });
   const orig = importedResult(ev);
   return (
-    <FormDialog title={`Custom result for ${ev.name}`} form={form} onClose={onClose} submit="Save result"
+    <FormDialog title={`Change the result of ${ev.name}`} form={form} onClose={onClose} submit="Save result"
       extra={o && (
-        <button type="button" className="btn btn--ghost sea-left" disabled={clear.isPending} onClick={() => clear.mutate({ season, code: ev.code }, { onSuccess: onClose })}>Use the FTC Events result</button>
+        <button type="button" className="btn btn--ghost sea-left" disabled={clear.isPending} onClick={() => clear.mutate({ season, code: ev.code }, { onSuccess: onClose })}>Use the official result</button>
       )}>
-      <p className="sea-orig">FTC Events says: <b>{orig || 'no ranking'}</b>. A custom result replaces it on the website; the imported data stays untouched.</p>
-      <NumberField name="rank" label="Rank" optional integer min={1} placeholder="2" hint="For a league meet, FTC Events only has the league’s running standing. Enter the meet’s own rank here." />
+      <p className="sea-orig">Official result: <b>{orig || 'no ranking'}</b>. What you enter here shows on the website instead.</p>
+      <NumberField name="rank" label="Rank" optional integer min={1} placeholder="2" hint="For a league meet, the official number is the league standing. Enter our rank at this meet." />
       <BilingualField name="result" label="Result text" optional placeholder="Semifinalist" hint="Winner, Finalist, Semifinalist… shown beside the rank." />
-      <TextField name="note" label="Note" optional multiline hint="For the team only: where the number comes from." />
+      <TextField name="note" label="Note" optional multiline hint="Only the team sees this. Say where the number comes from." />
     </FormDialog>
   );
 }
@@ -172,7 +174,6 @@ function ExtraDialog({ season, row, onClose }: { season: SeasonRecord; row: Extr
       const e: Errors = {};
       if (!v.name.en.trim()) e['name.en'] = 'Give the event a name.';
       if (!v.date.trim()) e.date = 'Enter the date.';
-      else if (!isValidEventDate(v.date)) e.date = 'Use 2026-03-14, or 2026-03 or 2026 when the day is unknown.';
       if (!v.place.en.trim()) e['place.en'] = 'Say where it took place.';
       if (!isUrl(v.placeUrl)) e.placeUrl = 'Enter a full address that starts with https://.';
       return e;
@@ -189,9 +190,9 @@ function ExtraDialog({ season, row, onClose }: { season: SeasonRecord; row: Extr
   return (
     <FormDialog title={row ? `Edit ${row.name.en}` : `Add an event to ${season.game}`} form={form} onClose={onClose} submit={row ? 'Save event' : 'Add event'}>
       <BilingualField name="name" label="Name" placeholder="SparkHope Robotics Cup" />
-      <TextField name="date" label="Date" placeholder="2025-08-23" inputMode="numeric" hint="YYYY-MM-DD. Use YYYY-MM or YYYY when the exact day isn’t on record." />
+      <PartialDateField name="date" label="Date" hint="If you don’t know the day, type only the month and year (08/2025) or the year." />
       <BilingualField name="place" label="Location" placeholder="Bucharest, Romania" />
-      <TextField name="placeUrl" label="Location link" type="url" optional placeholder="https://" hint="Text plus a link on the website, no map." />
+      <TextField name="placeUrl" label="Location link" type="url" optional placeholder="https://" hint="The location on the website becomes this link." />
       <BilingualField name="result" label="Result" optional placeholder="Winning alliance" />
     </FormDialog>
   );
@@ -203,7 +204,7 @@ function DeleteExtra({ row, onClose }: { row: ExtraEvent; onClose: () => void })
   return (
     <ConfirmDialog portal title={`Delete ${row.name.en}?`} keep="Keep event" confirm="Delete event" busyLabel="Deleting" busy={rm.isPending} error={err} errorLead="Couldn’t delete it." onCancel={onClose}
       onConfirm={() => rm.mutate(row.id, { onSuccess: onClose, onError: (e) => setErr(e instanceof Error ? e.message : 'Try again.') })}>
-      <p>This removes the event and its result from the website on the next Publish. Awards won there stay in the Awards tab, just no longer linked to it.</p>
+      <p>This removes the event and its result from the website on the next Publish. Awards won there stay, but are no longer linked to it.</p>
     </ConfirmDialog>
   );
 }

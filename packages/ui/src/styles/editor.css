@@ -1,9 +1,9 @@
 /* The list → edit pattern: list column, tabs, editor, save bar, dialogs. */
 @layer components {
   /* ───────── list column ───────── */
-  .md { --lp-top: 12px; --ed-top: 20px; --gut: 40px; --above: var(--phead-h); display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100svh - var(--above, 0px)); }
+  .md { --lp-top: 12px; --ed-top: 12px; --gut: 32px; --above: var(--phead-h); display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100svh - var(--above, 0px)); }
   /* what sits above the module in the page (the header row, the tab row), so a short editor still ends at the viewport's foot */
-  .tabm .md { --above: calc(var(--phead-h) + 48px); }
+  .tabm .md { --above: calc(var(--phead-h) + 40px); }
   .md__list, .md__detail { min-width: 0; }
   .md__detail { display: flex; flex-direction: column; animation: fadein 0.2s var(--ease) both; }
   .md[data-view='list'] .md__detail, .md[data-view='detail'] .md__list { display: none; }
@@ -15,7 +15,7 @@
   .lp__search .i { position: absolute; left: 13px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--color-ink-3); pointer-events: none; }
   .lp__filters { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
   .lp__filter { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .lp__filter .label { font-size: 0.74rem; color: var(--color-ink-3); }
+  .lp__filter .label { font-size: 0.9rem; }
   .lp__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
   .lp__count { color: var(--color-ink-3); font-size: 0.92rem; }
   .lp__rows { list-style: none; margin-top: 4px; }
@@ -23,7 +23,7 @@
   .lp__empty .btn { align-self: flex-start; margin-top: 8px; }
   .lp__empty-t { color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.1rem; }
   .lp .notice { margin-top: 18px; }
-  .lrow-skel { height: 64px; margin: 6px 0; }
+  .lrow-skel { height: 72px; margin: 6px 0; }
   /* Reorder mode of a list column (Projects, Topics, FAQ): the toggle and the rows that carry move buttons */
   .lp__mode { display: inline-flex; align-items: center; gap: 8px; }
   .lp__mode .i { width: 16px; height: 16px; }
@@ -31,42 +31,43 @@
   .lrow--order .iconbtn { --pad: 4px; border-radius: var(--ri); }
   .lrow--order:hover { background: none; }
 
-  .lrow { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 12px; margin: 0 -12px; --ro: var(--r-row); --pad: 10px; border-radius: var(--ro); color: var(--color-ink-2); text-decoration: none; transition: background-color 0.2s; }
+  .lrow { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 8px 12px; margin: 0 -12px; --ro: var(--r-row); --pad: 10px; border-radius: var(--ro); color: var(--color-ink-2); text-decoration: none; transition: background-color 0.2s; }
   .lrow:hover { background: var(--color-surface); }
   .lrow[aria-current='page'] { background: var(--color-surface-2); }
   .lrow[aria-current='page'] .lrow__name { color: var(--color-yellow); }
   .lrow:focus-visible { outline-offset: 0; }
   .lrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .lrow__name { color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lrow__meta { color: var(--color-ink-3); font-weight: 700; font-size: 0.76rem; font-stretch: 78%; letter-spacing: 0.1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .thumb { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--ri); overflow: hidden; color: var(--color-ink-3); }
+  .lrow__name { color: var(--color-ink); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .lrow__meta { color: var(--color-ink-2); font-size: 0.9rem; font-stretch: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thumb { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: var(--ri); overflow: hidden; color: var(--color-ink-3); }
   .thumb img { width: 100%; height: 100%; padding: 6px; }
   .thumb .i { width: 20px; height: 20px; }
 
   /* ───────── tabbed modules (components/edit/TabbedModule) ───────── */
-  .tabs { display: flex; gap: 4px; padding: 0 var(--gut, 40px); overflow-x: auto; scrollbar-width: none; }
+  .tabs { display: flex; gap: 4px; padding: 0 var(--gut, 32px); overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
-  .tabs__tab { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: var(--r-tile); color: var(--color-ink-2); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; text-decoration: none; white-space: nowrap; transition: color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
+  .tabs__tab { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--r-tile); color: var(--color-ink-2); font-weight: 700; font-stretch: 106%; font-size: 1.02rem; text-decoration: none; white-space: nowrap; transition: color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
   .tabs__tab:active { scale: 0.97; }
   .tabs__tab:hover { color: var(--color-ink); background: var(--color-surface); }
   .tabs__tab[aria-current='page'] { background: var(--color-surface-2); color: var(--color-yellow); }
   .tabs__tab:focus-visible { outline-offset: 0; }
-  .tabm .col--tab { margin: 0; width: auto; max-width: 880px; padding: 28px 40px 72px; }
+  .tabm .col--tab { margin: 0; width: auto; max-width: 880px; padding: 20px 32px 72px; }
 
   /* ───────── editor ───────── */
   .ed { --col: 820px; flex: 1; display: flex; flex-direction: column; container-type: inline-size; padding: var(--ed-top) var(--gut) 0; }
   .ed__form { flex: 1; display: flex; flex-direction: column; }
   .ed__head, .ed__body { max-width: var(--col); }
-  .ed__head { display: flex; flex-direction: column; gap: 8px; }
-  .ed__back { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-bottom: 6px; min-height: 44px; font-weight: 400; font-stretch: 100%; font-size: 1.05rem; }
+  .ed__head { display: flex; flex-direction: column; gap: 4px; }
+  .ed__back { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-bottom: 2px; min-height: 44px; font-weight: 400; font-stretch: 100%; font-size: 1.05rem; }
   .ed__titlerow { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
-  .ed__title { font-size: 2rem; font-weight: 800; font-stretch: 116%; line-height: 1.05; letter-spacing: -0.01em; min-width: 0; overflow-wrap: anywhere; }
+  .ed__title { font-size: 1.6rem; font-weight: 800; font-stretch: 116%; line-height: 1.05; letter-spacing: -0.01em; min-width: 0; overflow-wrap: anywhere; }
   .ed__actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .ed__edited { color: var(--color-ink-2); font-size: 0.98rem; }
   .ed__edited b { color: var(--color-ink); font-weight: 700; overflow-wrap: anywhere; }
-  .ed__body { display: flex; flex-direction: column; gap: var(--gap-field); margin-top: 28px; padding-bottom: 44px; }
+  .ed__body { display: flex; flex-direction: column; gap: var(--gap-field); margin-top: 20px; padding-bottom: 44px; }
+  .ed :is(input, textarea, select, button) { scroll-margin-block: 96px 112px; }
   .esec { min-width: 0; border: 0; padding: 0; margin: 0; }
-  .esec + .esec { margin-top: 14px; padding-top: 30px; border-top: 1px solid var(--rule); }
+  .esec + .esec { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--rule); }
   .esec__title { font-size: 1.25rem; font-weight: 800; font-stretch: 112%; line-height: 1.15; }
   .esec__note, .esec__off, .esec__plain { margin-top: 6px; color: var(--color-ink-2); font-size: 0.98rem; max-width: 60ch; }
   .esec__off { color: var(--color-ink); font-weight: 700; font-stretch: 104%; }
@@ -80,7 +81,7 @@
   .ed-empty__back { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
 
   /* ───────── save bar ───────── */
-  .sbar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin: auto calc(var(--gut) * -1) 0; padding: 12px max(var(--gut), calc(100cqw - 780px)) 12px var(--gut); background: var(--color-black); border-top: 1px solid var(--rule); }
+  .sbar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin: auto calc(var(--gut) * -1) 0; padding: 10px calc(var(--gut) + max(0px, 100cqw - var(--col, 820px))) 10px var(--gut); background: var(--color-black); border-top: 1px solid var(--rule); }
   .sbar__info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-width: 0; }
   .sbar__status { display: flex; align-items: center; gap: 10px; font-weight: 700; font-stretch: 106%; color: var(--color-ink-2); }
   .sbar[data-state='dirty'] .sbar__status, .sbar[data-state='busy'] .sbar__status { color: var(--color-ink); }
@@ -91,6 +92,8 @@
   .sbar__gap { display: flex; align-items: center; gap: 8px; color: var(--color-ink-2); font-size: 0.95rem; }
   .sbar__gap .i { width: 16px; height: 16px; }
   .sbar__btns { display: flex; gap: 8px; margin-left: auto; }
+  .sbar__status .link { min-height: 40px; }
+  .dlg__ask { margin-right: auto; align-self: center; color: var(--color-ink); font-weight: 700; }
 
   /* ───────── dialogs and the media picker ───────── */
   .dlg__scrim { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.74); animation: fadein 0.16s var(--ease) both; }
@@ -107,37 +110,36 @@
 @keyframes spin { to { transform: rotate(1turn); } }
 @keyframes fadein { from { opacity: 0; } }
 
-/* Below 1100px the list and the editor are separate screens on the same routes. */
-@media (min-width: 1100px) {
-  .md { grid-template-columns: 380px minmax(0, 1fr); }
+/* Below 1200px the list and the editor are separate screens on the same routes. */
+@media (min-width: 1200px) {
+  .md { grid-template-columns: 364px minmax(0, 1fr); }
   .md[data-view='list'] .md__detail { display: flex; }
   .md[data-view='detail'] .md__list { display: block; }
   .md__list { border-right: 1px solid var(--rule); }
   .md__list > .lp { position: sticky; top: 0; max-height: 100svh; overflow-y: auto; }
-  .lp { padding: var(--lp-top) 20px 40px; max-width: none; }
+  .lp { padding: var(--lp-top) 20px 40px var(--gut); max-width: none; }
   .ed__back { display: none; }
-  .md__detail .ed { padding-left: 40px; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1199px) {
   .tabm .col--tab { padding-top: 24px; }
 }
 @media (max-width: 899px) {
   .md { --lp-top: 12px; --ed-top: 10px; --gut: 16px; --above: 150px; }
-  .tabm .md { --above: 198px; }
+  .tabm .md { --above: 194px; }
   .ed__body { padding-bottom: 28px; }
   .tabs { padding: 4px 6px 0; gap: 0; }
-  .tabs__tab { padding: 0 10px; font-size: 1rem; }
+  .tabs__tab { height: 44px; padding: 0 10px; font-size: 1rem; }
   .sbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
   .sbar__info { display: contents; }
   .sbar__status { grid-column: 1; grid-row: 1; }
   .sbar__btns { grid-column: 2; grid-row: 1; }
   .sbar__gap { grid-column: 1 / -1; grid-row: 2; }
   .tabm .col--tab { padding: 20px 16px 56px; }
-  .ed__title { font-size: 1.7rem; }
-  .ed-empty { padding-top: 40px; }
+    .ed-empty { padding-top: 40px; }
   /* An open editor on a phone: the back link carries the module, so its header row (title, count, New) goes; the back link and
      the item's secondary actions share one row (icon buttons), then the title and the last-edited line. */
-  .app:has(.md[data-view='detail']) .phead { display: none; }
+  .app:has(.md[data-view='detail']) :is(.phead, .tabs) { display: none; }
+  .tabm .md[data-view='detail'] { --above: 150px; }
   .ed__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'back acts' 'title title' 'edited edited'; align-items: center; gap: 0 12px; }
   .ed__back { grid-area: back; margin-bottom: 0; min-width: 0; }
   .ed__titlerow { display: contents; }
@@ -147,6 +149,19 @@
   .ed__actions .btn { width: 44px; min-height: 44px; padding: 0; }
   .ed__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ed__actions .btn .i { width: 20px; height: 20px; }
+}
+@media (pointer: coarse) { .tabs__tab { height: 44px; } }
+@media (min-width: 900px) and (max-height: 800px) {
+  .md, .sp { --ed-top: 4px; --lp-top: 4px; }
+  .ed { --gap-field: 20px; }
+  .ed__body { margin-top: 12px; }
+  .esec__body { margin-top: 12px; }
+  /* title, last-edited line and actions share one row */
+  .ed__head { flex-flow: row wrap; align-items: center; gap: 4px 16px; }
+  .ed__back { flex: 1 0 100%; align-self: auto; }
+  .ed__titlerow { display: contents; }
+  .ed__edited { order: 1; flex: 1 1 200px; }
+  .ed__actions { order: 2; }
 }
 @media (max-width: 520px) {
   .dlg__actions .btn { flex: 1 1 auto; }

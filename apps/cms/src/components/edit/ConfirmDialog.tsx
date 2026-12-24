@@ -4,10 +4,10 @@ import { Dialog } from '@brickbot/ui';
 
 /**
  * The one confirm pattern: a destructive or far-reaching step in an alertdialog. Focus starts on the safe choice (the
- * ghost "Keep …" button); the step itself is the primary on the right. `body` says what happens. The caller owns the busy
+ * ghost "Keep …" button); the step itself is on the right, in alarm unless `tone="primary"`. `body` says what happens. The caller owns the busy
  * and error state. `portal` draws it on <body>, for a screen whose root is a <form>.
  */
-export function ConfirmDialog({ title, keep, confirm, busyLabel, busy, error, errorLead = 'Couldn’t do that.', portal, onCancel, onConfirm, children }: {
+export function ConfirmDialog({ title, keep, confirm, busyLabel, busy, error, errorLead = 'Couldn’t do that.', portal, tone = 'danger', onCancel, onConfirm, children }: {
   title: string;
   /** The safe choice's label: "Keep file", "Keep active". */
   keep: string;
@@ -19,6 +19,8 @@ export function ConfirmDialog({ title, keep, confirm, busyLabel, busy, error, er
   error?: string | null;
   errorLead?: string;
   portal?: boolean;
+  /** "primary" for a step that destroys nothing. */
+  tone?: 'danger' | 'primary';
   onCancel: () => void;
   onConfirm: () => void;
   children: ReactNode;
@@ -28,7 +30,7 @@ export function ConfirmDialog({ title, keep, confirm, busyLabel, busy, error, er
       actions={
         <>
           <button type="button" className="btn btn--ghost" data-keep disabled={busy} onClick={onCancel}>{keep}</button>
-          <button type="button" className="btn btn--primary" disabled={busy} onClick={onConfirm}>
+          <button type="button" className={`btn btn--${tone}`} disabled={busy} onClick={onConfirm}>
             {busy ? <><span className="spin" aria-hidden="true" />{busyLabel}</> : confirm}
           </button>
         </>

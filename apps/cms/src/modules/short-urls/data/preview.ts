@@ -24,18 +24,18 @@ export const previewShortUrls: ShortUrlsApi = {
     const v = check(input);
     const r: ShortUrl = { ...v, createdBy: ME, createdAt: nowIso(), editedBy: ME, editedAt: nowIso() };
     rows = [...rows, r];
-    logActivity({ action: 'added short URL', targetLabel: `/${r.slug}`, module: 'Short URLs', href: `/short-urls/${r.slug}` });
+    logActivity({ action: 'added short link', targetLabel: `/${r.slug}`, module: 'Short URLs', href: `/short-urls/${r.slug}` });
     return r;
   },
   async update(slug, input) {
     await previewDelay();
     previewFailSave();
     const old = rows.find((r) => r.slug === slug);
-    if (!old) throw new Error('This short URL no longer exists.');
+    if (!old) throw new Error('This short link no longer exists.');
     const v = check(input, slug);
     const r: ShortUrl = { ...old, ...v, editedBy: ME, editedAt: nowIso() };
     rows = rows.map((x) => (x.slug === slug ? r : x));
-    logActivity({ action: 'edited short URL', targetLabel: `/${r.slug}`, module: 'Short URLs', href: `/short-urls/${r.slug}` });
+    logActivity({ action: 'edited short link', targetLabel: `/${r.slug}`, module: 'Short URLs', href: `/short-urls/${r.slug}` });
     return r;
   },
   async remove(slug) {
@@ -43,12 +43,12 @@ export const previewShortUrls: ShortUrlsApi = {
     previewFailSave();
     if (!rows.some((r) => r.slug === slug)) return;
     rows = rows.filter((r) => r.slug !== slug);
-    logActivity({ action: 'deleted short URL', targetLabel: `/${slug}`, module: 'Short URLs', href: '/short-urls' });
+    logActivity({ action: 'deleted short link', targetLabel: `/${slug}`, module: 'Short URLs', href: '/short-urls' });
   },
   async search(query) {
     await previewDelay(60);
     return rankSearch(query, rows.map((r) => ({
-      item: { id: r.slug, label: `/${r.slug}`, hint: `Short URL · ${r.to.replace(/^https?:\/\//, '').slice(0, 40)}`, href: `/short-urls/${r.slug}` },
+      item: { id: r.slug, label: `/${r.slug}`, hint: `Short link · ${r.to.replace(/^https?:\/\//, '').slice(0, 40)}`, href: `/short-urls/${r.slug}` },
       text: `${r.slug} ${r.to}`,
     })));
   },

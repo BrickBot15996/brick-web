@@ -50,14 +50,14 @@ function Form230Editor({ data }: { data: Form230 }) {
   const s = status(form.values);
   return (
     <SettingsPage form={form} title="Form 230 callout" edited={{ by: data.editedBy, at: data.editedAt }} viewHref={`${WEBSITE}/en`}>
-      <Section title="Visibility" note="The callout shows on the home page only between these days, both included. The legal deadline is 25 May; set new dates each year.">
+      <Section id="dates" title="When it shows" note="The callout shows on the home page only between these days, both included. The legal deadline is 25 May; set new dates each year.">
         <p className={`hf-status ${s.on ? 'hf-status--on' : ''}`} role="status"><span className={`led${s.on ? '' : ' led--idle'}`} aria-hidden="true" /><span>{s.text}</span></p>
         <DateField name="start" label="First day" />
         <DateField name="end" label="Last day" />
       </Section>
-      <Section title="Callout">
+      <Section id="text" title="Callout">
         <BilingualField name="text" label="Text" multiline softMax={160} />
-        <TextField name="link" label="Link" type="url" hint="Legacy: formular230.ro/asociatia-brickbot. The short URL /formular230 points there too." />
+        <TextField name="link" label="Link" type="url" hint="Usually https://formular230.ro/asociatia-brickbot." />
       </Section>
       <Callout>The linktree has its own Form 230 card with its own dates, set in Linktree.</Callout>
     </SettingsPage>

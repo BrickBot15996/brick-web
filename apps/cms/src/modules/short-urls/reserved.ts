@@ -26,8 +26,8 @@ const map = new Map<string, string>();
 map.set('en', '“en” is the English version of the website (/en).');
 map.set('ro', '“ro” is the Romanian version of the website (/ro).');
 for (const [name, en, ro] of PAGES) {
-  if (!map.has(en)) map.set(en, `“${en}” is the ${name} page in English (/en/${en}). Pick another word.`);
-  if (!map.has(ro)) map.set(ro, `“${ro}” is the ${name} page in Romanian (/ro/${ro}). Pick another word.`);
+  if (!map.has(en)) map.set(en, `“${en}” is the English address of “${name}” (/en/${en}). Pick another word.`);
+  if (!map.has(ro)) map.set(ro, `“${ro}” is the Romanian address of “${name}” (/ro/${ro}). Pick another word.`);
 }
 // Legacy redirects at the top level (§3.12): they stay in force.
 map.set('donate', '“donate” is an old address that redirects to /en/donate, and it must keep doing that.');

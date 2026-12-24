@@ -22,12 +22,12 @@ const activity: ActivityItem[] = [
   { id: 'a2', actorEmail: matei, action: 'saved a draft of', targetLabel: 'Worlds, from the pit', module: 'Blog', href: '/blog/worlds-from-the-pit', at: ago(40) },
   { id: 'a3', actorEmail: ioana, action: 'uploaded 14 photos to', targetLabel: 'DECODE', module: 'Gallery', href: '/gallery', at: ago(65) },
   { id: 'a4', actorEmail: vlad, action: 'set a result for', targetLabel: 'Bucharest Twin Cup', detail: 'to Finalist', module: 'Seasons', href: '/seasons/decode', at: ago(185) },
-  { id: 'a5', actorEmail: ME, action: 'published', targetLabel: 'the website', detail: '· built in 1 min 24 s', module: 'Publish', href: '/', at: dayAt(1, '18:42') },
+  { id: 'a5', actorEmail: ME, action: 'published', targetLabel: 'the website', detail: '· live in 1 min 24 s', module: 'Publish', href: '/', at: dayAt(1, '18:42') },
   { id: 'a6', actorEmail: ana, action: 'added link card', targetLabel: 'Redirect 3.5% of your tax', module: 'Linktree', href: '/linktree', at: dayAt(1, '16:05') },
   { id: 'a7', actorEmail: ME, action: 'edited project', targetLabel: 'BrickBot Caravan', module: 'Projects', href: '/projects/brickbot-caravan', at: dayAt(1, '14:30') },
   { id: 'a8', actorEmail: matei, action: 'scheduled', targetLabel: 'Welcome, new recruits', module: 'Blog', href: '/blog/new-recruits-welcome', at: dayAt(1, '11:12') },
   { id: 'a9', actorEmail: vlad, action: 'added sponsor', targetLabel: 'Unior', module: 'Support', href: '/support/sponsors/unior', at: dayAt(2, '17:48') },
-  { id: 'a10', actorEmail: ioana, action: 'changed the short URL', targetLabel: '/apply', module: 'Short URLs', href: '/short-urls', at: dayAt(3, '20:15') },
+  { id: 'a10', actorEmail: ioana, action: 'changed the short link', targetLabel: '/apply', module: 'Short URLs', href: '/short-urls', at: dayAt(3, '20:15') },
   { id: 'a11', actorEmail: ME, action: 'edited season', targetLabel: 'DECODE 2025–26', module: 'Seasons', href: '/seasons/decode', at: dayAt(3, '15:20') },
   { id: 'a12', actorEmail: ana, action: 'published', targetLabel: 'DECODE: what we learned this season', module: 'Blog', href: '/blog/decode-season-so-far', at: dayAt(4, '19:02') },
 ];
@@ -82,7 +82,7 @@ export const previewClient: CmsClient = {
   async publish(targets: PublishTarget[]) {
     await previewDelay();
     // ?fail=publish: the request itself is refused, so the Publish popover shows the error. (?fail=build: the build starts and then fails.)
-    if (flag('fail') === 'publish') throw new Error('The build could not be started. Try again in a moment.');
+    if (flag('fail') === 'publish') throw new Error('Publishing could not start. Try again in a moment.');
     if (publishStatus.state === 'building') return withWaiting(publishStatus);
     const startedAt = new Date();
     const startIso = startedAt.toISOString();
@@ -93,7 +93,7 @@ export const previewClient: CmsClient = {
       } else {
         for (const t of targets) publishedAt[t] = startIso;
         publishStatus = { state: 'live', lastPublishedAt: new Date().toISOString(), lastDurationSec: Math.round((Date.now() - startedAt.getTime()) / 1000), targets, startedAt: null };
-        activity.unshift({ id: `p${Date.now()}`, actorEmail: ME, action: 'published', targetLabel: targets.length > 1 ? 'several sites' : { website: 'the website', links: 'the linktree', donate: 'the donate site' }[targets[0]], detail: `· built in ${publishStatus.lastDurationSec} s`, module: 'Publish', href: '/', at: nowIso() });
+        activity.unshift({ id: `p${Date.now()}`, actorEmail: ME, action: 'published', targetLabel: targets.length > 1 ? 'several sites' : { website: 'the website', links: 'the linktree', donate: 'the donate site' }[targets[0]], detail: `· live in ${publishStatus.lastDurationSec} s`, module: 'Publish', href: '/', at: nowIso() });
       }
     }, BUILD_MS);
     return withWaiting(publishStatus);

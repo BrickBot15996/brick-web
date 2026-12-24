@@ -5,7 +5,7 @@ import type { ModuleTab } from '../../components/edit';
 
 const TABS: ModuleTab[] = [
   { href: '/support/sponsors', label: 'Sponsors' },
-  { href: '/support/tiers', label: 'Tiers' },
+  { href: '/support/tiers', label: 'Packages' },
   { href: '/support/documents', label: 'Documents' },
 ];
 

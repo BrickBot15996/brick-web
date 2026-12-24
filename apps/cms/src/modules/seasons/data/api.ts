@@ -2,7 +2,7 @@ import { defineApi } from '../../../lib/data/module';
 import type { SearchItem } from '../../../lib/data/search';
 import { liveSeasons } from './live';
 import { previewSeasons } from './preview';
-import type { Award, AwardInput, ExtraEvent, ExtraEventInput, OverrideInput, SeasonEvents, SeasonInput, SeasonRecord } from './types';
+import type { Award, AwardInput, ExtraEvent, ExtraEventInput, NewSeason, OverrideInput, SeasonEvents, SeasonInput, SeasonRecord } from './types';
 
 /**
  * The contract of this module's data. Preview: ./preview.ts. A rule-breaking mutation rejects with an Error whose
@@ -11,6 +11,7 @@ import type { Award, AwardInput, ExtraEvent, ExtraEventInput, OverrideInput, Sea
 export interface SeasonsApi {
   /** Seasons, newest first. */
   list(): Promise<SeasonRecord[]>;
+  create(input: NewSeason): Promise<SeasonRecord>;
   update(id: string, input: SeasonInput): Promise<SeasonRecord>;
   /** Makes this the one current season (the previous one stops being current). */
   setCurrent(id: string): Promise<void>;

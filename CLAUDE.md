@@ -331,23 +331,24 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 
 | Module | Permission | Manages |
 |---|---|---|
-| Blog | `cms.website` | Posts (EN + RO Tiptap bodies, cover, topics (multiple), projects (multiple), one season, status, scheduled date, SEO overrides), the topic and project tag lists |
-| Seasons | `cms.website` | Seasons (game name/logo/years, current flag, FTC season code, team photo, robot image, Onshape URL, portfolio PDF), manual events and result overrides, awards |
-| Team & story | `cms.website` | Timeline milestones, mission text, impact numbers, team photo, Join page content (departments, photos) |
+| BrickLog | `cms.website` | Posts (EN + RO Tiptap bodies, cover, topics (multiple), projects (multiple), one season, status, scheduled date, SEO overrides), the topic and project tag lists |
+| Seasons & awards | `cms.website` | Seasons (add a new one here; game name/logo/years, current flag, FTC season code, team photo, robot image, Onshape URL, portfolio PDF), manual events and result overrides, awards |
+| Story & team | `cms.website` | Timeline milestones, mission text, team photo |
+| Join page | `cms.website` | Who can join, departments and their photos |
 | Gallery | `cms.website` | Photos, video clips, YouTube embeds, captions, season, featured |
 | Projects | `cms.website` | Projects (name, slug, summary, logo, optional external URL, impact numbers, longer copy, at-a-glance facts, photos, partners, order); they double as the BrickLog project tags |
-| Support | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract |
-| Home & FAQ | `cms.website` | Hero media, FAQ items, Form 230 callout dates |
+| Sponsors | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract |
+| Homepage | `cms.website` | Hero media, impact numbers, FAQ items, Form 230 callout dates |
 | Press kit | `cms.website` | Assets and descriptions |
 | Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the donation pop-up photo, the Nație prin Educație footer logo bar |
 | Linktree | `cms.links` | Link cards, social icon order |
-| Short URLs | `cms.links` | Create / edit / delete redirects |
-| Donate | `cms.donate` | The donation catalogue (categories, items, photos, prices), donations and moderation of donor names |
+| Short links | `cms.links` | Create / edit / delete redirects |
+| Donation site | `cms.donate` | The donation catalogue (categories, items, photos, prices), donations and moderation of donor names |
 | Media library | any `cms.*` | Browse and upload to R2 (client-side resize to WebP variants) |
 | **Publish** | any `cms.*` | Triggers website, links and/or donation site rebuilds (each target needs its own permission) via Cloudflare deploy hooks, through an Edge Function. Shows the last build status. |
 | **Admin → Users** | `admin` | User list, invite user, deactivate / reactivate |
 | **Admin → Permissions** | `admin` | Permission matrix (users × permissions) |
-| **Admin → Audit log** | `admin` | Audit log viewer, filterable by user, table and date |
+| **Admin → Activity log** | `admin` | Audit log viewer, filterable by user, table and date |
 
 Translatable fields are stored as `jsonb` in the form `{ "en": "...", "ro": "..." }`. The CMS shows both languages side by side and blocks publishing when either is missing (website content only; the linktree is EN only).
 

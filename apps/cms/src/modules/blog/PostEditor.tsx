@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Icon, Tag } from '@brickbot/ui';
 import { useParams, useRouter } from '@tanstack/react-router';
 import { useCreatePost, useDeletePost, usePosts, useTopics, useUpdatePost } from './data/hooks';
 import { emptyDoc, isEmptyDoc, readingMinutes } from './data/doc';
 import type { RichDoc } from './data/doc';
-import { issueSentences, publishIssues } from './data/rules';
+import { publishIssues } from './data/rules';
 import type { Post, PostInput, PostStatus } from './data/types';
 import { RichText } from './RichText';
 import { useProjects } from '../projects/data/hooks';
@@ -57,24 +58,27 @@ function fromForm(f: PostForm): PostInput {
 
 const LANG = { en: 'English', ro: 'Romanian' } as const;
 
+/** What stops the post going live: one entry per field, so the panel, the field messages and the counts always agree. */
+function missingItems(f: PostForm): { name: string; label: string; error: string }[] {
+  const issues = publishIssues({ title: f.title, excerpt: f.excerpt, body: f.body, topics: f.topics });
+  const out: { name: string; label: string; error: string }[] = [];
+  const add = (name: string, label: string) => out.push({ name, label, error: `Add the ${label} before this can go live.` });
+  for (const l of ['en', 'ro'] as const) if (issues[l].includes('title')) add(`title.${l}`, `${LANG[l]} title`);
+  for (const l of ['en', 'ro'] as const) if (issues[l].includes('excerpt')) add(`excerpt.${l}`, `${LANG[l]} short summary`);
+  for (const l of ['en', 'ro'] as const) if (issues[l].includes('body')) add(`body.${l}`, `${LANG[l]} text`);
+  if (issues.topics) out.push({ name: 'topics', label: 'A topic', error: 'Pick at least one topic before this can go live.' });
+  if (f.status === 'scheduled' && !f.publishAt) out.push({ name: 'publishAt', label: 'The time it goes live', error: 'Pick the time it should go live.' });
+  return out;
+}
+
 function validate(f: PostForm, taken: string[], savedPublishAt: string): Errors {
   const e: Errors = {};
   if (!f.title.en.trim()) e['title.en'] = 'Give the post an English title.';
   const slug = f.slug.trim();
-  if (!slug) e.slug = 'A slug is needed for the page address.';
+  if (!slug) e.slug = 'Type a page address, like our-first-meet.';
   else if (!isSlug(slug)) e.slug = 'Use lowercase letters, numbers and single hyphens.';
-  else if (taken.includes(slug)) e.slug = 'Another post already uses this slug.';
-  if (f.status !== 'draft') {
-    const issues = publishIssues({ title: f.title, excerpt: f.excerpt, body: f.body, topics: f.topics });
-    for (const l of ['en', 'ro'] as const) {
-      if (issues[l].includes('title') && !e[`title.${l}`]) e[`title.${l}`] = `The ${LANG[l]} title is needed before this can go live.`;
-      if (issues[l].includes('excerpt')) e[`excerpt.${l}`] = `The ${LANG[l]} excerpt is needed before this can go live.`;
-      if (issues[l].includes('body')) e[`body.${l}`] = `The ${LANG[l]} body is empty.`;
-    }
-    if (issues.topics) e.topics = 'Pick at least one topic before this can go live.';
-    const s = issueSentences(issues);
-    if (s.length) e.status = s.join(' ');
-  }
+  else if (taken.includes(slug)) e.slug = 'Another post already uses this address. Change it a little.';
+  if (f.status !== 'draft') for (const m of missingItems(f)) if (m.name !== 'publishAt') e[m.name] ??= m.error;
   if (f.status === 'scheduled') {
     if (!f.publishAt) e.publishAt = 'Pick the time it should go live.';
     else if (f.publishAt !== savedPublishAt && Date.parse(f.publishAt) <= Date.now()) e.publishAt = 'Pick a time in the future, or choose Published to go live now.';
@@ -105,7 +109,7 @@ function PostEditor({ post }: { post?: Post }) {
   const create = useCreatePost();
   const update = useUpdatePost();
   const del = useDeletePost();
-  const autoSlug = useRef(!post || post.slug === slugify(post.title.en));
+  const autoSlug = useRef(!post);
 
   const form = useEditForm<PostForm>({
     initial: toForm(post),
@@ -115,6 +119,7 @@ function PostEditor({ post }: { post?: Post }) {
     onSaved: (res) => { if (!post) router.history.replace(`/blog/posts/${(res as Post).id}`); },
   });
 
+  const [lang, setLang] = useState<'en' | 'ro'>('en');
   const v = form.values;
   const folder = isSlug(v.slug.trim()) ? `blog/${v.slug.trim()}/` : 'blog/';
   const who = (email: string) => (email === session.email ? 'You' : email);
@@ -129,33 +134,26 @@ function PostEditor({ post }: { post?: Post }) {
       viewHref={post?.status === 'published' ? `${WEBSITE}/en/blog/${post.slug}` : undefined}
       remove={post ? { noun: 'post', run: () => del.mutateAsync(post.id), then: '/blog/posts' } : undefined}
     >
-      <Section title="Basics">
+      <Section id="post-title" title="Title and status">
+        <StatusPanel onJump={(name) => { if (name.startsWith('body.')) setLang(name.slice(5) as 'en' | 'ro'); }}
+          by={post ? <>Created by <b>{who(post.createdBy) || 'unknown'}</b> · last edited by <b>{who(post.editedBy) || 'unknown'}</b></> : <>Created by <b>You</b> once it is saved.</>} />
         <BilingualField name="title" label="Title" />
-        <SlugField name="slug" prefix="/blog/" hint="The page address. It starts as the English title; change it by hand if you like." onManualEdit={() => { autoSlug.current = false; }} />
-        <ImageField name="cover" label="Cover image" tile="dark" optional folders={[folder]} hint={<>Uploaded to <code>{folder}</code>. It shows on the post page and as the preview on social media.</>} />
-        <BilingualField name="excerpt" label="Excerpt" multiline softMax={200} hint="Two sentences at most. It is the card text in the post list." />
+        <SlugField name="slug" prefix="/blog/" saved={post?.slug} suggest={slugify(v.title.en)} hint={post ? undefined : 'It starts as the English title.'} onManualEdit={() => { autoSlug.current = false; }} />
       </Section>
 
-      <Section title="Body" note="Write both languages. Headings H2 and H3 only: the post title is already the page’s H1.">
-        <BodyPair folders={[folder]} />
+      <Section id="post-cover" title="Cover and summary">
+        <ImageField name="cover" label="Cover photo" tile="dark" optional folders={[folder]} hint="Shows on the post page and when the post is shared." />
+        <BilingualField name="excerpt" label="Short summary" multiline softMax={200} hint="Two sentences at most. It shows in the list of posts." />
       </Section>
 
-      <Section title="Tags">
-        <TagPicker name="topics" label="Topics" options={topics.map((t) => ({ value: t.id, label: t.name.en }))} placeholder="Add a topic…" emptyText="Every topic is already added." hint="At least one is needed before the post can go live." />
-        <TagPicker name="projects" label="Projects" optional options={projects.map((p) => ({ value: p.id, label: p.name.en }))} placeholder="Add a project…" emptyText="Every project is already added." hint="The post also appears on those project pages." />
-        <SelectField name="season" label="Season" optional placeholder="No season" options={seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}` }))} hint="At most one." />
+      <Section id="post-text" title="Post text" note="Write both languages. The title is already the page’s main heading.">
+        <BodyPair folders={[folder]} lang={lang} setLang={setLang} />
       </Section>
 
-      <Section title="Publishing">
-        <StatusPicker />
-        {v.status === 'scheduled' && <DateTimeField name="publishAt" label="Go live at" hint="It is published by the first rebuild after this time." />}
-        <DateField name="postDate" label="Post date" optional hint="Leave empty to use the day it is published." />
-        <Readiness />
-        <ReadingTime />
-        <Callout>A published post goes live on the next Publish. The scheduler also rebuilds the website every day, so scheduled posts appear within a day at the latest.</Callout>
-        <p className="blog-by">
-          {post ? post.createdBy || post.editedBy ? <>Created by <b>{who(post.createdBy) || 'unknown'}</b> · last edited by <b>{who(post.editedBy) || 'unknown'}</b></> : <>Not edited in the CMS yet.</> : <>Created by <b>You</b> once it is saved.</>}
-        </p>
+      <Section id="post-topics" title="Topics and season">
+        <TagPicker name="topics" label="Topics" options={topics.map((t) => ({ value: t.id, label: t.name.en }))} placeholder="Add a topic" emptyText="Every topic is already added." hint="At least one is needed before the post can go live." />
+        <TagPicker name="projects" label="Projects" optional options={projects.map((p) => ({ value: p.id, label: p.name.en }))} placeholder="Add a project" emptyText="Every project is already added." hint="The post also appears on those project pages." />
+        <SelectField name="season" label="Season" optional placeholder="No season" options={seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}` }))} />
       </Section>
 
       <SeoSection />
@@ -165,16 +163,15 @@ function PostEditor({ post }: { post?: Post }) {
 
 // ───────── body: two editors ─────────
 
-function BodyPair({ folders }: { folders: string[] }) {
+function BodyPair({ folders, lang, setLang }: { folders: string[]; lang: 'en' | 'ro'; setLang: (l: 'en' | 'ro') => void }) {
   const form = useForm();
-  const [lang, setLang] = useState<'en' | 'ro'>('en');
   const settled = form.settled.body as unknown as { en: RichDoc; ro: RichDoc };
   const empty = { en: isEmptyDoc(settled.en), ro: isEmptyDoc(settled.ro) };
   const gap = empty.en !== empty.ro ? (empty.ro ? 'ro' : 'en') : null;
 
   return (
     <div className="blog-body" data-lang={lang}>
-      <div className="blog-lt" role="tablist" aria-label="Body language">
+      <div className="blog-lt" role="tablist" aria-label="Language of the text">
         {(['en', 'ro'] as const).map((l) => (
           <button key={l} type="button" role="tab" id={`blog-tab-${l}`} aria-selected={lang === l} aria-controls={`blog-panel-${l}`} className="blog-lt__tab" onClick={() => setLang(l)}>
             {LANG[l]}{empty[l] && <span className="blog-lt__flag"> · empty</span>}
@@ -187,9 +184,9 @@ function BodyPair({ folders }: { folders: string[] }) {
           return (
             <div key={l} className="blog-col" id={`blog-panel-${l}`} role="tabpanel" aria-labelledby={`blog-tab-${l}`} data-on={lang === l}>
               <Tag className="langtag" decorative>{l.toUpperCase()}</Tag>
-              <RichText name={`body.${l}`} label={`Body, ${LANG[l]}`} folders={folders} />
+              <RichText name={`body.${l}`} label={`Post text, ${LANG[l]}`} folders={folders} />
               {error && <p className="field__error" id={`${fid(`body.${l}`)}-err`}>{error}</p>}
-              {gap === l && !error && <p className="field__gap"><Icon name="alert" />{l === 'ro' ? 'Romanian is missing.' : 'English is missing.'}</p>}
+              {gap === l && !error && <p className="field__gap"><Icon name="alert" />{l === 'ro' ? 'Romanian text is missing.' : 'English text is missing.'}</p>}
             </div>
           );
         })}
@@ -200,16 +197,55 @@ function BodyPair({ folders }: { folders: string[] }) {
 
 // ───────── publishing ─────────
 
+/** One line at the top of the editor ("Draft · 3 things missing") that opens the choice of status and what is left to do. */
+function StatusPanel({ by, onJump }: { by: ReactNode; onJump: (name: string) => void }) {
+  const form = useForm();
+  const status = form.get('status') as PostStatus;
+  const missing = missingItems({ ...(form.settled as unknown as PostForm), status });
+  const n = missing.length;
+  const jump = (name: string) => {
+    onJump(name);
+    // A frame, so the language tab has switched before its editor takes focus.
+    requestAnimationFrame(() => {
+      const el = document.getElementById(fid(name));
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: 'center' });
+    });
+  };
+  return (
+    <details className="blog-pub">
+      <summary>
+        <span className="blog-pub__status">{STATUSES.find((s) => s.value === status)?.label}</span>
+        <span className="blog-pub__left" data-missing={n > 0 || undefined}><Icon name={n ? 'alert' : 'check'} />{n === 0 ? 'Nothing missing' : n === 1 ? '1 thing missing' : `${n} things missing`}</span>
+        <span className="blog-pub__open">Change status<Icon name="down" /></span>
+      </summary>
+      <div className="blog-pub__body">
+        <StatusPicker />
+        {status === 'scheduled' && <DateTimeField name="publishAt" label="Goes live at" hint="It can take up to a day after this time to appear on the website." />}
+        {n > 0 && (
+          <div className="blog-ready">
+            <p>Needed before it can go live:</p>
+            <ul>{missing.map((m) => <li key={m.name}><button type="button" className="btn btn--ghost btn--sm" onClick={() => jump(m.name)}>{m.label}</button></li>)}</ul>
+          </div>
+        )}
+        <DateField name="postDate" label="Date shown on the post" optional hint="Leave empty to use the day it is published." />
+        <ReadingTime />
+        {status === 'published' && <Callout>It appears on the website after the next Publish.</Callout>}
+        <p className="blog-by">{by}</p>
+      </div>
+    </details>
+  );
+}
+
 const STATUSES: { value: PostStatus; label: string; hint: string }[] = [
   { value: 'draft', label: 'Draft', hint: 'Only the team sees it.' },
   { value: 'scheduled', label: 'Scheduled', hint: 'Goes live at a time you choose.' },
-  { value: 'published', label: 'Published', hint: 'Live on the next Publish.' },
+  { value: 'published', label: 'Published', hint: 'On the website after the next Publish.' },
 ];
 
 function StatusPicker() {
   const form = useForm();
   const status = form.get('status') as PostStatus;
-  const error = form.errors.status;
   const base = fid('status');
   return (
     <div className="field" role="radiogroup" aria-labelledby={`${base}-label`}>
@@ -217,33 +253,12 @@ function StatusPicker() {
       <div className="blog-status">
         {STATUSES.map((s) => (
           <label key={s.value} className="blog-status__opt">
-            <input type="radio" name={base} className="sr-only" value={s.value} checked={status === s.value} aria-invalid={error && status === s.value ? true : undefined} aria-describedby={`${base}-hint-${s.value}`}
-              onChange={() => { form.set('status', s.value); form.blur('status'); }} />
+            <input type="radio" name={base} className="sr-only" value={s.value} checked={status === s.value} aria-describedby={`${base}-hint-${s.value}`}
+              onChange={() => form.set('status', s.value)} />
             <span className="blog-status__chip"><span className="blog-status__name">{s.label}</span><span className="blog-status__hint" id={`${base}-hint-${s.value}`}>{s.hint}</span></span>
           </label>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** What stops the post going live, read from the settled values (after the typing pause). Alarm only once a status that needs it is chosen. */
-function Readiness() {
-  const form = useForm();
-  const f = form.settled as unknown as PostForm;
-  const issues = publishIssues({ title: f.title, excerpt: f.excerpt, body: f.body, topics: f.topics });
-  const lines = issueSentences(issues);
-  const blocking = f.status !== 'draft' && lines.length > 0;
-  return (
-    <div className={`blog-ready ${blocking ? 'blog-ready--block' : ''}`} role="status">
-      {lines.length === 0 ? (
-        <p><Icon name="check" />Both languages are complete. This post can go live.</p>
-      ) : (
-        <>
-          <p><Icon name="alert" />{blocking ? `It can’t be ${f.status === 'scheduled' ? 'scheduled' : 'published'} yet:` : 'Before this can be scheduled or published:'}</p>
-          <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
-        </>
-      )}
     </div>
   );
 }
@@ -262,11 +277,11 @@ function SeoSection() {
   const filled = ['seo.title.en', 'seo.title.ro', 'seo.description.en', 'seo.description.ro'].some((p) => (getPath(form.values, p) as string).trim() !== '');
   return (
     <details className="blog-seo">
-      <summary><span className="esec__title">SEO overrides</span><span className="blog-seo__note">Optional{filled ? ' · set' : ''}</span></summary>
+      <summary><span className="esec__title">Search engines and social media</span><span className="blog-seo__note">Optional{filled ? ' · set' : ''}</span></summary>
       <div className="blog-seo__body">
-        <p className="esec__note">Leave empty to use the title and excerpt. Search results show about 60 characters of title and 160 of description.</p>
-        <BilingualField name="seo.title" label="Meta title" optional softMax={60} />
-        <BilingualField name="seo.description" label="Meta description" optional multiline softMax={160} />
+        <p className="esec__note">Leave empty to use the title and short summary. Search results show about 60 characters of title and 160 of description.</p>
+        <BilingualField name="seo.title" label="Title in search results" optional softMax={60} />
+        <BilingualField name="seo.description" label="Description in search results" optional multiline softMax={160} />
       </div>
     </details>
   );

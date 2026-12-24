@@ -3,7 +3,7 @@ import { fail } from '../../../lib/data/live-kit';
 import { rankSearch } from '../../../lib/data/search';
 import { inputToIso } from '../../../lib/dates';
 import type { AuditApi } from './api';
-import { knownTables } from './labels';
+import { knownTables, tableLabel } from './labels';
 import type { AuditEntry, AuditFilters, AuditRecord } from './types';
 
 const PAGE_SIZE = 20;
@@ -62,10 +62,10 @@ export const liveAudit: AuditApi = {
     const { data, error } = await getSupabase().from('audit_log').select('table_name').order('at', { ascending: false }).limit(5000);
     if (error) return fail(error);
     const used = new Set(data.map((x) => x.table_name));
-    return knownTables().filter((t) => used.has(t.id)).concat([...used].filter((id) => !knownTables().some((t) => t.id === id)).map((id) => ({ id, label: id }))).sort((a, b) => a.label.localeCompare(b.label));
+    return knownTables().filter((t) => used.has(t.id)).concat([...used].filter((id) => !knownTables().some((t) => t.id === id)).map((id) => ({ id, label: tableLabel(id) }))).sort((a, b) => a.label.localeCompare(b.label));
   },
 
   async search(query) {
-    return rankSearch(query, [{ item: { id: 'audit', label: 'Audit log', hint: 'Admin · who changed what', href: '/admin/audit' }, text: 'audit log changes history who changed what' }]);
+    return rankSearch(query, [{ item: { id: 'audit', label: 'Activity log', hint: 'Admin · who changed what', href: '/admin/audit' }, text: 'activity log audit log changes history who changed what' }]);
   },
 };

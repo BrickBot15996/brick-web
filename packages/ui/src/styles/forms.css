@@ -1,5 +1,25 @@
 /* Buttons (small), inputs and the field kit. Arena Lights tokens only. */
 @layer components {
+  /* the CMS and Stock read a size up (the public sites do not load this file) */
+  html { font-size: 106.25%; }
+  /* their words are sentence case at normal width: the small condensed caps of core/primitives.css are the website's */
+  .label, .tag, .field__label { font-stretch: 102%; letter-spacing: 0; text-transform: none; }
+  .label { font-size: 0.9rem; color: var(--color-ink-2); }
+  .field__label { font-size: 0.95rem; color: var(--color-ink-2); }
+  .tag { height: 24px; font-size: 0.85rem; color: var(--color-ink-2); }
+  .tag--lit { color: var(--color-yellow); }
+  .btn--danger { background: var(--color-alarm); color: var(--color-black); }
+  .btn--danger:hover:not(:disabled) { box-shadow: 0 10px 30px -12px var(--color-alarm); }
+  .btn--danger:disabled { background: var(--color-surface-2); color: var(--color-ink-3); }
+
+  /* a 40px box to hit around a 20px box to see; the negative margin keeps the layout the small one */
+  input[type='checkbox']:not(.sr-only) {
+    appearance: none; flex: none; width: 40px; height: 40px; margin: -10px; border: 0; cursor: pointer;
+    background: center / 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' rx='5' fill='%23000' stroke='%238E8B81' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  input[type='checkbox']:not(.sr-only):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='6' fill='%23FFEC17'/%3E%3Cpath d='m5 11 4 4 8-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  input[type='checkbox']:not(.sr-only):disabled { opacity: 0.45; cursor: not-allowed; }
+  input[type='checkbox']:not(.sr-only):focus-visible { outline-offset: -6px; }
   /* dense app sizes for the shared .btn and .input (core/primitives.css) */
   :root { --btn-h: 44px; --btn-px: 20px; --btn-fs: 1.05rem; --input-h: 48px; --input-px: 14px; --input-fs: 1.05rem; }
   .btn { gap: 0.5em; }
@@ -28,24 +48,37 @@
 
   /* one rhythm for every editor: the label sits close to its field (8px), the next field starts well clear of the last hint or input */
   .ed { --gap-field: 28px; }
-  .field__opt { font-weight: 400; color: var(--color-ink-3); letter-spacing: 0.1em; }
+  .field__opt { font-weight: 400; color: var(--color-ink-3); }
   .field__hint { max-width: 60ch; }
   .field__gap { display: flex; align-items: center; gap: 8px; color: var(--color-ink-2); font-size: 0.95rem; }
   .field__gap .i { width: 16px; height: 16px; color: var(--color-ink-2); }
   .field__count { font-size: 0.88rem; color: var(--color-ink-3); }
   .field__count--over { color: var(--color-ink-2); }
   .bi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-  .bi__col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  /* each column is its label line over its control; subgrid keeps the two inputs level even if one label line wraps */
+  .bi { grid-template-rows: auto auto; row-gap: 8px; }
+  .bi__col { display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .bi__lab { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+  .bi__lang { font-weight: 400; color: var(--color-ink-3); }
+  .bi__body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .langtag { align-self: flex-start; }
-  .field__md { margin-left: 10px; vertical-align: middle; }
   .slug { display: flex; align-items: stretch; }
   .slug__pre { display: flex; align-items: center; padding: 0 0 0 14px; color: var(--color-ink-3); font-size: 1.05rem; border: 1.5px solid var(--line); border-right: 0; border-radius: var(--r-sm) 0 0 var(--r-sm); background: var(--color-surface); white-space: nowrap; }
-  .slug__pre + .slug__in { border-radius: 0 var(--r-sm) var(--r-sm) 0; padding-left: 4px; background: var(--color-surface); }
+  .slug__pre + .slug__in { border-left: 0; border-radius: 0 var(--r-sm) var(--r-sm) 0; padding-left: 4px; background: var(--color-surface); }
+  /* one focus ring around prefix and input together */
+  .slug:has(.slug__in:focus-visible) { border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--color-yellow); }
   .slug:has(.slug__in:focus-visible) .slug__pre { border-color: var(--color-yellow); }
+  .slug__pre + .slug__in:focus-visible { box-shadow: none; }
   .slug:has(.slug__in[aria-invalid='true']) .slug__pre { border-color: var(--color-alarm); }
 
   .callout { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--color-surface-2); border: 1px solid var(--line); color: var(--color-ink-2); font-size: 1rem; }
   .callout .i { width: 18px; height: 18px; margin-top: 2px; color: var(--color-ink-2); }
   .callout b { color: var(--color-ink); }
 
+  .callout--warn { border-color: var(--color-ink-3); }
+
+  @media (pointer: coarse), (max-width: 599px) {
+    .btn--sm { --btn-h: 44px; }
+    .iconbtn--sm { width: 44px; height: 44px; }
+  }
 }

@@ -4,4 +4,4 @@ export type { IconName } from './icons';
 export { Tag } from './Tag';
 export { Dialog } from './Dialog';
 export { AutoTextarea, FieldShell, describe, fid } from './field-base';
-export { ROOMY, WIDE, useMedia } from './media';
+export { WIDE, useMedia } from './media';

@@ -28,11 +28,14 @@
   .sea-gaps { color: var(--color-ink-3); font-size: 0.95rem; }
   .dlg__actions .sea-left { margin-right: auto; }
 
-  .tabm .sea-awards .tp { padding: 8px 0 0; }
+  .tabm .col--tab.sea-awards .tp { padding: 8px 0 0; }
   .tabm .col--tab.sea-awards { max-width: 1100px; }
   
+  .sea-evtools + .dt .dt__acts,
   .sea-awards .dt__acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; }
 }
 @media (max-width: 640px) {
   @layer components { .dlg__actions .sea-left { margin-right: 0; } }
 }
+/* outside the layer, like kit.css's phone rule for .tp, which it must beat */
+@media (max-width: 899px) { .tabm .sea-awards .tp { padding: 8px 0 0; } }

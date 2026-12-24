@@ -23,15 +23,15 @@ function validate(f: TiersForm): Errors {
   f.tiers.forEach((t, i) => {
     const prev = f.tiers[i - 1];
     const key = t.name.en.trim().toLowerCase();
-    if (!key) e[`tiers.${i}.name.en`] = 'Give the tier a name.';
-    else if (seen.has(key)) e[`tiers.${i}.name.en`] = 'Another tier already has this name.';
+    if (!key) e[`tiers.${i}.name.en`] = 'Give the package a name.';
+    else if (seen.has(key)) e[`tiers.${i}.name.en`] = 'Another package already has this name.';
     seen.add(key);
     if (t.amount === null) e[`tiers.${i}.amount`] = 'Enter the amount in euros.';
     else if (t.amount <= 0) e[`tiers.${i}.amount`] = 'Use an amount above 0.';
-    else if (prev && prev.amount !== null && t.amount <= prev.amount) e[`tiers.${i}.amount`] = `Tiers go up: this must be above ${euro(prev.amount)}.`;
+    else if (prev && prev.amount !== null && t.amount <= prev.amount) e[`tiers.${i}.amount`] = `Packages go up in price: enter more than ${euro(prev.amount)}.`;
     if (t.benefits === null) e[`tiers.${i}.benefits`] = 'Enter how many benefits it includes (0 or more).';
     else if (t.benefits > n) e[`tiers.${i}.benefits`] = n ? `There are only ${n} benefits.` : 'Add the benefits first.';
-    else if (prev && prev.benefits !== null && t.benefits < prev.benefits) e[`tiers.${i}.benefits`] = `A higher tier includes at least what the one before does (${prev.benefits}).`;
+    else if (prev && prev.benefits !== null && t.benefits < prev.benefits) e[`tiers.${i}.benefits`] = `Include at least as many as the cheaper package before it (${prev.benefits}).`;
   });
   f.benefits.forEach((b, i) => { if (!b.text.en.trim()) e[`benefits.${i}.text.en`] = 'Write the benefit.'; });
   return e;
@@ -56,7 +56,7 @@ function toInput(f: TiersForm): TierPlanInput {
 export function TiersTab() {
   const q = useTierPlan();
   if (q.isPending) return <SettingsSkeleton />;
-  if (q.isError) return <SettingsError text="Couldn’t load the tiers." onRetry={() => void q.refetch()} />;
+  if (q.isError) return <SettingsError text="Couldn’t load the packages." onRetry={() => void q.refetch()} />;
   return <TiersEditor plan={q.data} />;
 }
 
@@ -64,10 +64,13 @@ function TiersEditor({ plan }: { plan: TierPlan }) {
   const save = useSaveTierPlan();
   const form = useEditForm<TiersForm>({ initial: toForm(plan), validate, save: (v) => save.mutateAsync(toInput(v)) });
   return (
-    <SettingsPage form={form} title="Sponsorship tiers" edited={{ by: plan.editedBy, at: plan.editedAt }} viewHref={`${import.meta.env.VITE_WEBSITE_URL}/en/partners`}>
-      <Callout>Which tier a sponsor belongs to stays internal. These <b>names, amounts and benefits</b> are public: they make up the package table on Partner with Us.</Callout>
-      <Section title="Tiers" note="Lowest first. This order is the order on the page. “Benefits included” counts from the top of the list below.">
-        <Repeater name="tiers" label="Tiers" itemLabel="Tier" addLabel="Add a tier" empty="No tiers yet." blank={() => ({ k: uid(), id: '', name: { en: '', ro: '' }, amount: null, benefits: null })}>
+    <SettingsPage form={form} title="Sponsorship packages" edited={{ by: plan.editedBy, at: plan.editedAt }} viewHref={`${import.meta.env.VITE_WEBSITE_URL}/en/partners`}>
+      <Callout>Which package a sponsor bought is private. The <b>names, amounts and benefits</b> are public: they make up the table on Partner with Us.</Callout>
+      <Section id="table" title="The table on the website" note="As visitors read it, in English. It follows your changes below.">
+        <TierMatrix />
+      </Section>
+      <Section id="packages" title="Packages" note="Cheapest first. “Benefits included” counts from the top of the benefit list.">
+        <Repeater name="tiers" label="Packages" itemLabel="Package" addLabel="Add a package" empty="No packages yet." summary={(i) => { const t = form.values.tiers[i]; return t?.name.en ? [t.name.en, t.amount === null ? '' : euro(t.amount)].filter(Boolean).join(' · ') : ''; }} blank={() => ({ k: uid(), id: '', name: { en: '', ro: '' }, amount: null, benefits: null })}>
           {(i) => (
             <>
               <BilingualField name={`tiers.${i}.name`} label="Name" />
@@ -79,13 +82,10 @@ function TiersEditor({ plan }: { plan: TierPlan }) {
           )}
         </Repeater>
       </Section>
-      <Section title="Benefits" note="One list, in order. Each tier gets the first N, so every tier includes everything in the ones before it.">
-        <Repeater name="benefits" label="Benefits" itemLabel="Benefit" addLabel="Add a benefit" empty="No benefits yet." blank={() => ({ k: uid(), text: { en: '', ro: '' } })}>
+      <Section id="benefits" title="Benefits" note="One list, in order. A package with 3 benefits gets the first three.">
+        <Repeater name="benefits" label="Benefits" itemLabel="Benefit" addLabel="Add a benefit" empty="No benefits yet." summary={(i) => { const b = form.values.benefits[i]; return b?.text.en ? `${i + 1}. ${b.text.en}` : ''; }} blank={() => ({ k: uid(), text: { en: '', ro: '' } })}>
           {(i) => <BilingualField name={`benefits.${i}.text`} label="Benefit" />}
         </Repeater>
-      </Section>
-      <Section title="Preview" note="The package table as visitors will read it, in English.">
-        <TierMatrix />
       </Section>
     </SettingsPage>
   );
@@ -95,9 +95,9 @@ function TiersEditor({ plan }: { plan: TierPlan }) {
 function TierMatrix() {
   const f = useForm() as unknown as { values: TiersForm };
   const { tiers, benefits } = f.values;
-  if (!tiers.length || !benefits.length) return <p className="sup-none">Add a tier and a benefit to see the table.</p>;
+  if (!tiers.length || !benefits.length) return <p className="sup-none">Add a package and a benefit to see the table.</p>;
   return (
-    <div className="sup-scroll" role="region" aria-label="Tier by benefit table" tabIndex={0}>
+    <div className="sup-scroll" role="region" aria-label="Benefits in each package" tabIndex={0}>
       <table className="sup-matrix">
         <thead>
           <tr>

@@ -68,18 +68,52 @@ export interface FormApi<T> {
   saving: boolean;
   /** A save-level message: the save failed, or fields need fixing. */
   saveError: string | null;
+  /** Non-zero while the last save was stopped by fields that need fixing; changes on every such attempt. */
+  invalid: number;
   /** Changes whenever a save succeeds. */
   savedAt: number | null;
   get: (path: string) => unknown;
   set: (path: string, value: unknown) => void;
   /** Structural change (add, remove, move). */
   update: (fn: (v: T) => T) => void;
+  /**
+   * Blocks saving while a field shows text it can't store (a half-typed date): the form still holds the old value, and
+   * saving that would lose what was typed without a word. `null` lifts it.
+   */
+  hold: (path: string, message: string | null) => void;
+  /** Changes when the values are put back (discard and its undo): fields with their own text start over. */
+  resets: number;
   blur: (path: string) => void;
-  save: () => Promise<void>;
+  /** Resolves to true when saved. */
+  save: () => Promise<boolean>;
   discard: () => void;
+  /** Discarded values can be brought back until the next edit or save. */
+  canUndo: boolean;
+  undoDiscard: () => void;
   /** Treats the current values as saved, e.g. right before navigating away after a delete. */
   markClean: () => void;
 }
+
+/**
+ * Brings the field that shows this `.field__error` into view and focuses its control, unfolding whatever hides it.
+ * Centred, so neither the sticky headers nor the save bar covers it.
+ */
+export function focusError(error: Element) {
+  for (let el = error.closest('[data-folded], details:not([open])'); el; el = el.parentElement?.closest('[data-folded], details:not([open])') ?? null) {
+    el.querySelector<HTMLElement>(':scope > .rep__bar .rep__head, :scope > summary')?.click();
+  }
+  requestAnimationFrame(() => {
+    const box = error.closest('.bi__body, .field') ?? error.parentElement;
+    const control = box?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? box?.querySelector<HTMLElement>('input, textarea, select, button:not(.field__suggest)');
+    control?.focus({ preventScroll: true });
+    (control ?? error).scrollIntoView({ block: 'center' });
+  });
+}
+// Two frames: the errors render, then the repeaters that hold them open.
+const focusFirstError = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+  const el = document.querySelector('.field__error');
+  if (el) focusError(el);
+}));
 
 export function useEditForm<T>(opts: {
   initial: T;
@@ -97,6 +131,12 @@ export function useEditForm<T>(opts: {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [invalid, setInvalid] = useState(0);
+  const [discarded, setDiscarded] = useState<{ values: T } | null>(null);
+  const [resets, setResets] = useState(0);
+  const [held, setHeld] = useState<Errors>({});
+  const heldRef = useRef(held);
+  const busy = useRef(false);
   const live = useRef(values);
   const baseRef = useRef(base);
   const o = useRef(opts);
@@ -116,17 +156,18 @@ export function useEditForm<T>(opts: {
   const commit = useCallback((next: T) => {
     live.current = next;
     setValues(next);
+    setDiscarded(null);
     // An error clears as soon as its value is valid; nothing new appears until the pause.
     const now = o.current.validate(next);
     setErrors((e) => {
-      const keep = Object.fromEntries(Object.entries(e).filter(([k]) => k in now));
+      const keep = Object.fromEntries(Object.entries(e).filter(([k]) => k in now || k in heldRef.current));
       return Object.keys(keep).length === Object.keys(e).length ? e : keep;
     });
-    setSaveError((m) => (m && Object.keys(now).length === 0 ? null : m));
+    setSaveError((m) => (m && Object.keys(now).length === 0 && !Object.keys(heldRef.current).length ? null : m));
   }, []);
 
   const check = useCallback((path: string) => {
-    const now = o.current.validate(live.current);
+    const now = { ...o.current.validate(live.current), ...heldRef.current };
     setErrors((e) => {
       const next = { ...e };
       if (now[path]) next[path] = now[path]; else delete next[path];
@@ -152,57 +193,89 @@ export function useEditForm<T>(opts: {
     if (typeof v === 'string' ? v.trim() !== '' : v != null) check(path);
   }, [check, settle]);
 
-  const isDirty = useCallback(() => JSON.stringify(live.current) !== JSON.stringify(baseRef.current), []);
+  const hold = useCallback((path: string, message: string | null) => {
+    if ((heldRef.current[path] ?? null) === message) return;
+    const { [path]: _, ...rest } = heldRef.current;
+    heldRef.current = message ? { ...rest, [path]: message } : rest;
+    setHeld(heldRef.current);
+    if (!message) setErrors((e) => { if (!(path in e) || o.current.validate(live.current)[path]) return e; const { [path]: _gone, ...others } = e; return others; });
+  }, []);
+
+  const isDirty = useCallback(() => Object.keys(heldRef.current).length > 0 || JSON.stringify(live.current) !== JSON.stringify(baseRef.current), []);
 
   const markClean = useCallback(() => { baseRef.current = live.current; setBase(live.current); }, []);
 
   const save = useCallback(async () => {
+    if (busy.current) return false;
     settle();
-    const now = o.current.validate(live.current);
+    const now = { ...o.current.validate(live.current), ...heldRef.current };
     const paths = Object.keys(now);
     if (paths.length) {
       setErrors(now);
       setSaveError(paths.length === 1 ? 'Fix the highlighted field to save.' : `Fix the ${paths.length} highlighted fields to save.`);
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
-      return;
+      setInvalid((n) => n + 1);
+      focusFirstError();
+      return false;
     }
     const snapshot = live.current;
+    busy.current = true;
     setSaving(true);
     setSaveError(null);
+    setInvalid(0);
+    setDiscarded(null);
     try {
       const result = await o.current.save(snapshot);
       baseRef.current = snapshot;
       setBase(snapshot);
       setSavedAt(Date.now());
       o.current.onSaved?.(result, snapshot);
+      return true;
     } catch (e) {
       if (e instanceof FieldError) {
         setErrors((x) => ({ ...x, [e.path]: e.message }));
         setSaveError('Fix the highlighted field to save.');
-        requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+        setInvalid((n) => n + 1);
+        focusFirstError();
       } else {
         setSaveError(e instanceof Error && e.message ? `Couldn’t save: ${e.message}` : 'Couldn’t save. Try again.');
       }
+      return false;
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }, [settle]);
 
-  const discard = useCallback(() => {
+  const reset = useCallback((to: T) => {
     timers.current.forEach(clearTimeout);
     clearTimeout(settleTimer.current);
-    live.current = baseRef.current;
-    setValues(baseRef.current);
-    setSettled(baseRef.current);
+    live.current = to;
+    setValues(to);
+    setSettled(to);
     setErrors({});
     setSaveError(null);
+    setInvalid(0);
+    heldRef.current = {};
+    setHeld(heldRef.current);
+    setResets((n) => n + 1);
   }, []);
+
+  const discard = useCallback(() => {
+    if (JSON.stringify(live.current) !== JSON.stringify(baseRef.current)) setDiscarded({ values: live.current });
+    reset(baseRef.current);
+  }, [reset]);
+
+  const undoDiscard = useCallback(() => {
+    if (!discarded) return;
+    reset(discarded.values);
+    setDiscarded(null);
+  }, [discarded, reset]);
 
   const get = useCallback((path: string) => getPath(live.current, path), []);
 
   return {
-    values, settled, errors, dirty: JSON.stringify(values) !== JSON.stringify(base), isDirty, missing: countMissing(settled),
-    saving, saveError, savedAt, get, set, update, blur, save, discard, markClean,
+    values, settled, errors, dirty: Object.keys(held).length > 0 || JSON.stringify(values) !== JSON.stringify(base), isDirty, missing: countMissing(settled),
+    saving, saveError, savedAt, invalid, resets, get, set, update, hold, blur, save, discard, canUndo: discarded !== null, undoDiscard, markClean,
   };
 }
 

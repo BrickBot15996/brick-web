@@ -6,7 +6,7 @@ import type { Award, SeasonRecord } from './data/types';
 import { missingIn } from '../../lib/form';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
-import { BilingualField, ConfirmDialog, DataTable, SelectField } from '../../components/edit';
+import { BilingualField, ConfirmDialog, DataTable, Section, SelectField } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { Icon, Tag } from '@brickbot/ui';
 import { PageHeader } from '../../components/PageHeader';
@@ -86,9 +86,11 @@ export function AwardsPage() {
           columns={cols}
           rowKey={(a) => a.id}
           actionsLabel="Edit or delete"
+          stack
+          onOpen={(a) => setEditing({ award: a })}
           actions={(a) => (
             <>
-              <button type="button" className="link" onClick={() => setEditing({ award: a })}>Edit<span className="sr-only"> {a.name.en}</span></button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing({ award: a })}>Edit<span className="sr-only"> {a.name.en}</span></button>
               <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete ${a.name.en}`} onClick={() => setDel(a)}><Icon name="trash" /></button>
             </>
           )}
@@ -104,6 +106,53 @@ export function AwardsPage() {
       {open && <AwardDialog award={open.award} seasons={list} defaultSeason={season !== 'all' ? season : list.find((s) => s.current)?.id ?? list[0]?.id ?? ''} onClose={close} />}
       {del && <DeleteAward award={del} season={label(del.season)} onClose={() => setDel(null)} />}
     </div>
+  );
+}
+
+// ───────── one season's awards, in the season editor ─────────
+
+export function AwardsSection({ season, seasons }: { season: SeasonRecord; seasons: SeasonRecord[] }) {
+  const awards = useAwards();
+  const [editing, setEditing] = useState<{ award: Award | null } | null>(null);
+  const [del, setDel] = useState<Award | null>(null);
+  const rows = useMemo(() => (awards.data ?? []).filter((a) => a.season === season.id), [awards.data, season.id]);
+  const cols: Column<Award>[] = [
+    {
+      id: 'award', header: 'Award', cell: (a) => (
+        <span className="sea-ev">
+          <span className="sea-ev__name">{a.name.en}</span>
+          {missingIn(a.name) === 'ro' && <span className="sea-ev__tags"><Tag>Romanian missing</Tag></span>}
+        </span>
+      ),
+    },
+    { id: 'event', header: 'Won at', cell: (a) => <span>{a.event.en}</span> },
+  ];
+  return (
+    <Section id="awards" title="Awards">
+      <div className="sea-evtools">
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing({ award: null })}><Icon name="plus" />Add award</button>
+      </div>
+      <DataTable<Award>
+        label={`Awards of ${season.game}`}
+        rows={rows}
+        columns={cols}
+        rowKey={(a) => a.id}
+        stack
+        onOpen={(a) => setEditing({ award: a })}
+        actions={(a) => (
+          <>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing({ award: a })}>Edit<span className="sr-only"> {a.name.en}</span></button>
+            <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete ${a.name.en}`} onClick={() => setDel(a)}><Icon name="trash" /></button>
+          </>
+        )}
+        loading={awards.isPending}
+        error={awards.isError}
+        onRetry={() => void awards.refetch()}
+        empty={{ title: 'No awards yet.', body: 'Add one when the team wins it.' }}
+      />
+      {editing && <AwardDialog award={editing.award} seasons={seasons} defaultSeason={season.id} onClose={() => setEditing(null)} />}
+      {del && <DeleteAward award={del} season={`${season.game} ${season.years}`} onClose={() => setDel(null)} />}
+    </Section>
   );
 }
 
@@ -148,7 +197,7 @@ function AwardDialog({ award, seasons, defaultSeason, onClose }: { award: Award 
   const events = useSeasonEvents(form.values.season, hasEvents && !!form.values.season);
   const options = useMemo(() => [
     { value: TEXT, label: 'Another event (type its name)', names: null as { en: string; ro: string } | null },
-    ...(events.data?.imported ?? []).map((e) => ({ value: `i:${e.code}`, label: `${e.name} (FTC Events)`, names: { en: e.name, ro: e.name } })),
+    ...(events.data?.imported ?? []).map((e) => ({ value: `i:${e.code}`, label: `${e.name} (official)`, names: { en: e.name, ro: e.name } })),
     ...(events.data?.extras ?? []).map((e) => ({ value: `x:${e.id}`, label: `${e.name.en} (added by hand)`, names: { ...e.name } })),
   ], [events.data]);
 
@@ -157,7 +206,7 @@ function AwardDialog({ award, seasons, defaultSeason, onClose }: { award: Award 
       <SelectField name="season" label="Season" options={seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}` }))} />
       <BilingualField name="name" label="Award" placeholder="Think Award, 2nd place" />
       <SelectField name="ref" label="Won at" options={options}
-        hint={!hasEvents ? 'This season has no events table, so the event is typed in.' : events.isPending ? 'Loading this season’s events…' : 'Link it to one of the season’s events, or type another one.'} />
+        hint={!hasEvents ? 'Type the event’s name below.' : events.isPending ? 'Loading this season’s events…' : 'Link it to one of the season’s events, or type another one.'} />
       <BilingualField name="event" label="Event name" hint="As the website prints it. Linking an event fills this in." />
       <SelectField name="type" label="Type" optional placeholder="No type" options={AWARD_TYPES.map((t) => ({ value: t, label: t }))} />
     </FormDialog>

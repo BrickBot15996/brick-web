@@ -97,3 +97,19 @@ export function localFromDmy(text: string): string | null {
   if (!m || !realDay(+m[3], +m[2], +m[1]) || +m[4] > 23 || +m[5] > 59) return null;
   return `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`;
 }
+
+// ───────── partial dates: a day, a month or a year ─────────
+
+/** "14/03/2026", "03/2026" or "2026" (also typed without slashes) → "2026-03-14", "2026-03" or "2026"; null when it is none of them. */
+export function dateFromPartial(text: string): string | null {
+  const t = text.trim().replace(/[.\- ]/g, '/');
+  const m = /^(?:(?:(\d{1,2})\/)?(\d{1,2})\/)?(\d{4})$/.exec(t) ?? /^(?:(\d{2})?(\d{2}))(\d{4})$/.exec(t);
+  if (!m) return null;
+  const [, d, mo, y] = m;
+  // Years outside this range are a date still being typed ("1403" on the way to 14/03).
+  if (+y < 1900 || +y > 2199 || !realDay(+y, +(mo ?? 1), +(d ?? 1))) return null;
+  return [y, mo?.padStart(2, '0'), d?.padStart(2, '0')].filter(Boolean).join('-');
+}
+
+/** The other way: "2026-03" → "03/2026". */
+export const partialFromDate = (date: string) => (/^\d{4}(-\d{2}){0,2}$/.test(date) ? date.split('-').reverse().join('/') : '');

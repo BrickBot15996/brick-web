@@ -64,7 +64,7 @@ export const previewDonate: DonateApi = {
     }
     const slugs = new Set<string>();
     cats = input.categories.map((c) => {
-      if (slugs.has(c.slug)) throw new Error(`The slug “${c.slug}” is used twice.`);
+      if (slugs.has(c.slug)) throw new Error(`Two categories use the page address “${c.slug}”. Change one of them.`);
       slugs.add(c.slug);
       return { id: c.id ?? c.slug, slug: c.slug, name: c.name };
     });

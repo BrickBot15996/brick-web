@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useSponsors, useTiers } from './data/hooks';
 import { useSeasons } from '../../lib/data/hooks';
+import { useUrlState } from '../../lib/url-state';
 import { AppLink } from '../../components/AppLink';
 import { Icon } from '@brickbot/ui';
 import { EditorEmpty, ListPane, ListRow, MasterDetail, Thumb } from '../../components/edit';
@@ -17,11 +18,9 @@ export function SponsorsLayout() {
   const tiers = useTiers().data ?? [];
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selected = pathname.startsWith(`${BASE}/`) && !pathname.endsWith('/new') ? decodeURIComponent(pathname.slice(BASE.length + 1).replace(/\/$/, '')) : null;
-  const [query, setQuery] = useState('');
-  const [tier, setTier] = useState('all');
-  const [pickedSeason, setPickedSeason] = useState<string | null>(null);
+  const [{ q: query, package: tier, season: pickedSeason }, setUrl] = useUrlState('/support/sponsors', { q: '', package: 'all', season: '' });
   const current = seasons.find((s) => s.current)?.id;
-  const season = pickedSeason ?? current ?? 'all';
+  const season = pickedSeason || current || 'all';
   const all = q.data ?? [];
 
   // Opening a sponsor from the palette or home that is outside the filter widens the filter to its season.
@@ -30,8 +29,8 @@ export function SponsorsLayout() {
     if (!selected || seen.current === selected || !q.data) return;
     seen.current = selected;
     const s = q.data.find((x) => x.id === selected);
-    if (s && season !== 'all' && s.season !== season) setPickedSeason(s.season);
-    if (s && tier !== 'all' && s.tier !== tier) setTier('all');
+    if (s && season !== 'all' && s.season !== season) setUrl({ season: s.season });
+    if (s && tier !== 'all' && s.tier !== tier) setUrl({ package: 'all' });
   }, [selected, q.data, season, tier]);
 
   const shown = useMemo(() => {
@@ -59,19 +58,19 @@ export function SponsorsLayout() {
       <ListPane
         title="Sponsors"
         count={`${shown.length} ${shown.length === 1 ? 'sponsor' : 'sponsors'}`}
-        search={{ value: query, onChange: setQuery, label: 'Search sponsors' }}
+        search={{ value: query, onChange: (q) => setUrl({ q }), label: 'Search sponsors' }}
         action={<AppLink href={`${BASE}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New</AppLink>}
         filters={
           <>
             <label className="lp__filter"><span className="label">Season</span>
-              <select className="input input--select input--sm" value={season} onChange={(e) => setPickedSeason(e.target.value)}>
+              <select className="input input--select input--sm" value={season} onChange={(e) => setUrl({ season: e.target.value })}>
                 <option value="all">All seasons</option>
                 {seasons.map((s) => <option key={s.id} value={s.id}>{s.game} {s.years}</option>)}
               </select>
             </label>
-            <label className="lp__filter"><span className="label">Tier</span>
-              <select className="input input--select input--sm" value={tier} onChange={(e) => setTier(e.target.value)}>
-                <option value="all">All tiers</option>
+            <label className="lp__filter"><span className="label">Package</span>
+              <select className="input input--select input--sm" value={tier} onChange={(e) => setUrl({ package: e.target.value })}>
+                <option value="all">All packages</option>
                 {tiers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             </label>
@@ -83,10 +82,10 @@ export function SponsorsLayout() {
           <>
             <p className="lp__empty-t">No sponsors for <span style={{ whiteSpace: 'nowrap' }}>{seasonLabel(season)}</span> yet.</p>
             <p>Add the first one, or look at an earlier season.</p>
-            {latest && latest.id !== season && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPickedSeason(latest.id)}>Show {latest.label} · {latest.n}</button>}
+            {latest && latest.id !== season && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setUrl({ season: latest.id })}>Show {latest.label} · {latest.n}</button>}
             <AppLink href={`${BASE}/new`} className="btn btn--ghost btn--sm"><Icon name="plus" />New sponsor</AppLink>
           </>
-        ) : filtered ? 'No sponsor matches. Try another season or tier, or clear the search.' : 'No sponsors.'}
+        ) : filtered ? 'No sponsor matches. Try another season or package, or clear the search.' : 'No sponsors.'}
         onRetry={() => void q.refetch()}
       >
         {shown.map((s) => (

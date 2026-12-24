@@ -90,14 +90,14 @@ const USERS: { table: string; cols: string; hint: string; href: (r: Record<strin
   { table: 'seasons', cols: 'id, game, game_logo, team_photo, robot, portfolio_pdf, portfolio_cover', hint: 'Seasons', href: (r) => `/seasons/${r.id}`, label: (r) => String(r.game ?? r.id) },
   { table: 'projects', cols: 'id, name, logo, photos', hint: 'Projects', href: (r) => `/projects/${r.id}`, label: (r) => en(r.name, String(r.id)) },
   { table: 'blog_posts', cols: 'id, title, cover', hint: 'Blog', href: (r) => `/blog/${r.id}`, label: (r) => en(r.title, String(r.id)) },
-  { table: 'timeline_milestones', cols: '*', hint: 'Team & story', href: () => '/team', label: (r) => en(r.title, 'A timeline milestone') },
-  { table: 'team_page', cols: '*', hint: 'Team & story', href: () => '/team', label: () => 'The Team page' },
-  { table: 'departments', cols: '*', hint: 'Team & story', href: () => '/team', label: (r) => en(r.name, String(r.id)) },
+  { table: 'timeline_milestones', cols: '*', hint: 'Story & team', href: (r) => `/team/timeline/${r.id}`, label: (r) => en(r.title, 'A timeline milestone') },
+  { table: 'team_page', cols: '*', hint: 'Story & team', href: () => '/team/mission', label: () => 'The Team page' },
+  { table: 'departments', cols: '*', hint: 'Join page', href: () => '/join', label: (r) => en(r.name, String(r.id)) },
   { table: 'gallery_items', cols: 'id, key', hint: 'Gallery', href: (r) => `/gallery/${r.id}`, label: (r) => leaf(String(r.key ?? r.id)) },
   { table: 'sponsors', cols: 'id, name, logo', hint: 'Support', href: (r) => `/support/sponsors/${r.id}`, label: (r) => String(r.name ?? r.id) },
   { table: 'support_docs', cols: '*', hint: 'Support', href: () => '/support', label: () => 'Sample contract' },
   { table: 'sponsor_decks', cols: '*', hint: 'Support', href: () => '/support', label: (r) => `Sponsor deck, ${r.season_id}` },
-  { table: 'home_hero', cols: '*', hint: 'Home & FAQ', href: () => '/home-faq', label: () => 'Home hero' },
+  { table: 'home_hero', cols: '*', hint: 'Homepage', href: () => '/home-faq/hero', label: () => 'Home hero' },
   { table: 'press_kit', cols: '*', hint: 'Press kit', href: () => '/press', label: () => 'The press kit' },
   { table: 'site_settings', cols: 'id, natie_bar, donate_photo', hint: 'Site settings', href: () => '/settings', label: () => 'Site settings' },
   { table: 'link_cards', cols: '*', hint: 'Linktree', href: () => '/linktree', label: (r) => String(r.title ?? 'A link card') },
@@ -185,6 +185,16 @@ export const liveMedia: MediaApi = {
       rows.push(...more);
     }
     return { usedBytes: used, limitBytes: STORAGE_LIMIT_BYTES };
+  },
+
+  async loadWidths() {
+    let n = 0;
+    for (;;) {
+      const rows = await unwrap(sb().from('media').select('key,widths').not('widths', 'is', null).order('key').range(n, n + PAGE - 1));
+      for (const r of rows) rememberWidths(r.key, r.widths ?? undefined);
+      n += rows.length;
+      if (rows.length < PAGE) return n;
+    }
   },
 
   async search(query) {

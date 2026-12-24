@@ -165,10 +165,10 @@ function ItemEditor({ item }: { item?: FundingItem }) {
       <BilingualField name="name" label="Name" />
       <BilingualField name="description" label="Description" multiline optional softMax={140} hint="One or two sentences." />
       <SelectField name="categoryId" label="Category" placeholder="Choose a category" options={cats.map((c) => ({ value: c.id, label: c.name.en }))} hint={cats.length ? undefined : 'There are no categories yet. Add them in the Categories tab first.'} />
-      <ImageField name="image" label="Image" tile="dark" optional folders={['donate/', 'gallery/']} />
+      <ImageField name="image" label="Photo" tile="dark" optional folders={['donate/', 'gallery/']} />
       {v.image && <Framing image={v.image} x={v.imageX} y={v.imageY} whole={v.whole} />}
 
-      <SelectField name="kind" label="Kind" options={[{ value: 'single', label: 'Single: one price' }, { value: 'unit', label: 'Unit: a price each, many needed' }]} />
+      <SelectField name="kind" label="Price type" options={[{ value: 'single', label: 'One price' }, { value: 'unit', label: 'A price each, several needed' }]} />
       {v.kind === 'unit' ? (
         <>
           <NumberField name="unitPrice" label="Price of one" unit="€" min={0} step={0.5} />

@@ -1,6 +1,7 @@
 import { useParams } from '@tanstack/react-router';
 import { useDeleteGalleryItem, useGallery, useUpdateGalleryItem } from './data/hooks';
 import type { GalleryInput, GalleryItem } from './data/types';
+import { AppLink } from '../../components/AppLink';
 import { useSeasons } from '../../lib/data/hooks';
 import { fileLeaf, mediaApi, mediaKind, mediaUrl } from '../../lib/data/media';
 import { videoPoster } from '../../lib/cdn';
@@ -25,8 +26,8 @@ function validate(f: Form, kind: GalleryItem['kind'], others: string[]): Errors 
     const id = parseYouTube(f.youtube);
     if (!id) e.youtube = 'Paste a YouTube link, like https://youtu.be/… or https://www.youtube.com/watch?v=…';
     else if (others.includes(id)) e.youtube = 'This video is already in the gallery.';
-  } else if (!f.key) e.key = kind === 'video' ? 'Choose a video clip.' : 'Choose a photo.';
-  else if (kind === 'photo' && mediaKind(f.key) !== 'image') e.key = 'The gallery takes photos here, not SVG graphics.';
+  } else if (!f.key) e.key = kind === 'video' ? 'Choose a video.' : 'Choose a photo.';
+  else if (kind === 'photo' && mediaKind(f.key) !== 'image') e.key = 'Choose a photo here, not a logo or graphic.';
   return e;
 }
 
@@ -36,10 +37,10 @@ export function GalleryEdit() {
   if (q.isPending) return <EditorSkeleton />;
   const item = q.data?.find((i) => i.id === id);
   if (!item) return <EditorMissing noun="gallery item" backHref="/gallery" backLabel="All gallery items" />;
-  return <Editor key={item.id} item={item} others={q.data!.filter((i) => i.id !== id && i.youtubeId).map((i) => i.youtubeId!)} />;
+  return <Editor key={item.id} item={item} others={q.data!.filter((i) => i.id !== id && i.youtubeId).map((i) => i.youtubeId!)} bare={q.data!.filter((i) => i.id !== id && !i.caption.en.trim()).map((i) => i.id)} />;
 }
 
-function Editor({ item, others }: { item: GalleryItem; others: string[] }) {
+function Editor({ item, others, bare }: { item: GalleryItem; others: string[]; bare: string[] }) {
   const update = useUpdateGalleryItem();
   const del = useDeleteGalleryItem();
   const seasons = useSeasons().data ?? [];
@@ -64,7 +65,7 @@ function Editor({ item, others }: { item: GalleryItem; others: string[] }) {
 
   const v = form.values;
   const preview = { kind: item.kind, key: v.key, youtubeId: item.kind === 'youtube' ? parseYouTube(v.youtube) : null };
-  const kindWord = item.kind === 'photo' ? 'Photo' : item.kind === 'video' ? 'Video clip' : 'YouTube video';
+  const kindWord = item.kind === 'photo' ? 'Photo' : item.kind === 'video' ? 'Video' : 'YouTube video';
   const folders = [`gallery/${v.season || 'general'}/`, 'gallery/'];
 
   return (
@@ -78,22 +79,23 @@ function Editor({ item, others }: { item: GalleryItem; others: string[] }) {
     >
       <div className="gal__prev" data-kind={item.kind}>
         {item.kind === 'video' && v.key
-          ? <video controls preload="metadata" src={mediaUrl(v.key)} poster={mediaUrl(videoPoster(v.key))} aria-label="Clip preview" />
+          ? <video controls preload="metadata" src={mediaUrl(v.key)} poster={mediaUrl(videoPoster(v.key))} aria-label="Video preview" />
           : <span className="gal__previmg"><GalleryThumb item={preview} width={960} /></span>}
       </div>
       <p className="gal__kind label">{kindWord}{v.key ? ` · ${fileLeaf(v.key)}` : ''}</p>
 
-      <Section title={item.kind === 'youtube' ? 'Video' : 'File'}>
-        {item.kind === 'youtube'
-          ? <TextField name="youtube" label="YouTube link" type="url" placeholder="https://youtu.be/…" hint="Long videos live on YouTube. The id and thumbnail come from the link." />
-          : <FileField name="key" label={item.kind === 'video' ? 'Clip' : 'Photo'} kind={item.kind === 'video' ? 'video' : 'image'} folders={folders} hint="Replacing the file keeps the caption, season and date." />}
-      </Section>
       <Section title="Details">
-        <BilingualField name="caption" label="Caption" optional multiline softMax={140} hint="Shown with the picture in the Gallery. Both languages are needed for the Romanian site." />
-        <BilingualField name="alt" label="Alt text" optional multiline image={item.kind === 'photo' ? v.key : null} hint="Describes the picture for screen readers. Without it the website uses the caption." />
+        <BilingualField name="caption" label="Caption" optional multiline softMax={140} hint="Shows with the picture in the Gallery. Write it in both languages." />
         <SelectField name="season" label="Season" options={[{ value: '', label: 'General (no season)' }, ...seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}` }))]} />
         <DateField name="date" label="Date" optional hint="The website shows the month and year." />
         <ToggleField name="featured" label="Featured" hint="Featured items can be picked first on the Home and Gallery pages." />
+        <BilingualField name="alt" label="Describe the picture" optional multiline image={item.kind === 'photo' ? v.key : null} hint="Read aloud to people who can’t see it. Without it the website uses the caption." />
+        {bare.length > 0 && <AppLink href={`/gallery/${bare[0]}`} className="btn btn--ghost btn--sm gal__next">Next without a caption ({bare.length} left)</AppLink>}
+      </Section>
+      <Section title={item.kind === 'youtube' ? 'Video' : 'File'}>
+        {item.kind === 'youtube'
+          ? <TextField name="youtube" label="YouTube link" type="url" placeholder="https://youtu.be/…" hint="Long videos live on YouTube. The picture comes from the link." />
+          : <FileField name="key" label={item.kind === 'video' ? 'Video' : 'Photo'} kind={item.kind === 'video' ? 'video' : 'image'} folders={folders} hint="Replacing the file keeps the caption, season and date." />}
       </Section>
     </EditorFrame>
   );

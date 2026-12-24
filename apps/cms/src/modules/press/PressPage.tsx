@@ -64,21 +64,21 @@ function PressEditor({ kit }: { kit: PressKit }) {
   const form = useEditForm<Form>({ initial: toForm(kit), validate, save: (v) => save.mutateAsync(fromForm(v)) });
   return (
     <SettingsPage form={form} title="Press kit" edited={{ by: kit.editedBy, at: kit.editedAt }} viewHref={`${WEBSITE}/en/press`}>
-      <Section title="Logos and wordmark" note="The files journalists download. Pick them from brand/ in the media library; leave a slot empty to leave that variant off the page.">
+      <Section title="Logos and wordmark" note="The files journalists download, from the media library. An empty box is left off the page.">
         <div className="press-grid">
           {SLOTS.map((s) => (
-            <FileField key={s.key} name={`marks.${s.key}`} label={s.label} kind={s.kind} tile={s.tile} folders={['brand/']} optional compact chooseLabel={s.kind === 'svg' ? 'Choose SVG' : 'Choose PNG'} />
+            <FileField key={s.key} name={`marks.${s.key}`} label={s.label} kind={s.kind} tile={s.tile} folders={['brand/']} optional chooseLabel={s.kind === 'svg' ? 'Choose SVG' : 'Choose PNG'} />
           ))}
         </div>
       </Section>
-      <Section title="Approved photos" note="Team and robot photos the press may use. Every photo needs alt text in both languages.">
-        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." blank={() => ({ k: uid(), id: `photo-${uid()}`, kind: 'team', file: null, alt: pair() })}
+      <Section title="Approved photos" note="Team and robot photos the press may use. Describe each one in both languages for people who can’t see it.">
+        <Repeater name="photos" label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." thumb={(i) => form.values.photos[i]?.file ?? null} summary={(i) => form.values.photos[i]?.alt.en ?? ''} blank={() => ({ k: uid(), id: `photo-${uid()}`, kind: 'team', file: null, alt: pair() })}
           pick={{ folders: ['press/photos/'], make: (file) => ({ k: uid(), id: `photo-${uid()}`, kind: 'team', file, alt: pair() }) }}>
           {(i) => (
             <>
               <ImageField name={`photos.${i}.file`} label="Photo" tile="dark" folders={['press/photos/']} compact />
               <SelectField name={`photos.${i}.kind`} label="Shows" options={[{ value: 'team', label: 'The team' }, { value: 'robot', label: 'The robot' }]} />
-              <BilingualField name={`photos.${i}.alt`} label="Alt text" image={form.values.photos[i]?.file} />
+              <BilingualField name={`photos.${i}.alt`} label="Photo description" image={form.values.photos[i]?.file} />
             </>
           )}
         </Repeater>

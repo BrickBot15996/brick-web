@@ -17,7 +17,6 @@ export function showDate(d: string): string {
   if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, 1)).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' });
   return d;
 }
-export const isValidEventDate = (d: string) => /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/.test(d.trim());
 /** Sorting key: a partial date sorts at its start. */
 const startOf = (d: string) => (d.length === 4 ? `${d}-01-01` : d.length === 7 ? `${d}-01` : d);
 /** The last day a partial date can mean, to tell whether the event is still ahead. */
@@ -76,3 +75,12 @@ export function buildRows(ev: SeasonEvents, awards: Award[], today = todayStr())
 
 /** The next event still ahead (the earliest upcoming row), for the current season. */
 export const nextEvent = (rows: EventRow[]) => rows.find((r) => r.upcoming && !r.hidden) ?? null;
+
+/** "2026–27" (en dash, as the database requires) for every start year from 2016 to two years ahead, newest first. */
+export function yearsOptions(now = new Date().getFullYear()) {
+  return Array.from({ length: now + 2 - 2016 + 1 }, (_, i) => now + 2 - i)
+    .map((y) => `${y}–${String((y + 1) % 100).padStart(2, '0')}`)
+    .map((v) => ({ value: v, label: v }));
+}
+/** The FTC season year the website asks results for; none before 2019–20. */
+export const ftcOf = (years: string) => { const y = Number(years.slice(0, 4)); return y >= 2019 ? y : null; };

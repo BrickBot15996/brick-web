@@ -7,10 +7,16 @@
   .chip--more { background: none; border: 1.5px solid var(--line); }
   .chip--more:hover { border-color: var(--color-ink-3); }
   .seg { display: flex; padding: 3px; --ro: var(--r-sm); --pad: 3px; border-radius: var(--ro); background: var(--color-surface); }
-  .seg__opt { position: relative; display: grid; place-items: center; height: 34px; padding: 0 14px; border-radius: var(--ri); font-size: 0.95rem; font-weight: 700; font-stretch: 106%; color: var(--color-ink-3); cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+  .seg__opt { position: relative; display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: var(--ri); font-size: 0.95rem; font-weight: 700; font-stretch: 106%; color: var(--color-ink-3); cursor: pointer; transition: color 0.2s, background-color 0.2s; }
   .seg__opt:hover { color: var(--color-ink-2); }
   .seg__opt:has(input:checked) { background: var(--color-surface-2); color: var(--color-ink); }
   .seg__opt:has(input:focus-visible) { outline: 2px solid var(--color-yellow); outline-offset: 2px; }
   .skeleton { height: 54px; margin: 6px 0; border-radius: var(--r-row); background: linear-gradient(100deg, var(--color-surface) 30%, var(--color-surface-2) 50%, var(--color-surface) 70%) 0 0 / 200% 100%; animation: shimmer 1.6s linear infinite; }
+  /* the apps' small text: sentence case, normal width, never under 14px (the public sites keep the condensed caps) */
+  .tag, .label { font-size: 0.9rem; font-stretch: 102%; letter-spacing: normal; text-transform: none; }
+  .label { color: var(--color-ink-2); }
+  .tag { height: 24px; font-weight: 600; color: var(--color-ink-2); }
+  .tag--lit { color: var(--color-yellow); }
+  @media (pointer: coarse) { .seg__opt, .chip { height: 44px; } }
   .empty { margin-top: 20px; max-width: 520px; color: var(--color-ink-2); }
 }

@@ -3,6 +3,7 @@ import type { AnyRoute } from '@tanstack/react-router';
 import { createRootRoute, createRoute, createRouter, Outlet, useRouterState } from '@tanstack/react-router';
 import { useSession } from './lib/data/hooks';
 import { cms } from './lib/data';
+import { useMediaWidths } from './lib/data/media';
 import { can, hasCms, moduleForPath } from './lib/modules';
 import { Shell } from './components/Shell';
 import { Home } from './routes/home';
@@ -25,6 +26,7 @@ function Guard({ permissions }: { permissions: readonly string[] }) {
 function Root() {
   const session = useSession();
   const none = session.isSuccess && !session.data;
+  const widthsReady = useMediaWidths(hasCms(session.data?.permissions ?? []));
 
   // No session: auth.brickbot.ro sends the member back here after sign-in (CLAUDE.md §2).
   useEffect(() => {
@@ -48,6 +50,7 @@ function Root() {
       </Boot>
     );
   }
+  if (!widthsReady) return <Boot>Loading…</Boot>;
   return <Shell session={session.data}><Guard permissions={session.data.permissions} /></Shell>;
 }
 

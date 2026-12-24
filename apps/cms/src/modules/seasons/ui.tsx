@@ -37,7 +37,7 @@ export function FormDialog<T>({ title, form, onClose, submit, extra, children }:
         <form id={id} className="sea-dform" noValidate onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); void form.save(); }}>
           {children}
           {gaps && <p className="sea-gaps" role="status">{gaps}. You can save now, but the website needs both languages to publish.</p>}
-          {form.saveError && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
+          {form.saveError && !form.invalid && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
         </form>
       </FormContext.Provider>
     </Modal>

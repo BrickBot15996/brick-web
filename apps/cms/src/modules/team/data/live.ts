@@ -91,7 +91,7 @@ export const liveTeam: TeamApi = {
     await unwrap(sb().from('impact_numbers').upsert(input.numbers.map((n, sort) => ({
       id: n.id, value: n.value, suffix: n.suffix, label: n.label as unknown as J, sort,
     }))));
-    logActivity({ action: 'edited', targetLabel: 'the impact numbers', module: 'Team & story', href: '/team/impact' });
+    logActivity({ action: 'edited', targetLabel: 'the impact numbers', module: 'Team & story', href: '/home-faq/impact' });
     return liveTeam.getImpact();
   },
 
@@ -107,7 +107,7 @@ export const liveTeam: TeamApi = {
         id: d.id, name: d.name as unknown as J, description: d.description as unknown as J, photos: d.photos as unknown as J, sort,
       }))), NAMES);
     }
-    logActivity({ action: 'edited', targetLabel: 'the Join page', module: 'Team & story', href: '/team/join' });
+    logActivity({ action: 'edited', targetLabel: 'the Join page', module: 'Team & story', href: '/join' });
     return getJoin();
   },
 
@@ -115,7 +115,7 @@ export const liveTeam: TeamApi = {
     const [ms, join] = await Promise.all([milestones(), getJoin()]);
     return rankSearch(query, [
       ...ms.map((m) => ({ item: { id: m.id, label: m.title.en, hint: `Milestone · ${m.when.slice(0, 4)}`, href: `/team/timeline/${m.id}` }, text: `${m.title.en} ${m.title.ro} ${m.when}` })),
-      ...join.departments.map((d) => ({ item: { id: d.id, label: d.name.en, hint: 'Join page · Department', href: '/team/join' }, text: `${d.name.en} ${d.name.ro}` })),
+      ...join.departments.map((d) => ({ item: { id: d.id, label: d.name.en, hint: 'Join page · Department', href: '/join' }, text: `${d.name.en} ${d.name.ro}` })),
     ]);
   },
 };

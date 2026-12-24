@@ -13,8 +13,5 @@ export function useMedia(query: string): boolean {
   );
 }
 
-/** Desktop layout: the icon rail. Below this, the top bar and the menu sheet. */
+/** Desktop layout: the sidebar. Below this, the top bar and the menu sheet. */
 export const WIDE = '(min-width: 900px)';
-
-/** Wide enough for the rail to show labels: the list, the editor and the open rail all fit (list 380 + editor 580 + rail 240). */
-export const ROOMY = '(min-width: 1200px)';

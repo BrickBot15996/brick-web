@@ -1,5 +1,20 @@
 @layer components {
-  .jump--inline { margin-top: 26px; }
+  .jump--inline { margin-top: 20px; }
+
+  .tasks { list-style: none; margin-top: 14px; }
+  .tasks .chip { border: 1.5px solid var(--line); background: none; }
+  .tasks .chip:hover { border-color: var(--color-yellow); }
+
+  .places { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .places__cap { margin-bottom: 8px; font-size: 1rem; font-weight: 700; color: var(--color-ink-2); }
+  .places__grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+  .places__grid li { display: flex; }
+  .place { flex: 1; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--r-row); background: var(--color-surface); color: var(--color-ink-2); text-decoration: none; transition: background-color 0.2s; }
+  .place .i { margin-top: 1px; color: var(--color-yellow); }
+  .place span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .place b { color: var(--color-ink); font-weight: 700; font-size: 1.02rem; line-height: 1.25; }
+  .place small { font-size: 0.9rem; line-height: 1.35; color: var(--color-ink-3); }
+  .place:hover { background: var(--color-surface-2); }
 
   .lately { margin-top: 46px; }
   .lately__head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
@@ -21,6 +36,14 @@
   .row:focus-visible { outline-offset: 0; }
 
   .lately .notice { margin-top: 18px; }
+}
+@media (max-width: 640px) {
+  .tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .tasks .chip { width: 100%; padding: 0 10px; font-size: 0.95rem; }
+  /* one compact row each: the list stays scannable */
+  .places__grid { gap: 2px; }
+  .place { align-items: center; min-height: 52px; padding: 6px 12px; }
+  .place small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 }
 @media (max-width: 899px) {
   .lately { margin-top: 36px; }

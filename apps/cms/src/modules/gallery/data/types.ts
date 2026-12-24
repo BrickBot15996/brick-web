@@ -28,4 +28,4 @@ export interface GalleryItem extends Edited {
 /** What an editor saves; the data layer fills in id and who edited. */
 export type GalleryInput = Omit<GalleryItem, 'id' | 'editedBy' | 'editedAt'>;
 
-export interface GalleryBulkPatch { season?: string | null; featured?: boolean }
+export interface GalleryBulkPatch { season?: string | null; featured?: boolean; caption?: Bilingual }

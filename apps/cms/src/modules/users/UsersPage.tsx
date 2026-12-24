@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
+import { useUrlState, writeParams } from '../../lib/url-state';
 import { useSession } from '../../lib/data/hooks';
 import { formatDate } from '../../lib/dates';
 import { editedWhen } from '../../lib/format';
@@ -7,11 +8,11 @@ import { Icon, Tag } from '@brickbot/ui';
 import { ConfirmDialog, DataTable, TablePage } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { useAdminUsers, useCatalog, useDeactivate, useReactivate, useResendInvite } from './data/hooks';
-import type { AdminUser, UserStatus } from './data/types';
+import type { AdminUser } from './data/types';
 import { deactivateBlock } from './guards';
 import { useFlash } from './flash';
 import { InvitePanel } from './InvitePanel';
-import { AdminNote, PermTags, StatusBadge, statusLabel } from './parts';
+import { AdminNote, permName, PermTags, StatusBadge, statusLabel } from './parts';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const when = (iso: string | null) => (iso ? editedWhen(iso) : 'Never');
@@ -20,11 +21,15 @@ export function UsersPage() {
   const me = useSession().data?.email;
   const q = useAdminUsers();
   const catalog = useCatalog().data ?? [];
-  const search = useRouterState({ select: (s) => s.location.search }) as { q?: unknown };
-  const [query, setQuery] = useState(typeof search.q === 'string' ? search.q : '');
-  const [status, setStatus] = useState<'all' | UserStatus>('all');
-  const [perm, setPerm] = useState('all');
+  const [{ q: query, status, permission: perm }, setUrl] = useUrlState('/admin/users', { q: '', status: 'all', permission: 'all' }, (k, v) => k !== 'status' || ['all', 'active', 'invited', 'deactivated'].includes(v));
   const [inviting, setInviting] = useState(false);
+  // Home's "Invite a member" arrives with ?invite=1: open the panel once, then drop the parameter.
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('invite')) return;
+    setInviting(true);
+    writeParams({ invite: '' });
+  }, [searchStr]);
   const [confirm, setConfirm] = useState<AdminUser | null>(null);
   const [flash, show, clearFlash] = useFlash();
   const [failed, setFailed] = useState<string | null>(null);
@@ -60,17 +65,17 @@ export function UsersPage() {
         action={<button type="button" className="btn btn--primary" onClick={() => setInviting(true)}><Icon name="plus" />Invite member</button>}
         toolbar={
           <>
-            <div className="lp__search"><Icon name="search" /><input type="search" className="input input--search" aria-label="Search members by email" placeholder="Search by email" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+            <div className="lp__search"><Icon name="search" /><input type="search" className="input input--search" aria-label="Search members by email" placeholder="Search by email" value={query} onChange={(e) => setUrl({ q: e.target.value })} /></div>
             <label className="lp__filter"><span className="label">Status</span>
-              <select className="input input--select input--sm" value={status} onChange={(e) => setStatus(e.target.value as 'all' | UserStatus)}>
+              <select className="input input--select input--sm" value={status} onChange={(e) => setUrl({ status: e.target.value })}>
                 <option value="all">All statuses</option>
                 {(['active', 'invited', 'deactivated'] as const).map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
               </select>
             </label>
             <label className="lp__filter"><span className="label">Permission</span>
-              <select className="input input--select input--sm" value={perm} onChange={(e) => setPerm(e.target.value)}>
+              <select className="input input--select input--sm" value={perm} onChange={(e) => setUrl({ permission: e.target.value })}>
                 <option value="all">Any permission</option>
-                {catalog.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
+                {catalog.map((p) => <option key={p.id} value={p.id}>{permName(p.id, p.label)}</option>)}
               </select>
             </label>
           </>
@@ -81,7 +86,7 @@ export function UsersPage() {
           <p className={failed ? 'field__error adm-flash' : 'adm-flash adm-flash--ok'} role={failed ? 'alert' : 'status'}>
             {failed ? <Icon name="alert" /> : <Icon name="check" />}
             <span>{failed ?? flash}</span>
-            <button type="button" className="link" onClick={() => { clearFlash(); setFailed(null); }}>Dismiss</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => { clearFlash(); setFailed(null); }}>Dismiss</button>
           </p>
         )}
         <DataTable<AdminUser>
@@ -102,10 +107,10 @@ export function UsersPage() {
             const block = deactivateBlock(u, all, me);
             return (
               <>
-                {u.status === 'invited' && <button type="button" className="link" disabled={resend.isPending} onClick={() => void run(() => resend.mutateAsync(u.id), `Invite sent again to ${u.email}.`)}>Resend invite</button>}
+                {u.status === 'invited' && <button type="button" className="btn btn--ghost btn--sm" disabled={resend.isPending} onClick={() => void run(() => resend.mutateAsync(u.id), `Invite sent again to ${u.email}.`)}>Resend invite</button>}
                 {u.status === 'deactivated'
-                  ? <button type="button" className="link" disabled={reactivate.isPending} onClick={() => void run(() => reactivate.mutateAsync(u.id), `${u.email} can sign in again.`)}>Reactivate</button>
-                  : <button type="button" className="link" disabled={!!block} title={block ?? undefined} aria-label={`Deactivate ${u.email}${block ? `. ${block}` : ''}`} onClick={() => setConfirm(u)}>Deactivate</button>}
+                  ? <button type="button" className="btn btn--ghost btn--sm" disabled={reactivate.isPending} onClick={() => void run(() => reactivate.mutateAsync(u.id), `${u.email} can sign in again.`)}>Reactivate</button>
+                  : <button type="button" className="btn btn--ghost btn--sm" disabled={!!block} title={block ?? undefined} aria-label={`Deactivate ${u.email}${block ? `. ${block}` : ''}`} onClick={() => setConfirm(u)}>Deactivate</button>}
               </>
             );
           }}
@@ -126,9 +131,9 @@ function DeactivateDialog({ user, onClose, onDone }: { user: AdminUser; onClose:
   };
   const busy = deactivate.isPending;
   return (
-    <ConfirmDialog title={`Deactivate ${user.email}?`} keep="Keep active" confirm="Deactivate" busyLabel="Deactivating" busy={busy} error={error} errorLead="Couldn’t deactivate it." onCancel={onClose} onConfirm={() => void go()}>
-      <p>This blocks <b>{user.email}</b> from signing in. The account is not deleted, so what they wrote and changed stays credited to them.</p>
-      <p>You can reactivate it any time.</p>
+    <ConfirmDialog tone="primary" title={`Deactivate ${user.email}?`} keep="Keep active" confirm="Deactivate" busyLabel="Deactivating" busy={busy} error={error} errorLead="Couldn’t deactivate the account." onCancel={onClose} onConfirm={() => void go()}>
+      <p><b>{user.email}</b> will not be able to sign in. Nothing is deleted: what they wrote and changed stays under their email.</p>
+      <p>You can undo this any time with Reactivate.</p>
     </ConfirmDialog>
   );
 }

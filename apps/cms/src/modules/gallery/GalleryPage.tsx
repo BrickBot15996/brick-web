@@ -6,6 +6,7 @@ import { itemLabel } from './data/preview';
 import { useSeasons } from '../../lib/data/hooks';
 import { mediaApi } from '../../lib/data/media';
 import { dateLabel } from './dates';
+import { useUrlState } from '../../lib/url-state';
 import { AppLink } from '../../components/AppLink';
 import { Icon, Tag } from '@brickbot/ui';
 import { ConfirmDialog, Dialog, EditorEmpty, MediaPicker } from '../../components/edit';
@@ -16,7 +17,7 @@ import { parseYouTube, ytThumb } from './youtube';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const BASE = '/gallery';
-const KIND_WORD = { photo: 'Photo', video: 'Clip', youtube: 'YouTube' } as const;
+const KIND_WORD = { photo: 'Photo', video: 'Video', youtube: 'YouTube' } as const;
 
 interface Actions { upload: () => void; youtube: () => void }
 const ActionsCtx = createContext<Actions>({ upload: () => {}, youtube: () => {} });
@@ -65,10 +66,23 @@ function YouTubeDialog({ initialSeason, taken, onClose }: { initialSeason: strin
           <input className="input" type="url" value={url} placeholder="https://youtu.be/…" aria-invalid={error ? true : undefined} aria-describedby="yt-err" onChange={(e) => setUrl(e.target.value)} onBlur={() => url.trim() && setShow(true)} />
           {error && <span id="yt-err" className="field__error">{error}</span>}
         </label>
-        {id && !error && <div className="gal__ytprev"><img src={ytThumb(id)} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /><p>Video id <b>{id}</b></p></div>}
+        {id && !error && <div className="gal__ytprev"><img src={ytThumb(id)} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /><p>Video found</p></div>}
         <SeasonSelect value={season} onChange={setSeason} />
         {create.isError && <p className="field__error" role="alert">Couldn’t add it. {create.error instanceof Error ? create.error.message : ''}</p>}
       </form>
+    </Dialog>
+  );
+}
+
+function CaptionDialog({ count, busy, onApply, onClose }: { count: number; busy: boolean; onApply: (c: { en: string; ro: string }) => void; onClose: () => void }) {
+  const [en, setEn] = useState('');
+  const [ro, setRo] = useState('');
+  return (
+    <Dialog title={`Caption for ${count} ${count === 1 ? 'item' : 'items'}`} onClose={onClose} initialFocus="input"
+      actions={<><button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button><button type="button" className="btn btn--primary" disabled={busy || !en.trim() || !ro.trim()} onClick={() => onApply({ en: en.trim(), ro: ro.trim() })}>Set caption</button></>}>
+      <label className="field"><span className="field__label">Caption in English</span><input className="input" value={en} onChange={(e) => setEn(e.target.value)} /></label>
+      <label className="field"><span className="field__label">Caption in Romanian</span><input className="input" lang="ro" value={ro} onChange={(e) => setRo(e.target.value)} /></label>
+      <p className="dlg__note">Fill both. It replaces any caption these items already have.</p>
     </Dialog>
   );
 }
@@ -80,18 +94,27 @@ export function GalleryLayout() {
   const { seasons } = useSeasonOptions();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selectedId = pathname.startsWith(`${BASE}/`) ? decodeURIComponent(pathname.slice(BASE.length + 1).replace(/\/$/, '')) : null;
-  const [query, setQuery] = useState('');
-  const [season, setSeason] = useState('all');
-  const [kind, setKind] = useState('all');
-  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const router = useRouter();
+  const search = useRouterState({ select: (s) => s.location.searchStr });
+  const [{ q: query, season, kind, featured }, setUrl] = useUrlState(BASE, { q: '', season: 'all', kind: 'all', featured: '' });
+  const featuredOnly = featured === '1';
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [dialog, setDialog] = useState<'upload' | 'youtube' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'upload' | 'youtube' | 'delete' | 'caption' | null>(null);
   const [bulkSeason, setBulkSeason] = useState('');
   const [note, setNote] = useState('');
   const bulk = useBulkGallery();
   const delMany = useDeleteGalleryItems();
   const create = useCreateGalleryItems();
   const [error, setError] = useState<string | null>(null);
+
+  // Home's "Add photos" arrives here with ?upload=1.
+  useEffect(() => {
+    const p = new URLSearchParams(search);
+    if (p.get('upload') !== '1') return;
+    setDialog('upload');
+    p.delete('upload');
+    router.history.replace(`${pathname}${p.toString() ? `?${p}` : ''}`, window.history.state, { ignoreBlocker: true });
+  }, [search, pathname, router]);
 
   const all = q.data ?? [];
   const shown = useMemo(() => {
@@ -128,9 +151,10 @@ export function GalleryLayout() {
           season: top === 'gallery' && seasons.some((x) => x.id === s) ? s : null, date: null, featured: false, alt: { en: '', ro: '' }, caption: { en: '', ro: '' },
         } satisfies GalleryInput];
       });
-      if (inputs.length) await create.mutateAsync(inputs);
+      // The new items come back selected, so one season or caption covers them all.
+      if (inputs.length) setPicked(new Set((await create.mutateAsync(inputs)).map((i) => i.id)));
       const skipped = keys.length - inputs.length;
-      setNote(!inputs.length ? 'Those are already in the gallery.' : `${inputs.length} ${inputs.length === 1 ? 'item' : 'items'} added to the gallery.${skipped ? ` ${skipped} already in it.` : ''}`);
+      setNote(!inputs.length ? 'Those are already in the gallery.' : `${inputs.length} ${inputs.length === 1 ? 'item' : 'items'} added and selected. Set their season or caption above.${skipped ? ` ${skipped} already in it.` : ''}`);
     } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); }
   };
   const actions: Actions = { upload: () => setDialog('upload'), youtube: () => setDialog('youtube') };
@@ -150,21 +174,21 @@ export function GalleryLayout() {
           <div className="gal__tools">
             <div className="lp__search">
               <Icon name="search" />
-              <input type="search" className="input input--search" aria-label="Search captions" placeholder="Search captions" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input type="search" className="input input--search" aria-label="Search captions" placeholder="Search captions" value={query} onChange={(e) => setUrl({ q: e.target.value })} />
             </div>
             <div className="gal__filters">
               <label className="lp__filter"><span className="label">Season</span>
-                <select className="input input--select input--sm" value={season} onChange={(e) => setSeason(e.target.value)}>
+                <select className="input input--select input--sm" value={season} onChange={(e) => setUrl({ season: e.target.value })}>
                   <option value="all">All seasons</option><option value="general">General</option>
                   {seasons.map((s) => <option key={s.id} value={s.id}>{s.game} {s.years}</option>)}
                 </select>
               </label>
-              <label className="lp__filter"><span className="label">Kind</span>
-                <select className="input input--select input--sm" value={kind} onChange={(e) => setKind(e.target.value)}>
-                  <option value="all">All kinds</option><option value="photo">Photos</option><option value="video">Clips</option><option value="youtube">YouTube</option>
+              <label className="lp__filter"><span className="label">Type</span>
+                <select className="input input--select input--sm" value={kind} onChange={(e) => setUrl({ kind: e.target.value })}>
+                  <option value="all">All types</option><option value="photo">Photos</option><option value="video">Videos</option><option value="youtube">YouTube</option>
                 </select>
               </label>
-              <button type="button" className="gal__chip btn btn--ghost btn--sm" aria-pressed={featuredOnly} onClick={() => setFeaturedOnly((v) => !v)}>Featured only</button>
+              <button type="button" className="gal__chip btn btn--ghost btn--sm" aria-pressed={featuredOnly} onClick={() => setUrl({ featured: featuredOnly ? '' : '1' })}>Featured only</button>
             </div>
           </div>
 
@@ -174,17 +198,18 @@ export function GalleryLayout() {
               <div className="gal__bs">
                 <label className="sr-only" htmlFor="bulk-season">Season for selected items</label>
                 <select id="bulk-season" className="input input--select input--sm" value={bulkSeason} onChange={(e) => setBulkSeason(e.target.value)}>
-                  <option value="">Set season…</option><option value="general">General (no season)</option>
+                  <option value="">Set season</option><option value="general">General (no season)</option>
                   {seasons.map((s) => <option key={s.id} value={s.id}>{s.game} {s.years}</option>)}
                 </select>
                 <button type="button" className="btn btn--ghost btn--sm" disabled={!bulkSeason || bulk.isPending} onClick={() => void run(async () => { await bulk.mutateAsync({ ids: sel, patch: { season: bulkSeason === 'general' ? null : bulkSeason } }); setBulkSeason(''); }, `Season set for ${sel.length} items.`)}>Apply</button>
               </div>
-              <button type="button" className="btn btn--ghost btn--sm" disabled={bulk.isPending} onClick={() => void run(() => bulk.mutateAsync({ ids: sel, patch: { featured: true } }), `${sel.length} items featured.`)}>Feature</button>
-              <button type="button" className="btn btn--ghost btn--sm" disabled={bulk.isPending} onClick={() => void run(() => bulk.mutateAsync({ ids: sel, patch: { featured: false } }), `${sel.length} items unfeatured.`)}>Unfeature</button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDialog('caption')}>Set caption</button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={bulk.isPending} onClick={() => void run(() => bulk.mutateAsync({ ids: sel, patch: { featured: true } }), `${sel.length} items featured.`)}>Mark as featured</button>
+              <button type="button" className="btn btn--ghost btn--sm" disabled={bulk.isPending} onClick={() => void run(() => bulk.mutateAsync({ ids: sel, patch: { featured: false } }), `${sel.length} items no longer featured.`)}>Remove featured</button>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDialog('delete')}><Icon name="trash" />Delete</button>
               <span className="gal__bsp" />
-              <button type="button" className="link" onClick={() => setPicked(new Set(shown.map((i) => i.id)))}>Select all {shown.length}</button>
-              <button type="button" className="link" onClick={() => setPicked(new Set())}>Clear</button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPicked(new Set(shown.map((i) => i.id)))}>Select all {shown.length}</button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPicked(new Set())}>Clear</button>
             </div>
           )}
           {error && <p className="notice" role="alert">Couldn’t change the items. {error}</p>}
@@ -192,8 +217,8 @@ export function GalleryLayout() {
 
           {state === 'loading' && <div className="gal__grid" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton gal__skel" style={{ opacity: 1 - i * 0.09 }} />)}</div>}
           {state === 'error' && <div className="notice" role="alert"><span>Couldn’t load the gallery.</span><button type="button" className="link" onClick={() => void q.refetch()}>Try again</button></div>}
-          {state === 'empty' && <div className="lp__empty"><p className="lp__empty-t">The gallery is empty.</p><p>Upload photos and clips, or add a YouTube video. They show on the Gallery page after the next Publish.</p></div>}
-          {state === 'noresults' && <div className="lp__empty"><p>{filtered ? 'No item matches these filters.' : 'No items.'}</p><button type="button" className="link" onClick={() => { setQuery(''); setSeason('all'); setKind('all'); setFeaturedOnly(false); }}>Clear filters</button></div>}
+          {state === 'empty' && <div className="lp__empty"><p className="lp__empty-t">The gallery is empty.</p><p>Upload photos and videos, or add a YouTube video. They show on the Gallery page after the next Publish.</p></div>}
+          {state === 'noresults' && <div className="lp__empty"><p>{filtered ? 'No item matches these filters.' : 'No items.'}</p><button type="button" className="btn btn--ghost btn--sm" onClick={() => setUrl({ q: '', season: 'all', kind: 'all', featured: '' })}>Clear filters</button></div>}
 
           {state === 'ready' && (
             <ul className="gal__grid">
@@ -205,7 +230,7 @@ export function GalleryLayout() {
                     <AppLink href={`${BASE}/${i.id}`} className="gt__link" aria-current={selectedId === i.id ? 'page' : undefined}>
                       <span className="gt__tile"><GalleryThumb item={i} />{i.featured && <Tag lit className="gt__chip">Featured</Tag>}</span>
                       <span className="gt__cap">{label}</span>
-                      <span className="gt__meta">{[KIND_WORD[i.kind], seasonName(i.season), i.date ? dateLabel(i.date) : null].filter(Boolean).join(' · ')}{!i.alt.en.trim() && i.kind !== 'youtube' ? ' · No alt text' : ''}</span>
+                      <span className="gt__meta">{[KIND_WORD[i.kind], seasonName(i.season), i.date ? dateLabel(i.date) : null].filter(Boolean).join(' · ')}{!i.alt.en.trim() && i.kind !== 'youtube' ? ' · Not described' : ''}</span>
                     </AppLink>
                     <label className="gt__check"><input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(i.id)} /><span className="gt__box" aria-hidden="true"><Icon name="check" /></span><span className="sr-only">Select {label}</span></label>
                   </li>
@@ -219,6 +244,7 @@ export function GalleryLayout() {
 
       {dialog === 'upload' && <MediaPicker multiple prefixes={[`gallery/${uploadSeason}/`]} kinds={['image', 'video']} current={null} tile="dark" onClose={() => setDialog(null)} onPick={(keys) => void addFromLibrary(keys)} />}
       {dialog === 'youtube' && <YouTubeDialog initialSeason={uploadSeason} taken={all.flatMap((i) => (i.youtubeId ? [i.youtubeId] : []))} onClose={() => setDialog(null)} />}
+      {dialog === 'caption' && <CaptionDialog count={sel.length} busy={bulk.isPending} onClose={() => setDialog(null)} onApply={(caption) => { setDialog(null); void run(() => bulk.mutateAsync({ ids: sel, patch: { caption } }), `Caption set for ${sel.length} items.`); }} />}
       {dialog === 'delete' && (
         <ConfirmDialog title={`Delete ${sel.length} ${sel.length === 1 ? 'item' : 'items'}?`} keep="Keep items" confirm="Delete items" busyLabel="Deleting" busy={delMany.isPending}
           onCancel={() => setDialog(null)} onConfirm={() => void run(async () => { await delMany.mutateAsync(sel); setPicked(new Set()); setDialog(null); }, 'Items deleted.')}>

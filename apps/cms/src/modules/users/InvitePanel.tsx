@@ -4,7 +4,7 @@ import type { Errors } from '../../lib/form';
 import { TextField } from '../../components/edit';
 import { useInvite } from './data/hooks';
 import type { AdminUser, PermissionDef } from './data/types';
-import { AdminNote, SidePanel } from './parts';
+import { AdminNote, permAbout, permName, SidePanel } from './parts';
 
 interface Values { email: string; permissions: string[] }
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,7 +36,7 @@ export function InvitePanel({ users, catalog, onClose, onSent }: { users: AdminU
   return (
     <FormContext.Provider value={form}>
       <form onSubmit={(e) => { e.preventDefault(); void form.save(); }} className="sidep__form" noValidate>
-        <SidePanel title="Invite a member" onClose={onClose}
+        <SidePanel title="Invite a member" onClose={onClose} keep={form.dirty}
           footer={
             <>
               <button type="button" className="btn btn--ghost" onClick={onClose} disabled={form.saving}>Cancel</button>
@@ -45,7 +45,11 @@ export function InvitePanel({ users, catalog, onClose, onSent }: { users: AdminU
               </button>
             </>
           }>
-          <p className="adm-lead">They get an email from BrickBot with a link to set a password. The invite stays pending until they do.</p>
+          <ol className="adm-steps">
+            <li>We email them a link from BrickBot.</li>
+            <li>They open it and choose a password.</li>
+            <li>They can sign in. Until then they show as Invited, and you can send the email again.</li>
+          </ol>
           <TextField name="email" label="Email" type="email" placeholder="name@brickbot.ro" />
           <fieldset className="adm-checks">
             <legend className="field__label">Permissions</legend>
@@ -53,13 +57,13 @@ export function InvitePanel({ users, catalog, onClose, onSent }: { users: AdminU
             {catalog.map((p) => (
               <label key={p.id} className="adm-check">
                 <input type="checkbox" checked={picked.includes(p.id)} onChange={() => toggle(p.id)} />
-                <span className="adm-check__txt"><span className="adm-check__name">{p.id}</span><span className="adm-check__desc">{p.description}</span></span>
+                <span className="adm-check__txt"><span className="adm-check__name">{permName(p.id, p.label)}</span><span className="adm-check__desc">{permAbout(p.id, p.description)}</span></span>
               </label>
             ))}
           </fieldset>
-          {onlyAdmin && <AdminNote>This member would be able to manage members but not edit any content. Add <b>cms.website</b>, <b>cms.links</b> or <b>cms.donate</b> if they should.</AdminNote>}
+          {onlyAdmin && <AdminNote>This member would manage members but not edit any content. Add <b>Website content</b>, <b>Linktree and short links</b> or <b>Donation site</b> if they should.</AdminNote>}
           {picked.length === 0 && <p className="adm-hint">With no permissions they can sign in but will see no apps.</p>}
-          {form.saveError && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
+          {form.saveError && !form.invalid && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
         </SidePanel>
       </form>
     </FormContext.Provider>

@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import type { FileKind } from '../../lib/cdn';
 import { fileLeaf, folderOf, useMediaFiles } from '../../lib/data/media';
 import { acceptedWords, useUploader } from '../../lib/data/media-upload';
-import { ancestors, buildTree } from '../../modules/media/folders';
+import { useSeasons } from '../../lib/data/hooks';
+import { ancestors, buildTree, seasonFolders } from '../../modules/media/folders';
 import { FilePreview } from './FilePreview';
 import { FolderTree } from './FolderTree';
 import { canView, ImageViewer } from './ImageViewer';
@@ -26,10 +27,12 @@ export type MediaPickerProps = Common & (
 );
 
 const openFor = (path: string) => new Set(ancestors(path));
+const ALL = '*';
+const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 /**
  * Pick a file from anywhere in the media library, or several with `multiple`. A folder tree browses the whole
- * library and opens on the section's suggested folder. Files uploaded here go into the folder being shown (raster
+ * library, searches it by file name, and opens on the first suggested folder that has files. Files uploaded here go into the folder being shown (raster
  * images are resized to WebP variants in the browser) and are selected when done.
  */
 export function MediaPicker(props: MediaPickerProps) {
@@ -37,22 +40,33 @@ export function MediaPicker(props: MediaPickerProps) {
   const multiple = props.multiple === true;
   const files = useMediaFiles([''], kinds);
   const suggested = prefixes.map((p) => (p && !p.endsWith('/') ? `${p}/` : p)).filter(Boolean);
-  const start = (current && folderOf(current)) || suggested[0] || 'brand/';
-  const [folder, setFolder] = useState(start);
-  const [open, setOpen] = useState<Set<string>>(() => openFor(start));
+  const all = files.data ?? [];
+  // Where it opens: the current file's folder, else the first suggested folder that has files, else everything.
+  const start = (current && folderOf(current)) || (files.isSuccess ? suggested.find((p) => all.some((f) => folderOf(f.key) === p)) ?? ALL : suggested[0] ?? ALL);
+  const [picked, setFolder] = useState<string | null>(null);
+  const folder = picked ?? start;
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<Set<string> | null>(null);
+  const opened = open ?? openFor(folder === ALL ? suggested[0] ?? '' : folder);
   const [chosen, setChosen] = useState<string[]>(current ? [current] : []);
   const [viewing, setViewing] = useState<string | null>(null);
-  const all = files.data ?? [];
-  const tree = useMemo(() => buildTree(all, [...suggested, start]), [all, suggested.join(','), start]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = useMemo(() => all.filter((f) => folderOf(f.key) === folder).sort((a, b) => fileLeaf(a.key).localeCompare(fileLeaf(b.key))), [all, folder]);
-  const where = folder.replace(/\/$/, '');
+  const seasons = useSeasons().data;
+  const tree = useMemo(() => buildTree(all, [...seasonFolders(seasons), ...suggested]), [all, seasons, suggested.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const q = norm(query.trim());
+  // A search looks through the whole library; "All files" is newest first.
+  const shown = useMemo(() => q ? all.filter((f) => norm(fileLeaf(f.key)).includes(q))
+    : folder === ALL ? [...all].sort((a, b) => (b.uploadedAt ?? '').localeCompare(a.uploadedAt ?? ''))
+    : all.filter((f) => folderOf(f.key) === folder).sort((a, b) => fileLeaf(a.key).localeCompare(fileLeaf(b.key))), [all, folder, q]);
+  const where = folder === ALL ? 'All files' : folder.replace(/\/$/, '');
+  const target = folder === ALL ? suggested[0] ?? 'brand/' : folder;
+  const into = target.replace(/\/$/, '');
 
   const up = useUploader({
-    folder, allow: kinds,
+    folder: target, allow: kinds,
     onDone: (f) => setChosen((c) => (multiple ? (c.includes(f.key) ? c : [...c, f.key]) : [f.key])),
   });
-  const toggleOpen = (p: string) => setOpen((o) => { const n = new Set(o); if (n.has(p)) n.delete(p); else n.add(p); return n; });
-  const go = (p: string) => { setFolder(p); setOpen((o) => new Set([...o, ...openFor(p)])); };
+  const toggleOpen = (p: string) => { const n = new Set(opened); if (n.has(p)) n.delete(p); else n.add(p); setOpen(n); };
+  const go = (p: string) => { setFolder(p); setQuery(''); if (p !== ALL) setOpen(new Set([...opened, ...openFor(p)])); };
   const toggleKey = (k: string) => setChosen((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]));
   const confirm = (keys: string[]) => {
     markPicked(keys);
@@ -80,19 +94,23 @@ export function MediaPicker(props: MediaPickerProps) {
         }
       >
         <div className="mp__layout">
-          <FolderTree roots={tree} open={open} onToggle={toggleOpen} selected={folder} onSelect={go} />
+          <FolderTree roots={tree} open={opened} onToggle={toggleOpen} selected={folder} onSelect={go} all={all.length} />
           <div className="mp__main">
-            <p className="dlg__note mp__where">Showing {kinds ? `${acceptedWords(kinds)} ` : 'files '}in <b>{where}</b>.{multiple && n > 0 && <> <span className="tnum">{n}</span> selected.</>}</p>
+            <div className="lp__search">
+              <Icon name="search" />
+              <input type="search" className="input input--search" aria-label="Search all files by name" placeholder="Search all files by name" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </div>
+            <p className="dlg__note mp__where" role="status">{q ? <><span className="tnum">{shown.length}</span> found.</> : <><b>{where}</b>.{kinds && <> You can pick {acceptedWords(kinds)}.</>}</>}{multiple && n > 0 && <> <span className="tnum">{n}</span> selected.</>}</p>
             <UploadZone
               kinds={kinds}
               onFiles={(f) => up.add(f)}
               buttonLabel="Upload new"
-              hint={<>Goes into <b>{where}</b>. Pick several files at once if you like. Images are resized to WebP in your browser first.</>}
+              hint={<>Goes into <b>{into}</b>. Pick several files at once if you like. Images are resized to WebP in your browser first.</>}
             />
             <UploadQueue items={up.items} onRetry={up.retry} onDismiss={up.dismiss} />
             {files.isPending && <div className="mp__grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton mp__skel" />)}</div>}
             {files.isError && <p className="notice" role="alert">Couldn’t load the files. <button type="button" className="link" onClick={() => void files.refetch()}>Try again</button></p>}
-            {empty && <p className="empty">Nothing in {where} yet. Upload above, or pick another folder.</p>}
+            {empty && <p className="empty">{q ? 'No file has that name. Try part of it.' : `Nothing in ${where} yet. Upload above, or pick another folder.`}</p>}
             {files.isSuccess && shown.length > 0 && (
               <fieldset className="mp">
                 <legend className="sr-only">Files in {where}</legend>

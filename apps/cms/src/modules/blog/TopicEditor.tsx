@@ -14,9 +14,9 @@ function validate(f: TopicForm, taken: string[]): Errors {
   const e: Errors = {};
   if (!f.name.en.trim()) e['name.en'] = 'Give the topic an English name.';
   const slug = f.slug.trim();
-  if (!slug) e.slug = 'A slug is needed.';
+  if (!slug) e.slug = 'Type a page address, like outreach.';
   else if (!isSlug(slug)) e.slug = 'Use lowercase letters, numbers and single hyphens.';
-  else if (taken.includes(slug)) e.slug = 'Another topic already uses this slug.';
+  else if (taken.includes(slug)) e.slug = 'Another topic already uses this address. Change it a little.';
   return e;
 }
 
@@ -37,7 +37,7 @@ function TopicEditor({ topic }: { topic?: Topic }) {
   const create = useCreateTopic();
   const update = useUpdateTopic();
   const del = useDeleteTopic();
-  const autoSlug = useRef(!topic || topic.slug === slugify(topic.name.en));
+  const autoSlug = useRef(!topic);
 
   const form = useEditForm<TopicForm>({
     initial: topic ? { name: { ...topic.name }, slug: topic.slug } : { name: { en: '', ro: '' }, slug: '' },
@@ -60,7 +60,7 @@ function TopicEditor({ topic }: { topic?: Topic }) {
     >
       <Section title="Topic">
         <BilingualField name="name" label="Name" hint="Shown on the post list filter and on each post." />
-        <SlugField name="slug" label="Slug" hint="Used internally and in filter links. It starts as the English name." onManualEdit={() => { autoSlug.current = false; }} />
+        <SlugField name="slug" saved={topic?.slug} suggest={slugify(form.values.name.en)} hint={topic ? 'Used in links that filter the blog by this topic.' : 'It starts as the English name.'} onManualEdit={() => { autoSlug.current = false; }} />
         {topic && (
           <p className="blog-by">Used by <b>{countLabel(used)}</b>. Change the order with Reorder in the list.</p>
         )}

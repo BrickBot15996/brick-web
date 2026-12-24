@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSaveSettings, useSettings } from './data/hooks';
 import type { Network, SiteSettings, SiteSettingsInput } from './data/types';
-import { BilingualField, Callout, ImageField, Repeater, Section, SelectField, SettingsError, SettingsPage, SettingsSkeleton, TextField } from '../../components/edit';
+import { BilingualField, ImageField, Repeater, Section, SelectField, SettingsError, SettingsPage, SettingsSkeleton, TextField } from '../../components/edit';
 import { AppLink } from '../../components/AppLink';
 import type { Errors } from '../../lib/form';
 import { uid, useEditForm, useForm } from '../../lib/form';
@@ -41,11 +41,11 @@ function validate(f: SettingsForm): Errors {
   if (link) e.mapsLink = link;
   if (!f.assoc.name.trim()) e['assoc.name'] = 'Enter the association’s legal name.';
   if (!f.assoc.cif.trim()) e['assoc.cif'] = 'Enter the CIF.';
-  else if (!cifValid(f.assoc.cif)) e['assoc.cif'] = 'This CIF does not pass the check digit. Look for a mistyped digit.';
+  else if (!cifValid(f.assoc.cif)) e['assoc.cif'] = 'One digit looks wrong. Check the number against the association’s papers.';
   if (!f.assoc.bank.trim()) e['assoc.bank'] = 'Enter the bank.';
   if (!f.assoc.iban.trim()) e['assoc.iban'] = 'Enter the IBAN.';
-  else if (!ibanValid(f.assoc.iban)) e['assoc.iban'] = 'This IBAN does not pass the checksum. Look for a mistyped character.';
-  if (f.assoc.ibanRon.trim() && !ibanValid(f.assoc.ibanRon)) e['assoc.ibanRon'] = 'This IBAN does not pass the checksum. Look for a mistyped character.';
+  else if (!ibanValid(f.assoc.iban)) e['assoc.iban'] = 'One character looks wrong. Check the IBAN against the bank’s statement.';
+  if (f.assoc.ibanRon.trim() && !ibanValid(f.assoc.ibanRon)) e['assoc.ibanRon'] = 'One character looks wrong. Check the IBAN against the bank’s statement.';
   if (!f.donatePhoto) e.donatePhoto = 'Choose a photo.';
   const seen = new Set<string>();
   f.socials.forEach((s, i) => {
@@ -88,57 +88,51 @@ function SettingsEditor({ settings }: { settings: SiteSettings }) {
 
   return (
     <SettingsPage form={form} title="Site settings" edited={{ by: settings.editedBy, at: settings.editedAt }} viewHref={`${import.meta.env.VITE_WEBSITE_URL}/en/contact`}>
-      <div id="contact" className="set-anchor">
-        <Section title="Contact" note="Shown on the Contact page and in the footer.">
-          <TextField name="email" label="Contact email" type="email" hint="The only public email address. The contact form is always sent to it. There is no public phone number." />
-        </Section>
-      </div>
-      <div id="address" className="set-anchor">
-        <Section title="Address and map" note="The Contact page shows the Business Profile on Google Maps, with a link to open it.">
-          <BilingualField name="address" label="Address" />
-          <TextField name="mapsEmbed" label="Google Maps embed address" type="url" optional placeholder="https://www.google.com/maps/embed?pb=…" hint="On Google Maps: Share, Embed a map, copy the address inside src=“…”. Empty falls back to a search for the address." />
-          <TextField name="mapsLink" label="Open in Google Maps link" type="url" optional placeholder="https://maps.app.goo.gl/…" hint="On Google Maps: Share, Copy link." />
-        </Section>
-      </div>
-      <div id="association" className="set-anchor">
-        <Section title="Association details" note="Shown on the Donate page, where people send a bank transfer, and in the legal pages.">
-          <TextField name="assoc.name" label="Legal name" />
-          <div className="set-pair">
-            <TextField name="assoc.cif" label="CIF" inputMode="numeric" />
-            <TextField name="assoc.bank" label="Bank" />
-          </div>
-          <BilingualField name="assoc.branch" label="Branch" optional />
-          <TextField name="assoc.iban" label="IBAN (EUR account, English pages)" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Checked with the IBAN checksum, so a typo is caught before it reaches the website. Spaces are fine." className="set-mono" />
-          <TextField name="assoc.ibanRon" label="IBAN (RON account, Romanian pages)" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Shown on the Romanian pages. Leave empty to show no IBAN there; the EUR one is never used instead." className="set-mono" />
-        </Section>
-      </div>
-      <div id="donation" className="set-anchor">
-        <Section title="Donation pop-up" note="Opens from the donate button on the website’s Donate page.">
-          <ImageField name="donatePhoto" label="Photo" tile="dark" folders={['gallery/', 'site/', 'seasons/']} hint="Shown as a wide strip across the top. Choose a landscape photo with the faces near the middle, because the top and bottom are cropped." />
-        </Section>
-      </div>
-      <div id="footer" className="set-anchor">
-        <Section title="Footer" note="Shown at the bottom of every page of the website.">
-          <ImageField name="natieBar" label="Nație prin Educație logos" tile="dark" folders={['external/', 'brand/']} optional hint="The partner logo bar in the website footer. Replace it when the set changes each season." />
-        </Section>
-      </div>
-      <div id="socials" className="set-anchor">
-        <Section title="Social links" note="One list for the website footer, the Contact page and the links page. The order is the order of the icons.">
-          <Callout>The Linktree module can also reorder these icons. The addresses are edited only here.</Callout>
-          <Repeater name="socials" label="Links" itemLabel="Link" addLabel="Add a network" max={NETWORKS.length} empty="No social links." blank={() => ({ k: uid(), network: '', url: '' })}>
-            {(i) => (
-              <>
-                <NetworkSelect i={i} />
-                <TextField name={`socials.${i}.url`} label="Address" type="url" placeholder="https://" hint={<UrlHint i={i} />} />
-              </>
-            )}
-          </Repeater>
-          <p className="set-note">Shown on the links page too: <AppLink href="/linktree" className="link">Open the Linktree</AppLink></p>
-        </Section>
-      </div>
+      <Section id="contact" title="Contact" note="Shown on the Contact page and in the footer.">
+        <TextField name="email" label="Contact email" type="email" hint="The only public email address. The contact form is always sent to it. There is no public phone number." />
+      </Section>
+      <Section id="address" title="Address and map" note="The Contact page shows our Google Business Profile on a map, with a link to open it.">
+        <BilingualField name="address" label="Address" />
+        <div className="set-pair">
+          <TextField name="mapsEmbed" label="Map shown on the page" type="url" optional placeholder="https://www.google.com/maps/embed?pb=…" hint="On Google Maps: Share, Embed a map, then copy the address inside src=“…”. Left empty, the map searches for the address." />
+          <TextField name="mapsLink" label="Open in Google Maps link" type="url" optional placeholder="https://maps.app.goo.gl/…" hint="On Google Maps: Share, then Copy link." />
+        </div>
+      </Section>
+      <Section id="socials" title="Social links" note="One list for the website footer, the Contact page and the links page. The order here is the order of the icons.">
+        <Repeater name="socials" label="Links" itemLabel="Link" addLabel="Add a network" max={NETWORKS.length} empty="No social links." summary={(i) => socialTitle(form.values.socials[i])} blank={() => ({ k: uid(), network: '', url: '' })}>
+          {(i) => (
+            <div className="set-pair">
+              <NetworkSelect i={i} />
+              <TextField name={`socials.${i}.url`} label="Address" type="url" placeholder="https://" hint={<UrlHint i={i} />} />
+            </div>
+          )}
+        </Repeater>
+        <p className="set-note">The order can also be changed in <AppLink href="/linktree" className="link">Linktree</AppLink>.</p>
+      </Section>
+      <Section id="association" title="Association details" note="Shown on the Donate page, where people send a bank transfer, and in the legal pages.">
+        <TextField name="assoc.name" label="Legal name" />
+        <div className="set-pair">
+          <TextField name="assoc.cif" label="CIF (fiscal code)" inputMode="numeric" />
+          <TextField name="assoc.bank" label="Bank" />
+        </div>
+        <BilingualField name="assoc.branch" label="Branch" optional />
+        <div className="set-pair">
+          <TextField name="assoc.iban" label="IBAN, euro account" placeholder="RO00 BANK 0000 0000 0000 0000" hint="Shown on the English pages. A mistyped character is caught before it reaches the website." className="set-mono" />
+          <TextField name="assoc.ibanRon" label="IBAN, lei account" optional placeholder="RO00 BANK 0000 0000 0000 0000" hint="Shown on the Romanian pages. Left empty, they show no IBAN; the euro one is never used instead." className="set-mono" />
+        </div>
+      </Section>
+      <Section id="footer" title="Footer logos" note="Shown at the bottom of every page of the website.">
+        <ImageField name="natieBar" label="Nație prin Educație logos" tile="dark" folders={['external/', 'brand/']} optional hint="The partner logo bar. Replace it when the set changes each season." />
+      </Section>
+      <Section id="donation" title="Donation pop-up" note="Opens from the donate button on the website’s Donate page.">
+        <ImageField name="donatePhoto" label="Photo" tile="dark" folders={['gallery/', 'site/', 'seasons/']} hint="Shown as a wide strip across the top. Choose a landscape photo with the faces near the middle, because the top and bottom are cropped." />
+      </Section>
     </SettingsPage>
   );
 }
+
+/** "Instagram · instagram.com/brickbotcnu" */
+const socialTitle = (s: SettingsForm['socials'][number] | undefined) => (s?.network ? [networkLabel(s.network), s.url.replace(/^(https?:\/\/|mailto:)(www\.)?/, '')].filter(Boolean).join(' · ') : '');
 
 /** Network picker that offers only networks no other row uses. */
 function NetworkSelect({ i }: { i: number }) {

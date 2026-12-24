@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { mediaUrl } from '../../lib/data/media';
@@ -65,9 +66,10 @@ export function ListPane({ title, count, search, filters, action, toolbar, state
 
 /** A thumbnail tile: the file from the CDN on a dark or light ground, or a quiet stand-in. */
 export function Thumb({ src, tile = 'dark', fit = 'contain' }: { src: string | null | undefined; tile?: 'light' | 'dark'; fit?: 'contain' | 'cover' }) {
+  const [broken, setBroken] = useState<string | null>(null);
   return (
     <span className={`thumb thumb--${tile}`} aria-hidden="true">
-      {src ? <img src={mediaUrl(src, 480)} alt="" loading="lazy" style={{ objectFit: fit }} /> : <Icon name="gallery" />}
+      {src && broken !== src ? <img src={mediaUrl(src, 480)} alt="" loading="lazy" style={{ objectFit: fit }} onError={() => setBroken(src)} /> : <Icon name="gallery" />}
     </span>
   );
 }

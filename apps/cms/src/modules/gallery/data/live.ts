@@ -66,15 +66,16 @@ export const liveGallery: GalleryApi = {
   },
   async bulk(ids, patch) {
     if (!ids.length) return;
-    const set: { season_id?: string | null; featured?: boolean } = {};
+    const set: { season_id?: string | null; featured?: boolean; caption?: J } = {};
+    if (patch.caption !== undefined) set.caption = patch.caption as unknown as J;
     if (patch.season !== undefined) set.season_id = patch.season;
     if (patch.featured !== undefined) set.featured = patch.featured;
     const hit = await unwrap(sb().from('gallery_items').update(set).in('id', ids).select('id'));
-    const what = patch.featured !== undefined ? (patch.featured ? 'featured' : 'unfeatured') : 'moved to another season:';
+    const what = patch.caption ? 'captioned' : patch.featured !== undefined ? (patch.featured ? 'featured' : 'unfeatured') : 'moved to another season:';
     logActivity({ action: what, targetLabel: count(hit.length), module: 'Gallery', href: '/gallery' });
   },
   async search(query) {
     const items = await list();
-    return rankSearch(query, items.map((i) => ({ item: { id: i.id, label: itemLabel(i), hint: `Gallery · ${i.kind === 'youtube' ? 'YouTube' : i.kind === 'video' ? 'Clip' : 'Photo'}`, href: `/gallery/${i.id}` }, text: `${i.caption.en} ${i.caption.ro} ${i.alt.en} ${i.key ?? ''}` })));
+    return rankSearch(query, items.map((i) => ({ item: { id: i.id, label: itemLabel(i), hint: `Gallery · ${i.kind === 'youtube' ? 'YouTube' : i.kind === 'video' ? 'Video' : 'Photo'}`, href: `/gallery/${i.id}` }, text: `${i.caption.en} ${i.caption.ro} ${i.alt.en} ${i.key ?? ''}` })));
   },
 };

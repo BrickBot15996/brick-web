@@ -12,8 +12,8 @@ type J = NonNullable<Json>;
 
 const POST_SELECT = `*, ${EDITED_BY}, ${CREATED_BY}` as const;
 const TOPIC_SELECT = `*, ${EDITED_BY}` as const;
-const POST_NAMES = { blog_posts_slug_key: 'slug', slug: 'slug' };
-const TOPIC_NAMES = { blog_topics_pkey: 'slug', blog_topics_slug_key: 'slug', slug: 'slug' };
+const POST_NAMES = { blog_posts_slug_key: 'page address', slug: 'page address' };
+const TOPIC_NAMES = { blog_topics_pkey: 'page address', blog_topics_slug_key: 'page address', slug: 'page address' };
 
 type PostRow = {
   id: string; slug: string; title: unknown; excerpt: unknown; body: unknown; cover: string | null; topics: string[]; projects: string[];
@@ -71,7 +71,7 @@ async function topicTaken(slug: string, exceptId?: string) {
 export const liveBlog: BlogApi = {
   listPosts,
   async createPost(input) {
-    if (await slugTaken(input.slug)) throw new Error('Another post already uses that slug.');
+    if (await slugTaken(input.slug)) throw new Error('Another post already uses that page address.');
     assertPublishable(input);
     const row = await unwrap(sb().from('blog_posts').insert({ ...postColumns(input), published_at: publishedAt(input) }).select(POST_SELECT).single(), POST_NAMES);
     const p = mapPost(row as PostRow);
@@ -81,7 +81,7 @@ export const liveBlog: BlogApi = {
   async updatePost(id, input) {
     const old = await unwrap(sb().from('blog_posts').select('status,published_at').eq('id', id).maybeSingle());
     if (!old) throw new Error('This post no longer exists.');
-    if (await slugTaken(input.slug, id)) throw new Error('Another post already uses that slug.');
+    if (await slugTaken(input.slug, id)) throw new Error('Another post already uses that page address.');
     assertPublishable(input);
     const row = await unwrap(sb().from('blog_posts').update({ ...postColumns(input), published_at: publishedAt(input, old.published_at) }).eq('id', id).select(POST_SELECT).single(), POST_NAMES);
     const p = mapPost(row as PostRow);
@@ -99,7 +99,7 @@ export const liveBlog: BlogApi = {
 
   listTopics,
   async createTopic(input) {
-    if (await topicTaken(input.slug)) throw new Error('Another topic already uses that slug.');
+    if (await topicTaken(input.slug)) throw new Error('Another topic already uses that page address.');
     const top = await unwrap(sb().from('blog_topics').select('sort').order('sort', { ascending: false }).limit(1));
     const row = await unwrap(sb().from('blog_topics').insert({ id: input.slug, slug: input.slug, name: input.name as unknown as J, sort: (top[0]?.sort ?? -1) + 1 }).select(TOPIC_SELECT).single(), TOPIC_NAMES);
     const t = mapTopic(row as TopicRow);
@@ -109,7 +109,7 @@ export const liveBlog: BlogApi = {
   async updateTopic(id, input) {
     const old = await unwrap(sb().from('blog_topics').select('id').eq('id', id).maybeSingle());
     if (!old) throw new Error('This topic no longer exists.');
-    if (await topicTaken(input.slug, id)) throw new Error('Another topic already uses that slug.');
+    if (await topicTaken(input.slug, id)) throw new Error('Another topic already uses that page address.');
     const row = await unwrap(sb().from('blog_topics').update({ slug: input.slug, name: input.name as unknown as J }).eq('id', id).select(TOPIC_SELECT).single(), TOPIC_NAMES);
     const t = mapTopic(row as TopicRow);
     logActivity({ action: 'edited topic', targetLabel: t.name.en, module: 'Blog', href: `/blog/topics/${t.id}` });

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-router';
 import { AppLink } from '../../components/AppLink';
 import { Icon } from '@brickbot/ui';
-import { BilingualField, BilingualMarkdownField, EditorEmpty, EditorFrame, EditorMissing, EditorSkeleton, ImageField, ListPane, ListRow, MasterDetail, Section, TextField, Thumb } from '../../components/edit';
+import { BilingualField, BilingualMarkdownField, EditorEmpty, EditorFrame, EditorMissing, EditorSkeleton, ImageField, ListPane, ListRow, MasterDetail, PartialDateField, Section, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 import type { Errors } from '../../lib/form';
 import { useEditForm } from '../../lib/form';
@@ -11,7 +11,6 @@ import type { Milestone, MilestoneInput } from './data/types';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
-const WHEN = /^(\d{4})(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "2024-08" → "Aug 2024"; "2016" → "2016". */
 function showWhen(w: string): string {
@@ -73,7 +72,6 @@ function validate(f: MilestoneForm): Errors {
   const e: Errors = {};
   const w = f.when.trim();
   if (!w) e.when = 'Say when it happened.';
-  else if (!WHEN.test(w)) e.when = 'Use a year (2016), a month (2024-08) or a day (2024-08-17).';
   if (!f.title.en.trim()) e['title.en'] = 'Give the milestone a title.';
   if (!f.text.en.trim()) e['text.en'] = 'Add a sentence or two about it.';
   return e;
@@ -111,12 +109,12 @@ function MilestoneEditor({ milestone }: { milestone?: Milestone }) {
       viewHref={milestone ? `${WEBSITE}/en/about` : undefined}
       remove={milestone ? { noun: 'milestone', run: () => del.mutateAsync(milestone.id), then: '/team/timeline' } : undefined}
     >
-      <Section title="When and what">
-        <TextField name="when" label="When" placeholder="2024-08" hint="A year, a year and month, or a full date. The timeline is ordered by it." />
+      <Section id="what" title="When and what">
+        <PartialDateField name="when" label="When" hint="A year (2016), a month (08/2024) or a full date. The timeline is in date order." />
         <BilingualField name="title" label="Title" softMax={60} />
         <BilingualMarkdownField name="text" label="Text" />
       </Section>
-      <Section title="Image" note="One photo for this milestone, shown beside it on the timeline.">
+      <Section id="image" title="Image" note="One photo for this milestone, shown beside it on the timeline.">
         <ImageField name="image" label="Image" optional tile="dark" folders={['site/story/timeline/']} />
       </Section>
     </EditorFrame>

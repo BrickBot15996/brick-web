@@ -1,6 +1,6 @@
 ---
 name: BrickBot CMS
-description: "cms.brickbot.ro, the team's control room: Arena Lights on a working desk, one lit jump field, a quiet icon rail and one yellow Publish."
+description: "cms.brickbot.ro, the team's control room: Arena Lights on a working desk, one lit jump field, a labelled sidebar and one yellow Publish."
 colors:
   primary: "#ffec17"
   spark: "#fffbd6"
@@ -26,21 +26,21 @@ typography:
     fontVariation: "'wdth' 116"
   headline:
     fontFamily: "Anek Latin, Anek Latin Fallback, system-ui, sans-serif"
-    fontSize: "2rem"
+    fontSize: "1.6rem"
     fontWeight: 800
     lineHeight: 1.05
     letterSpacing: "-0.01em"
     fontVariation: "'wdth' 116"
   page-title:
     fontFamily: "Anek Latin, Anek Latin Fallback, system-ui, sans-serif"
-    fontSize: "1.7rem"
+    fontSize: "1.5rem"
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "-0.01em"
     fontVariation: "'wdth' 116"
   title:
     fontFamily: "Anek Latin, Anek Latin Fallback, system-ui, sans-serif"
-    fontSize: "1.6rem"
+    fontSize: "1.4rem"
     fontWeight: 800
     lineHeight: 1.1
     fontVariation: "'wdth' 114"
@@ -80,23 +80,20 @@ typography:
     fontVariation: "'wdth' 112"
   label:
     fontFamily: "Anek Latin, Anek Latin Fallback, system-ui, sans-serif"
-    fontSize: "0.86rem"
+    fontSize: "0.95rem"
     fontWeight: 700
-    letterSpacing: "0.12em"
-    fontVariation: "'wdth' 78"
+    fontVariation: "'wdth' 102"
   caption:
     fontFamily: "Anek Latin, Anek Latin Fallback, system-ui, sans-serif"
-    fontSize: "0.78rem"
+    fontSize: "0.92rem"
     fontWeight: 700
-    letterSpacing: "0.14em"
-    fontVariation: "'wdth' 78"
+    fontVariation: "'wdth' 102"
   tag:
     fontFamily: "Anek Latin, Anek Latin Fallback, system-ui, sans-serif"
-    fontSize: "0.74rem"
+    fontSize: "0.9rem"
     fontWeight: 700
     lineHeight: 1
-    letterSpacing: "0.14em"
-    fontVariation: "'wdth' 78"
+    fontVariation: "'wdth' 102"
 rounded:
   inner-min: "4px"
   sm: "10px"
@@ -112,8 +109,7 @@ rounded:
   row-squircle: "18px"
   pop-squircle: "24px"
 spacing:
-  rail: "68px"
-  rail-open: "240px"
+  rail: "224px"
   header: "92px"
   topbar: "60px"
   gutter: "40px"
@@ -175,7 +171,7 @@ components:
     textColor: "{colors.ink-faint}"
     rounded: "{rounded.sm}"
     padding: "0 12px"
-    height: "38px"
+    height: "34px"
   rail-item-active:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.primary}"
@@ -223,27 +219,27 @@ components:
 
 cms.brickbot.ro inherits Arena Lights, the system recorded in `apps/website/DESIGN.md` (detail in `apps/website/.impeccable/design-full.md`) and extended by `apps/auth/DESIGN.md`. Same black ground, same exact brand yellow, same warm-white ink and its two muted steps, same two boards, same one-family Anek Latin worked across its width axis, same squircles, same alarm colour for errors. This file records what the CMS ships and what it adds; where it is silent, auth and then the website govern.
 
-The CMS is the club's control room, calmer and denser than anything public. There are no photos, no LED strips and no arc: the spectacle is a single lit object, the **jump field**, a yellow-outlined field that reaches any module or item in one move, inline on home and as an overlay from every screen. Everything else is quiet: a thin icon rail, black work areas, boards only where something floats or groups. Yellow marks what is live, current, focused or the one thing to do next; the header row has exactly one solid yellow, Publish.
+The CMS is the club's control room, calmer and denser than anything public. There are no photos, no LED strips and no arc: the spectacle is a single lit object, the **jump field**, a yellow-outlined field that reaches any module or item in one move, inline on home and as an overlay from every screen. Everything else is quiet: a labelled sidebar, black work areas, boards only where something floats or groups. Yellow marks what is live, current, focused or the one thing to do next; the header row has exactly one solid yellow, Publish.
 
-People appear only as email addresses, with a two-letter tile derived from the address. Errors use alarm and nothing else does.
+People appear only as email addresses, with a two-letter tile derived from the address. Alarm is for errors and for the button that confirms a deletion.
 
 **The Email Only Rule.** An owner rule: accounts carry only an email. Wherever a person appears (activity, last editor, audit log, users, the account menu) they are shown by email, the current member as "You", and their tile's initials come from the address. Nothing greets or labels anyone by name, and there are no avatars.
 
 **Key Characteristics:**
 - One lit jump field (76px, yellow 1.5px outline, soft yellow underglow) as the signature, reachable everywhere with ⌘K / Ctrl+K or "/".
-- A 68px icon rail that widens to a 240px labelled sidebar on demand; the choice is remembered.
-- A shell-drawn header row on every module: name, sub line, the page's ghost actions, a divider, then the publish status and the one yellow Publish button.
-- Master-detail editing: a 380px list beside the editor, EN | RO side by side, a sticky opaque save bar at the editor's foot.
+- A 224px sidebar that always shows every place by name, grouped like the public website.
+- A shell-drawn header row on every module: name, sub line, the page's ghost actions, then the publish status and the one yellow Publish button.
+- Master-detail editing: a 364px list beside the editor, EN | RO side by side, a sticky opaque save bar at the editor's foot.
 - Concentric corners everywhere: an inner radius is derived from its container's radius and padding.
 - Status lamps: solid lit yellow, yellow ring, or faint grey solid.
-- Alarm only on errors.
+- Alarm on errors, and on the one button that destroys work.
 
 ## Colors
 
 The inherited palette, applied with a control-room restraint: black work areas, boards for floating and grouped things, yellow for state and the next action.
 
 ### Primary
-- **Floodlight Yellow** (`primary`): Publish, the jump field's outline and its result icons and arrows, focus rings, the active rail icon, the active list row's name, the active tab, a hovered initials tile (fill) and resting initials (text), lit tags, status lamps, progress bars, the caret and text selection. Always at full value; black text on any yellow fill.
+- **Floodlight Yellow** (`primary`): Publish, the jump field's outline and its result icons and arrows, focus rings, the current place in the sidebar, the active list row's name, the active tab, a hovered initials tile (fill) and resting initials (text), lit tags, status lamps, progress bars, the caret and text selection. Always at full value; black text on any yellow fill.
 - **Spark White** (`spark`): declared in the theme for parity; the CMS paints nothing with it.
 
 ### State
@@ -252,10 +248,10 @@ The inherited palette, applied with a control-room restraint: black work areas, 
 ### Neutral
 - **Venue Black** (`black`): the page, the rail, the top bar, the nav sheet, inputs, the jump field, the data table body, and the save bar (opaque, so the form never shows through it).
 - **Board** (`surface`): hover fills (rows, rail items, chips at rest), popovers, the jump results list, dialogs, repeater items, the segmented control's track, sticky table headers, the slug prefix.
-- **Raised Board** (`surface-raised`): the current item (active rail icon, current list row, current tab, selected result), tags, initials tiles, hovered popover options, notices and callouts, the disabled primary button.
+- **Raised Board** (`surface-raised`): the current item (current place in the sidebar, current list row, current tab, selected result), tags, initials tiles, hovered popover options, notices and callouts, the disabled primary button.
 - **House Light** (`ink`): titles, item names, input text, emphasised words (emails, item names) inside sentences.
 - **Dimmed House Light** (`ink-muted`): running text in rows and dialogs, field labels, rail labels, sub lines.
-- **Faint House Light** (`ink-faint`): placeholders, hints, counts, times, captions, table headers, resting rail icons, neutral tag text, the idle status lamp.
+- **Faint House Light** (`ink-faint`): placeholders, hints, counts, times, captions, table headers, resting sidebar icons, neutral tag text, the idle status lamp.
 - **Hairline** (`rule`): dividers (rail edge, list edge, save bar top, header divider, table rows, section breaks).
 - **Field Line** (`line`): the resting stroke of inputs, the tag picker and the rich-text surface; the 1px border of popovers and dialogs.
 - **Ghost Line** (`ghost-line`): the 1.5px stroke of ghost buttons.
@@ -267,48 +263,48 @@ The inherited palette, applied with a control-room restraint: black work areas, 
 
 **The One Solid Yellow Rule.** In the header row Publish is the only solid yellow; a page's own actions (New, Invite, Upload) render as ghost buttons there even when the page marks them primary. Below the header, the save bar's Save is the one primary of an editor, and it turns raised-board grey while there is nothing to save.
 
-**The Alarm Is Only An Error Rule.** Alarm marks a failure and nothing else: no alarm fills, buttons, headings or decoration, and never on a screen with no error.
+**The Alarm Is Only An Error Rule.** Alarm marks a failure: no headings or decoration. One exception: the confirming button of something that destroys work (`.btn--danger`).
 
 ## Typography
 
 **Display Font:** Anek Latin (self-hosted woff2, `font-display: optional`, with the website's metric-matched Arial fallback)
 **Body Font:** Anek Latin
-**Label/Mono Font:** Anek Latin Condensed (width axis 78 to 80)
+**Label Font:** Anek Latin, normal width (the condensed capitals of the public sites are too small to work in)
 
-**Character:** One face ranked by width as much as size. Expanded 800 for every title, a slightly widened 700 for item names and buttons, regular for reading, Condensed caps for anything that captions or classifies.
+**Character:** One face ranked by width as much as size. Expanded 800 for every title, a slightly widened 700 for item names and buttons, regular for reading, and a small 600 to 700 in sentence case for anything that captions or classifies.
 
 ### Hierarchy
-- **Display** (800, 2.7rem, 1, width 116): the home greeting ("Where to?"); 2.1rem on phones.
-- **Headline** (800, 2rem, 1.05, width 116): the open item's title in the editor; 1.7rem on phones.
-- **Page title** (800, 1.7rem, 1, width 116): the module name in the header row; 1.5rem on phones.
-- **Title** (800, 1.6rem, 1.1, width 114): home section heads ("Lately on the team"). Dialog titles sit at 1.4rem width 112; empty-state titles at 1.3 to 1.5rem width 112.
-- **Section title** (800, 1.25rem, 1.15, width 112): editor sections ("Basics").
+The root font is **106.25% (17px)**, so every rem below is a little larger than its number suggests. **Nothing people read is under 14px**, and no text is set in capitals.
+- **Display** (800, 2.7rem, width 116): the home title ("Where to?").
+- **Headline** (800, 1.6rem, width 116): the open item's title in the editor.
+- **Page title** (800, 1.5rem, width 116): the module name in the header row.
+- **Section title** (800, 1.25rem, width 112): editor sections ("Basics"). Dialog titles sit at 1.4rem width 112.
 - **Jump** (400, 1.4rem): the jump field's text; 1.2rem in the overlay, 1.1rem on phones.
-- **Body** (400, 1rem, 1.45): running text. Inputs use **Input** (1.05rem). Hints 0.95rem, counts and times 0.88 to 0.92rem.
-- **Item** (700, 1.02rem, width 106): list row names, table links, result labels, emails in sentences.
+- **Body** (400, 1rem, 1.45): running text. Inputs 1.05rem, hints 0.95rem, meta lines and times 0.9rem and up.
+- **Item** (700, 1.02rem, width 106): list row names, table links, result labels.
 - **Button** (700, 1.05rem, width 112): every button; 0.98rem on small buttons.
-- **Label** (700, 0.86rem, 0.12em, width 78, uppercase): field labels and repeater numbers.
-- **Caption** (700, 0.78rem, 0.14em, width 78, uppercase): group captions over lists (Today, Yesterday; the rail's Website, Links, Library, Admin; result groups), table headers. List-row meta lines use 0.76rem at 0.1em.
-- **Tag** (700, 0.74rem, 0.14em, width 78, uppercase): the Tag component, including the EN and RO language tags.
+- **Label, caption, tag** (600 to 700, 0.9rem and up, width 102, sentence case): field labels, group captions, table headers, tags.
 
 ### Named Rules
-**The Width Is Hierarchy Rule.** Inherited: Expanded for titles and buttons, 100 for reading, Condensed for labels, captions and tags.
+**The Width Is Hierarchy Rule.** Inherited: Expanded for titles and buttons, 100 for reading, about 102 for labels, captions and tags.
 
-**The Caption Sits Over Its Data Rule.** Condensed caps caption the field, list or column under them. They never sit above a title as a kicker.
+**The Caption Sits Over Its Data Rule.** A caption names the field, list or column under it. It never sits above a title as a kicker.
 
 ## Layout
 
-**Desktop shell.** A two-column grid: the rail (68px, or 240px when open; the width animates over 0.2s) and the main area. The rail is sticky at full height: the logo mark (38px; open, it is followed by the wordmark at 118px nudged `translate: 0 -13.8%`), the module icons in groups (website modules; a separator; Linktree, Short URLs; Media library), then at its foot the Admin icons, the expand toggle and the account tile. Collapsed, groups are split by 24px hairline separators and each icon has a tooltip; open, Condensed group captions replace the separators. The rail's list scrolls with a 20px fade at its foot.
+**Desktop shell.** A labelled sidebar (224px, fixed, full height) and the main area. From the top: logo and wordmark (nudged `translate: 0 -13.8%`), Search, Home and Media library, then three captioned groups that follow the public website's own order: Website, Links & donations, Admin; the account at the foot. Every item always shows its name; there is no icon-only state and no tooltip. Labels say what people see on the site ("Homepage", "Sponsors", "Short links"), not internal names.
 
-**Header row.** Every module page opens with the shell-drawn header row, at least 92px tall, padded 16px 40px: module name and sub line at left; the page's own actions; a hairline divider with 24px of space; then the publish status and Publish. Pages never draw their own title. When the main area is narrower than 920px the status drops its time.
+**Header row.** Every module page opens with the shell-drawn header row (72px): module name and sub line at left; the page's own actions; then the publish status and Publish. Pages never draw their own title.
 
-**Home.** A centred 880px column, 36px from the header: the greeting, the jump field 26px below, module chips 16px below that, then "Lately on the team" 46px further down with rows grouped by day.
+**Home.** A centred column: "Where to?", the jump field, quick actions for the common jobs (New post, Add photos, Add a sponsor…), then every place the member may open as a tile with a short line on what is in it, then recent team activity by day.
 
-**Master-detail.** From 1100px a 380px list column (sticky, scrolling on its own) beside the editor, separated by a hairline. The editor's content is at most 820px (1180px for the blog's two-body editor), with 40px gutters. Under 1100px the list and the editor are separate screens on the same routes, and the editor gains a back link. Fields sit 28px apart; label, input, hint and error 8px apart within a field; editor sections are split by a hairline with 30px above the next section title.
+**List and editor.** From 1200px a 364px list column (sticky, scrolling on its own) sits beside the editor, split by a hairline. Gutters are 32px, and the list, the page title and the tabs share one left edge. Under 1200px the list and the editor are separate screens on the same routes, and the editor gains a back link. The search and filters live in the address (`lib/url-state.ts`), so they survive opening a row, Back and a reload. Long editors carry "On this page": a column at the right when there is room, otherwise a row of jump buttons under the title.
 
-**Tables.** Table pages pad 12px 40px 72px; tools (search, filters) sit above the table. Every data table (Users, Audit log, Short URLs, Seasons events and awards) stacks into one card per row when its box is under 760px.
+**Tables.** Tools (search, filters) sit above the table. Every data table stacks into one card per row when its box is under 760px.
 
-**Phones (under 900px).** A sticky 60px top bar replaces the rail: logo mark, search (opens the jump overlay), Publish, and a menu button. The publish status moves to a strip under the bar that wraps rather than truncates; the "Sample data" Tag sits right-aligned, on its own row when the status fills the width. The menu opens a full-screen nav sheet: grouped links (48px rows), the publish status, and the account at its foot. Gutters drop to 16px, the jump field to 60px and its key hints hide. An open editor hides the header row: the back link and the item's actions (as 44px icon buttons) share one row, then the title and the last-edited line. The save bar becomes a two-column grid (status, buttons). Works from 320px.
+**Phones (under 900px).** A sticky 60px top bar replaces the sidebar: logo mark, search, Publish, and a menu button that opens every place as a full-screen list. The publish status sits under the bar. Gutters drop to 16px. An open editor hides the module's header row; the save bar stays at the foot. Works from 320px.
+
+**Target sizes.** 40px with a mouse, 44px on touch screens. Exceptions: the sidebar's full-width rows (34px with a mouse) and links inside a sentence.
 
 ## Elevation & Depth
 
@@ -317,7 +313,7 @@ Flat black, as in the rest of the family. Depth comes from the two boards and fr
 ### Shadow Vocabulary
 - **Floodlight glow** (`box-shadow: 0 10px 30px -12px rgb(255 236 23 / 0.6)`, hover `0 12px 34px -10px rgb(255 236 23 / 0.8)`): primary buttons, lit at rest as in auth.
 - **Jump glow** (`box-shadow: 0 18px 50px -24px rgb(255 236 23 / 0.45)`; focused, `0 0 0 1px` yellow plus `0 18px 50px -20px rgb(255 236 23 / 0.6)`): the jump field.
-- **Float shadow** (`box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85)`): popovers, the jump results list, the tag picker list, the toolbar menu. Dialogs use `0 30px 80px -20px #000`.
+- **Float shadow** (`box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.85)`): popovers, the jump results list, the tag picker list, Dialogs use `0 30px 80px -20px #000`.
 - **Lamp glow** (`box-shadow: 0 0 6px` yellow): a lit status lamp.
 - **Focus outline** (`outline: 2px solid` yellow, 3px offset; 4px on buttons): global. Fields instead turn their stroke yellow and add a 1px yellow ring.
 
@@ -338,14 +334,12 @@ A container declares its own radius (`--ro`) and its inset (`--pad`, padding plu
 
 ### Jump field and palette (signature)
 - **Field:** 76px, black, 1.5px yellow outline, medium squircle, 0 22px padding, a 26px search icon (ink-muted, yellow on focus), the Jump type, placeholder "Jump to a module, post, sponsor, season…", and ⌘ K key hints at the right (hidden on touch devices and phones). Jump glow at rest; focused, it gains a 1px yellow ring.
-- **Results:** a Board list under the field (8px gap, 6px padding, 1px `line` border, float shadow), grouped Modules / Items / Actions under Condensed captions. Each option is 48px: yellow icon, Item-type label, faint hint at the right, and a yellow arrow that appears on the selected row; the selected row fills with Raised Board. Arrow keys move, Enter opens.
+- **Results:** a Board list under the field (8px gap, 6px padding, 1px `line` border, float shadow), grouped Places / Items / Actions under captions. Each option is 48px: yellow icon, Item-type label, faint hint at the right, and a yellow arrow that appears on the selected row; the selected row fills with Raised Board. Arrow keys move, Enter opens.
 - **Overlay:** ⌘K / Ctrl+K or "/" from any screen opens the same component in a 680px panel 12vh from the top, over the scrim; the field is 64px and ringed. It rises 8px and fades in over 180ms. On home the field is inline.
 
-### Icon rail
-- **Items:** 38px rows (34px when open), small squircle, icon in ink-faint. Hover fills Board and lifts the icon to ink. The current module is Raised Board with a yellow icon and an ink label.
-- **Expanded state:** the toggle at the rail's foot widens it to 240px, showing labels (700, width 104, ink-muted) and group captions, and adds the wordmark; the choice is remembered.
-- **Tooltip:** collapsed only, to the right of the icon: Raised Board, 1px `line` border, Condensed caps 0.82rem, rising in over 140ms.
-- **Account:** a 38px initials tile (Raised Board, yellow letters, Expanded 800), filled yellow with black letters on hover or when its menu is open. Open, it becomes a row with the email beside the tile, which nests concentrically in it. Its menu is a popover showing the email.
+### Sidebar
+- **Items:** 34px rows at 900px tall, so that every place fits without scrolling (44px on touch), small squircle, icon and name. Hover fills Board. The current place is Raised Board with a yellow icon and an ink label.
+- **Account:** an initials tile and the email at the foot; it opens a popover with the email and Sign out.
 
 ### Header row and Publish
 - **Status:** a lamp then a short phrase: "Live · published yesterday 18:42", "4 changes waiting · live since…", "Building… 0:12", or "Publish failed · Try again" in alarm.
@@ -356,11 +350,12 @@ A container declares its own radius (`--ro`) and its inset (`--pad`, padding plu
 - **Shape:** squircle (22px; 12px fallback), 44px tall, 0 20px padding, Button type. Small: 40px, 0 14px.
 - **Primary:** yellow, black text, Floodlight glow. Disabled: Raised Board fill, faint text, no glow. Active presses 1px.
 - **Ghost:** transparent, 1.5px `ghost-line` stroke, ink text; hover turns stroke and text yellow.
+- **Danger** (`.btn--danger`): the last step of a delete, a deactivation or leaving without saving, inside its confirm dialog only.
 - **Icon button:** 44px (40px small) square, small squircle, ink-muted; hover yellow on Board.
 - **Link:** yellow 700 width 110, 1.5px underline 0.32em below. Row actions in tables use the link style in ink-muted, yellow on hover.
 
 ### Tag
-- **Neutral:** 22px tall, Raised Board, a 1px inset `rule` hairline, faint Condensed caps, radius k × 4px. Module names in activity rows, "Markdown" beside a label, EN / RO language tags, permission names.
+- **Neutral:** 22px tall, Raised Board, a 1px inset `rule` hairline, faint text, radius k × 4px. Module names in activity rows, "Markdown" beside a label, EN / RO language tags, permission names.
 - **Lit:** yellow text and a 1px inset yellow hairline. A tag is never filled yellow.
 
 ### Inputs / Fields
@@ -368,36 +363,37 @@ A container declares its own radius (`--ro`) and its inset (`--pad`, padding plu
 - **Hover / Focus:** stroke to ink-faint; focused, yellow stroke plus 1px yellow ring and a yellow caret.
 - **Missing translation:** a dashed ink-faint stroke until filled.
 - **Error:** alarm stroke (alarm ring on focus) and an alarm message under the field.
-- **Bilingual field:** one label, then EN and RO columns side by side (14px gap), each headed by its Condensed language tag; they stack under a 560px container. Character counts sit under each column.
+- **Bilingual field:** one label, then EN and RO columns side by side (14px gap), each headed by its language; they stack under a 560px container. Character counts sit under each column.
 - **Variants:** textarea that grows with its text; select with a drawn chevron; search with an inset icon; slug with a Board prefix joined to the input; number with a unit; date; toggle (a 52 × 30px pill whose track fills yellow with a black knob when on); tag picker (a field holding Raised Board chips with a remove button, and a Board option list).
 
 ### List → editor
-- **List column:** search, then filters (Condensed captions over selects), a count, and rows. A row is 64px: a 44px thumbnail, the name in Item type, a Condensed meta line (slug, status). Hover Board; the current row is Raised Board with its name yellow. Empty states give a short title and a ghost "New".
+- **List column:** search, then filters (captions over selects), a count, and rows. A row is 64px: a 44px thumbnail, the name in Item type, a meta line (status, date). Hover Board; the current row is Raised Board with its name yellow. Empty states give a short title and a ghost "New".
 - **Editor:** back link (under 1100px), the item title in Headline, "Last edited by **email** · date", the item's actions as ghost buttons, then sections of fields.
-- **Save bar:** sticky at the editor's foot, opaque black with a hairline above. At left a lamp and the state ("All changes saved", "Unsaved changes", "Saving…"), any missing-translation note, and an alarm error line; at right Save (⌘S / Ctrl+S). The list → editor swap fades in over 200ms.
+- **Save bar:** sticky at the editor's foot, opaque black with a hairline above. It always says the state in words: "All changes saved", "Unsaved changes", "Not saved yet" (new item), "Saved. It goes live on the next Publish." When Save is refused it says how many fields need fixing, with Next to walk through them. Discard can be undone. Save is also ⌘S / Ctrl+S.
+- **Leaving:** going to another page with unsaved changes always asks: Save and leave, Leave without saving, or Stay.
+- **Fields that read text** (dates, numbers): text that can't be read blocks Save (`form.hold`), so the old value is never saved silently.
+- **Page address:** a saved address never changes when the name does. After a rename the field offers the new address and warns that old links stop working.
 
 ### Data table
-Black body inside a 1px `rule` border with a medium squircle; a sticky Board header row (44px, Caption type, sortable columns with a yellow arrow when sorted); 12px 16px cells divided by hairlines; whole-row links that turn yellow on hover; Board hover, Raised Board for the current row. Under a 760px box it stacks into cards with Condensed captions per cell, and their action buttons nest concentrically. A row's text action (Edit, Changes, Deactivate) is always the quiet Link style; an icon action (delete, open) is a small icon button; a table never carries ghost buttons in its rows.
+Black body inside a 1px `rule` border with a medium squircle; a sticky Board header row (44px, caption type, sortable columns with a yellow arrow when sorted); 12px 16px cells divided by hairlines; whole-row links that turn yellow on hover; Board hover, Raised Board for the current row. Under a 760px box it stacks into cards with captions per cell, and their action buttons nest concentrically. An icon action (delete) is an icon button; an action people use often (Edit, Copy, Details) is a small ghost button.
 
 ### Dialogs
 A 460px (640px wide) Board panel over a black 0.74 scrim, 1px `line` border, medium squircle, dialog shadow; title in Expanded 800 1.4rem, body in ink-muted, actions right-aligned, buttons nested concentrically. It rises 8px over 200ms; the scrim fades over 160ms. Actions share the width under 520px. Every confirm (delete, deactivate, make current) is the one `ConfirmDialog`: ghost "Keep …" first and focused, the step itself as the primary on the right.
 
 ### Repeaters
-Each item is a Board panel (6px 16px 18px padding) with a bar holding its Condensed number and move / remove icon buttons; inputs and buttons inside take the concentric inner radius. "Add" sits after the list.
+Each item is a Board panel that folds: closed, it shows a chevron, a thumbnail if it has one, a one-line summary, and move and remove buttons; a new item opens and takes focus. Remove acts at once and leaves an Undo in its place. "Add" sits after the list.
 
 ### File field and media picker
 A 96px (64px compact) preview tile with a hairline border, on Raised Board for light artwork or House Light for dark artwork, beside the stored key and a ghost "Choose from media library" with a Remove link. The media picker is a wide dialog with a grid of square tiles (min 112px) and names; the chosen tile gets a 2px yellow outline 2px off and a yellow name.
 
-### Home chips and segmented control
-Module chips: 40px, tile radius, Board fill, ink-muted text, a yellow icon; hover Raised Board. The "All modules" chip is outlined instead. The Everyone / Just me switch is a Board track (3px padding) whose checked option is Raised Board in ink.
-
-The blog editor's EN / RO body switch, shown only while its box is under 780px (wider, both bodies sit side by side), follows the same selected state: a black track with a 1px `line` border and 4px padding, 40px options in Expanded 700, ink-muted at rest and yellow on hover, the selected option Raised Board in ink with the concentric inner radius. A selected segment is never filled yellow.
+### Segmented control
+A black or Board track whose selected option is Raised Board in ink with the concentric inner radius. A selected segment is never filled yellow. Used for the blog's EN / RO switch (only while its box is too narrow for both texts), the media library's grid / list switch and the activity's Everyone / Just me.
 
 ### Activity rows
 54px rows: a 36px initials tile (from the email), "**email** action **item**" (the current member as "You"), a module Tag, the time, and an arrow. Hover fills Board, lights the tile yellow and shows the arrow. Grouped under day captions.
 
 ### Motion
-Ease `cubic-bezier(0.16, 1, 0.3, 1)`. The palette, popovers and the nav sheet rise 8px and fade in over 180ms; dialogs over 200ms; tooltips over 140ms. List → editor swaps fade over 200ms. The rail width animates over 200ms. Hovers change colour over 200 to 250ms. Skeletons shimmer over 1.6s; the building lamp pulses every second. Reduced motion makes all of it instant.
+Ease `cubic-bezier(0.16, 1, 0.3, 1)`. The palette, popovers and the nav sheet rise 8px and fade in over 180ms; dialogs over 200ms. List → editor swaps fade over 200ms. Hovers change colour over 200 to 250ms. Skeletons shimmer over 1.6s; the building lamp pulses every second. Reduced motion makes all of it instant.
 
 ## Do's and Don'ts
 
@@ -406,7 +402,7 @@ Ease `cubic-bezier(0.16, 1, 0.3, 1)`. The palette, popovers and the nav sheet ri
 - **Do** keep Publish the only solid yellow in the header row; render the page's own actions as ghost buttons.
 - **Do** show every person by email, the current member as "You", and derive initials tiles from the email.
 - **Do** derive every nested radius from its container: inner = max(outer − k × pad, k × 4px), k = 2 under squircle.
-- **Do** edit translatable fields as EN | RO side by side, each column headed by its Condensed language tag, with a dashed stroke on a missing translation.
+- **Do** edit translatable fields as EN | RO side by side, each column headed by its language, with a dashed stroke on a missing translation.
 - **Do** keep the save bar sticky and opaque at the editor's foot, with the state in words beside a lamp.
 - **Do** use the lamp grammar for state: solid lit, yellow ring, faint solid.
 - **Do** use alarm only where something failed.
@@ -417,6 +413,7 @@ Ease `cubic-bezier(0.16, 1, 0.3, 1)`. The palette, popovers and the nav sheet ri
 - **Don't** fill a Tag with yellow; lit tags are yellow text on a yellow hairline.
 - **Don't** put a second solid yellow button in the header row.
 - **Don't** give a nested element the same radius as its container.
-- **Don't** add stat tiles or a dashboard to home; it is a jump field and recent activity.
-- **Don't** put a Condensed caption above a title as a kicker.
+- **Don't** add stat tiles or a dashboard to home; it is a jump field, quick actions, every place, and recent activity.
+- **Don't** put a caption above a title as a kicker.
+- **Don't** set text in capitals or under 14px.
 - **Don't** use alarm for decoration, headings, fills or anything that is not an error.

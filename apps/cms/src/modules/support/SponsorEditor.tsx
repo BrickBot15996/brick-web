@@ -17,7 +17,7 @@ function validate(f: SponsorForm): Errors {
   if (!f.name.trim()) e.name = 'Enter the sponsor’s name.';
   if (!isUrl(f.website)) e.website = 'Enter a full address that starts with https://.';
   if (!f.season) e.season = 'Choose the season they sponsor.';
-  if (!f.tier) e.tier = 'Choose a tier.';
+  if (!f.tier) e.tier = 'Choose a package.';
   return e;
 }
 
@@ -67,10 +67,10 @@ function SponsorEditor({ sponsor }: { sponsor?: Sponsor }) {
       remove={sponsor ? { noun: 'sponsor', run: () => del.mutateAsync(sponsor.id), then: BASE } : undefined}
     >
       <TextField name="name" label="Name" />
-      <ImageField name="logo" label="Logo" tile="dark" folders={['sponsors/']} hint="Shown on the Our Sponsors page and the footer strip." />
-      <TextField name="website" label="Website" type="url" optional placeholder="https://" />
+      <ImageField name="logo" label="Logo" tile="dark" folders={['sponsors/']} optional hint="Shown on the Our Sponsors page and the footer strip." />
+      <TextField name="website" label="Website" type="url" optional hint="Where their logo links to." placeholder="https://" />
       <SelectField name="season" label="Season" placeholder="Choose a season" options={seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}${s.current ? ' (current)' : ''}` }))} />
-      <SelectField name="tier" label="Tier" placeholder="Choose a tier" hint="Internal only. Tiers are never shown on the website." options={tiers.map((t) => ({ value: t.id, label: `${t.name} · €${t.amount}` }))} />
+      <SelectField name="tier" label="Package" placeholder="Choose a package" hint="Private: the website never shows which package a sponsor bought." options={tiers.map((t) => ({ value: t.id, label: `${t.name} · €${t.amount}` }))} />
     </EditorFrame>
   );
 }

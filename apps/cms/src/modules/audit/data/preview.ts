@@ -33,6 +33,6 @@ export const previewAudit: AuditApi = {
   },
   async search(query) {
     await previewDelay(60);
-    return rankSearch(query, [{ item: { id: 'audit', label: 'Audit log', hint: 'Admin · who changed what', href: '/admin/audit' }, text: 'audit log changes history who changed what' }]);
+    return rankSearch(query, [{ item: { id: 'audit', label: 'Activity log', hint: 'Admin · who changed what', href: '/admin/audit' }, text: 'activity log audit log changes history who changed what' }]);
   },
 };

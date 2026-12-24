@@ -65,11 +65,11 @@ export const previewGallery: GalleryApi = {
     previewFailSave();
     const hit = items.filter((i) => ids.includes(i.id)).length;
     items = items.map((i) => (ids.includes(i.id) ? { ...i, ...patch, editedBy: ME, editedAt: nowIso() } : i));
-    const what = patch.featured !== undefined ? (patch.featured ? 'featured' : 'unfeatured') : 'moved to another season:';
+    const what = patch.caption ? 'captioned' : patch.featured !== undefined ? (patch.featured ? 'featured' : 'unfeatured') : 'moved to another season:';
     logActivity({ action: what, targetLabel: count(hit), module: 'Gallery', href: '/gallery' });
   },
   async search(query) {
     await previewDelay(60);
-    return rankSearch(query, items.map((i) => ({ item: { id: i.id, label: itemLabel(i), hint: `Gallery · ${i.kind === 'youtube' ? 'YouTube' : i.kind === 'video' ? 'Clip' : 'Photo'}`, href: `/gallery/${i.id}` }, text: `${i.caption.en} ${i.caption.ro} ${i.alt.en} ${i.key ?? ''}` })));
+    return rankSearch(query, items.map((i) => ({ item: { id: i.id, label: itemLabel(i), hint: `Gallery · ${i.kind === 'youtube' ? 'YouTube' : i.kind === 'video' ? 'Video' : 'Photo'}`, href: `/gallery/${i.id}` }, text: `${i.caption.en} ${i.caption.ro} ${i.alt.en} ${i.key ?? ''}` })));
   },
 };

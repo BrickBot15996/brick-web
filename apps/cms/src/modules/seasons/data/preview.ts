@@ -20,6 +20,15 @@ const newId = (p: string) => `${p}-${Date.now().toString(36)}${n++}`;
 
 export const previewSeasons: SeasonsApi = {
   async list() { await previewDelay(); return sortSeasons(); },
+  async create(input) {
+    await previewDelay();
+    previewFailSave();
+    if (seasonStore.seasons.some((s) => s.id === input.id)) throw new Error('That page address is already taken.');
+    const s = { ...input, current: false, gameLogo: null, teamPhoto: null, robot: null, onshape: '', portfolioPdf: null, portfolioCover: null, editedBy: ME, editedAt: nowIso() };
+    seasonStore.seasons = [...seasonStore.seasons, s];
+    logActivity({ action: 'added season', targetLabel: label(s.id), module: 'Seasons', href: href(s.id) });
+    return s;
+  },
   async update(id, input) {
     await previewDelay();
     previewFailSave();

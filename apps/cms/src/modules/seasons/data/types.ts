@@ -18,6 +18,8 @@ export interface SeasonRecord extends Edited {
   portfolioPdf: string | null;
   portfolioCover: string | null;
 }
+/** A new season. The id is its page address and media folder, so it never changes. */
+export type NewSeason = Pick<SeasonRecord, 'id' | 'game' | 'years' | 'ftc'>;
 /** What the season editor saves. `current` has its own action (setCurrent). */
 export type SeasonInput = Omit<SeasonRecord, 'id' | 'current' | 'editedBy' | 'editedAt'>;
 

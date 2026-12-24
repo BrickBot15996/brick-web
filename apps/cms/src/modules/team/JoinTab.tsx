@@ -54,25 +54,24 @@ function JoinEditor({ join }: { join: JoinPage }) {
   const form = useEditForm<Form>({ initial: toForm(join), validate, save: (v) => save.mutateAsync(fromForm(v)) });
   return (
     <SettingsPage form={form} title="Join page" edited={{ by: join.editedBy, at: join.editedAt }} viewHref={`${WEBSITE}/en/join`}>
-      <Section title="Requirements" note="Legacy: a student at CNU Focșani, over 13, no prior experience needed.">
+      <Section id="requirements" title="Who can join">
         <BilingualMarkdownField name="requirements" label="Who can join" />
       </Section>
-      <Section title="Apply button">
-        <p className="esec__plain">The Apply button opens <b>brickbot.ro/apply</b>, a short URL that points at the Google Form. To change where it goes, edit it in <AppLink href="/short-urls" className="link">Short URLs</AppLink>.</p>
+      <Section id="apply" title="Apply button">
+        <p className="esec__plain">The Apply button opens <b>brickbot.ro/apply</b>, a short link to the sign-up form. To change where it goes, edit it in <AppLink href="/short-urls" className="link">Short links</AppLink>.</p>
       </Section>
-      <Section title="Departments" note="The one place on the site where departments are listed. Each gets a description and photos.">
-        {/* The seven departments are fixed in number by the brief but names and order stay editable. */}
-        <Repeater name="departments" label="Departments" itemLabel="Department" addLabel="Add a department" empty="No departments yet." blank={() => ({ k: uid(), id: `department-${uid()}`, name: pair(), description: pair(), photos: [] })}>
+      <Section id="departments" title="Departments" note="Each department has a description and photos.">
+        <Repeater name="departments" label="Departments" itemLabel="Department" addLabel="Add a department" empty="No departments yet." summary={(i) => { const d = form.values.departments[i]; const n = d?.photos.length ?? 0; return d?.name.en.trim() ? `${d.name.en} · ${n} ${n === 1 ? 'photo' : 'photos'}` : ''; }} thumb={(i) => form.values.departments[i]?.photos[0]?.file ?? null} blank={() => ({ k: uid(), id: `department-${uid()}`, name: pair(), description: pair(), photos: [] })}>
           {(i) => (
             <>
               <BilingualField name={`departments.${i}.name`} label="Name" />
               <BilingualField name={`departments.${i}.description`} label="Description" multiline />
-              <Repeater name={`departments.${i}.photos`} label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." blank={() => ({ k: uid(), file: null, alt: pair() })}
+              <Repeater name={`departments.${i}.photos`} label="Photos" itemLabel="Photo" addLabel="Add photos" empty="No photos yet." summary={(j) => form.values.departments[i]?.photos[j]?.alt.en ?? ''} thumb={(j) => form.values.departments[i]?.photos[j]?.file ?? null} blank={() => ({ k: uid(), file: null, alt: pair() })}
                 pick={{ folders: [`site/join/${form.values.departments[i]?.id ?? ''}/`, 'site/join/'], make: (file) => ({ k: uid(), file, alt: pair() }) }}>
                 {(j) => (
                   <>
                     <ImageField name={`departments.${i}.photos.${j}.file`} label="Photo" tile="dark" folders={[`site/join/${form.values.departments[i]?.id ?? ''}/`, 'site/join/']} compact />
-                    <BilingualField name={`departments.${i}.photos.${j}.alt`} label="Alt text" image={form.values.departments[i]?.photos[j]?.file} />
+                    <BilingualField name={`departments.${i}.photos.${j}.alt`} label="Photo description" image={form.values.departments[i]?.photos[j]?.file} />
                   </>
                 )}
               </Repeater>

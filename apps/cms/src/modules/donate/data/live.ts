@@ -87,7 +87,7 @@ export const liveDonate: DonateApi = {
     if (goneIds.length) await unwrap(db().from('funding_categories').delete().in('id', goneIds));
     for (const [sort, c] of input.categories.entries()) {
       const row = { slug: c.slug, name: c.name, sort };
-      await unwrap(c.id ? db().from('funding_categories').update(row).eq('id', c.id) : db().from('funding_categories').insert(row), { funding_categories_slug_key: 'slug' });
+      await unwrap(c.id ? db().from('funding_categories').update(row).eq('id', c.id) : db().from('funding_categories').insert(row), { funding_categories_slug_key: 'page address' });
     }
     logActivity({ action: 'edited', targetLabel: 'donation categories', module: 'Donate', href: '/donate/categories' });
     return loadCategories();

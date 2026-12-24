@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { Outlet, useParams, useRouter, useRouterState } from '@tanstack/react-router';
 import { useCreateShortUrl, useDeleteShortUrl, useShortUrls, useUpdateShortUrl } from './data/hooks';
 import type { ShortUrl } from './data/types';
+import { useUrlState } from '../../lib/url-state';
 import { AppLink } from '../../components/AppLink';
-import { Callout, ConfirmDialog, DataTable, Dialog, TablePage, TextField } from '../../components/edit';
+import { Callout, ConfirmDialog, DataTable, Dialog, SlugField, TablePage, TextField } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { Icon } from '@brickbot/ui';
 import { formatDateTime } from '../../lib/dates';
@@ -21,7 +22,7 @@ export function ShortUrlsLayout() {
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const open = pathname.startsWith(`${BASE}/`) && !pathname.endsWith('/new') ? decodeURIComponent(pathname.slice(BASE.length + 1).replace(/\/$/, '')) : null;
-  const [query, setQuery] = useState('');
+  const [{ q: query }, setUrl] = useUrlState(BASE, { q: '' });
   const [deleting, setDeleting] = useState<ShortUrl | null>(null);
   const del = useDeleteShortUrl();
   const all = q.data ?? [];
@@ -33,7 +34,7 @@ export function ShortUrlsLayout() {
   }, [all, query]);
 
   const columns: Column<ShortUrl>[] = [
-    { id: 'slug', header: 'Short URL', width: '15rem', cell: (r) => <span className="su-slug"><small>brickbot.ro/</small>{r.slug}</span>, sort: (a, b) => a.slug.localeCompare(b.slug) },
+    { id: 'slug', header: 'Short link', width: '15rem', cell: (r) => <span className="su-slug"><small>brickbot.ro/</small>{r.slug}</span>, sort: (a, b) => a.slug.localeCompare(b.slug) },
     { id: 'to', header: 'Goes to', cell: (r) => <span className="su-to" title={r.to}>{r.to}</span>, sort: (a, b) => a.to.localeCompare(b.to) },
     { id: 'edited', header: 'Last edited', cell: (r) => (r.editedBy ? <>{formatDateTime(r.editedAt)}<span className="su-who">{who(r.editedBy)}</span></> : <span className="su-who">Not edited in the CMS yet</span>), sort: (a, b) => a.editedAt.localeCompare(b.editedAt), secondary: true },
     { id: 'created', header: 'Created', cell: (r) => <>{formatDateTime(r.createdAt)}{r.createdBy && <span className="su-who">{who(r.createdBy)}</span>}</>, sort: (a, b) => a.createdAt.localeCompare(b.createdAt), secondary: true },
@@ -42,24 +43,24 @@ export function ShortUrlsLayout() {
   return (
     <>
       <TablePage
-        title="Short URLs"
-        count={q.isSuccess ? `${shown.length} ${shown.length === 1 ? 'short URL' : 'short URLs'}` : undefined}
+        title="Short links"
+        count={q.isSuccess ? `${shown.length} ${shown.length === 1 ? 'short link' : 'short links'}` : undefined}
         action={<AppLink href={`${BASE}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New</AppLink>}
         toolbar={
           <div className="lp__search">
             <Icon name="search" />
-            <input type="search" className="input input--search" aria-label="Search short URLs" placeholder="Search short URLs" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input type="search" className="input input--search" aria-label="Search short links" placeholder="Search short links" value={query} onChange={(e) => setUrl({ q: e.target.value })} />
           </div>
         }
       >
-        <Callout>Edits go live on the next <b>Publish</b> of the website, which rewrites its redirects. Any short URL can be deleted, the starting ones too.</Callout>
+        <Callout>A short link sends people from brickbot.ro to another page. Changes go live on the next <b>Publish</b>.</Callout>
         <DataTable<ShortUrl>
           stack
-          label="Short URLs" rows={shown} columns={columns} rowKey={(r) => r.slug} rowHref={(r) => `${BASE}/${r.slug}`} selectedKey={open}
+          label="Short links" rows={shown} columns={columns} rowKey={(r) => r.slug} rowHref={(r) => `${BASE}/${r.slug}`} selectedKey={open}
           loading={q.isPending} error={q.isError} onRetry={() => void q.refetch()} defaultSort={{ id: 'slug', dir: 'asc' }}
-          filtered={query.trim() !== ''} noResults={`No short URL matches “${query.trim()}”.`}
-          empty={{ title: 'No short URLs yet.', body: 'Add one and brickbot.ro/<word> starts to redirect after the next Publish.', action: <AppLink href={`${BASE}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New short URL</AppLink> }}
-          actions={(r) => <button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete /${r.slug}`} onClick={() => setDeleting(r)}><Icon name="trash" /></button>}
+          filtered={query.trim() !== ''} noResults={`No short link matches “${query.trim()}”.`}
+          empty={{ title: 'No short links yet.', body: 'Add one and brickbot.ro/<word> starts to redirect after the next Publish.', action: <AppLink href={`${BASE}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New short link</AppLink> }}
+          actions={(r) => <><CopyLink slug={r.slug} /><button type="button" className="iconbtn iconbtn--sm" aria-label={`Delete /${r.slug}`} onClick={() => setDeleting(r)}><Icon name="trash" /></button></>}
         />
       </TablePage>
       <Outlet />
@@ -76,10 +77,16 @@ function DeleteConfirm({ slug, busy, onCancel, onConfirm }: { slug: string; busy
   const [error, setError] = useState<string | null>(null);
   const go = async () => { setError(null); try { await onConfirm(); } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Try again.'); } };
   return (
-    <ConfirmDialog title={`Delete /${slug}?`} keep="Keep short URL" confirm="Delete short URL" busyLabel="Deleting" busy={busy} error={error} errorLead="Couldn’t delete it." onCancel={onCancel} onConfirm={() => void go()}>
+    <ConfirmDialog title={`Delete /${slug}?`} keep="Keep short link" confirm="Delete short link" busyLabel="Deleting" busy={busy} error={error} errorLead="Couldn’t delete it." onCancel={onCancel} onConfirm={() => void go()}>
       <p>People who open <b>brickbot.ro/{slug}</b> will get a “not found” page after the next Publish. Links already shared will stop working. It can’t be undone.</p>
     </ConfirmDialog>
   );
+}
+
+function CopyLink({ slug }: { slug: string }) {
+  const [done, setDone] = useState(false);
+  const copy = () => void navigator.clipboard.writeText(`${import.meta.env.VITE_WEBSITE_URL}/${slug}`).then(() => { setDone(true); setTimeout(() => setDone(false), 2500); });
+  return <button type="button" className="btn btn--ghost btn--sm" aria-label={`Copy brickbot.ro/${slug}`} onClick={copy}><span role="status">{done ? 'Copied' : 'Copy'}</span></button>;
 }
 
 // ───────── the form dialog ─────────
@@ -100,7 +107,7 @@ export function ShortUrlEdit() {
   const row = q.data?.find((r) => r.slug === slug);
   if (!row) {
     return (
-      <Dialog title="This short URL is gone" onClose={() => router.history.replace(BASE)} actions={<button type="button" className="btn btn--primary" onClick={() => router.history.replace(BASE)}>Back to the list</button>}>
+      <Dialog title="This short link is gone" onClose={() => router.history.replace(BASE)} actions={<button type="button" className="btn btn--primary" onClick={() => router.history.replace(BASE)}>Back to the list</button>}>
         <p>/{slug} no longer exists. Someone may have deleted or renamed it.</p>
       </Dialog>
     );
@@ -145,21 +152,22 @@ function UrlDialog({ row, all }: { row?: ShortUrl; all: ShortUrl[] }) {
 
   return (
     <FormContext.Provider value={form}>
-      <Dialog title={row ? `Edit /${row.slug}` : 'New short URL'} onClose={close} initialFocus="input"
+      <Dialog title={row ? `Edit /${row.slug}` : 'New short link'} onClose={close} initialFocus="input"
         actions={
           <>
             {row && <button type="button" className="btn btn--ghost" disabled={form.saving} onClick={() => setConfirm(true)}><Icon name="trash" />Delete</button>}
             <button type="button" className="btn btn--ghost" disabled={form.saving} onClick={close}>Cancel</button>
             <button type="button" className="btn btn--primary" disabled={form.saving || (!!row && !form.dirty)} onClick={() => void form.save()}>
-              {form.saving ? <><span className="spin" aria-hidden="true" />Saving</> : row ? 'Save' : 'Add short URL'}
+              {form.saving ? <><span className="spin" aria-hidden="true" />Saving</> : row ? 'Save' : 'Add short link'}
             </button>
           </>
         }>
         <form className="su-form" noValidate onSubmit={(e) => { e.preventDefault(); void form.save(); }}>
-          <TextField name="slug" label="Short address" placeholder="apply" hint={<>brickbot.ro/<b>{form.values.slug.trim() || 'word'}</b>{row ? '. Changing it breaks the old address.' : ''}</>} />
+          <SlugField name="slug" label="Short address" prefix="brickbot.ro/" saved={row?.slug} />
+          <p className="su-share"><span>People will share <b>brickbot.ro/{form.values.slug.trim() || 'word'}</b></span>{row && <CopyLink slug={row.slug} />}</p>
           <TextField name="to" label="Goes to" type="url" placeholder="https://" />
           {by && row && <p className="su-live">Last edited by <b>{by}</b>, {formatDateTime(row.editedAt)}.</p>}
-          {form.saveError && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
+          {form.saveError && !form.invalid && <p className="field__error" role="alert">{form.saveError} Nothing you typed was lost: try again, or cancel and come back later.</p>}
           <button type="submit" className="sr-only" tabIndex={-1}>Save</button>
         </form>
       </Dialog>

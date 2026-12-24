@@ -27,7 +27,7 @@ The team's own control room for its public presence: the same club as the websit
 
 ## Capabilities and Constraints
 
-- **Modules** (root `CLAUDE.md` §5): Blog, Seasons, Team & story, Gallery, Projects, Support, Home & FAQ, Press kit, Site settings (`cms.website`); Linktree, Short URLs (`cms.links`); Media library and Publish (any `cms.*`); Admin → Users, Permissions, Audit log (`admin`). The sidebar shows only permitted modules; Admin is its own group. A user with only `admin` sees only Admin.
+- **Modules** (root `CLAUDE.md` §5): Homepage, Story & team, Gallery, Seasons & awards, Projects, BrickLog, Join page, Sponsors, Press kit, Site settings (`cms.website`); Linktree, Short links (`cms.links`); Donation site (`cms.donate`); Media library and Publish (any `cms.*`); Admin → Users, Permissions, Activity log (`admin`). The sidebar shows only permitted modules; Admin is its own group. A user with only `admin` sees only Admin.
 - **Bilingual fields** are stored as `{ en, ro }` and shown side by side; publishing website content is blocked while either language is missing. The linktree is English only.
 - **Audit log:** database triggers record who changed what in content and permission tables.
 - **English UI only** (team tool).

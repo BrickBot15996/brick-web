@@ -51,10 +51,10 @@ export const previewSupport: SupportApi = {
     const ids = new Set(input.tiers.map((t) => t.id));
     for (const gone of plan.tiers.filter((t) => !ids.has(t.id))) {
       const n = sponsors.filter((s) => s.tier === gone.id).length;
-      if (n) throw new Error(`${gone.name.en} still has ${n} ${n === 1 ? 'sponsor' : 'sponsors'}. Move ${n === 1 ? 'it' : 'them'} to another tier first.`);
+      if (n) throw new Error(`${gone.name.en} still has ${n} ${n === 1 ? 'sponsor' : 'sponsors'}. Move ${n === 1 ? 'it' : 'them'} to another package first.`);
     }
     plan = { ...input, editedBy: ME, editedAt: nowIso() };
-    logActivity({ action: 'edited', targetLabel: 'sponsorship tiers', module: 'Support', href: '/support/tiers' });
+    logActivity({ action: 'edited', targetLabel: 'sponsorship packages', module: 'Support', href: '/support/tiers' });
     return plan;
   },
   async getDocs() { await previewDelay(); return docs; },
@@ -74,10 +74,10 @@ export const previewSupport: SupportApi = {
         text: s.name,
       })),
       ...plan.tiers.map((t) => ({
-        item: { id: `tier-${t.id}`, label: `${t.name.en} tier`, hint: `Tier · €${t.amount.toLocaleString('en-GB')}`, href: '/support/tiers' },
-        text: `${t.name.en} ${t.name.ro} tier tiers pachet sponsorship`,
+        item: { id: `tier-${t.id}`, label: `${t.name.en} package`, hint: `Package · €${t.amount.toLocaleString('en-GB')}`, href: '/support/tiers' },
+        text: `${t.name.en} ${t.name.ro} tier tiers package packages pachet sponsorship`,
       })),
-      { item: { id: 'docs', label: 'Sponsor deck and sample contract', hint: 'Support · Documents', href: '/support/documents' }, text: 'sponsor deck sample contract documents pdf how contracts work' },
+      { item: { id: 'docs', label: 'Sponsor deck and sample contract', hint: 'Sponsors · Documents', href: '/support/documents' }, text: 'sponsor deck sample contract documents pdf how contracts work' },
     ]);
   },
 };

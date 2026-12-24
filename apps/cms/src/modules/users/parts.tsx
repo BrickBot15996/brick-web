@@ -11,21 +11,28 @@ export function StatusBadge({ status }: { status: UserStatus }) {
   return <span className="adm-status" data-status={status}><span className={`led${status === 'invited' ? ' led--dirty' : status === 'deactivated' ? ' led--idle' : ''}`} aria-hidden="true" />{STATUS[status]}</span>;
 }
 
-/** A permission id as a Condensed tag. */
-export function PermTag({ id }: { id: string }) {
-  return <Tag>{id}</Tag>;
-}
+/** Plain names for the permissions, in the words members read. A new one falls back to its catalog text. */
+const PERMS: Record<string, { name: string; about: string }> = {
+  'cms.website': { name: 'Website content', about: 'Edit the website: posts, seasons, gallery, projects, sponsors and settings.' },
+  'cms.links': { name: 'Linktree and short links', about: 'Edit the links page and the brickbot.ro short links.' },
+  'cms.donate': { name: 'Donation site', about: 'Edit what people can donate for, and hide donor names.' },
+  admin: { name: 'Admin', about: 'Invite members, change permissions and read the activity log. It does not allow editing content.' },
+  stock: { name: 'Stock', about: 'See and change the parts inventory.' },
+};
+export const permName = (id: string, fallback = id) => PERMS[id]?.name ?? fallback;
+export const permAbout = (id: string, fallback = '') => PERMS[id]?.about ?? fallback;
+
 export function PermTags({ ids }: { ids: readonly string[] }) {
   if (!ids.length) return <span className="adm-none">None</span>;
-  return <span className="adm-tags">{ids.map((p) => <PermTag key={p} id={p} />)}</span>;
+  return <span className="adm-tags">{ids.map((p) => <Tag key={p}>{permName(p)}</Tag>)}</span>;
 }
 
-/** The reminder that `admin` is not an editing right. */
+/** The reminder that Admin is not an editing right. */
 export function AdminNote({ children }: { children?: ReactNode }) {
   return (
     <p className="callout adm-note">
-      <Icon name="alert" />
-      <span>{children ?? <><b>admin</b> opens Users, Permissions and the Audit log, and nothing else. It does not let someone edit content: that needs <b>cms.website</b>, <b>cms.links</b> or <b>cms.donate</b> too.</>}</span>
+      <Icon name="info" />
+      <span>{children ?? <><b>Admin</b> lets someone manage members, but not edit content. For that, also give them <b>Website content</b>, <b>Linktree and short links</b> or <b>Donation site</b>.</>}</span>
     </p>
   );
 }
@@ -34,14 +41,18 @@ export function AdminNote({ children }: { children?: ReactNode }) {
  * A panel that slides in from the right (full width on a phone). Modal: focus moves in and is trapped, Escape closes,
  * focus returns to what opened it.
  */
-export function SidePanel({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer: ReactNode }) {
+export function SidePanel({ title, onClose, children, footer, keep }: {
+  title: string; onClose: () => void; children: ReactNode; footer: ReactNode;
+  /** Something typed would be lost: a click outside does nothing. */
+  keep?: boolean;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const from = useRef<HTMLElement | null>(null);
   const id = useId();
   useEffect(() => {
     from.current = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
-    box.current?.querySelector<HTMLElement>('input, button, select')?.focus();
+    (box.current?.querySelector<HTMLElement>('input, select') ?? box.current?.querySelector<HTMLElement>('button'))?.focus();
     return () => {
       document.body.style.overflow = '';
       const el = from.current;
@@ -58,7 +69,7 @@ export function SidePanel({ title, onClose, children, footer }: { title: string;
     else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   };
   return (
-    <div className="sidep__scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="sidep__scrim" onPointerDown={(e) => { if (e.target === e.currentTarget && !keep) onClose(); }}>
       <div className="sidep" role="dialog" aria-modal="true" aria-labelledby={id} ref={box} onKeyDown={key}>
         <div className="sidep__head">
           <h2 id={id} className="sidep__title">{title}</h2>

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useBlocker } from '@tanstack/react-router';
 import { useSession } from '../../lib/data/hooks';
 import { Icon, Tag } from '@brickbot/ui';
 import { ConfirmDialog, TablePage } from '../../components/edit';
 import { useAdminUsers, useCatalog, useSetPermissions } from '../users/data/hooks';
 import type { AdminUser, PermissionDef } from '../users/data/types';
 import { activeAdmins } from '../users/guards';
-import { StatusBadge } from '../users/parts';
+import { permAbout, permName, StatusBadge } from '../users/parts';
 import { useFlash } from '../users/flash';
 
 type Staged = Record<string, string[]>;
@@ -44,12 +45,7 @@ export function PermissionsPage() {
   const dirty = diffs.length > 0;
   const granted = diffs.filter((d) => d.on).length, removed = diffs.length - granted;
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  const blocker = useBlocker({ shouldBlockFn: ({ current, next }) => dirty && current.pathname !== next.pathname, withResolver: true, enableBeforeUnload: () => dirty });
 
   const toggle = (u: AdminUser, p: string) => {
     const cur = current(u);
@@ -91,7 +87,7 @@ export function PermissionsPage() {
   const loading = q.isPending || catalog.isPending;
   const failed = q.isError || catalog.isError;
   const lockReason = (u: AdminUser, p: PermissionDef) => (p.id === 'admin' && u.status === 'active' && has(u, 'admin') && adminsLeft.length === 1
-    ? 'Last active admin: make someone else an admin first.' : null);
+    ? 'This is the only active admin. Make someone else an admin first.' : null);
   const lockedAny = rows.some((u) => cols.some((p) => lockReason(u, p)));
 
   return (
@@ -103,20 +99,19 @@ export function PermissionsPage() {
         ) : loading ? (
           <div className="dt" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton" style={{ height: 22, margin: 14, opacity: 1 - i * 0.14 }} />)}</div>
         ) : rows.length === 0 ? (
-          <div className="dt__empty"><p className="dt__empty-t">No members to show.</p><p>Invite someone in Users and they appear here.</p></div>
+          <div className="dt__empty"><p className="dt__empty-t">No members to show.</p><p>Invite someone on the Users page and they appear here.</p></div>
         ) : (
           <div className="dt perm" onMouseLeave={() => setHl(null)}>
             <div className="dt__scroll perm__scroll" tabIndex={-1}>
               <table className="perm__table">
-                <caption className="sr-only">Which permissions each member holds. Tick or untick, then save.</caption>
+                <caption className="sr-only">What each member can do. Tick or untick, then save.</caption>
                 <thead>
                   <tr>
                     <th scope="col" className="perm__corner">Member</th>
                     {cols.map((p, c) => (
                       <th key={p.id} scope="col" className="perm__colh" data-hl={hl?.c === c ? '' : undefined}>
-                        <Tag>{p.id}</Tag>
-                        <span className="perm__label">{p.label}</span>
-                        {p.defaultOn && <span className="perm__desc">On for new members.</span>}
+                        <span className="perm__label">{permName(p.id, p.label)}</span>
+                        <span className="perm__desc">{permAbout(p.id, p.description)}{p.defaultOn && ' On for new members.'}</span>
                       </th>
                     ))}
                   </tr>
@@ -135,9 +130,10 @@ export function PermissionsPage() {
                           <td key={p.id} className="perm__cell" data-hl={hl?.c === c ? (hl.r === r ? 'both' : 'col') : hl?.r === r ? 'row' : undefined} data-changed={was !== is ? '' : undefined}
                             onMouseEnter={() => setHl({ r, c })}>
                             <label className="perm__box">
+                              <span className="perm__name" aria-hidden="true">{permName(p.id, p.label)}{reason && <small>Only active admin</small>}</span>
                               <input type="checkbox" data-r={r} data-c={c} checked={is} disabled={!!reason} onChange={() => toggle(u, p.id)} onKeyDown={gridKey}
                                 onFocus={() => setHl({ r, c })} onBlur={() => setHl((h) => (h?.r === r && h.c === c ? null : h))}
-                                aria-label={`${p.id} for ${u.email}`} aria-describedby={reason ? 'perm-lock' : undefined} title={reason ?? undefined} />
+                                aria-label={`${permName(p.id, p.label)} for ${u.email}`} aria-describedby={reason ? 'perm-lock' : undefined} title={reason ?? undefined} />
                             </label>
                           </td>
                         );
@@ -149,8 +145,8 @@ export function PermissionsPage() {
             </div>
           </div>
         )}
-        {lockedAny && <p className="adm-hint" id="perm-lock"><Icon name="alert" />The last active admin keeps <b>admin</b>. Give it to someone else first.</p>}
-        {!loading && !failed && <p className="adm-hint">Deactivated members are not listed. Reactivate them in Users first.</p>}
+        {lockedAny && <p className="adm-hint" id="perm-lock"><Icon name="info" />The only active admin keeps <b>Admin</b>. To remove it, make someone else an admin and save first.</p>}
+        {!loading && !failed && <p className="adm-hint">Deactivated members are not listed. Reactivate them on the Users page first.</p>}
       </TablePage>
 
       <div className="perm__bar" data-state={save.isPending ? 'busy' : error ? 'error' : dirty ? 'dirty' : 'clean'} hidden={!dirty && !save.isPending && !error}>
@@ -159,7 +155,7 @@ export function PermissionsPage() {
             {save.isPending ? <><span className="spin spin--sm" aria-hidden="true" />Saving…</>
               : <><span className="led led--dirty" aria-hidden="true" /><span className="tnum">{diffs.length} {diffs.length === 1 ? 'change' : 'changes'}</span><span className="perm__sum">{[granted && `${granted} granted`, removed && `${removed} removed`].filter(Boolean).join(', ')}</span></>}
           </p>
-          {error && <p className="sbar__err" role="alert"><Icon name="alert" /><span>Couldn’t save: {error} <span className="sbar__next">Your ticks are kept. Press Save to try again.</span></span></p>}
+          {error && <p className="sbar__err" role="alert"><Icon name="alert" /><span>Couldn’t save: {error} <span className="sbar__next">Your choices are kept. Press Save to try again.</span></span></p>}
         </div>
         <div className="sbar__btns">
           <button type="button" className="btn btn--ghost btn--sm" disabled={save.isPending} onClick={() => { setStaged({}); setError(null); }}>Discard</button>
@@ -167,9 +163,15 @@ export function PermissionsPage() {
         </div>
       </div>
 
+      {blocker.status === 'blocked' && (
+        <ConfirmDialog title="Leave without saving?" keep="Keep editing" confirm="Leave and discard" busyLabel="Leaving" onCancel={() => blocker.reset()} onConfirm={() => blocker.proceed()}>
+          <p>Your permission changes are not saved yet.</p>
+        </ConfirmDialog>
+      )}
+
       {confirmSelf && (
         <ConfirmDialog title="Remove your own admin access?" keep="Keep admin" confirm="Remove my admin access" busyLabel="Saving" busy={save.isPending} onCancel={() => setConfirmSelf(false)} onConfirm={() => void commit()}>
-          <p>You are about to remove <b>admin</b> from <b>{me}</b>. After you save, you can no longer open Users, Permissions or the Audit log. Another admin would have to give it back.</p>
+          <p>You are about to remove <b>Admin</b> from <b>{me}</b>. After you save, you can no longer open Users, Permissions or the Activity log. Another admin would have to give it back.</p>
           <p>The other changes in this batch are saved too.</p>
         </ConfirmDialog>
       )}

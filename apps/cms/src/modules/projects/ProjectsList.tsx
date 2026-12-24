@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Outlet, useRouterState } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { useProjects, useReorderProjects, projectKeys } from './data/hooks';
-import type { Project } from './data/types';
+import { useProjects, useReorderProjects } from './data/hooks';
+import { useUrlState } from '../../lib/url-state';
 import { AppLink } from '../../components/AppLink';
 import { Icon } from '@brickbot/ui';
-import { EditorEmpty, ListPane, ListRow, MasterDetail, Thumb } from '../../components/edit';
+import { EditorEmpty, ListPane, ListRow, MasterDetail, ReorderRow, useReorder, Thumb } from '../../components/edit';
 import type { ListState } from '../../components/edit';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -16,14 +15,13 @@ const teamLogo = 'brand/logo.svg';
 
 export function ProjectsLayout() {
   const q = useProjects();
-  const qc = useQueryClient();
   const reorder = useReorderProjects();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selected = pathname.startsWith('/projects/') ? decodeURIComponent(pathname.slice('/projects/'.length).replace(/\/$/, '')) : null;
-  const [query, setQuery] = useState('');
+  const [{ q: query }, setUrl] = useUrlState('/projects', { q: '' });
+  const setQuery = (v: string) => setUrl({ q: v });
   const [ordering, setOrdering] = useState(false);
   const [note, setNote] = useState('');
-  const focusNext = useRef<string | null>(null);
 
   const all = q.data ?? [];
   const shown = useMemo(() => {
@@ -32,21 +30,11 @@ export function ProjectsLayout() {
   }, [all, query]);
   const state: ListState = q.isPending ? 'loading' : q.isError ? 'error' : all.length === 0 ? 'empty' : shown.length === 0 ? 'noresults' : 'ready';
 
-  useEffect(() => {
-    if (!focusNext.current) return;
-    document.querySelector<HTMLElement>(`[data-act="${focusNext.current}"]:not(:disabled)`)?.focus();
-    focusNext.current = null;
-  });
-
-  const move = (i: number, to: number) => {
-    const ids = all.map((p) => p.id);
-    const id = ids[i];
-    [ids[i], ids[to]] = [ids[to], ids[i]];
-    qc.setQueryData<Project[]>(projectKeys.all, (cur) => (cur ? ids.map((x, order) => ({ ...cur.find((p) => p.id === x)!, order })) : cur));
-    reorder.mutate(ids);
-    setNote(`${all[i].name.en} moved to position ${to + 1} of ${all.length}.`);
-    const dir = to < i ? 'up' : 'down';
-    focusNext.current = `${id}:${(dir === 'up' && to === 0) || (dir === 'down' && to === all.length - 1) ? (dir === 'up' ? 'down' : 'up') : dir}`;
+  const order = useReorder(all.map((p) => p.id), (ids) => reorder.mutateAsync(ids));
+  const ordered = order.ids.map((id) => all.find((p) => p.id === id)!);
+  const move = (from: number, to: number) => {
+    order.move(from, to);
+    setNote(`${ordered[from].name.en} moved to position ${to + 1} of ${all.length}.`);
   };
 
   return (
@@ -57,7 +45,7 @@ export function ProjectsLayout() {
         search={{ value: query, onChange: setQuery, label: 'Search projects', disabled: ordering }}
         action={<AppLink href="/projects/new" className="btn btn--primary btn--sm"><Icon name="plus" />New</AppLink>}
         toolbar={all.length > 1 && (
-          <button type="button" className="link lp__mode" aria-pressed={ordering} onClick={() => { setOrdering(!ordering); setQuery(''); }}>
+          <button type="button" className="btn btn--ghost btn--sm lp__mode" aria-pressed={ordering} onClick={() => { setOrdering(!ordering); setQuery(''); }}>
             {ordering ? 'Done' : <><Icon name="reorder" />Reorder</>}
           </button>
         )}
@@ -66,16 +54,15 @@ export function ProjectsLayout() {
         noResults={`No project matches “${query.trim()}”.`}
         onRetry={() => void q.refetch()}
       >
-        {(ordering ? all : shown).map((p, i) => ordering ? (
-          <li key={p.id} className="lrow lrow--order">
+        {(ordering ? ordered : shown).map((p, i) => ordering ? (
+          <ReorderRow key={p.id} name={p.name.en} index={i} count={all.length} onMove={move}>
             <Thumb src={p.logo ?? teamLogo} />
             <span className="lrow__text"><span className="lrow__name">{p.name.en}</span><span className="lrow__meta">Position {i + 1}</span></span>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${p.id}:up`} aria-label={`Move ${p.name.en} up`} disabled={i === 0} onClick={() => move(i, i - 1)}><Icon name="up" /></button>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${p.id}:down`} aria-label={`Move ${p.name.en} down`} disabled={i === all.length - 1} onClick={() => move(i, i + 1)}><Icon name="down" /></button>
-          </li>
+          </ReorderRow>
         ) : (
-          <ListRow key={p.id} href={`/projects/${p.id}`} selected={selected === p.id} thumb={<Thumb src={p.logo ?? teamLogo} />} name={p.name.en} meta={p.external ? `External · ${host(p.external)}` : `/${p.slug}`} />
+          <ListRow key={p.id} href={`/projects/${p.id}`} selected={selected === p.id} thumb={<Thumb src={p.logo ?? teamLogo} />} name={p.name.en} meta={p.external ? `Links to ${host(p.external)}` : `/${p.slug}`} />
         ))}
+        {order.error && <li className="field__error" role="alert">{order.error}</li>}
         <li className="sr-only" role="status" aria-live="polite">{note}</li>
       </ListPane>
     }>

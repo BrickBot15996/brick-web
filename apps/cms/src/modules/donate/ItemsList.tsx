@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Outlet, useRouterState } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@brickbot/ui';
 import { AppLink } from '../../components/AppLink';
-import { EditorEmpty, ListPane, ListRow, MasterDetail, Thumb } from '../../components/edit';
+import { EditorEmpty, ListPane, ListRow, MasterDetail, ReorderRow, Thumb, useReorder } from '../../components/edit';
 import type { ListState } from '../../components/edit';
-import { donateKeys, useCategories, useItems, useReorderItems } from './data/hooks';
+import { useCategories, useItems, useReorderItems } from './data/hooks';
 import { goalCents } from './data/types';
 import type { FundingItem } from './data/types';
 import { eur } from './money';
+import { useUrlState } from '../../lib/url-state';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 export const ITEMS_BASE = '/donate/items';
@@ -21,16 +21,11 @@ const caption = (arr: FundingItem[], n: number) =>
 export function ItemsLayout() {
   const q = useItems();
   const cats = useCategories().data?.categories ?? [];
-  const qc = useQueryClient();
   const reorder = useReorderItems();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const selected = pathname.startsWith(`${BASE}/`) && !pathname.endsWith('/new') ? decodeURIComponent(pathname.slice(BASE.length + 1).replace(/\/$/, '')) : null;
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('all');
-  const [status, setStatus] = useState('all');
+  const [{ q: query, category, status }, setUrl] = useUrlState('/donate/items', { q: '', category: 'all', status: 'all' }, (k, v) => k !== 'status' || ['all', 'open', 'bought'].includes(v));
   const [ordering, setOrdering] = useState(false);
-  const [note, setNote] = useState('');
-  const focusNext = useRef<string | null>(null);
   const all = q.data ?? [];
 
   const shown = useMemo(() => {
@@ -40,25 +35,11 @@ export function ItemsLayout() {
   const state: ListState = q.isPending ? 'loading' : q.isError ? 'error' : all.length === 0 ? 'empty' : shown.length === 0 ? 'noresults' : 'ready';
   const catName = (id: string) => cats.find((c) => c.id === id)?.name.en ?? '';
 
-  useEffect(() => {
-    if (!focusNext.current) return;
-    document.querySelector<HTMLElement>(`[data-act="${focusNext.current}"]:not(:disabled)`)?.focus();
-    focusNext.current = null;
-  });
-
-  // Order is global (the funding waterfall runs top to bottom), so reordering always shows every item. Highlighted items
+  // Order is global (the donation site funds from the top down), so reordering always shows every item. Highlighted items
   // are the first group; an item only moves within its group.
-  const hot = all.filter((x) => x.highlight).length;
-  const move = (i: number, to: number) => {
-    const ids = all.map((x) => x.id);
-    const id = ids[i];
-    [ids[i], ids[to]] = [ids[to], ids[i]];
-    qc.setQueryData<FundingItem[]>(donateKeys.items, (cur) => (cur ? ids.map((x) => cur.find((p) => p.id === x)!) : cur));
-    reorder.mutate(ids);
-    setNote(`${all[i].name.en} moved to position ${to + 1} of ${all.length}.`);
-    const dir = to < i ? 'up' : 'down';
-    focusNext.current = `${id}:${(dir === 'up' && to === 0) || (dir === 'down' && to === all.length - 1) ? (dir === 'up' ? 'down' : 'up') : dir}`;
-  };
+  const order = useReorder(all.map((x) => x.id), (ids) => reorder.mutateAsync(ids));
+  const ordered = order.ids.flatMap((id) => all.filter((x) => x.id === id));
+  const hot = ordered.filter((x) => x.highlight).length;
 
   const meta = (i: FundingItem) => [i.highlight ? i.highlight.en : null, catName(i.categoryId), eur(goalCents(i)), i.status === 'bought' ? 'Bought' : 'Open', i.published ? null : 'Draft'].filter(Boolean).join(' · ');
 
@@ -67,18 +48,18 @@ export function ItemsLayout() {
       <ListPane
         title="Donation items"
         count={`${shown.length} ${shown.length === 1 ? 'item' : 'items'}`}
-        search={{ value: query, onChange: setQuery, label: 'Search items', disabled: ordering }}
+        search={{ value: query, onChange: (q) => setUrl({ q }), label: 'Search items', disabled: ordering }}
         action={<AppLink href={`${BASE}/new`} className="btn btn--primary btn--sm"><Icon name="plus" />New</AppLink>}
         filters={!ordering && (
           <>
             <label className="lp__filter"><span className="label">Category</span>
-              <select className="input input--select input--sm" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <select className="input input--select input--sm" value={category} onChange={(e) => setUrl({ category: e.target.value })}>
                 <option value="all">All categories</option>
                 {cats.map((c) => <option key={c.id} value={c.id}>{c.name.en}</option>)}
               </select>
             </label>
             <label className="lp__filter"><span className="label">Status</span>
-              <select className="input input--select input--sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select className="input input--select input--sm" value={status} onChange={(e) => setUrl({ status: e.target.value })}>
                 <option value="all">All</option>
                 <option value="open">Open</option>
                 <option value="bought">Bought</option>
@@ -87,7 +68,7 @@ export function ItemsLayout() {
           </>
         )}
         toolbar={all.length > 1 && (
-          <button type="button" className="link lp__mode" aria-pressed={ordering} onClick={() => { setOrdering(!ordering); setQuery(''); setCategory('all'); setStatus('all'); }}>
+          <button type="button" className="btn btn--ghost btn--sm lp__mode" aria-pressed={ordering} onClick={() => { setOrdering(!ordering); setUrl({ q: '', category: 'all', status: 'all' }); }}>
             {ordering ? 'Done' : <><Icon name="reorder" />Reorder</>}
           </button>
         )}
@@ -96,19 +77,21 @@ export function ItemsLayout() {
         noResults="No item matches. Try another category or status, or clear the search."
         onRetry={() => void q.refetch()}
       >
-        {(ordering ? all : shown).map((i, n, arr) => [
-          caption(arr, n) ? <li key={`${i.id}-cap`} className="don-cap" aria-hidden="true">{caption(arr, n)}</li> : null,
-          ordering ? (
-          <li key={i.id} className="lrow lrow--order">
-            <Thumb src={i.image} />
-            <span className="lrow__text"><span className="lrow__name">{i.name.en}</span><span className="lrow__meta">{i.highlight ? `Highlighted · ${n + 1}` : `Position ${n + 1}`}</span></span>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${i.id}:up`} aria-label={`Move ${i.name.en} up`} disabled={n === 0 || n === hot} onClick={() => move(n, n - 1)}><Icon name="up" /></button>
-            <button type="button" className="iconbtn iconbtn--sm" data-act={`${i.id}:down`} aria-label={`Move ${i.name.en} down`} disabled={n === all.length - 1 || n === hot - 1} onClick={() => move(n, n + 1)}><Icon name="down" /></button>
-          </li>
-        ) : (
-          <ListRow key={i.id} href={`${BASE}/${i.id}`} selected={selected === i.id} thumb={<Thumb src={i.image} />} name={i.name.en} meta={meta(i)} />
-        )])}
-        <li className="sr-only" role="status" aria-live="polite">{note}</li>
+        {(ordering ? ordered : shown).map((i, n, arr) => {
+          const start = i.highlight ? 0 : hot;
+          return [
+            caption(arr, n) ? <li key={`${i.id}-cap`} className="don-cap" aria-hidden="true">{caption(arr, n)}</li> : null,
+            ordering ? (
+              <ReorderRow key={i.id} name={i.name.en} index={n - start} count={i.highlight ? hot : arr.length - hot} onMove={(a, b) => order.move(a + start, b + start)}>
+                <Thumb src={i.image} />
+                <span className="lrow__text"><span className="lrow__name">{i.name.en}</span></span>
+              </ReorderRow>
+            ) : (
+              <ListRow key={i.id} href={`${BASE}/${i.id}`} selected={selected === i.id} thumb={<Thumb src={i.image} />} name={i.name.en} meta={meta(i)} />
+            ),
+          ];
+        })}
+        {ordering && <li className={order.error ? 'field__error' : 'sr-only'} role="status">{order.error ?? (order.saving ? 'Saving the order' : 'Order saved')}</li>}
       </ListPane>
     }>
       <Outlet />
