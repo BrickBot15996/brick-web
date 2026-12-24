@@ -1,17 +1,18 @@
 ---
 import '../styles/links.css';
-import { loadLinks, siteUrl, isLive, chipOf } from '../lib/links';
+import { loadLinks, siteUrl, chipOf } from '../lib/links';
 import Brand from '@brickbot/ui/astro/Brand.astro';
 import SocialIcon from '@brickbot/ui/astro/SocialIcon.astro';
 import { socialIcons } from '@brickbot/ui/social-icons';
 import { cdn } from '../lib/cdn';
+import { dayKey, isLive } from '../lib/day';
 import { isProduction } from '../lib/indexing';
 import DevBanner from '@brickbot/ui/astro/DevBanner.astro';
 
 const { links, socials } = await loadLinks();
-const live = links.filter((l) => isLive(l));
-const pins = live.filter((l) => l.highlighted);
-const rows = live.filter((l) => !l.highlighted);
+// Cards that have not ended. One that starts later is in the page but hidden, so it appears on its day without a rebuild.
+const today = dayKey();
+const cards = links.filter((l) => !l.end || today <= l.end).sort((a, b) => Number(b.highlighted) - Number(a.highlighted));
 const year = new Date().getFullYear();
 const title = 'BrickBot · FTC Team 15996';
 const desc = 'Links from BrickBot, the FIRST Tech Challenge robotics team of “Unirea” National College, Focșani.';
@@ -46,48 +47,50 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
   <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')})`}>
     <DevBanner show={import.meta.env.DEV || !isProduction(site)} />
     <main class="page">
-      <header class="head">
-        <h1><span class="sr-only">BrickBot, FTC Team 15996</span></h1>
-        <Brand class="head__link" href={siteUrl} label="BrickBot website" under />
-      </header>
+      <div class="body">
+        <header class="head">
+          <Brand class="head__link" href={siteUrl} label="BrickBot website" under />
+          <h1 class="head__team"><span class="sr-only">BrickBot, </span>FTC Team 15996</h1>
+          <p class="head__line">Robotics team of “Unirea” National College, Focșani</p>
+          <ul class="socials" role="list" aria-label="Social media">
+            {socials.map((s) => socialIcons[s.id] && (
+              <li>
+                <a class="ico" href={s.href} aria-label={s.label} rel={s.id === 'email' ? undefined : 'me'}>
+                  <SocialIcon id={s.id} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </header>
 
-      <ul class="socials" role="list" aria-label="Social media">
-        {socials.map((s) => {
-          if (!socialIcons[s.id]) return null;
-          return (
-            <li>
-              <a class="ico" href={s.href} aria-label={s.label} rel={s.id === 'email' ? undefined : 'me noopener'} target={s.id === 'email' ? undefined : '_blank'}>
-                <SocialIcon id={s.id} />
+        {cards.length > 0 && (
+          <nav class="links" aria-label="Links">
+            {cards.map((l) => (
+              <a class:list={['card', l.highlighted && 'card--pin']} href={l.href} data-start={l.start} data-end={l.end} hidden={!isLive(l, today)}>
+                {l.highlighted && l.image && (
+                  <span class="card__photo">
+                    <img src={l.image.src} srcset={l.image.srcset} sizes="(min-width: 520px) 520px, 100vw" alt="" decoding="async" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />
+                    {chipOf(l) && <span class="chip">{chipOf(l)}</span>}
+                  </span>
+                )}
+                <span class="card__row">
+                  <span class="card__icon" aria-hidden="true">
+                    {l.icon && <img src={cdn(l.icon)} alt="" />}
+                    <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+                  </span>
+                  <span class="card__text">
+                    {chipOf(l) && !l.image && <span class="chip">{chipOf(l)}</span>}
+                    <span class="card__title">{l.title}</span>
+                    {l.highlighted && l.note && <span class="card__note">{l.note}</span>}
+                    <span class="card__address">{l.address}</span>
+                  </span>
+                  <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
               </a>
-            </li>
-          );
-        })}
-      </ul>
-
-      {pins.length > 0 && (
-        <section class="pins" aria-label="Featured">
-          {pins.map((l) => (
-            <a class="pin" href={l.href} rel="noopener" target="_blank" data-start={l.start} data-end={l.end}>
-              {l.image && <img class="pin__img" src={l.image.src} srcset={l.image.srcset} sizes="(min-width: 520px) 520px, 100vw" alt="" loading="eager" decoding="async" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />}
-              {chipOf(l) && <span class="chip pin__chip"><i aria-hidden="true"></i>{chipOf(l)}</span>}
-              {l.note && <p class="pin__s">{l.note}</p>}
-              <div class="pin__row">
-                <p class="pin__t">{l.title}</p>
-                <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </div>
-            </a>
-          ))}
-        </section>
-      )}
-
-      <nav class="rows" aria-label="Links">
-        {rows.map((l) => (
-          <a class="row" href={l.href} rel="noopener" data-start={l.start} data-end={l.end}>
-            <span>{l.title}</span>
-            <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </a>
-        ))}
-      </nav>
+            ))}
+          </nav>
+        )}
+      </div>
 
       <footer class="foot">BrickBot © {year}</footer>
     </main>

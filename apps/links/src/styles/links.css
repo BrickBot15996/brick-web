@@ -3,58 +3,80 @@
 
 /* links-only page defaults the core leaves out (the core's reset is layered; these must not hide shared classes) */
 html { overflow-x: clip; }
-body { overflow-x: clip; font-size: 1.125rem; line-height: 1.5; }
+body { overflow-x: clip; font-size: 1.125rem; line-height: 1.5; background: transparent; } /* html keeps the black, so the glow behind the page shows */
 @layer base { a { text-decoration: none; } }
-@supports (corner-shape: squircle) { .pin, .pin::after, .ico, .chip, .row { corner-shape: squircle; } }
+.page { width: min(100%, 520px); margin: 0 auto; min-height: calc(100svh - var(--devbar, 0px)); padding: clamp(24px, 4vh, 40px) 18px 24px; display: flex; flex-direction: column; }
+.body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px; }
 
-.page { width: min(100%, 520px); margin: 0 auto; min-height: 100svh; padding: clamp(18px, 3.5vh, 32px) 18px 28px; display: flex; flex-direction: column; }
+/* the floor glow keeps a short page from ending in nothing */
+body::before { content: ''; position: fixed; inset: 40% 0 0; z-index: -2; pointer-events: none; background: radial-gradient(60% 55% at 50% 100%, rgb(255 236 23 / 0.11), transparent 100%); }
 
-/* head: mark over wordmark */
-.head { display: flex; flex-direction: column; align-items: center; }
+.head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .head__link { display: flex; flex-direction: column; align-items: center; gap: 12px; transition: opacity 0.2s, scale 0.25s var(--ease); }
 .head__link:hover { opacity: 0.8; }
 .head__link:active { scale: 0.97; }
 /* mark and wordmark: shared .mark/.word/.word--under (optical nudge included); only the sizes live here */
-.head__link .mark { width: 72px; }
-.head__link .word { width: 190px; }
-.head h1 { font-size: 0; }
+.head__link .mark { width: 88px; }
+.head__link .word { width: 220px; }
+.head__team { margin-top: 10px; font-size: 1.25rem; font-weight: 800; font-stretch: 116%; line-height: 1.2; color: var(--yellow); }
+.head__line { margin-top: 4px; font-size: 1rem; color: var(--ink-2); max-width: 30em; }
 
-.socials { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 30px auto 0; width: 100%; max-width: 392px; }
-.ico { width: 100%; max-width: 54px; margin: 0 auto; aspect-ratio: 1; height: auto; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
+.socials { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 20px; }
+.ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
 .ico:hover { color: var(--yellow); background: var(--surface); }
 .ico svg { width: 25px; height: 25px; transition: scale 0.25s var(--ease); }
 .ico:active svg { scale: 0.9; }
+/* seven marks don't fit a narrow phone at 48px: four on a row, then three */
+@media (max-width: 383px) { .socials { max-width: 204px; } }
 
-.pins { display: grid; gap: 14px; margin-top: 40px; }
-.pin {
-  position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 208px; padding: 20px;
-  border-radius: var(--r-board); overflow: hidden; isolation: isolate; background: var(--surface);
+/* cards: solid boards. The hairline and the hover ring are a real border: an inset box-shadow thins at squircle corners.
+   The icon tile (and the chip) are concentric with it: --ri = max(--ro - k * --pad, k * 4px), --pad counting the border. */
+.links { display: grid; gap: 12px; }
+.card { --ro: 18px; --pad: 12px; --ri: max(calc(var(--ro) - var(--k) * var(--pad)), calc(var(--k) * 4px)); display: block; border: 1px solid var(--line); border-radius: var(--ro); background: var(--surface); overflow: hidden; transition: border-color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
+.card:hover, .card:focus-visible { border-color: var(--yellow); background: var(--surface-2); }
+.card:focus-visible { outline-offset: 3px; border-radius: var(--ro); }
+.card:active { scale: 0.985; }
+.card--pin { --ro: var(--r-board); border: 2px solid var(--yellow); }
+@supports (corner-shape: squircle) { .card { --ro: 36px; } .card--pin { --ro: var(--r-board); } .card, .card__icon, .chip, .ico { corner-shape: squircle; } }
+
+/* the photo has its own clear area; no words sit on it except the chip, which has a solid black ground */
+.card__photo { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
+.card__photo img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.8s var(--ease); }
+.card:hover .card__photo img { scale: 1.04; }
+.card__photo .chip { position: absolute; left: 12px; top: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: var(--r-sm); background: var(--black); font-size: 0.875rem; line-height: 1.2; }
+.chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+
+.card__row { display: flex; align-items: center; gap: 14px; min-height: 70px; padding: 11px 15px 11px 11px; }
+/* the pin's border is 1px thicker: 1px less padding keeps tile, title and arrow on the same lines as the rows below */
+.card--pin .card__row { padding: 10px 14px 10px 10px; }
+.card__icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: var(--ri); background: var(--black); color: var(--yellow); }
+.card__icon img { width: 28px; height: 28px; object-fit: contain; }
+.card__icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card__icon img + svg { display: none; }
+.card__text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.card__title { font-size: 1.1rem; font-weight: 700; font-stretch: 110%; line-height: 1.2; text-wrap: balance; }
+.card--pin .card__title { font-size: 1.3rem; font-weight: 800; font-stretch: 114%; line-height: 1.1; }
+.card__note { font-size: 0.95rem; line-height: 1.35; color: var(--ink-2); }
+.card__address { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9rem; line-height: 1.35; color: var(--ink-3); }
+.card__text .chip { margin-bottom: 4px; }
+.arr { width: 22px; height: 22px; color: var(--ink-3); }
+.card:hover .arr { transform: translateX(4px); }
+.card:hover .arr, .card--pin .arr { color: var(--yellow); }
+
+.foot { padding-top: 32px; text-align: center; color: var(--ink-3); font-size: 0.9rem; }
+
+/* wide screens: who we are on the left, the links on the right */
+@media (min-width: 900px) {
+  .page { width: min(100%, 1040px); padding-inline: 32px; }
+  .body:has(.links) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(420px, 46vw, 480px)); align-content: center; align-items: center; gap: clamp(32px, 9vw - 49px, 80px); }
+  .head { position: sticky; top: calc(var(--devbar, 0px) + 40px); }
+  /* a long list: who we are stays centred in the window instead of halfway down the list */
+  .body:has(.card:nth-child(5)) .head { align-self: start; justify-content: center; min-height: calc(100svh - var(--devbar, 0px) - 160px); }
+  .head__link .mark { width: 132px; }
+  .head__link .word { width: 320px; }
+  .head__link { gap: 18px; }
+  .head__team { font-size: 1.6rem; margin-top: 14px; }
+  .head__line { font-size: 1.125rem; }
+  .socials { margin-top: 28px; }
 }
-.pin__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 0.8s var(--ease); }
-.pin::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.92) 8%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0.12)); }
-/* the hairline and the hover ring are a real border: an inset box-shadow comes out half as thick at squircle corners */
-.pin::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--rule); transition: border-color 0.3s; pointer-events: none; }
-.pin:hover .pin__img { transform: scale(1.04); }
-.pin { transition: scale 0.25s var(--ease); }
-.pin:active { scale: 0.98; }
-.pin:hover::after, .pin:focus-visible::after { border-color: var(--yellow); }
-.pin__chip { align-self: flex-start; margin-bottom: 12px; }
-.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: var(--r-sm); background: var(--black); font-size: 0.8rem; line-height: 1.2; }
-.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
-.pin__t { font-size: 1.5rem; line-height: 1.06; font-weight: 800; font-stretch: 114%; max-width: 11em; text-wrap: balance; }
-/* the title sits on the arrow's row at the bottom; a long title grows upward and the arrow stays on its last line */
-.pin__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.pin__s { margin-bottom: 8px; color: var(--ink-2); font-size: 0.95rem; }
-.pin__row .arr { margin-bottom: 2px; }
-a:hover .arr { transform: translateX(4px); }
-.arr { width: 22px; height: 22px; }
-.pin .arr { color: var(--yellow); }
-
-.rows { margin-top: 32px; border-top: 1px solid var(--rule); display: grid; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 2px; border-bottom: 1px solid var(--rule); font-weight: 700; font-stretch: 110%; font-size: 1.14rem; transition: color 0.2s, scale 0.25s var(--ease), padding 0.3s var(--ease); }
-.row:hover { color: var(--yellow); padding-left: 8px; }
-.row:active { scale: 0.985; }
-.row small { display: block; font-weight: 400; font-stretch: 100%; font-size: 0.85rem; color: var(--ink-3); margin-top: 2px; }
-
-.foot { margin-top: auto; padding-top: 36px; text-align: center; color: var(--ink-3); font-size: 0.9rem; }
-
