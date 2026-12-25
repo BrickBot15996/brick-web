@@ -26,7 +26,9 @@ select is((select count(*) from public.audit_log where table_name = 'members' an
 select public.set_permissions('00000000-0000-0000-0000-0000000000b1', array['cms.links'], null);
 select is((select array_agg(permission order by permission) from public.user_permissions where user_id = '00000000-0000-0000-0000-0000000000b1'),
   array['cms.links'], 'set_permissions: replaces the set');
-select is((select count(*) from public.audit_log where table_name = 'user_permissions' and action = 'delete' and row_id like '00000000-0000-0000-0000-0000000000b1:%')::int, 1, 'audit: revoke recorded');
+-- (stock is the default permission every new member gets; the first set_permissions above took it away)
+select is((select array_agg(split_part(row_id, ':', 2) order by id) from public.audit_log where table_name = 'user_permissions' and action = 'delete' and row_id like '00000000-0000-0000-0000-0000000000b1:%'),
+  array['stock', 'cms.website'], 'audit: every revoke recorded');
 
 -- content table: stamp + audit item + waiting count
 create table public.t_core_test (id uuid primary key default gen_random_uuid(), title jsonb not null,

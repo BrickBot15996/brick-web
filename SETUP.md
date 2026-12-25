@@ -125,7 +125,7 @@ Lets members connect an AI assistant to the CMS and Stock at `auth.brickbot.ro/m
 - [x] **Deploy the function:** `supabase functions deploy media`.
 - [x] **Turn on sign-in for assistants.** Supabase → Authentication → OAuth Server: enable it, authorization path `/connect`, and allow dynamic client registration. The Site URL must be `https://auth.brickbot.ro` (it already is).
 - [x] **Push `main`** so the CMS, Stock and auth apps deploy. No new build variables or secrets.
-- [ ] **Apply the provider-name migration** to production before pushing `main`: `supabase db push --remote` (`20261225140000_ai_provider.sql`).
+- [x] **Apply the provider-name migration** (done 2026-12-25): `supabase db push --remote` (`20261225140000_ai_provider.sql`).
 
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").

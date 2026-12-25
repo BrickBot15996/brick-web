@@ -1,7 +1,7 @@
 -- RLS and helper behaviour of the core schema, exercised as the `authenticated` role with crafted JWT claims.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(35);
 
 -- Fixtures (as postgres). The auth.users trigger fills members.
 insert into auth.users (id, email, aud, role) values
@@ -68,12 +68,12 @@ select is(public.my_session() -> 'permissions', '[]'::jsonb, 'unverified: my_ses
 select throws_ok($$select public.publish_status()$$, '42501', 'not allowed', 'unverified: publish_status refused');
 reset role;
 
--- ── verified member with no permissions ──
+-- ── verified member with only the default permission (stock, which every new member gets) ──
 select pg_temp.as_user('a3');
 select is(public.is_member(), true, 'plain: verified member');
 select is((select count(*) from public.audit_log)::int, 0, 'plain: audit_log empty');
 select is((select count(*) from public.members)::int, 0, 'plain: members hidden');
-select is((select count(*) from public.permissions)::int, 3, 'plain: catalog readable');
+select is((select array_agg(id order by id) from public.permissions), array['admin', 'cms.donate', 'cms.links', 'cms.website', 'stock'], 'plain: catalog readable');
 select is((select count(*) from public.publish_runs)::int, 0, 'plain: publish_runs hidden');
 select throws_ok($$insert into public.activity (action, target_label, module, href) values ('a','b','c','/')$$,
   '42501', null, 'plain: cannot write activity');
@@ -116,7 +116,11 @@ select throws_ok($$delete from public.audit_log$$, '42501', 'audit_log is append
 --    so its grants and its select policy are checked directly) ──
 select is(
   public.custom_access_token_hook(jsonb_build_object('user_id', '00000000-0000-0000-0000-0000000000a5', 'claims', '{"sub":"x"}'::jsonb)) #> '{claims,permissions}',
-  '["admin","cms.website"]'::jsonb, 'hook: permissions claim added');
+  '["admin","cms.website","stock"]'::jsonb, 'hook: permissions claim added');
+select is(
+  public.custom_access_token_hook(jsonb_build_object('user_id', '00000000-0000-0000-0000-0000000000a3', 'claims', '{}'::jsonb)) #> '{claims,permissions}',
+  '["stock"]'::jsonb, 'hook: a new member has the default permission');
+delete from public.user_permissions where user_id = '00000000-0000-0000-0000-0000000000a3';
 select is(
   public.custom_access_token_hook(jsonb_build_object('user_id', '00000000-0000-0000-0000-0000000000a3', 'claims', '{}'::jsonb)) #> '{claims,permissions}',
   '[]'::jsonb, 'hook: empty array without permissions');
