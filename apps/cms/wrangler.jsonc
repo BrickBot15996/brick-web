@@ -4,11 +4,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "brickbot-cms",
   "compatibility_date": "2026-11-01",
-  // The MCP server for AI assistants (docs/backend.md "AI assistants"), built by `pnpm build`. Only these paths run it.
-  "main": "./worker/dist/index.js",
   "assets": {
     "directory": "./dist",
-    "run_worker_first": ["/mcp", "/.well-known/*"],
     "not_found_handling": "single-page-application"
   }
 }

@@ -4,14 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
-    "build": "tsc --noEmit && vite build && vite build -c ../../packages/mcp/vite.config.ts",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5173",
-    "test": "node --test worker/rules.test.mjs",
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
-    "@brickbot/content": "workspace:*",
-    "@brickbot/mcp": "workspace:*",
     "@brickbot/supabase": "workspace:*",
     "@brickbot/ui": "workspace:*",
     "@jsquash/webp": "^1.5.0",
@@ -24,9 +21,7 @@
     "@tiptap/react": "^3.35.0",
     "@tiptap/starter-kit": "^3.35.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^3.25.76",
-    "zod-to-json-schema": "^3.25.1"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
