@@ -35,7 +35,7 @@ export const liveClient: CmsClient = {
   async listActivity() {
     const rows = await unwrap(getSupabase().from('activity').select('*').order('at', { ascending: false }).limit(40));
     return rows.map((r): ActivityItem => ({
-      id: r.id, actorEmail: r.actor_email, action: r.action, targetLabel: r.target_label,
+      id: r.id, actorEmail: r.actor_email, viaAi: r.via_ai, action: r.action, targetLabel: r.target_label,
       detail: r.detail ?? undefined, module: r.module, href: r.href, at: r.at,
     }));
   },

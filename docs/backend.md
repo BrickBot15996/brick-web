@@ -92,6 +92,8 @@ scripts/                     local helpers (bootstrap-admin, dev-user)
   (`action`, `target_label`, `detail`, `module`, `href`); `actor_id` defaults to `auth.uid()` and a policy forces it to
   equal `auth.uid()`; `actor_email` is filled by trigger. Insert/select: `has_any_cms() or has_permission('admin')`.
   The audit log stays the authoritative record; activity is the readable summary.
+- `via_ai` (boolean) on `audit_log`, `activity` and `stock_events`: an AI assistant made the change on the member's account. The
+  trigger `trg_via_ai` sets it from the token on every insert, so a client can't choose it; the member's email stays beside it.
 
 ## 6. Media
 
@@ -112,7 +114,7 @@ out, the caller's JWT from `Authorization`, and errors as `{ error: { code, mess
 |---|---|---|
 | `email-2fa` | any signed-in user | `start {deviceToken?}` → `{status: 'verified' \| 'code-sent'}`; `send` (resend, rate limited); `verify {code}` → `{deviceToken, expiresAt}` |
 | `admin-users` | `admin` | `list`, `invite {email, permissions}`, `resend {userId}`, `deactivate {userId}`, `reactivate {userId}`, `setPermissions {userId, permissions}` |
-| `media` | any `cms.*` | `sign {objects: [{key, contentType, size}]}` → presigned PUT URLs; `delete {key}` |
+| `media` | any `cms.*` | `sign {objects: [{key, contentType, size}]}` → presigned PUT URLs; `delete {key}` (not for AI assistants) |
 | `publish` | `start`: a member with the permission of each target; `complete`: a build (shared secret, no JWT) | `start {targets}`, `complete {target, ok}`. See "Publishing" below |
 | `invite-link` | anyone (public, `verify_jwt = false`; the link token is the credential) | `open {code}` → `{tokenHash}`, once per member; 410 `link-used`. See "Invites" below |
 | `contact` | anyone (public, `verify_jwt = false`) | POST `{name, email, department, subject, message, token}` → `{ok: true}`. See "Contact form" below |
@@ -171,6 +173,8 @@ RLS is on for every table; the API roles start with no privileges and get back o
 | Function | Notes |
 |---|---|
 | `is_member()`, `has_permission(p)`, `has_any_cms()` | Policy helpers (§3). `security definer`, read tables only |
+| `is_ai()` | True for a token issued to an AI assistant (it carries a signed `client_id`). See "AI assistants" |
+| `approve_ai()`, `ai_session()` | rpcs behind connecting an assistant. See "AI assistants" |
 | `my_session()` | rpc `{ email, permissions, verified }`; permissions are `[]` until the session is verified |
 | `custom_access_token_hook(event)` | Adds the `permissions` claim. Executable by `supabase_auth_admin` only |
 | `set_permissions(user, perms[], actor)` | Service role only. Replaces a member's permissions atomically; `actor` is recorded in the audit log |
@@ -526,6 +530,41 @@ SUPABASE_DEV_URL=http://127.0.0.1:54321 SUPABASE_DEV_ANON_KEY=$ANON_KEY AUTH_PRE
   "Not edited in the CMS yet", and the Short URLs list does the same instead of an empty name.
 - **Typing.** `unwrap` (`lib/data/live-kit.ts`) returns the row for `.single()`, `Row | null` for `.maybeSingle()` and the array for lists, so
   modules need no local helpers or casts. `@brickbot/supabase` re-exports `Database`, `Json`, `Tables`, `TablesInsert` and `TablesUpdate`.
+
+## AI assistants
+
+Members can connect an AI assistant (Claude Code, Claude, ChatGPT…) to the CMS and to Stock. Both apps serve an MCP server at
+`/mcp`: `https://cms.brickbot.ro/mcp` and `https://stock.brickbot.ro/mcp`. The assistant works **as the member**: same email, same
+permissions minus `admin`, and every change is marked as made by AI (`via_ai`, §5).
+
+**Connect** (each member, once per server), then approve it in the browser:
+
+```sh
+claude mcp add --transport http brickbot-cms https://cms.brickbot.ro/mcp
+claude mcp add --transport http brickbot-stock https://stock.brickbot.ro/mcp
+```
+
+In Claude Code, `/mcp` then opens the sign-in. In Claude or ChatGPT, add the address as a custom connector. A member disconnects an
+assistant on `auth.brickbot.ro/apps`, which stops it at once; deactivating the member does too.
+
+- **Code:** `packages/mcp` (protocol, sign-in, errors), `apps/cms/worker` (content tools), `apps/stock/worker` (stock tools, one per
+  `stock_*` rpc). They are Workers inside the two apps that run only for `/mcp` and `/.well-known/*` (`run_worker_first`); the apps
+  themselves stay static. The Workers hold the public URL and anon key only, and RLS decides everything.
+- **Sign-in** is Supabase Auth's OAuth 2.1 server (`[auth.oauth_server]` in `config.toml`), with dynamic client registration. Auth
+  sends the browser to `auth.brickbot.ro/connect`. Anyone can register an assistant under any name, so that page only allows known
+  return addresses: this computer, or a host in `apps/auth/src/lib/assistants.ts`. Add a host there to support another assistant.
+- **Second factor.** An assistant's session starts unverified, like any password session. "Allow" calls `approve_ai()` from the
+  member's verified browser session, which leaves a one-time approval (10 minutes, table `ai_approvals`); the assistant's first call
+  (`ai_session()`) spends it and becomes verified.
+- **Never through an assistant:** members, permissions and the audit log (`has_permission('admin')` is false for it), deleting files
+  (`media` refuses, because that delete runs as the service role and would not be marked), uploading files, the association's bank
+  details, and donors' data. Supabase Auth itself refuses these tokens for changing a password or an email.
+- **A new content table** needs an entry in `apps/cms/worker/tables.ts`. A new history table needs a `via_ai` column and `trg_via_ai`.
+- A function that writes with the service role loses the mark: write as the caller, or refuse when `claims.client_id` is set.
+- **Test locally:** build the Worker against the local stack (`SUPABASE_URL` and `SUPABASE_ANON_KEY` set to the local ones,
+  `pnpm --filter "./apps/cms" run build`), run `wrangler dev --port 5173` in `apps/cms`, the auth app on 5174, and connect to
+  `http://127.0.0.1:5173/mcp`. Tests: `node --test` in `packages/mcp`, `pnpm test` in `apps/cms` and `apps/auth`, and
+  `supabase/tests/ai_changes.test.sql`.
 
 ## Publishing
 

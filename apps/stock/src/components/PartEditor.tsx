@@ -38,7 +38,7 @@ export function PartEditor({ part, variant, draft }: { part: Part; variant: 'she
       <header className="pe__head">
         <Title className="pe__title">{part.name}</Title>
         <p className="pe__sub">{sub}</p>
-        {last && <p className="pe__last">Last changed by <b>{who(last.actorEmail, session.email)}</b> · <span className="nowrap">{editedWhen(last.at)}</span></p>}
+        {last && <p className="pe__last">Last changed by <b>{who(last.actorEmail, session.email)}</b>{last.viaAi && ' via AI'} · <span className="nowrap">{editedWhen(last.at)}</span></p>}
       </header>
 
       {!correcting && <QuickMoves part={part} />}

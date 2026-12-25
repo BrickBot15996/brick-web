@@ -4,7 +4,7 @@ import { formatDateTime } from '../../lib/dates';
 import { FormContext, useEditForm } from '../../lib/form';
 import type { Errors } from '../../lib/form';
 import { editedWhen } from '../../lib/format';
-import { Icon, Tag } from '@brickbot/ui';
+import { AiTag, Icon, Tag } from '@brickbot/ui';
 import { DataTable, DateField, SelectField, TablePage } from '../../components/edit';
 import type { Column } from '../../components/edit';
 import { permName, SidePanel } from '../users/parts';
@@ -46,7 +46,7 @@ export function AuditPage() {
   const total = log.data?.pages[log.data.pages.length - 1]?.total ?? 0;
   const [open, setOpen] = useState<AuditEntry | null>(null);
 
-  const who = (e: AuditEntry) => <span className="adm-email">{e.actorEmail}{e.actorEmail === me && <Tag lit>You</Tag>}</span>;
+  const who = (e: AuditEntry) => <span className="adm-email">{e.actorEmail}{e.actorEmail === me && <Tag lit>You</Tag>}{e.viaAi && <AiTag />}</span>;
   const columns: Column<AuditEntry>[] = [
     { id: 'when', header: 'When', sort: (a, b) => a.at.localeCompare(b.at), cell: (e) => <span className="tnum aud-when" title={formatDateTime(e.at)}><b>{editedWhen(e.at)}</b></span> },
     { id: 'who', header: 'Who', sort: (a, b) => a.actorEmail.localeCompare(b.actorEmail), cell: who },
@@ -121,7 +121,7 @@ function EntryPanel({ entry, me, onClose }: { entry: AuditEntry; me: string | un
   return (
     <SidePanel title={entry.item} onClose={onClose} footer={<button type="button" className="btn btn--ghost" onClick={onClose}>Close</button>}>
       <p className="aud-sum">
-        <b>{entry.actorEmail === me ? 'You' : entry.actorEmail}</b> {verb} this in <b>{tableLabel(entry.table)}</b>, {formatDateTime(entry.at)}.
+        <b>{entry.actorEmail === me ? 'You' : entry.actorEmail}</b>{entry.viaAi && ', through an AI assistant,'} {verb} this in <b>{tableLabel(entry.table)}</b>, {formatDateTime(entry.at)}.
       </p>
       {shown.length === 0 ? <p className="adm-hint">No details were recorded for this change.</p> : (
         <ul className="aud-diff">

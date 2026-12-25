@@ -53,6 +53,11 @@
   /* ───────── form ───────── */
   .form { margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
   .app-entry { display: flex; flex-direction: column; gap: 8px; }
+  .points { display: flex; flex-direction: column; gap: 12px; padding-left: 1.2em; list-style: disc; color: var(--color-ink-2); }
+  .points li::marker { color: var(--color-yellow); }
+  .points strong { color: var(--color-ink); font-weight: 700; }
+  .assistants { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .assistants h2 { font-size: 1.15rem; font-weight: 700; }
   .pw { position: relative; }
   .pw .input { padding-right: 60px; }
   .pw__toggle { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: calc(var(--r-sm) - 4px); background: none; color: var(--color-ink-2); cursor: pointer; }

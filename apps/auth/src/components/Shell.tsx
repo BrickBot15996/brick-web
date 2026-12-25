@@ -9,7 +9,7 @@ const brand = { '--logomark': `url(${cdn('brand/logo.svg')})`, '--wordmark': `ur
 /** The mark and wordmark on the left, the current step on the right; stacked on phones. */
 export function Shell({ children }: { children: ReactNode }) {
   // The invite-only note is for people without an account; the signed-in launcher doesn't need it.
-  const signedIn = useRouterState({ select: (s) => s.location.pathname }).startsWith('/apps');
+  const signedIn = /^\/(apps|connect)/.test(useRouterState({ select: (s) => s.location.pathname }));
   return (
     <div className="page" style={brand}>
       <aside className="side">

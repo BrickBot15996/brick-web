@@ -68,7 +68,7 @@ export const liveApi: StockApi = {
     const q = f.order('at', { ascending: false }).order('id', { ascending: false }).range(from, from + limit - 1);
     const rows = await unwrap(q);
     return rows.map((r): StockEvent => ({
-      id: r.id, at: r.at, actorEmail: r.actor_email, verb: r.verb as EventVerb, partId: r.part_id, partName: r.part_name,
+      id: r.id, at: r.at, actorEmail: r.actor_email, viaAi: r.via_ai, verb: r.verb as EventVerb, partId: r.part_id, partName: r.part_name,
       quantity: r.quantity, fromStatus: r.from_status, toStatus: r.to_status, fromLocation: r.from_location, toLocation: r.to_location,
       batchId: r.batch_id, detail: obj(r.detail),
     }));

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "activity": {
                   Row: {
-                    "action": string,"actor_email": string,"actor_id": string,"at": string,"detail": string | null,"href": string,"id": string,"module": string,"target_label": string
+                    "action": string,"actor_email": string,"actor_id": string,"at": string,"detail": string | null,"href": string,"id": string,"module": string,"target_label": string,"via_ai": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_email"?: string,"actor_id"?: string,"at"?: string,"detail"?: string | null,"href": string,"id"?: string,"module": string,"target_label": string
+                    "action": string,"actor_email"?: string,"actor_id"?: string,"at"?: string,"detail"?: string | null,"href": string,"id"?: string,"module": string,"target_label": string,"via_ai"?: boolean
                   }
                   Update: {
-                    "action"?: string,"actor_email"?: string,"actor_id"?: string,"at"?: string,"detail"?: string | null,"href"?: string,"id"?: string,"module"?: string,"target_label"?: string
+                    "action"?: string,"actor_email"?: string,"actor_id"?: string,"at"?: string,"detail"?: string | null,"href"?: string,"id"?: string,"module"?: string,"target_label"?: string,"via_ai"?: boolean
                   }
                   Relationships: [
                     {
@@ -43,16 +43,36 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
-                },"audit_log": {
+                },"ai_approvals": {
                   Row: {
-                    "action": string,"actor_email": string | null,"actor_id": string | null,"after": Json | null,"at": string,"before": Json | null,"id": number,"item": string,"row_id": string,"table_name": string
+                    "approved_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_email"?: string | null,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"id"?: never,"item": string,"row_id": string,"table_name": string
+                    "approved_at"?: string,"user_id": string
                   }
                   Update: {
-                    "action"?: string,"actor_email"?: string | null,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"id"?: never,"item"?: string,"row_id"?: string,"table_name"?: string
+                    "approved_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_approvals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor_email": string | null,"actor_id": string | null,"after": Json | null,"at": string,"before": Json | null,"id": number,"item": string,"row_id": string,"table_name": string,"via_ai": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_email"?: string | null,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"id"?: never,"item": string,"row_id": string,"table_name": string,"via_ai"?: boolean
+                  }
+                  Update: {
+                    "action"?: string,"actor_email"?: string | null,"actor_id"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"id"?: never,"item"?: string,"row_id"?: string,"table_name"?: string,"via_ai"?: boolean
                   }
                   Relationships: [
                     
@@ -999,14 +1019,14 @@ isOneToOne: false
                   ]
                 },"stock_events": {
                   Row: {
-                    "actor_email": string | null,"actor_id": string | null,"at": string,"batch_id": string | null,"detail": NonNullable<Json>,"from_location": string | null,"from_status": Database["public"]['Enums']["stock_status"] | null,"id": number,"part_id": number | null,"part_name": string | null,"quantity": number | null,"to_location": string | null,"to_status": Database["public"]['Enums']["stock_status"] | null,"verb": string
+                    "actor_email": string | null,"actor_id": string | null,"at": string,"batch_id": string | null,"detail": NonNullable<Json>,"from_location": string | null,"from_status": Database["public"]['Enums']["stock_status"] | null,"id": number,"part_id": number | null,"part_name": string | null,"quantity": number | null,"to_location": string | null,"to_status": Database["public"]['Enums']["stock_status"] | null,"verb": string,"via_ai": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_email"?: string | null,"actor_id"?: string | null,"at"?: string,"batch_id"?: string | null,"detail"?: NonNullable<Json>,"from_location"?: string | null,"from_status"?: Database["public"]['Enums']["stock_status"] | null,"id"?: never,"part_id"?: number | null,"part_name"?: string | null,"quantity"?: number | null,"to_location"?: string | null,"to_status"?: Database["public"]['Enums']["stock_status"] | null,"verb": string
+                    "actor_email"?: string | null,"actor_id"?: string | null,"at"?: string,"batch_id"?: string | null,"detail"?: NonNullable<Json>,"from_location"?: string | null,"from_status"?: Database["public"]['Enums']["stock_status"] | null,"id"?: never,"part_id"?: number | null,"part_name"?: string | null,"quantity"?: number | null,"to_location"?: string | null,"to_status"?: Database["public"]['Enums']["stock_status"] | null,"verb": string,"via_ai"?: boolean
                   }
                   Update: {
-                    "actor_email"?: string | null,"actor_id"?: string | null,"at"?: string,"batch_id"?: string | null,"detail"?: NonNullable<Json>,"from_location"?: string | null,"from_status"?: Database["public"]['Enums']["stock_status"] | null,"id"?: never,"part_id"?: number | null,"part_name"?: string | null,"quantity"?: number | null,"to_location"?: string | null,"to_status"?: Database["public"]['Enums']["stock_status"] | null,"verb"?: string
+                    "actor_email"?: string | null,"actor_id"?: string | null,"at"?: string,"batch_id"?: string | null,"detail"?: NonNullable<Json>,"from_location"?: string | null,"from_status"?: Database["public"]['Enums']["stock_status"] | null,"id"?: never,"part_id"?: number | null,"part_name"?: string | null,"quantity"?: number | null,"to_location"?: string | null,"to_status"?: Database["public"]['Enums']["stock_status"] | null,"verb"?: string,"via_ai"?: boolean
                   }
                   Relationships: [
                     {
@@ -1341,6 +1361,12 @@ isOneToOne: false
 "admin_set_member":
 { Args: { "p_actor": string,"p_deactivated_at": string,"p_invited_by": string,"p_user": string }; Returns: undefined
                            },
+"ai_session":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"approve_ai":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
                            },
@@ -1355,6 +1381,9 @@ isOneToOne: false
                            },
 "has_permission":
 { Args: { "p": string }; Returns: boolean
+                           },
+"is_ai":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_bilingual":
 { Args: { "v": Json }; Returns: boolean

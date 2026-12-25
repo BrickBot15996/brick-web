@@ -12,6 +12,8 @@ export type Bilingual = { en: string; ro: string };
 export interface ActivityItem {
   id: string;
   actorEmail: string;
+  /** An AI assistant connected to that account made the change. */
+  viaAi?: boolean;
   /** Verb phrase after the actor: "edited sponsor", "saved a draft of", "published". */
   action: string;
   /** The thing acted on, shown bold: "Banca Transilvania". */

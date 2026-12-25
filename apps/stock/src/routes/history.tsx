@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Icon, Tag } from '@brickbot/ui';
+import { AiTag, Icon, Tag } from '@brickbot/ui';
 import { useEventFeed, useParts, useSession } from '../lib/data/hooks';
 import type { StockEvent } from '../lib/data';
 import { daysBetween, initials, relativeTime, who } from '../lib/format';
@@ -111,7 +111,7 @@ function HistoryRow({ e, me, link }: { e: StockEvent; me: string; link: string |
     <>
       <span className="tile" aria-hidden="true">{e.actorEmail ? initials(e.actorEmail) : '?'}</span>
       <span className="hrow__text">
-        <b className="hrow__who">{name}</b>
+        <b className="hrow__who">{name}</b>{e.viaAi && <AiTag />}
         <span className="hrow__what"> {line.what}</span>
       </span>
       <Tag>{line.tag}</Tag>

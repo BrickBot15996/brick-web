@@ -6,6 +6,7 @@ import { Forgot } from './routes/forgot';
 import { SetPassword } from './routes/set-password';
 import { Done } from './routes/done';
 import { Apps } from './routes/apps';
+import { Connect } from './routes/connect';
 
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
 
@@ -21,6 +22,7 @@ const routes = [
   createRoute({ getParentRoute: () => root, path: '/invite', component: () => <SetPassword kind="invite" />, validateSearch: (s: Record<string, unknown>): { token?: string; code?: string } => ({ token: str(s.token), code: str(s.code) }) }),
   createRoute({ getParentRoute: () => root, path: '/done', component: Done }),
   createRoute({ getParentRoute: () => root, path: '/apps', component: Apps }),
+  createRoute({ getParentRoute: () => root, path: '/connect', component: Connect, validateSearch: (s: Record<string, unknown>): { authorization_id?: string } => ({ authorization_id: str(s.authorization_id) }) }),
 ];
 
 export const router = createRouter({ routeTree: root.addChildren(routes), defaultPreload: 'intent' });

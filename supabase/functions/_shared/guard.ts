@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { HttpError } from './http.ts';
 
-export type Claims = { sub: string; session_id?: string; amr?: { method: string; timestamp?: number }[]; email?: string };
+export type Claims = { sub: string; session_id?: string; amr?: { method: string; timestamp?: number }[]; email?: string; client_id?: string };
 
 export interface Caller {
   userId: string;

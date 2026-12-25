@@ -24,6 +24,8 @@ export class AuthError extends Error {
 
 export type SignInResult = { status: 'signed-in' } | { status: 'code-required' };
 export type LinkKind = 'reset' | 'invite';
+/** An AI assistant asking to work as the member. `finished` is set when they allowed the same one before. */
+export interface AssistantRequest { id: string; name: string | null; returnTo: string; finished?: string }
 
 export interface AuthClient {
   /** True while running on the local preview implementation. */
@@ -40,6 +42,13 @@ export interface AuthClient {
   /** The signed-in, second-factor-verified member, or null. Drives the app launcher and "already signed in". */
   session(): Promise<{ email: string; permissions: string[] } | null>;
   signOut(): Promise<void>;
+
+  /** AI assistants (docs/backend.md): the request behind an approval page, the member's answer, and the ones connected. */
+  assistantRequest(id: string): Promise<AssistantRequest>;
+  /** Returns where to send the browser, or null to stay. */
+  answerAssistant(req: AssistantRequest, allow: boolean): Promise<string | null>;
+  assistants(): Promise<{ id: string; name: string; since: string }[]>;
+  disconnectAssistant(id: string): Promise<void>;
 }
 
 export const MIN_PASSWORD = 10;
@@ -66,6 +75,8 @@ function trust() {
 const PREVIEW_KEY = 'brickbot-auth-preview-session';
 const previewIn = (on: boolean) => { try { on ? sessionStorage.setItem(PREVIEW_KEY, '1') : sessionStorage.removeItem(PREVIEW_KEY); } catch { /* preview only */ } };
 const previewSignedIn = () => { try { return sessionStorage.getItem(PREVIEW_KEY) === '1'; } catch { return false; } };
+
+let previewAssistants = [{ id: 'demo', name: 'Claude Code', since: new Date().toISOString() }];
 
 const preview: AuthClient = {
   preview: true,
@@ -99,6 +110,10 @@ const preview: AuthClient = {
   },
   async session() { return previewSignedIn() ? { email: 'maria.popescu@brickbot.ro', permissions: ['cms.website'] } : null; },
   async signOut() { await wait(200); previewIn(false); },
+  async assistantRequest(id) { await wait(300); return { id, name: 'Claude Code', returnTo: id === 'unknown' ? 'https://example.com/' : 'http://localhost:1/callback' }; },
+  async answerAssistant() { await wait(300); return null; },
+  async assistants() { return previewAssistants; },
+  async disconnectAssistant(id) { await wait(300); previewAssistants = previewAssistants.filter((a) => a.id !== id); },
 };
 
 
@@ -262,6 +277,38 @@ const live: AuthClient = {
       throw error;
     }
   },
+
+  async assistantRequest(id) {
+    const { data, error } = await getSupabase().auth.oauth.getAuthorizationDetails(id);
+    if (error) throw mapAuth(error, 'link-expired');
+    if ('authorization_id' in data) return { id, name: data.client.name || null, returnTo: data.redirect_uri };
+    // Allowed before: Auth has already accepted, but the member still answers, because the new connection needs approve_ai.
+    return { id, name: null, returnTo: data.redirect_url, finished: data.redirect_url };
+  },
+  async answerAssistant(req, allow) {
+    const sb = getSupabase();
+    if (!allow) {
+      if (req.finished) return null;
+      const { data, error } = await sb.auth.oauth.denyAuthorization(req.id, { skipBrowserRedirect: true });
+      if (error) throw mapAuth(error, 'link-expired');
+      return data.redirect_url;
+    }
+    const { error: refused } = await sb.rpc('approve_ai');
+    if (refused) throw new AuthError('session-expired');
+    if (req.finished) return req.finished;
+    const { data, error } = await sb.auth.oauth.approveAuthorization(req.id, { skipBrowserRedirect: true });
+    if (error) throw mapAuth(error, 'link-expired');
+    return data.redirect_url;
+  },
+  async assistants() {
+    const { data, error } = await getSupabase().auth.oauth.listGrants();
+    if (error) throw mapAuth(error, 'network');
+    return data.map((g) => ({ id: g.client.id, name: g.client.name || 'AI assistant', since: g.granted_at }));
+  },
+  async disconnectAssistant(id) {
+    const { error } = await getSupabase().auth.oauth.revokeGrant({ clientId: id });
+    if (error) throw mapAuth(error, 'network');
+  },
 };
 
 /** When no Supabase config is built in, a production build fails closed: nothing signs in, every call reports the server unreachable. */
@@ -275,6 +322,10 @@ const unavailable: AuthClient = {
   setPassword: () => Promise.reject(new AuthError('network')),
   session: () => Promise.resolve(null),
   signOut: () => Promise.resolve(),
+  assistantRequest: () => Promise.reject(new AuthError('network')),
+  answerAssistant: () => Promise.reject(new AuthError('network')),
+  assistants: () => Promise.resolve([]),
+  disconnectAssistant: () => Promise.reject(new AuthError('network')),
 };
 
 /**

@@ -5,7 +5,7 @@ import { dayGroup, initials, relativeTime } from '../lib/format';
 import type { DayGroup } from '../lib/format';
 import { can, GROUPS, modulesFor, placeName } from '../lib/modules';
 import type { Requirement } from '../lib/modules';
-import { Icon, useMedia } from '@brickbot/ui';
+import { AiTag, Icon, useMedia } from '@brickbot/ui';
 import type { IconName } from '@brickbot/ui';
 import { useShell } from '../lib/shell';
 import { AppLink } from '../components/AppLink';
@@ -135,7 +135,7 @@ function Row({ a, me }: { a: ActivityItem; me: string }) {
     <AppLink href={a.href} className="row">
       <span className="tile" aria-hidden="true">{initials(a.actorEmail)}</span>
       <span className="row__text">
-        <b className="row__who">{mine ? 'You' : a.actorEmail}</b>
+        <b className="row__who">{mine ? 'You' : a.actorEmail}</b>{a.viaAi && <AiTag />}
         <span className="row__what"> {a.action} <b>{a.targetLabel}</b>{a.detail ? ` ${a.detail}` : ''}</span>
       </span>
       <span className="tag">{placeName(a.href, a.module)}</span>

@@ -49,6 +49,12 @@ enabled = true
 double_confirm_changes = true
 enable_confirmations = true # email changes (and signups, which are off) must be confirmed; restart the stack to apply
 
+# AI assistants sign in here for the MCP servers (docs/backend.md "AI assistants"). /connect is the approval page in apps/auth.
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/connect"
+allow_dynamic_registration = true
+
 # Puts the `permissions` claim in every JWT (docs/backend.md §3).
 [auth.hook.custom_access_token]
 enabled = true

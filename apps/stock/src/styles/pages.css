@@ -39,7 +39,7 @@
   a.trow__n { color: var(--color-ink-2); }
   .trow .btn, .trow .iconbtn { flex: none; }
   .trow .iconbtn { width: 44px; height: 44px; margin: 0 -8px 0 -6px; }
-  .hday.label, .hrow .tag { font-size: 0.9rem; font-stretch: 102%; letter-spacing: 0; text-transform: none; color: var(--color-ink-2); }
+  .hday.label, .hrow > .tag { font-size: 0.9rem; font-stretch: 102%; letter-spacing: 0; text-transform: none; color: var(--color-ink-2); }
 
   /* ───────── history ───────── */
   .hist__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 6px 0 4px; }
@@ -53,6 +53,7 @@
   .hrow .tile { border-radius: var(--ri); }
   .hrow__text { min-width: 0; display: flex; white-space: pre; }
   .hrow__who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: 56%; }
+  .hrow__text .tag { flex: none; margin: 0 4px 0 8px; }
   .hrow__what { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .hrow__tm { white-space: nowrap; text-align: right; font-size: 0.9rem; color: var(--color-ink-3); }
   .hrow__arrow { color: var(--color-yellow); opacity: 0; transition: opacity 0.2s; }
@@ -106,7 +107,7 @@
   .ship__set .input { flex: 1; min-width: 0; }
   .hist__tools .input--select, .hist__q { flex: 1 1 100%; max-width: none; width: 100%; }
   .hrow { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding-block: 8px; }
-  .hrow .tag, .hrow__arrow { display: none; }
+  .hrow > .tag, .hrow__arrow { display: none; }
   .hrow__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: normal; }
   .hrow__who { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; }
   .hrow__what { display: inline; overflow: visible; text-overflow: clip; }

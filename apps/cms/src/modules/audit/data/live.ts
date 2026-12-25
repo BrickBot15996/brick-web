@@ -20,9 +20,9 @@ function filtered<Q extends { eq(c: string, v: string): Q; gte(c: string, v: str
   return q;
 }
 
-type Row = { id: number; at: string; actor_email: string | null; table_name: string; action: string; item: string; before: unknown; after: unknown };
+type Row = { id: number; at: string; actor_email: string | null; via_ai: boolean; table_name: string; action: string; item: string; before: unknown; after: unknown };
 const toEntry = (r: Row): AuditEntry => ({
-  id: String(r.id), at: r.at, actorEmail: r.actor_email ?? 'Automatic', table: r.table_name, action: r.action as AuditEntry['action'], item: r.item,
+  id: String(r.id), at: r.at, actorEmail: r.actor_email ?? 'Automatic', viaAi: r.via_ai, table: r.table_name, action: r.action as AuditEntry['action'], item: r.item,
   before: (r.before as AuditRecord | null) ?? null, after: (r.after as AuditRecord | null) ?? null,
 });
 

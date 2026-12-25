@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { auth } from '../lib/auth';
-import { Heading } from '../components/form';
+import { Heading, Notice } from '../components/form';
 import { Arrow } from '../components/icons';
 
 const CMS = import.meta.env.VITE_CMS_URL;
@@ -37,8 +37,30 @@ export function Apps() {
             <p className="fine">{a.note}</p>
           </div>
         ))}
+        <Assistants />
         <button type="button" className="btn btn--ghost" onClick={out}>Sign out</button>
       </div>
     </div>
+  );
+}
+
+const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** The AI assistants working as this member. Shown only when there is one; connecting starts from the assistant. */
+function Assistants() {
+  const list = useQuery({ queryKey: ['assistants'], queryFn: () => auth.assistants(), retry: false });
+  const off = useMutation({ mutationFn: (id: string) => auth.disconnectAssistant(id), onSuccess: () => list.refetch() });
+  if (!list.data?.length) return null;
+  return (
+    <section className="assistants" aria-labelledby="assistants-h">
+      <h2 id="assistants-h">Connected AI assistants</h2>
+      {off.isError && <Notice>Couldn’t disconnect it. Try again.</Notice>}
+      {list.data.map((a) => (
+        <div key={a.id} className="row">
+          <span>{a.name} <small className="fine">since {when.format(new Date(a.since))}</small></span>
+          <button type="button" className="link" disabled={off.isPending} onClick={() => off.mutate(a.id)} aria-label={`Disconnect ${a.name}`}>Disconnect</button>
+        </div>
+      ))}
+    </section>
   );
 }

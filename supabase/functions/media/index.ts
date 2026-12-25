@@ -30,6 +30,8 @@ async function sign(body: Record<string, unknown>) {
 }
 
 async function remove(c: Awaited<ReturnType<typeof guard>>, body: Record<string, unknown>) {
+  // The row is deleted with the service role, so the audit log could not say an AI assistant did it (docs/backend.md "AI assistants").
+  if (c.claims.client_id) throw new HttpError(403, 'forbidden', 'AI assistants can’t delete files. Delete it in the CMS.');
   if (typeof body.key !== 'string' || !body.key) throw bad('Say which file.');
   const { data, error } = await c.admin.from('media').select('key, kind, widths, poster').eq('key', body.key).maybeSingle();
   if (error) throw new Error('media lookup failed');

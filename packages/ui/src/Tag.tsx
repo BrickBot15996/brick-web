@@ -7,3 +7,6 @@ import type { ReactNode } from 'react';
 export function Tag({ children, lit, className, decorative }: { children: ReactNode; lit?: boolean; className?: string; decorative?: boolean }) {
   return <span aria-hidden={decorative || undefined} className={`tag${lit ? ' tag--lit' : ''}${className ? ` ${className}` : ''}`}>{children}</span>;
 }
+
+/** Beside a member's name in a history: their AI assistant made the change, on their account. */
+export const AiTag = () => <Tag lit>via AI</Tag>;

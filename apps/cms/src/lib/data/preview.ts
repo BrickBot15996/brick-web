@@ -18,7 +18,7 @@ function previewPermissions(): Permission[] {
 const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro', ioana = 'ioana.radu@brickbot.ro', vlad = 'vlad.stan@brickbot.ro';
 
 const activity: ActivityItem[] = [
-  { id: 'a1', actorEmail: ana, action: 'edited sponsor', targetLabel: 'Banca Transilvania', module: 'Support', href: '/support/sponsors/banca-transilvania', at: ago(12) },
+  { id: 'a1', actorEmail: ana, viaAi: true, action: 'edited sponsor', targetLabel: 'Banca Transilvania', module: 'Support', href: '/support/sponsors/banca-transilvania', at: ago(12) },
   { id: 'a2', actorEmail: matei, action: 'saved a draft of', targetLabel: 'Worlds, from the pit', module: 'Blog', href: '/blog/worlds-from-the-pit', at: ago(40) },
   { id: 'a3', actorEmail: ioana, action: 'uploaded 14 photos to', targetLabel: 'DECODE', module: 'Gallery', href: '/gallery', at: ago(65) },
   { id: 'a4', actorEmail: vlad, action: 'set a result for', targetLabel: 'Bucharest Twin Cup', detail: 'to Finalist', module: 'Seasons', href: '/seasons/decode', at: ago(185) },
