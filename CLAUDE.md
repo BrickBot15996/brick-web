@@ -52,7 +52,6 @@ apps/
 packages/
   ui/                 the one shared design source for every app: core CSS (Arena Lights) + generic React and Astro components
   supabase/           typed client, generated DB types, shared cross-subdomain session handling
-  mcp/                the MCP server shared by the CMS and Stock Workers (AI assistants)
   content/            build-time queries + zod schemas used by website and links
   config/             shared tsconfig / eslint / tailwind presets
 supabase/
@@ -75,7 +74,7 @@ docs/
 - **Privileged operations** run in Edge Functions that check the caller's JWT for `admin`: inviting, deactivating and deleting users, changing permissions.
 - Deactivated users are banned in Supabase Auth, not deleted, so authorship history is preserved.
 - **Audit log:** database triggers record who changed what in permissions and content tables.
-- **AI assistants (owner, 2026-12-25):** members can connect one to the CMS and Stock through the MCP servers at `cms.brickbot.ro/mcp` and `stock.brickbot.ro/mcp`. It acts as the member and never has `admin`. Every history shows the member's email **and** marks the change "via AI": the member stays responsible, and the mark is set by the database, never by the client. A new history or a new content table must keep that (docs/backend.md "AI assistants").
+- **AI assistants (owner, 2026-12-25):** members can connect one to the team apps through one MCP server, `auth.brickbot.ro/mcp` (code in `apps/auth/worker`). It acts as the member, with the member's permissions, and never has `admin`. Every history shows the member's email **and** marks the change "via AI": the member stays responsible, and the mark is set by the database, never by the client. A new history or a new content table must keep that (docs/backend.md "AI assistants").
 
 ---
 
@@ -363,7 +362,7 @@ English only. No registration anywhere (owner, 2026-11-27).
 - accept invite / set password
 - forgot / reset password
 - **No account settings** (no display name, avatar or change-password screen); members use "Forgot password".
-- **app launcher** showing only the apps the user has permission for (currently the CMS and Stock; future team apps are added to it), and the member's connected AI assistants with Disconnect
+- **app launcher** showing only the apps the user has permission for (currently the CMS and Stock; future team apps are added to it), how to connect an AI assistant, and the connected ones with Disconnect
 - `/connect`: the approval page for an AI assistant
 - **Auth emails** (invite, reset, magic link) use Resend SMTP, branded for BrickBot.
 

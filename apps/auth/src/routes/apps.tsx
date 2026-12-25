@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { auth } from '../lib/auth';
-import { Heading, Notice } from '../components/form';
+import { CopyField, Heading, Notice } from '../components/form';
 import { Arrow } from '../components/icons';
 
 const CMS = import.meta.env.VITE_CMS_URL;
@@ -37,7 +37,7 @@ export function Apps() {
             <p className="fine">{a.note}</p>
           </div>
         ))}
-        <Assistants />
+        {user.permissions.some((p) => p === 'stock' || p.startsWith('cms.')) && <Assistants />}
         <button type="button" className="btn btn--ghost" onClick={out}>Sign out</button>
       </div>
     </div>
@@ -46,16 +46,34 @@ export function Apps() {
 
 const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-/** The AI assistants working as this member. Shown only when there is one; connecting starts from the assistant. */
+const MCP = `${window.location.origin}/mcp`;
+
+/** Connecting an AI assistant (docs/backend.md "AI assistants"), and the ones already working as this member. */
 function Assistants() {
   const list = useQuery({ queryKey: ['assistants'], queryFn: () => auth.assistants(), retry: false });
   const off = useMutation({ mutationFn: (id: string) => auth.disconnectAssistant(id), onSuccess: () => list.refetch() });
-  if (!list.data?.length) return null;
   return (
     <section className="assistants" aria-labelledby="assistants-h">
-      <h2 id="assistants-h">Connected AI assistants</h2>
+      <h2 id="assistants-h">Connect an AI assistant</h2>
+      <p className="fine">It can do what you can in the apps above, except manage members. Its changes are saved under your email, marked “via AI”.</p>
+      <details>
+        <summary>In Claude</summary>
+        <ol>
+          <li>Copy this address.<CopyField label="Address" value={MCP} /></li>
+          <li>In Claude, open the connectors page and choose <b>+ Add</b>, then <b>Add custom connector</b>. Name it BrickBot and paste the address.</li>
+          <li>Choose <b>Connect</b>, then <b>Allow</b>.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>In Claude Code</summary>
+        <ol>
+          <li>Run this in a terminal.<CopyField label="Command" value={`claude mcp add --scope user --transport http brickbot ${MCP} && claude mcp login brickbot`} /></li>
+          <li>Your browser opens. Choose <b>Allow</b>.</li>
+        </ol>
+      </details>
       {off.isError && <Notice>Couldn’t disconnect it. Try again.</Notice>}
-      {list.data.map((a) => (
+      {!!list.data?.length && <h3>Connected</h3>}
+      {list.data?.map((a) => (
         <div key={a.id} className="row">
           <span>{a.name} <small className="fine">since {when.format(new Date(a.since))}</small></span>
           <button type="button" className="link" disabled={off.isPending} onClick={() => off.mutate(a.id)} aria-label={`Disconnect ${a.name}`}>Disconnect</button>

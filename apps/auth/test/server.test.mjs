@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
-import { must, serveMcp, tool, ToolError } from '../src/index.ts';
+import { must, serveMcp, tool, ToolError } from '../worker/server.ts';
 
 // The database's answer to ai_session, and what the server sent it.
 let session, seen;

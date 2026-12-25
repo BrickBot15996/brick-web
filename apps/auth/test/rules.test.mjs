@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bodyProblem, missingLanguage } from './rules.ts';
+import { bodyProblem, missingLanguage } from '../worker/rules.ts';
 
 test('missingLanguage: names the empty side, at any depth', () => {
   assert.deepEqual(missingLanguage({ name: { en: 'A', ro: 'B' }, summary: { en: '', ro: ' ' } }), []);

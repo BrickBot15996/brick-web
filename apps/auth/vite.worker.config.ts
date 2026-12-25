@@ -1,7 +1,6 @@
 /**
- * Builds an app's MCP Worker (`worker/index.ts` -> `worker/dist/index.js`, the `main` of its wrangler.jsonc). Run from the app:
- * `vite build -c ../../packages/mcp/vite.config.ts`. Wrangler could bundle it alone; this puts the public Supabase address
- * and anon key in from the same root .env (or build variables) the app itself is built with, so there is nothing to set twice.
+ * Builds the MCP Worker (`worker/index.ts` -> `worker/dist/index.js`, the `main` of wrangler.jsonc). Wrangler could bundle it alone;
+ * this puts in the public Supabase address and anon key from the same root .env (or build variables) as the app.
  */
 import { defineConfig, loadEnv } from 'vite';
 

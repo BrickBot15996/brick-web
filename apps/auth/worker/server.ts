@@ -1,5 +1,5 @@
 /**
- * A small remote MCP server for the team apps (docs/backend.md "AI assistants"): Streamable HTTP, stateless, tools only.
+ * The protocol half of the MCP server (docs/backend.md "AI assistants"): Streamable HTTP, stateless, tools only.
  * It holds no secret and decides nothing about access: every call runs in Supabase as the member who connected the
  * assistant, so RLS applies and the database marks the change as made by AI.
  *

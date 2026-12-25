@@ -58,6 +58,17 @@
   .points strong { color: var(--color-ink); font-weight: 700; }
   .assistants { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
   .assistants h2 { font-size: 1.15rem; font-weight: 700; }
+  .assistants h3 { margin-top: 12px; font-size: 1rem; font-weight: 700; }
+  .assistants summary { min-height: 44px; display: list-item; align-content: center; font-weight: 700; cursor: pointer; }
+  .assistants summary::marker { color: var(--color-yellow); }
+  .assistants summary:hover { color: var(--color-yellow); }
+  .assistants ol { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 12px 1.4em; list-style: decimal; color: var(--color-ink-2); }
+  .assistants ol b { color: var(--color-ink); font-weight: 700; }
+  .copy { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .copy .input { height: 48px; padding: 0 14px; font-size: 1rem; text-overflow: ellipsis; }
+  .copy .btn { width: auto; min-height: 48px; padding: 0 18px; font-size: 1rem; border-radius: var(--r-sm); }
+  .copy [role='status'] { grid-column: 1 / -1; }
+  .copy [role='status']:empty { position: absolute; }
   .pw { position: relative; }
   .pw .input { padding-right: 60px; }
   .pw__toggle { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: calc(var(--r-sm) - 4px); background: none; color: var(--color-ink-2); cursor: pointer; }

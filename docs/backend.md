@@ -533,38 +533,33 @@ SUPABASE_DEV_URL=http://127.0.0.1:54321 SUPABASE_DEV_ANON_KEY=$ANON_KEY AUTH_PRE
 
 ## AI assistants
 
-Members can connect an AI assistant (Claude Code, Claude, ChatGPT…) to the CMS and to Stock. Both apps serve an MCP server at
-`/mcp`: `https://cms.brickbot.ro/mcp` and `https://stock.brickbot.ro/mcp`. The assistant works **as the member**: same email, same
-permissions minus `admin`, and every change is marked as made by AI (`via_ai`, §5).
+Members can connect an AI assistant (Claude, Claude Code…) to the team apps. There is one MCP server for all of them,
+`https://auth.brickbot.ro/mcp`. The assistant works **as the member**: same email, same permissions minus `admin`, and every change
+is marked as made by AI (`via_ai`, §5). It sees only the tools those permissions allow, checked again on every request, so a
+permission an admin removes is gone at once.
 
-**Connect** (each member, once per server), then approve it in the browser:
+**Connect:** `auth.brickbot.ro/apps` has the address, the Claude Code command and the steps. The same page lists the member's
+assistants; Disconnect stops one at once, and so does deactivating the member.
 
-```sh
-claude mcp add --transport http brickbot-cms https://cms.brickbot.ro/mcp
-claude mcp add --transport http brickbot-stock https://stock.brickbot.ro/mcp
-```
-
-In Claude Code, `/mcp` then opens the sign-in. In Claude or ChatGPT, add the address as a custom connector. A member disconnects an
-assistant on `auth.brickbot.ro/apps`, which stops it at once; deactivating the member does too.
-
-- **Code:** `packages/mcp` (protocol, sign-in, errors), `apps/cms/worker` (content tools), `apps/stock/worker` (stock tools, one per
-  `stock_*` rpc). They are Workers inside the two apps that run only for `/mcp` and `/.well-known/*` (`run_worker_first`); the apps
-  themselves stay static. The Workers hold the public URL and anon key only, and RLS decides everything.
+- **Code:** `apps/auth/worker`: `server.ts` (protocol, sign-in, errors), `cms.ts` with `tables.ts` and `rules.ts` (content tools),
+  `stock.ts` (one tool per `stock_*` rpc), `index.ts` (puts them together; a new team app adds its tools there). It is a Worker inside
+  the auth app that runs only for `/mcp` and `/.well-known/*` (`run_worker_first`); the app itself stays static. It holds the public URL
+  and anon key only, and RLS decides everything. `cms.ts` shares the CMS's own publishing and short-link rules by importing them.
 - **Sign-in** is Supabase Auth's OAuth 2.1 server (`[auth.oauth_server]` in `config.toml`), with dynamic client registration. Auth
   sends the browser to `auth.brickbot.ro/connect`. Anyone can register an assistant under any name, so that page only allows known
   return addresses: this computer, or a host in `apps/auth/src/lib/assistants.ts`. Add a host there to support another assistant.
 - **Second factor.** An assistant's session starts unverified, like any password session. "Allow" calls `approve_ai()` from the
   member's verified browser session, which leaves a one-time approval (10 minutes, table `ai_approvals`); the assistant's first call
-  (`ai_session()`) spends it and becomes verified.
+  (`ai_session()`) spends it and becomes verified. A member has one approval at a time: allow two assistants within the same second
+  or two and one of them has to connect again.
 - **Never through an assistant:** members, permissions and the audit log (`has_permission('admin')` is false for it), deleting files
   (`media` refuses, because that delete runs as the service role and would not be marked), uploading files, the association's bank
   details, and donors' data. Supabase Auth itself refuses these tokens for changing a password or an email.
-- **A new content table** needs an entry in `apps/cms/worker/tables.ts`. A new history table needs a `via_ai` column and `trg_via_ai`.
+- **A new content table** needs an entry in `apps/auth/worker/tables.ts`. A new history table needs a `via_ai` column and `trg_via_ai`.
 - A function that writes with the service role loses the mark: write as the caller, or refuse when `claims.client_id` is set.
-- **Test locally:** build the Worker against the local stack (`SUPABASE_URL` and `SUPABASE_ANON_KEY` set to the local ones,
-  `pnpm --filter "./apps/cms" run build`), run `wrangler dev --port 5173` in `apps/cms`, the auth app on 5174, and connect to
-  `http://127.0.0.1:5173/mcp`. Tests: `node --test` in `packages/mcp`, `pnpm test` in `apps/cms` and `apps/auth`, and
-  `supabase/tests/ai_changes.test.sql`.
+- **Test locally:** in `apps/auth`, build the Worker against the local stack (`SUPABASE_URL` and `SUPABASE_ANON_KEY` set to the local
+  ones, `pnpm exec vite build -c vite.worker.config.ts`) and run `wrangler dev --port 5176`. Run the auth app live on 5174 (§10) for the
+  approval page, and connect to `http://127.0.0.1:5176/mcp`. Tests: `pnpm test` in `apps/auth` and `supabase/tests/ai_changes.test.sql`.
 
 ## Publishing
 

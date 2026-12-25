@@ -1,17 +1,11 @@
-/**
- * The CMS's MCP server, https://cms.brickbot.ro/mcp (docs/backend.md "AI assistants"). It runs only for the paths in
- * wrangler.jsonc `run_worker_first`; the app itself stays plain static assets.
- */
-import { issues, must, serveMcp, tool, ToolError, type Ctx } from '@brickbot/mcp';
+/** The CMS's tools: generic ones over the tables in tables.ts, with the checks the CMS's own forms make. */
+import { issues, must, tool, ToolError, type Ctx } from './server';
 import { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
-import { issueSentences, publishIssues } from '../src/modules/blog/data/rules';
-import { destinationError, reservedReason, slugShapeError } from '../src/modules/short-urls/reserved';
+import { issueSentences, publishIssues } from '../../cms/src/modules/blog/data/rules';
+import { destinationError, reservedReason, slugShapeError } from '../../cms/src/modules/short-urls/reserved';
 import { bodyProblem, missingLanguage } from './rules';
 import { fieldsOf, keyOf, TABLES, writable, type Table } from './tables';
-
-declare const __SUPABASE_URL__: string;
-declare const __SUPABASE_ANON_KEY__: string;
 
 type Row = Record<string, unknown>;
 const needs = (p: string[]) => p.some((x) => x.startsWith('cms.'));
@@ -75,7 +69,7 @@ function check(name: string, values: Row, now: Row | null): Row {
   return { ...values, published_at: post.status === 'published' ? now?.published_at ?? new Date().toISOString() : null };
 }
 
-const tools = [
+export const cmsTools = [
   tool({
     name: 'cms_describe', kind: 'read', needs,
     description: 'What can be edited. With no table: every table this account can open. With one: its fields as JSON Schema. Read a table\'s fields before the first cms_save to it.',
@@ -190,10 +184,3 @@ const tools = [
     },
   }),
 ];
-
-export default {
-  fetch: serveMcp({
-    name: 'BrickBot CMS', tools, supabaseUrl: __SUPABASE_URL__, anonKey: __SUPABASE_ANON_KEY__,
-    instructions: 'The content of BrickBot\'s website (brickbot.ro, English and Romanian), linktree and donation site. BrickBot is a school robotics team. Start with cms_describe. Saving does not publish.',
-  }),
-};

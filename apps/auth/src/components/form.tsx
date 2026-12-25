@@ -29,6 +29,22 @@ export function PasswordField({ label, hint, error, ...input }: FieldProps) {
   );
 }
 
+/** A value to copy: read-only, so it can still be selected by hand when the browser refuses the clipboard. */
+export function CopyField({ label, value }: { label: string; value: string }) {
+  const [said, setSaid] = useState('');
+  async function copy() {
+    try { await navigator.clipboard.writeText(value); setSaid('Copied'); } catch { setSaid('Couldn’t copy. Select it instead.'); }
+    setTimeout(() => setSaid(''), 2500);
+  }
+  return (
+    <div className="copy">
+      <input className="input" readOnly value={value} aria-label={label} onFocus={(e) => e.target.select()} />
+      <button type="button" className="btn btn--ghost" onClick={copy}>Copy</button>
+      <span className="fine" role="status">{said}</span>
+    </div>
+  );
+}
+
 export function Submit({ busy, busyLabel, children }: { busy: boolean; busyLabel: string; children: ReactNode }) {
   return (
     <button type="submit" className="btn btn--primary" aria-busy={busy} aria-disabled={busy || undefined}>

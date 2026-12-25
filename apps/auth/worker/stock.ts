@@ -1,13 +1,6 @@
-/**
- * Stock's MCP server, https://stock.brickbot.ro/mcp (docs/backend.md "AI assistants"). It runs only for the paths in
- * wrangler.jsonc `run_worker_first`; the app itself stays plain static assets. Each tool is one `stock_*` database
- * function, which checks the values, merges, and writes the history.
- */
-import { must, serveMcp, tool, ToolError } from '@brickbot/mcp';
+/** Stock's tools. Each is one `stock_*` database function, which checks the values, merges, and writes the history. */
+import { must, tool, ToolError } from './server';
 import { z } from 'zod';
-
-declare const __SUPABASE_URL__: string;
-declare const __SUPABASE_ANON_KEY__: string;
 
 const needs = (p: string[]) => p.includes('stock');
 const status = z.enum(['available', 'in_use', 'broken', 'in_shipment']);
@@ -16,7 +9,7 @@ const typeId = z.number().int().describe('Type id from stock_list_types.');
 const batchId = z.string().uuid().describe('Shipment id from stock_list_shipments.');
 const like = (s: string) => `%${s.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-const tools = [
+export const stockTools = [
   tool({
     name: 'stock_list_parts', kind: 'read', needs,
     description: 'Lists parts with their type, shelf (`location`) and how many pieces are in each status. Search before you add or change anything: part names must match exactly.',
@@ -134,10 +127,3 @@ const tools = [
     run: (a, { db }) => must(db.rpc('stock_batch_delete', { p_batch_id: a.shipment_id })),
   }),
 ];
-
-export default {
-  fetch: serveMcp({
-    name: 'BrickBot Stock', tools, supabaseUrl: __SUPABASE_URL__, anonKey: __SUPABASE_ANON_KEY__,
-    instructions: 'The parts inventory of BrickBot, a robotics team. A part has a name, an optional type and one shelf; its pieces are available, in_use, broken or in_shipment. Changes are live at once.',
-  }),
-};

@@ -120,7 +120,7 @@ The app is `apps/stock` (deployed on `stock.brickbot.ro`; details in `apps/stock
 - [x] **Grant access.** Automatic: the migration grants `stock` to every existing member and new members get it on creation (invites pre-tick it). To remove someone's access, untick `stock` for them in the CMS → Admin → Permissions page and save.
 
 ### AI assistants (CMS and Stock)
-Lets members connect an AI assistant to the CMS and Stock; its changes are marked "via AI" (`docs/backend.md` "AI assistants"). Done 2026-12-25, in this order:
+Lets members connect an AI assistant to the CMS and Stock at `auth.brickbot.ro/mcp`; its changes are marked "via AI" (`docs/backend.md` "AI assistants"). Done 2026-12-25, in this order:
 - [x] **Apply the migration** to the production project: `supabase db push --remote` (`20261225100000_ai_changes.sql`).
 - [x] **Deploy the function:** `supabase functions deploy media`.
 - [x] **Turn on sign-in for assistants.** Supabase → Authentication → OAuth Server: enable it, authorization path `/connect`, and allow dynamic client registration. The Site URL must be `https://auth.brickbot.ro` (it already is).
