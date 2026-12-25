@@ -20,7 +20,7 @@ const bi = (en: string, ro: string) => ({ en, ro });
 const W = 'cms.website', L = 'cms.links', A = 'admin';
 
 const raw: AuditEntry[] = [
-  { ...upd(minsAgo(12), ana, 'sponsors', 'Banca Transilvania', { name: 'Banca Transilvania', website: 'https://bancatransilvania.ro', tier: 'gold' }, { name: 'Banca Transilvania', website: 'https://www.bancatransilvania.ro', tier: 'diamond' }), viaAi: true },
+  { ...upd(minsAgo(12), ana, 'sponsors', 'Banca Transilvania', { name: 'Banca Transilvania', website: 'https://bancatransilvania.ro', tier: 'gold' }, { name: 'Banca Transilvania', website: 'https://www.bancatransilvania.ro', tier: 'diamond' }), viaAi: 'Claude' },
   upd(minsAgo(40), matei, 'blog_posts', 'Worlds, from the pit', { title: bi('Worlds, from the pit', ''), status: 'draft', topics: ['competition-recaps'] }, { title: bi('Worlds, from the pit', 'Mondialele, din pit'), status: 'draft', topics: ['competition-recaps', 'team-life'] }),
   ins(minsAgo(65), ioana, 'gallery_items', 'Pit crew at Bucharest Twin Cup', { caption: bi('Pit crew at Bucharest Twin Cup', 'Echipa din pit la Bucharest Twin Cup'), season: 'decode', featured: false }),
   upd(minsAgo(185), vlad, 'season_events', 'Bucharest Twin Cup', { event: 'Bucharest Twin Cup', result: 'Semifinalist' }, { event: 'Bucharest Twin Cup', result: 'Finalist' }),

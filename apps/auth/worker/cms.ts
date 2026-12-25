@@ -163,7 +163,7 @@ export const cmsTools = [
   }),
   tool({
     name: 'cms_history', kind: 'read', needs,
-    description: 'The latest changes in the CMS, newest first. `via_ai` is true when an AI assistant made the change for that member.',
+    description: 'The latest changes in the CMS, newest first. `via_ai` names the AI assistant that made the change for that member; null means a person did.',
     input: z.object({ limit: z.number().int().min(1).max(200).default(40) }),
     run: (a, { db }) => must(db.from('activity').select('at, actor_email, via_ai, action, target_label, detail, module').order('at', { ascending: false }).limit(a.limit)),
   }),

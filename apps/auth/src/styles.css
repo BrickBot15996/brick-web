@@ -63,6 +63,10 @@
   .assistants summary::marker { color: var(--color-yellow); }
   .assistants summary:hover { color: var(--color-yellow); }
   .assistants ol { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 12px 1.4em; list-style: decimal; color: var(--color-ink-2); }
+  .assistants ol a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere; }
+  .assistants ol a:hover { color: var(--color-yellow); }
+  .assistants details > p { color: var(--color-ink-2); }
+  .assistants details > .copy { margin-bottom: 16px; }
   .assistants ol b { color: var(--color-ink); font-weight: 700; }
   .copy { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .copy .input { height: 48px; padding: 0 14px; font-size: 1rem; text-overflow: ellipsis; }

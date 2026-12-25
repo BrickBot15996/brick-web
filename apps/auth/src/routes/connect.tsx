@@ -21,8 +21,8 @@ export function Connect() {
   if (me.isSuccess && !me.data) return <Navigate to="/" search={{ redirect: window.location.href }} />;
   if (me.isPending || req.isPending) return <div className="step" aria-busy="true"><Heading title="Connect an AI assistant">Loading…</Heading></div>;
 
-  const where = req.data ? destination(req.data.returnTo) : null;
-  if (!req.data || !where) {
+  const to = req.data ? destination(req.data.returnTo) : null;
+  if (!req.data || !to) {
     return (
       <div className="step">
         <Heading title="Can’t connect this">
@@ -35,13 +35,13 @@ export function Connect() {
   const busy = answer.isPending || answer.isSuccess;
   return (
     <div className="step">
-      <Heading title={`Connect ${req.data.name ?? 'your AI assistant'}?`}>It will work as <strong>{me.data!.email}</strong>.</Heading>
+      <Heading title={`Connect ${to.name ?? req.data.name ?? 'your AI assistant'}?`}>It will work as <strong>{me.data!.email}</strong>.</Heading>
       <div className="form">
         {answer.isError && <Notice>That didn’t work. Start connecting again from your AI assistant.</Notice>}
         <ul className="points">
           <li>It can see and change what you can in the CMS and in Stock, and publish the sites. It can’t manage members.</li>
-          <li>Its changes are saved under your email and marked “via AI”. You answer for its mistakes, so check its work.</li>
-          <li>Allow this only if you started it yourself just now. It takes you back to <strong>{where}</strong>.</li>
+          <li>Its changes are saved under your email and marked with the assistant’s name, like “via Claude”. You answer for its mistakes, so check its work.</li>
+          <li>Allow this only if you started it yourself just now. It takes you back to <strong>{to.where}</strong>.</li>
         </ul>
         <button type="button" className="btn btn--primary" aria-busy={busy} disabled={busy} onClick={() => answer.mutate(true)}>Allow<Arrow /></button>
         <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => answer.mutate(false)}>Don’t allow</button>

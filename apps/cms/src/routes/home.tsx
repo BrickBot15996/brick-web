@@ -135,7 +135,7 @@ function Row({ a, me }: { a: ActivityItem; me: string }) {
     <AppLink href={a.href} className="row">
       <span className="tile" aria-hidden="true">{initials(a.actorEmail)}</span>
       <span className="row__text">
-        <b className="row__who">{mine ? 'You' : a.actorEmail}</b>{a.viaAi && <AiTag />}
+        <b className="row__who">{mine ? 'You' : a.actorEmail}</b>{a.viaAi && <AiTag by={a.viaAi} />}
         <span className="row__what"> {a.action} <b>{a.targetLabel}</b>{a.detail ? ` ${a.detail}` : ''}</span>
       </span>
       <span className="tag">{placeName(a.href, a.module)}</span>

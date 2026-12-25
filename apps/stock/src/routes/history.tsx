@@ -111,7 +111,7 @@ function HistoryRow({ e, me, link }: { e: StockEvent; me: string; link: string |
     <>
       <span className="tile" aria-hidden="true">{e.actorEmail ? initials(e.actorEmail) : '?'}</span>
       <span className="hrow__text">
-        <b className="hrow__who">{name}</b>{e.viaAi && <AiTag />}
+        <b className="hrow__who">{name}</b>{e.viaAi && <AiTag by={e.viaAi} />}
         <span className="hrow__what"> {line.what}</span>
       </span>
       <Tag>{line.tag}</Tag>

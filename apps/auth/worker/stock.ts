@@ -37,7 +37,7 @@ export const stockTools = [
   }),
   tool({
     name: 'stock_history', kind: 'read', needs,
-    description: 'Who changed what, newest first. `via_ai` is true when an AI assistant made the change for that member.',
+    description: 'Who changed what, newest first. `via_ai` names the AI assistant that made the change for that member; null means a person did.',
     input: z.object({ part_id: partId.optional(), limit: z.number().int().min(1).max(200).default(50) }),
     run(a, { db }) {
       let q = db.from('stock_events').select('at, actor_email, via_ai, verb, part_id, part_name, quantity, from_status, to_status, from_location, to_location, detail');

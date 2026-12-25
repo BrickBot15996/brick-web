@@ -32,8 +32,8 @@ export interface StockEvent {
   id: number;
   at: string;
   actorEmail: string | null;
-  /** An AI assistant connected to that account made the change. */
-  viaAi: boolean;
+  /** The AI assistant that made the change on that account ("Claude", "Gemini"…, or "AI"); null for a person. */
+  viaAi: string | null;
   verb: EventVerb;
   partId: number | null;
   partName: string | null;

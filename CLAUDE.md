@@ -74,7 +74,7 @@ docs/
 - **Privileged operations** run in Edge Functions that check the caller's JWT for `admin`: inviting, deactivating and deleting users, changing permissions.
 - Deactivated users are banned in Supabase Auth, not deleted, so authorship history is preserved.
 - **Audit log:** database triggers record who changed what in permissions and content tables.
-- **AI assistants (owner, 2026-12-25):** members can connect one to the team apps through one MCP server, `auth.brickbot.ro/mcp` (code in `apps/auth/worker`). It acts as the member, with the member's permissions, and never has `admin`. Every history shows the member's email **and** marks the change "via AI": the member stays responsible, and the mark is set by the database, never by the client. A new history or a new content table must keep that (docs/backend.md "AI assistants").
+- **AI assistants (owner, 2026-12-25):** members can connect one to the team apps through one MCP server, `auth.brickbot.ro/mcp` (code in `apps/auth/worker`). It acts as the member, with the member's permissions, and never has `admin`. Every history shows the member's email **and** the assistant's name ("via Claude", "via Gemini"…): the member stays responsible, and the mark is set by the database, never by the client. A new history or a new content table must keep that (docs/backend.md "AI assistants").
 
 ---
 

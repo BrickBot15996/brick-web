@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { auth } from '../lib/auth';
@@ -48,6 +49,30 @@ const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', 
 
 const MCP = `${window.location.origin}/mcp`;
 
+const page = (href: string) => <a href={`https://${href}`} target="_blank" rel="noreferrer">{href}</a>;
+
+/** How to add the address above in each assistant. The menus are theirs and change; last checked 2026-12-25. */
+const ASSISTANTS: { name: string; steps: ReactNode[]; note?: ReactNode }[] = [
+  {
+    name: 'Claude',
+    steps: [<>In Claude, open the connectors page and choose <b>+ Add</b>, then <b>Add custom connector</b>.</>, <>Name it BrickBot, paste the address and add it.</>, <>Choose <b>Connect</b>.</>],
+    note: <><p>Or in Claude Code, run this in a terminal:</p><CopyField label="Command for Claude Code" value={`claude mcp add --scope user --transport http brickbot ${MCP} && claude mcp login brickbot`} /></>,
+  },
+  {
+    name: 'ChatGPT',
+    steps: [<>Open {page('chatgpt.com/plugins')}, choose <b>+</b>, then <b>Add custom MCP server</b>.</>, <>Name it BrickBot and paste the address under <b>Connection</b>.</>, <>Confirm that you understand and choose <b>Create as a plugin</b>.</>],
+    note: <><p>This needs a Business, Enterprise or Edu plan, and an admin may have to add it. On other plans, use Codex. Run this in a terminal:</p><CopyField label="Command for Codex" value={`codex mcp add brickbot --url ${MCP} && codex mcp login brickbot`} /></>,
+  },
+  {
+    name: 'Gemini',
+    steps: [<>Open {page('gemini.google.com/customize/connectors')} and choose <b>+ Custom</b>.</>, <>Paste the address. Leave the client ID and secret empty.</>, <>Choose <b>Next</b>, then <b>Authorize</b>.</>],
+  },
+  {
+    name: 'Grok',
+    steps: [<>Open {page('grok.com/connectors')} and choose <b>New Connector</b>, then <b>Custom</b>.</>, <>Name it BrickBot and paste the address.</>],
+  },
+];
+
 /** Connecting an AI assistant (docs/backend.md "AI assistants"), and the ones already working as this member. */
 function Assistants() {
   const list = useQuery({ queryKey: ['assistants'], queryFn: () => auth.assistants(), retry: false });
@@ -55,22 +80,15 @@ function Assistants() {
   return (
     <section className="assistants" aria-labelledby="assistants-h">
       <h2 id="assistants-h">Connect an AI assistant</h2>
-      <p className="fine">It can do what you can in the apps above, except manage members. Its changes are saved under your email, marked “via AI”.</p>
-      <details>
-        <summary>In Claude</summary>
-        <ol>
-          <li>Copy this address.<CopyField label="Address" value={MCP} /></li>
-          <li>In Claude, open the connectors page and choose <b>+ Add</b>, then <b>Add custom connector</b>. Name it BrickBot and paste the address.</li>
-          <li>Choose <b>Connect</b>, then <b>Allow</b>.</li>
-        </ol>
-      </details>
-      <details>
-        <summary>In Claude Code</summary>
-        <ol>
-          <li>Run this in a terminal.<CopyField label="Command" value={`claude mcp add --scope user --transport http brickbot ${MCP} && claude mcp login brickbot`} /></li>
-          <li>Your browser opens. Choose <b>Allow</b>.</li>
-        </ol>
-      </details>
+      <p className="fine">It can do what you can in the apps above, except manage members. Its changes are saved under your email, marked with its name, like “via Claude”.</p>
+      <CopyField label="Address for AI assistants" value={MCP} />
+      {ASSISTANTS.map((a) => (
+        <details key={a.name} name="assistant">
+          <summary>{a.name}</summary>
+          <ol>{a.steps.map((step, i) => <li key={i}>{step}</li>)}<li>Sign in if asked, then choose <b>Allow</b>.</li></ol>
+          {a.note}
+        </details>
+      ))}
       {off.isError && <Notice>Couldn’t disconnect it. Try again.</Notice>}
       {!!list.data?.length && <h3>Connected</h3>}
       {list.data?.map((a) => (

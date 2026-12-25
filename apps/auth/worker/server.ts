@@ -1,7 +1,7 @@
 /**
  * The protocol half of the MCP server (docs/backend.md "AI assistants"): Streamable HTTP, stateless, tools only.
  * It holds no secret and decides nothing about access: every call runs in Supabase as the member who connected the
- * assistant, so RLS applies and the database marks the change as made by AI.
+ * assistant, so RLS applies and the database marks the change with the assistant's name.
  *
  * shortcut: the protocol is written by hand (six messages) instead of using the official SDK, which brings Express and
  * Ajv into a free Worker with 10 ms of CPU per request; switch to the SDK if a server needs streaming, prompts or resources.
@@ -127,7 +127,7 @@ export function serveMcp(o: McpOptions): (req: Request) => Promise<Response> {
           protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
           capabilities: { tools: {} },
           serverInfo: { name: o.name, version: '1.0.0' },
-          instructions: `${o.instructions}\nYou act as ${who.email}. Every change is recorded in the history under that email and marked as made by AI, and that person answers for it: change only what they asked for.${tools.length ? '' : '\nThis account has no access here: a team admin has to give it.'}`,
+          instructions: `${o.instructions}\nYou act as ${who.email}. Every change is recorded in the history under that email and marked with your provider's name, and that person answers for it: change only what they asked for.${tools.length ? '' : '\nThis account has no access here: a team admin has to give it.'}`,
         });
       }
       case 'ping': return result(id, {});

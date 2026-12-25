@@ -79,14 +79,14 @@ let nextEvent = 1;
 const events: StockEvent[] = [];
 function log(verb: EventVerb, p: Partial<StockEvent>, actor = PREVIEW_ME, minsAgo = 0): void {
   events.unshift({
-    id: nextEvent++, at: iso(minsAgo), actorEmail: actor, viaAi: false, verb, partId: null, partName: null, quantity: null, fromStatus: null, toStatus: null,
+    id: nextEvent++, at: iso(minsAgo), actorEmail: actor, viaAi: null, verb, partId: null, partName: null, quantity: null, fromStatus: null, toStatus: null,
     fromLocation: null, toLocation: null, batchId: null, detail: {}, ...p,
   });
 }
 // History the parts already carry: the newest line of each is what the sheet shows as "Last changed by".
 parts.forEach((p, i) => {
   if (i % 3 === 0) log('adjusted', { partId: p.id, partName: p.name, quantity: -1, toStatus: A }, TEAMMATES[i % 3], 40 + i * 41);
-  else if (i % 3 === 1) log('moved', { partId: p.id, partName: p.name, quantity: 2, fromStatus: A, toStatus: U, viaAi: i === 1 }, PREVIEW_ME, 120 + i * 37);
+  else if (i % 3 === 1) log('moved', { partId: p.id, partName: p.name, quantity: 2, fromStatus: A, toStatus: U, viaAi: i === 1 ? 'Gemini' : null }, PREVIEW_ME, 120 + i * 37);
   else log('added', { partId: p.id, partName: p.name, quantity: p.buckets.reduce((s, b) => s + b.quantity, 0), toStatus: A }, TEAMMATES[(i + 1) % 3], 900 + i * 90);
 });
 

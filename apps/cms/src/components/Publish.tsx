@@ -216,7 +216,7 @@ function PublishPopover() {
                   <li key={a.id}>
                     <AppLink href={a.href} className="pop__edit" onClick={close}>
                       {a.action} <b>{a.targetLabel}</b>
-                      <small>{a.actorEmail === session.email ? 'You' : a.actorEmail}{a.viaAi && ' via AI'} · {publishedWhen(a.at)}</small>
+                      <small>{a.actorEmail === session.email ? 'You' : a.actorEmail}{a.viaAi && ` via ${a.viaAi}`} · {publishedWhen(a.at)}</small>
                     </AppLink>
                   </li>
                 ))}

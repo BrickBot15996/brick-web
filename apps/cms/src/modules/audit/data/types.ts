@@ -10,8 +10,8 @@ export interface AuditEntry {
   at: string;
   /** Email of the account that made the change. */
   actorEmail: string;
-  /** An AI assistant connected to that account made the change. */
-  viaAi?: boolean;
+  /** The AI assistant that made the change on that account ("Claude", "Gemini"…, or "AI"); null for a person. */
+  viaAi?: string | null;
   /** Database table, e.g. "blog_posts". The UI maps it to a readable name and module. */
   table: string;
   action: AuditAction;

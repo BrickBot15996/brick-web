@@ -92,8 +92,9 @@ scripts/                     local helpers (bootstrap-admin, dev-user)
   (`action`, `target_label`, `detail`, `module`, `href`); `actor_id` defaults to `auth.uid()` and a policy forces it to
   equal `auth.uid()`; `actor_email` is filled by trigger. Insert/select: `has_any_cms() or has_permission('admin')`.
   The audit log stays the authoritative record; activity is the readable summary.
-- `via_ai` (boolean) on `audit_log`, `activity` and `stock_events`: an AI assistant made the change on the member's account. The
-  trigger `trg_via_ai` sets it from the token on every insert, so a client can't choose it; the member's email stays beside it.
+- `via_ai` (text) on `audit_log`, `activity` and `stock_events`: the AI assistant that made the change on the member's account
+  (`Claude`, `ChatGPT`, `Gemini`, `Grok`, or `AI` when it can't be told); null for a person. The trigger `trg_via_ai` sets it on every
+  insert from the token and `ai_name()`, so a client can't choose it; the member's email stays beside it.
 
 ## 6. Media
 
@@ -174,6 +175,7 @@ RLS is on for every table; the API roles start with no privileges and get back o
 |---|---|
 | `is_member()`, `has_permission(p)`, `has_any_cms()` | Policy helpers (§3). `security definer`, read tables only |
 | `is_ai()` | True for a token issued to an AI assistant (it carries a signed `client_id`). See "AI assistants" |
+| `ai_name()` | Which assistant a token belongs to. Used by the `via_ai` trigger only |
 | `approve_ai()`, `ai_session()` | rpcs behind connecting an assistant. See "AI assistants" |
 | `my_session()` | rpc `{ email, permissions, verified }`; permissions are `[]` until the session is verified |
 | `custom_access_token_hook(event)` | Adds the `permissions` claim. Executable by `supabase_auth_admin` only |
@@ -533,9 +535,9 @@ SUPABASE_DEV_URL=http://127.0.0.1:54321 SUPABASE_DEV_ANON_KEY=$ANON_KEY AUTH_PRE
 
 ## AI assistants
 
-Members can connect an AI assistant (Claude, Claude Code…) to the team apps. There is one MCP server for all of them,
+Members can connect an AI assistant (Claude, ChatGPT, Gemini, Grok, or Claude Code and Codex on their computer) to the team apps. There is one MCP server for all of them,
 `https://auth.brickbot.ro/mcp`. The assistant works **as the member**: same email, same permissions minus `admin`, and every change
-is marked as made by AI (`via_ai`, §5). It sees only the tools those permissions allow, checked again on every request, so a
+is marked with the assistant's name, "via Claude" (`via_ai`, §5). It sees only the tools those permissions allow, checked again on every request, so a
 permission an admin removes is gone at once.
 
 **Connect:** `auth.brickbot.ro/apps` has the address, the Claude Code command and the steps. The same page lists the member's
@@ -547,7 +549,13 @@ assistants; Disconnect stops one at once, and so does deactivating the member.
   and anon key only, and RLS decides everything. `cms.ts` shares the CMS's own publishing and short-link rules by importing them.
 - **Sign-in** is Supabase Auth's OAuth 2.1 server (`[auth.oauth_server]` in `config.toml`), with dynamic client registration. Auth
   sends the browser to `auth.brickbot.ro/connect`. Anyone can register an assistant under any name, so that page only allows known
-  return addresses: this computer, or a host in `apps/auth/src/lib/assistants.ts`. Add a host there to support another assistant.
+  return addresses: this computer, or one in `apps/auth/src/lib/assistants.ts`. To support another assistant, add its address there,
+  its name in the database's `ai_name()`, and its steps in `apps/auth/src/routes/apps.tsx`.
+- **The name** in the histories comes from the return address for hosted assistants, which can't be faked. Apps on the member's own
+  computer (Claude Code, Codex, Gemini CLI) all return to a local address, so there the name they registered with decides.
+- **Gemini** returns through `oauth-redirect.googleusercontent.com`, which serves every Google developer's app. Only paths that start
+  with `user_bound_custom-mcp-` are Gemini's own; never allow the whole host. Gemini registers as "Google".
+- xAI doesn't document Grok's address; it comes from other projects' reports. If an assistant stops connecting ("Can't connect this"), compare its `redirect_uris` in `auth.oauth_clients` with the list.
 - **Second factor.** An assistant's session starts unverified, like any password session. "Allow" calls `approve_ai()` from the
   member's verified browser session, which leaves a one-time approval (10 minutes, table `ai_approvals`); the assistant's first call
   (`ai_session()`) spends it and becomes verified. A member has one approval at a time: allow two assistants within the same second

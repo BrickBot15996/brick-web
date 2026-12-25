@@ -5,6 +5,7 @@
  * Supabase MFA has no email factor.
  */
 import { getSupabase, getMySession } from '@brickbot/supabase';
+import { shownName } from './assistants';
 import { AuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 export type AuthErrorCode =
   | 'invalid-credentials' // wrong email or password; never says which, never says whether the email is a member
@@ -303,7 +304,7 @@ const live: AuthClient = {
   async assistants() {
     const { data, error } = await getSupabase().auth.oauth.listGrants();
     if (error) throw mapAuth(error, 'network');
-    return data.map((g) => ({ id: g.client.id, name: g.client.name || 'AI assistant', since: g.granted_at }));
+    return data.map((g) => ({ id: g.client.id, name: shownName(g.client.name), since: g.granted_at }));
   },
   async disconnectAssistant(id) {
     const { error } = await getSupabase().auth.oauth.revokeGrant({ clientId: id });
