@@ -227,6 +227,9 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
             ball.position.copy(aim).addScaledVector(view, 0.35 * fall + BALL_R * (squash - 1) * -0.6).addScaledVector(UP, -2.4 * fall * fall - 0.05 * fall);
             if (squash < 1) { ball.quaternion.setFromUnitVectors(V(0, 0, 1), view); ball.scale.set(1 + (1 - squash) * 0.35, 1 + (1 - squash) * 0.35, squash); }
             else ball.quaternion.premultiply(roll.setFromAxisAngle(at.crossVectors(view, UP), dt * 5));
+            // the floor would cut it off before it is out of view: the same picture, only smaller and nearer the camera, stays above it
+            const k = Math.min(1, (eye.y - FLOOR) / (eye.y - ball.position.y + 1.2 * BALL_R));
+            ball.position.sub(eye).multiplyScalar(k).add(eye); ball.scale.multiplyScalar(k);
             ball.visible = fall < FALL_TIME;
             const j = 0.0015 * Math.exp(-x * 16); shake.x += j * Math.sin(x * 90 + i); shake.y += j * Math.cos(x * 100 + i);
           }
