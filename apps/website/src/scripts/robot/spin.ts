@@ -4,8 +4,10 @@ import { ANGLE_MAX, ANGLE_MIN } from './rig.ts';
 
 /** How closely the robot follows the hand, how fast a spin dies down (both 1/s) and its top speed (°/s). */
 const FOLLOW = 30, FRICTION = 2.5, TOP_SPEED = 600;
-/** How quickly the turret swings round (1/s), and how far outside the gap the robot comes to rest (°). */
-const SWING = 9, CLEAR = 3;
+/** The turret swings at up to SWING °/s, slowing in proportion to the way left (AIM, 1/s). Its motor answers a little late (GRIP, 1/s), so it runs past and wobbles. */
+const SWING = 1400, AIM = 44, GRIP = 38;
+/** How far past its end that may carry it, and how far outside the gap the robot comes to rest (°). */
+const SLACK = 15, CLEAR = 3;
 const GAP_END = ANGLE_MIN + 360, GAP_MID = (ANGLE_MAX + GAP_END) / 2;
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
@@ -41,12 +43,10 @@ export function createSpin(start: number, still: boolean) {
   return {
     get angle() { return angle; },
     get speed() { return speed; },
-    /** The view angle the turret is aimed at: always within its reach. */
-    get turret() { return reach(target + lag); },
-    /** Whether the turret points at the viewer. */
-    get facing() { return Math.abs(reach(target + lag) - angle) < 4; },
-    /** The turret's end the visitor is holding the robot past: 1, -1 or 0. */
-    get limit() { return !held || angle <= ANGLE_MAX || Math.abs(speed) > 60 ? 0 : angle < GAP_MID ? 1 : -1; },
+    /** The view angle the turret is aimed at. */
+    get turret() { return clamp(target + lag, ANGLE_MIN - SLACK, ANGLE_MAX + SLACK); },
+    /** Whether the turret points at the viewer and has stopped swinging. */
+    get facing() { return Math.abs(target + lag - angle) < 4 && Math.abs(lagSpeed) < 60; },
     set,
     drag(by: number) {
       if (!held) { held = true; goal = angle; pace = FOLLOW; }
@@ -65,7 +65,7 @@ export function createSpin(start: number, still: boolean) {
     scroll(by: number) { scrolled += by; },
     /** Returns whether anything moved. */
     step(dt: number) {
-      const was = angle, busy = held || moving || !!scrolled || !!lag;
+      const was = angle, busy = held || moving || !!scrolled || !!lag || !!lagSpeed;
       if (held || moving) {
         const [x, v] = spring(angle - goal, speed, pace, dt), most = TOP_SPEED * dt;
         speed = clamp(v, -TOP_SPEED, TOP_SPEED);
@@ -76,7 +76,11 @@ export function createSpin(start: number, still: boolean) {
         const by = Math.abs(scrolled) < 0.05 ? scrolled : scrolled * (1 - Math.exp(-dt * 10));
         scrolled -= by; moveTo(reach(angle + by));
       }
-      if (lag) { [lag, lagSpeed] = spring(lag, lagSpeed, SWING, dt); if (Math.abs(lag) < 0.05) lag = lagSpeed = 0; }
+      if (lag || lagSpeed) {
+        const n = Math.ceil(dt * 480), h = dt / n;
+        for (let i = 0; i < n; i++) { lagSpeed += (clamp(-AIM * lag, -SWING, SWING) - lagSpeed) * GRIP * h; lag += lagSpeed * h; }
+        if (Math.abs(lag) < 0.05 && Math.abs(lagSpeed) < 1) lag = lagSpeed = 0;
+      }
       return busy;
     },
   };

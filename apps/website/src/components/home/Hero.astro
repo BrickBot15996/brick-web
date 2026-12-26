@@ -65,7 +65,6 @@ const wraps = ['template', 'noscript'] as const;
       <a class="btn btn--ghost" href={routes.contact[locale]}>{t.secondary}</a>
     </div>
   </div>
-  <p class="rb__limit" role="status" data-text={t.robot.limit}><svg viewBox="0 0 58 24" width="58" height="24" aria-hidden="true"><path d="M52 2 42 12l10 10" /><path d="M34 2 24 12l10 10" /><path d="M16 2 6 12l10 10" /></svg><span></span></p>
   <div class="rb__dock">
     <button class="btn rb__launch" type="button" aria-disabled="true">{t.robot.launch}</button>
     <p class="rb__note"><strong>{t.robot.season}</strong><span>{t.robot.drag}</span></p>
@@ -81,8 +80,8 @@ const wraps = ['template', 'noscript'] as const;
   const canvas = root.querySelector('canvas')!, launch = root.querySelector<HTMLButtonElement>('.rb__launch')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   launch.hidden = still;
-  const limit = root.querySelector<HTMLElement>('.rb__limit')!, dock = root.querySelector<HTMLElement>('.rb__dock')!, actions = root.querySelector<HTMLElement>('.hero__actions')!;
-  let robot: RobotScene | undefined, hide: ReturnType<typeof setTimeout> | undefined;
+  const dock = root.querySelector<HTMLElement>('.rb__dock')!, actions = root.querySelector<HTMLElement>('.hero__actions')!;
+  let robot: RobotScene | undefined;
   // without `rb` the inline check has already put the photo there
   if (root.classList.contains('rb')) import('../../scripts/robot/scene')
     .then((m) => m.createRobotScene(canvas, {
@@ -92,13 +91,6 @@ const wraps = ['template', 'noscript'] as const;
       // the button and the note come in when the first three balls are loaded; later reloads only dim the button
       onReady: (ready) => { launch.ariaDisabled = String(!ready); if (ready) root.classList.add('is-ready'); showHint(); },
       onAngle: (deg) => { canvas.ariaValueNow = String(deg); canvas.ariaValueText = `${deg}°`; },
-      onLimit: (side) => {
-        clearTimeout(hide);
-        if (!side) { hide = setTimeout(() => { limit.classList.remove('is-on'); }, 1100); return; }
-        limit.classList.toggle('to-right', side < 0); // at the far end the way back is to the right
-        limit.querySelector('span')!.textContent = limit.dataset.text!;
-        limit.classList.add('is-on');
-      },
     }))
     .then((r) => {
       if (!root.classList.contains('rb')) { r.dispose(); return; } // too late or lost: the photo is up
@@ -149,7 +141,7 @@ const wraps = ['template', 'noscript'] as const;
   canvas.addEventListener('lostpointercapture', () => robot?.drop());
 </script>
 <style>
-  .hero:not(.rb) :is(.rb__canvas, .rb__dock, .rb__limit, .rb__hint) { display: none; }
+  .hero:not(.rb) :is(.rb__canvas, .rb__dock, .rb__hint) { display: none; }
   .rb { --cx: 67%; --dock: calc(3vw + 62px); background: #000; }
   .rb__canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s var(--ease); }
   .is-loaded .rb__canvas { opacity: 1; cursor: grab; touch-action: pan-y; }
@@ -175,8 +167,8 @@ const wraps = ['template', 'noscript'] as const;
   .rb .hero__actions a { pointer-events: auto; }
 
   /* under the robot, which sits right of centre on wide screens */
-  .rb__dock, .rb__limit { position: absolute; left: var(--cx); bottom: var(--dock); translate: -50% 0; margin: 0; width: max-content; display: flex; align-items: center; white-space: nowrap; }
-  .rb__dock { gap: 20px; pointer-events: none; transition: opacity 0.2s; }
+  .rb__dock { position: absolute; left: var(--cx); bottom: var(--dock); translate: -50% 0; margin: 0; width: max-content; display: flex; align-items: center; white-space: nowrap; }
+  .rb__dock { gap: 20px; pointer-events: none; }
   .rb:not(.is-ready) .rb__dock { visibility: hidden; }
   .rb__launch {
     pointer-events: auto; position: relative; background: rgb(0 0 0 / 0.72); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow), 0 0 36px rgb(255 236 23 / 0.38);
@@ -191,23 +183,11 @@ const wraps = ['template', 'noscript'] as const;
     .is-ready .rb__launch { animation: rb-pop 0.7s cubic-bezier(0.34, 1.7, 0.5, 1) backwards; }
     .is-ready .rb__launch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--yellow); opacity: 0; pointer-events: none; animation: rb-ring 0.9s var(--ease) 0.25s; }
     .is-ready .rb__note { animation: rb-in 0.7s var(--ease) 0.3s backwards; }
-    .rb__limit.is-on path { animation: rb-signal 1.1s linear infinite; }
-    .rb__limit path:nth-child(2) { animation-delay: 0.14s; }
-    .rb__limit path:nth-child(3) { animation-delay: 0.28s; }
   }
   @keyframes rb-pop { from { opacity: 0; transform: translateY(26px) scale(0.6); } }
   @keyframes rb-ring { from { opacity: 0.9; transform: none; } to { opacity: 0; transform: scale(1.35, 1.8); } }
   @keyframes rb-in { from { opacity: 0; transform: translateX(-14px); } }
 
-  /* takes the dock's place while the turret is at its limit */
-  .rb__limit { gap: 14px; min-height: 56px; pointer-events: none; color: var(--yellow); font-weight: 700; font-size: 1.15rem; opacity: 0; transition: opacity 0.2s; }
-  .rb__limit.is-on { opacity: 1; }
-  .rb__limit.is-on + .rb__dock { opacity: 0; }
-  .rb__limit svg { flex: none; fill: none; stroke: currentColor; stroke-width: 5; stroke-linejoin: miter; }
-  .rb__limit.to-right { flex-direction: row-reverse; }
-  .rb__limit.to-right svg { transform: scaleX(-1); }
-  /* the chevrons light up one after another towards the way back */
-  @keyframes rb-signal { 0%, 55%, 100% { opacity: 0.22; } 12%, 30% { opacity: 1; } }
   @media (max-aspect-ratio: 11/10) {
     /* taller than a short phone's screen when needed: text, a robot as wide as the screen, button and ribbons */
     .rb { --cx: 50%; --dock: calc(7vw + 30px); min-height: max(100svh, min(84vw + 412px, 860px)); }
@@ -220,7 +200,6 @@ const wraps = ['template', 'noscript'] as const;
     .rb__note { gap: 0; }
     .rb__note strong { font-size: 0.98rem; }
     .rb__note span { font-size: 0.9rem; }
-    .rb__limit { min-height: 42px; font-size: 1rem; }
   }
   /* small phones: the two buttons stay on one line, or the second would cover the robot */
   @media (max-width: 400px) { .rb .hero__actions { gap: 8px; } .rb .hero__actions a { padding-inline: 12px; } }

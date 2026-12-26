@@ -12,7 +12,7 @@ test('however it is flicked, the robot moves smoothly and rests where the turret
       const was = s.angle; s.step(dt);
       const moved = Math.abs(((s.angle - was + 540) % 360) - 180);
       assert(moved <= 600 * dt + 1e-6, `${name}: jumped ${moved}°`);
-      assert(s.turret >= ANGLE_MIN && s.turret <= ANGLE_MAX, `${name}: turret past its limit`);
+      assert(s.turret >= ANGLE_MIN - 15 && s.turret <= ANGLE_MAX + 15, `${name}: turret past its limit`);
     };
     s.drag(0);
     for (let i = 0; i < frames; i++) { s.drag((dir * by) / frames); tick(); }

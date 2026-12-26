@@ -69,9 +69,7 @@ export interface RobotScene { launch(): void; setAngle(deg: number): void;
 export interface Options { lite: boolean; still: boolean; angle: number;
   /** Narrow layouts: the gap on the canvas the robot has to fit in, in px from its top. Null where it stands beside the text. */
   slot(): { top: number; bottom: number } | null; onReady(ready: boolean): void;
-  onAngle(deg: number): void;
-  /** The robot is held where the turret can't face the viewer: 1 past ANGLE_MAX, -1 past ANGLE_MIN, 0 when it is free again. */
-  onLimit(side: number): void }
+  onAngle(deg: number): void }
 
 export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options): Promise<RobotScene> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -137,7 +135,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 
   // ── Camera: seen from the robot's side with the intake on the left; `angle` turns the view towards the intake ──
   const target = V(...rig.TARGET), shake = V(0, 0, 0);
-  let heading = 0, width = 0, height = 0, limit = 0, slot = opts.slot();
+  let heading = 0, width = 0, height = 0, slot = opts.slot();
   const eye = V(0, 0, 0), spin = createSpin(opts.angle, opts.still);
   function place() {
     const { dist, shift } = slot ? rig.fitBetween(width, height, slot.top, slot.bottom) : rig.WIDE, { angle } = spin;
@@ -152,7 +150,6 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     turret.o.rotation.y = heading - rig.CAD_HEADING;
   }
   function turn() {
-    if (spin.limit !== limit) { limit = spin.limit; opts.onLimit(limit); }
     opts.onAngle(Math.round(Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, spin.angle))));
     place();
   }
