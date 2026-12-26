@@ -24,7 +24,7 @@ const ARC = (54 * Math.PI) / 180;
 // ── Timing in seconds; the shot follows the real robot's sequence ──
 const STOPPER_TIME = 0.2, FEED_TIME = 0.2;
 /** Short enough that a ball leaves the flywheel as fast as it was fed; slower and the next one runs into it. */
-const FLIGHTS = [0.3, 0.34, 0.38];
+const FLIGHTS = [0.6, 0.68, 0.76];
 /** Where each ball hits the screen: middle, left, right (-1…1). */
 const HITS = [0, -0.6, 0.6];
 const HIT_TIME = 0.09, FALL_TIME = 0.6, PAUSE = 0.1;
@@ -192,6 +192,13 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     return to.multiplyScalar(dist / to.dot(camera.getWorldDirection(out))).add(eye);
   };
 
+  /** Height at which a ball as far away as `p` is just out of view, with some room to spare: the higher it goes the faster it leaves, clear of the next ball. */
+  const peak = (p: Vector3) => {
+    const depth = p.sub(eye).dot(camera.getWorldDirection(out));
+    p.set(0, 1, 0.5).unproject(camera).sub(eye);
+    return eye.y + (p.y * depth) / p.dot(out) + 2 * BALL_R;
+  };
+
   // ── State ──
   let phase: 'load' | 'ready' | 'shoot' = 'load', t = 0, wheels = 0;
   const travelled = [0, 0, 0], from = V(0, 0, 0), aim = V(0, 0, 0), bend = V(0, 0, 0), at = V(0, 0, 0), view = V(0, 0, 0), spin = new Quaternion();
@@ -220,9 +227,9 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
           const f = t - exitAt[i]!, hit = FLIGHTS[i]!;
           along(EXIT, from); screenPoint(HITS[i]!, aim);
           if (f < hit) {
-            // flatter than the hood's real angle, so the balls stay on screen
-            const x = f / hit, len = from.distanceTo(aim) * 0.52;
-            bend.set(Math.sin(heading) * Math.sin(ARC), Math.cos(ARC) * 0.3, Math.cos(heading) * Math.sin(ARC)).multiplyScalar(len).add(from);
+            // steeper than the hood's real angle: a lob that peaks just past the top of the screen and drops back into the camera
+            const x = f / hit, len = from.distanceTo(aim) * 0.42;
+            bend.set(from.x + Math.sin(heading) * len, 2 * peak(at.lerpVectors(from, aim, 0.5)) - (from.y + aim.y) / 2, from.z + Math.cos(heading) * len);
             ball.position.copy(from).multiplyScalar((1 - x) ** 2).addScaledVector(bend, 2 * x * (1 - x)).addScaledVector(aim, x * x);
             ball.quaternion.premultiply(spin.setFromAxisAngle(at.crossVectors(UP, view), dt * 14));
           } else {
@@ -232,7 +239,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
             if (squash < 1) { ball.quaternion.setFromUnitVectors(V(0, 0, 1), view); ball.scale.set(1 + (1 - squash) * 0.35, 1 + (1 - squash) * 0.35, squash); }
             else ball.quaternion.premultiply(spin.setFromAxisAngle(at.crossVectors(view, UP), dt * 5));
             ball.visible = fall < FALL_TIME;
-            const j = 0.006 * Math.exp(-x * 14); shake.x += j * Math.sin(x * 130 + i); shake.y += j * Math.cos(x * 150 + i);
+            const j = 0.0015 * Math.exp(-x * 16); shake.x += j * Math.sin(x * 90 + i); shake.y += j * Math.cos(x * 100 + i);
           }
           travelled[i] = EXIT; return;
         }
