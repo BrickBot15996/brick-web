@@ -1,7 +1,7 @@
 import {
   ACESFilmicToneMapping, Box3, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DoubleSide, DirectionalLight, FrontSide, Group, Mesh,
-  MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion,
-  RepeatWrapping, Scene, SpotLight, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Material, type Object3D,
+  MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster,
+  RepeatWrapping, Scene, SpotLight, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
@@ -62,7 +62,9 @@ export interface RobotScene { launch(): void; setAngle(deg: number): void;
   /** Dragging: `by` in degrees since the last call. */
   drag(by: number): void; drop(speed: number): void;
   /** Page scroll: turns by `by` degrees, eased, and stops at the turret's limits without a warning. */
-  scroll(by: number): void; dispose(): void; step(dt: number): void; /** Smallest distance between two ball centres, for checks: under 0.12 they would overlap. */ gap(): number }
+  scroll(by: number): void;
+  /** Whether a point of the canvas (px from its top left) is on the robot, give or take: it tests the boxes around the chassis and the turret. */
+  hits(x: number, y: number): boolean; dispose(): void; step(dt: number): void; /** Smallest distance between two ball centres, for checks: under 0.12 they would overlap. */ gap(): number }
 export interface Options { lite: boolean; still: boolean; angle: number;
   /** Narrow layouts: the gap on the canvas the robot has to fit in, in px from its top. Null where it stands beside the text. */
   slot(): { top: number; bottom: number } | null; onReady(ready: boolean): void;
@@ -280,6 +282,8 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const seen = new IntersectionObserver(([e]) => (e!.isIntersecting ? start() : stop()));
   const sized = new ResizeObserver(resize);
 
+  const ray = new Raycaster(), box = new Box3();
+
   setPhase(opts.still ? 'ready' : 'load');
   resize();
   await renderer.compileAsync(scene, camera);
@@ -292,6 +296,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     drag(by) { held = true; pull += by; turn(); if (opts.still) { pose(0); draw(); } },
     drop(v) { held = false; if (opts.still) setAngle(pull); else speed = v; },
     scroll(by) { scrolled += by; },
+    hits(x, y) {
+      ray.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
+      return [chassis.o, turret.o].some((o) => ray.ray.intersectsBox(box.setFromObject(o)));
+    },
     dispose() { stop(); seen.disconnect(); sized.disconnect(); renderer.dispose(); },
     step(dt) { stop(); step(dt); }, gap() { return Math.min(...[[0, 1], [1, 2], [0, 2]].map(([a, b]) => (balls[a!]!.visible && balls[b!]!.visible ? balls[a!]!.position.distanceTo(balls[b!]!.position) : 1))); },
   };
