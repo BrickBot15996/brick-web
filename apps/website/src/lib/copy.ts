@@ -179,7 +179,7 @@ const ro: Copy = {
       launch: 'Lansează',
       season: 'Robotul nostru din 2025⁠–⁠26',
       drag: 'Trage de el ca să-l rotești',
-      limit: 'Tureta nu se mai rotește. Întoarce-l.',
+      limit: 'Turela este la limită. Întoarce-l înapoi.',
       label: 'Robotul nostru din sezonul 2025⁠–⁠26, în 3D. Rotește-l cu tastele săgeți.',
     },
   },
