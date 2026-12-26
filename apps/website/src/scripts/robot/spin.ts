@@ -4,6 +4,8 @@ import { ANGLE_MAX, ANGLE_MIN } from './rig.ts';
 
 /** How closely the robot follows the hand, how fast a spin dies down (both 1/s) and its top speed (°/s). */
 const FOLLOW = 30, FRICTION = 2.5, TOP_SPEED = 600;
+/** How quickly the robot catches up with the page scroll (1/s). */
+const EASE = 10;
 /** The turret swings at up to SWING °/s, slowing in proportion to the way left (AIM, 1/s). Its motor answers a little late (GRIP, 1/s), so it runs past and wobbles. */
 const SWING = 950, AIM = 30, GRIP = 26;
 /** How far past its end that may carry it, and how far outside the gap the robot comes to rest (°). */
@@ -61,11 +63,13 @@ export function createSpin(start: number, still: boolean) {
       const exact = speed / (goal - angle);
       pace = exact > 0 ? clamp(exact, FRICTION, 8) : 5;
     },
-    /** Page scroll: turns by `by` degrees, eased, once a spin is over; it stops at the turret's limits. */
+    /** Page scroll: turns by `by` degrees, eased, once a spin is clear of the gap; it stops at the turret's limits. */
     scroll(by: number) { scrolled += by; },
     /** Returns whether anything moved. */
     step(dt: number) {
       const was = angle, busy = held || moving || !!scrolled || !!lag || !!lagSpeed;
+      // a spin that has no more of the gap to cross hands over to the scroll, which starts at the spin's speed
+      if (moving && scrolled && angle <= ANGLE_MAX && goal >= ANGLE_MIN && goal <= ANGLE_MAX) { scrolled += speed / EASE; speed = 0; moving = false; }
       if (held || moving) {
         const [x, v] = spring(angle - goal, speed, pace, dt), most = TOP_SPEED * dt;
         speed = clamp(v, -TOP_SPEED, TOP_SPEED);
@@ -73,7 +77,7 @@ export function createSpin(start: number, still: boolean) {
         if (held) scrolled = 0;
         else if (Math.abs(goal - angle) < 0.05 && Math.abs(speed) < 1) { speed = 0; moving = false; }
       } else if (scrolled) {
-        const by = Math.abs(scrolled) < 0.05 ? scrolled : scrolled * (1 - Math.exp(-dt * 10));
+        const by = Math.abs(scrolled) < 0.05 ? scrolled : scrolled * (1 - Math.exp(-dt * EASE));
         scrolled -= by; moveTo(reach(angle + by));
       }
       if (lag || lagSpeed) {

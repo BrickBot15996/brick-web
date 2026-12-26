@@ -21,3 +21,15 @@ test('however it is flicked, the robot moves smoothly and rests where the turret
     assert(s.speed === 0 && s.facing && s.angle >= ANGLE_MIN && s.angle <= ANGLE_MAX, `${name}: rests at ${s.angle}`);
   }
 });
+
+test('scrolling takes over from a dying spin at once, without a jolt', () => {
+  const dt = 1 / 60, s = createSpin(0, false);
+  s.drag(0); s.drag(-40); s.step(dt); s.step(dt); s.drop();
+  for (let i = 0; i < 60; i++) s.step(dt);
+  const before = s.angle; s.step(dt); const pace = s.angle - before;
+  s.scroll(-1e-6); let was = s.angle; s.step(dt);
+  assert(Math.abs(s.angle - was - pace) < 0.2, 'jolt');
+  was = s.angle; s.scroll(-50);
+  for (let i = 0; i < 30; i++) s.step(dt);
+  assert(s.angle < was - 45, `only turned ${was - s.angle}° in half a second`);
+});
