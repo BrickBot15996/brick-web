@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "anek latin fallback",
+        "createdAt": "2026-12-05T02:31:55.926Z",
+        "reason": "agent: metric-matched local fallback for Anek Latin, documented in DESIGN.md (font-display: optional stand-in), not a second face"
+      }
+    ]
+  }
+}
