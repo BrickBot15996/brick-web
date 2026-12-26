@@ -63,7 +63,9 @@ export interface RobotScene { launch(): void; setAngle(deg: number): void;
   drag(by: number): void; drop(speed: number): void;
   /** Page scroll: turns by `by` degrees, eased, and stops at the turret's limits without a warning. */
   scroll(by: number): void; dispose(): void; step(dt: number): void; /** Smallest distance between two ball centres, for checks: under 0.12 they would overlap. */ gap(): number }
-export interface Options { lite: boolean; still: boolean; angle: number; onReady(ready: boolean): void;
+export interface Options { lite: boolean; still: boolean; angle: number;
+  /** Narrow layouts: the gap on the canvas the robot has to fit in, in px from its top. Null where it stands beside the text. */
+  slot(): { top: number; bottom: number } | null; onReady(ready: boolean): void;
   onAngle(deg: number): void;
   /** The turret is out of travel: 1 at ANGLE_MAX, -1 at ANGLE_MIN, 0 when it is free again. */
   onLimit(side: number): void }
@@ -140,13 +142,13 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   let angle = opts.angle, heading = 0, width = 0, height = 0;
   const eye = V(0, 0, 0);
   /** `pull` is how far the user has dragged, which may be past a limit; the robot itself only gives a few degrees there. */
-  let pull = angle, speed = 0, held = false, limit = 0, scrolled = 0;
+  let pull = angle, speed = 0, held = false, limit = 0, scrolled = 0, slot = opts.slot();
   function place() {
-    const narrow = width / height < 1.1, dist = narrow ? rig.narrowDistance(width / height) : 1.72;
+    const { dist, shift } = slot ? rig.fitBetween(width, height, slot.top, slot.bottom) : rig.WIDE;
     eye.set(...eyeAt(angle, dist));
     camera.position.copy(eye); camera.lookAt(target);
     camera.aspect = width / height;
-    camera.setViewOffset(width, height, narrow ? 0 : -0.17 * width, (narrow ? rig.SHIFT.narrow : rig.SHIFT.wide) * height, width, height);
+    camera.setViewOffset(width, height, slot ? 0 : -0.17 * width, shift * height, width, height);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // It is the robot that turns, so the lights and reflections keep their place around the viewer.
     lights.rotation.y = scene.environmentRotation.y = rig.lightTurn(angle);
@@ -175,7 +177,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   function resize() {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    width = r.width; height = r.height; renderer.setSize(width, height, false); place(); pose(0); draw();
+    width = r.width; height = r.height; slot = opts.slot(); renderer.setSize(width, height, false); place(); pose(0); draw();
   }
   let compiled = false;
   const draw = () => { if (!compiled) return; camera.position.copy(eye).add(shake); renderer.render(scene, camera); };

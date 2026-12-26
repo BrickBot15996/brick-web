@@ -7,7 +7,7 @@ import { mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { H, W, look, open, pick, save, shaded, walk } from './cad.mjs';
-import { ANGLE_LIT, FIELD_TURN, FLOOR, SHIFT, TARGET, eyeAt } from '../src/scripts/robot/rig.ts';
+import { ANGLE_LIT, FIELD_TURN, FLOOR, TARGET, WIDE, eyeAt } from '../src/scripts/robot/rig.ts';
 
 const cad = new URL('../../../assets/cad/', import.meta.url), keep = process.argv.indexOf('--keep-hidden');
 const out = keep > 0 ? pathToFileURL(`${process.argv[keep + 1]}/`) : new URL('../public/robot/', import.meta.url);
@@ -29,8 +29,8 @@ assert.equal(parts.filter((p) => p.material === 'tile').length, 36); assert.equa
 
 // ── What the camera sees, in the field's own frame ──
 const toField = ([x, y, z]) => { const c = Math.cos(FIELD_TURN), s = Math.sin(FIELD_TURN); return [x * c - z * s, y, x * s + z * c]; };
-/** Camera distances: 1.72 on wide screens, 2.55 to about 5 on narrow ones, the narrower the further (see place() in scene.ts). */
-const EYES = [1.72, 2.55, 2.9, 3.5, 4.2, 5].map((d) => toField(eyeAt(ANGLE_LIT, d)));
+/** Camera distances: WIDE.dist first, then the range of fitBetween() on tablets and phones (rig.ts). */
+const EYES = [WIDE.dist, 1.75, 2, 2.3, 2.6, 2.9, 3.5, 4.2, 5].map((d) => toField(eyeAt(ANGLE_LIT, d)));
 
 /** Only a tile's top face, with its outline bevelled so the jigsaw seams show like they do on the foam. */
 function bevelled(pos, idx, wide = 0.0014, deep = 0.0022) {
@@ -59,9 +59,9 @@ for (const p of parts) {
 const seen = new Uint8Array(first);
 if (keep > 0) seen.fill(1);
 else for (const [i, eye] of EYES.entries()) {
-  const still = () => (p, k, o) => { o[0] = p[k]; o[1] = p[k + 1]; o[2] = p[k + 2]; }, target = toField(TARGET), px = (0.0004 * Math.hypot(...eye.map((x, r) => x - target[r]))) / 1.72;
+  const still = () => (p, k, o) => { o[0] = p[k]; o[1] = p[k + 1]; o[2] = p[k + 2]; }, target = toField(TARGET), px = (0.0004 * Math.hypot(...eye.map((x, r) => x - target[r]))) / WIDE.dist;
   // wide screens show up to 48° to the left of the robot (32:9), so that view is taken in strips
-  const strips = i ? [[W / 2, H * (0.5 - SHIFT.narrow)]] : [-0.4, 0.55, 1.5, 2.4].map((x) => [W * x, H * (0.5 - SHIFT.wide)]);
+  const strips = i ? [0.5, 0.7].map((y) => [W / 2, H * y]) : [-0.4, 0.55, 1.5, 2.4].map((x) => [W * x, H * (0.5 - WIDE.shift)]);
   for (const [cx, cy] of strips) for (const glass of [false, true]) look(list.filter((it) => (it.p.material === 'poly') === glass), seen, eye, target, still, px, cx, cy);
 }
 

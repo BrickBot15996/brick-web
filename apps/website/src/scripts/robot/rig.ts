@@ -29,10 +29,14 @@ export const KEY_LIGHT = [1.5, 2.1, 1.35] as const;
 export const ANGLE_LIT = 18;
 export const lightTurn = (angle: number) => ((ANGLE_LIT - angle) * Math.PI) / 180;
 
-/** How far up the picture is moved, as a share of its height: on wide screens to make room under the robot, on narrow ones down, below the text. */
-export const SHIFT = { wide: 0.07, narrow: -0.13 };
-/** How far away the viewer stands on narrow screens (width / height), so the robot fits between the text and the button. */
-export const narrowDistance = (aspect: number) => Math.max(2.55, 1.32 / aspect);
+/** Wide screens: how far away the viewer stands, and how far up the picture is moved (as a share of its height) to make room under the robot. */
+export const WIDE = { dist: 1.72, shift: 0.07 };
+/** Narrow screens: the same two, so that the robot fits the screen's width and the gap between `top` and `bottom` (px from the top of the picture). */
+export function fitBetween(width: number, height: number, top: number, bottom: number) {
+  // at distance d the robot is 1.32 / d × height wide and 1.1 / d × height tall, its middle 0.045 / d below the target
+  const dist = Math.max((1.32 * height) / width, (1.1 * height) / (bottom - top));
+  return { dist, shift: 0.5 + 0.045 / dist - (top + bottom) / 2 / height };
+}
 
 /** Top of the field's tiles, where the wheels stand. */
 export const FLOOR = -0.0075;
