@@ -5,7 +5,7 @@ import { ANGLE_MAX, ANGLE_MIN } from './rig.ts';
 /** How closely the robot follows the hand, how fast a spin dies down (both 1/s) and its top speed (°/s). */
 const FOLLOW = 30, FRICTION = 2.5, TOP_SPEED = 600;
 /** The turret swings at up to SWING °/s, slowing in proportion to the way left (AIM, 1/s). Its motor answers a little late (GRIP, 1/s), so it runs past and wobbles. */
-const SWING = 1400, AIM = 44, GRIP = 38;
+const SWING = 950, AIM = 30, GRIP = 26;
 /** How far past its end that may carry it, and how far outside the gap the robot comes to rest (°). */
 const SLACK = 15, CLEAR = 3;
 const GAP_END = ANGLE_MIN + 360, GAP_MID = (ANGLE_MAX + GAP_END) / 2;
