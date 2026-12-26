@@ -158,16 +158,16 @@ const wraps = ['template', 'noscript'] as const;
   .is-loaded .rb__canvas:active { cursor: grabbing; }
   .rb__hint {
     position: absolute; left: 0; top: 0; z-index: 2; display: grid; overflow: clip; border-radius: 999px; background: rgb(0 0 0 / 0.8); color: var(--ink); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
-    font-weight: 700; font-size: 0.95rem; line-height: 1.3; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s, background-color 0.3s, color 0.3s, box-shadow 0.3s;
+    font-weight: 700; font-size: 0.95rem; line-height: 1.3; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s, background-color 0.6s, color 0.6s, box-shadow 0.6s;
   }
   .rb__hint.is-on { opacity: 1; }
   .can-shoot ~ .rb__hint { background: var(--yellow); color: var(--black); box-shadow: 0 0 0 2px var(--black); }
   /* both texts share one cell and trade places */
-  .rb__hint span { grid-area: 1 / 1; width: max-content; padding: 5px 12px; transition: opacity 0.2s; }
+  .rb__hint span { grid-area: 1 / 1; width: max-content; padding: 5px 12px; transition: opacity 0.4s; }
   .rb__canvas:not(.can-shoot) ~ .rb__hint span:last-child, .can-shoot ~ .rb__hint span:first-child { opacity: 0; }
   @media (prefers-reduced-motion: no-preference) {
-    .rb__hint { transition: opacity 0.15s, background-color 0.3s, color 0.3s, box-shadow 0.3s, width 0.3s var(--ease); }
-    .rb__hint span { transition: opacity 0.2s, translate 0.3s var(--ease); }
+    .rb__hint { transition: opacity 0.15s, background-color 0.6s, color 0.6s, box-shadow 0.6s, width 0.6s var(--ease); }
+    .rb__hint span { transition: opacity 0.4s, translate 0.6s var(--ease); }
     .rb__canvas:not(.can-shoot) ~ .rb__hint span:last-child { translate: 0 70%; }
     .can-shoot ~ .rb__hint span:first-child { translate: 0 -70%; }
   }
