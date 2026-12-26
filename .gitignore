@@ -14,6 +14,8 @@ dist/
 pnpm-debug.log*
 
 # Local tool & scratch files
+SECURITY.md
+graphify-out/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 apps/website/.taste-skill
@@ -21,4 +23,4 @@ apps/website/shots/
 .claude/worktrees/
 
 # Onshape export of the robot (467 MB); apps/website/scripts/robot-model.mjs turns it into public/robot/
-/Robot.gltf
+/assets/cad/Robot.gltf

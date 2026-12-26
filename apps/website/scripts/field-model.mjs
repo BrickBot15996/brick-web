@@ -1,4 +1,4 @@
-// Turns the field's Onshape exports ("Field tiles.gltf" and "Field perimeter.gltf" in the repo root) into what the home hero loads:
+// Turns the field's Onshape exports ("Field tiles.gltf" and "Field perimeter.gltf" in assets/cad/) into what the home hero loads:
 //   node apps/website/scripts/field-model.mjs
 // Output: public/robot/field.bin. The field never turns, so only what the camera's one viewpoint shows is kept: run this again after moving the
 // camera or the field (rig.ts). `--keep-hidden <folder>` writes the complete field there instead, for comparison.
@@ -9,14 +9,14 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import { H, W, look, open, pick, save, shaded, walk } from './cad.mjs';
 import { ANGLE_LIT, FIELD_TURN, FLOOR, SHIFT, TARGET, eyeAt } from '../src/scripts/robot/rig.ts';
 
-const root = new URL('../../../', import.meta.url), keep = process.argv.indexOf('--keep-hidden');
+const cad = new URL('../../../assets/cad/', import.meta.url), keep = process.argv.indexOf('--keep-hidden');
 const out = keep > 0 ? pathToFileURL(`${process.argv[keep + 1]}/`) : new URL('../public/robot/', import.meta.url);
 mkdirSync(out, { recursive: true });
 
 // ── Both exports, moved so the field's centre is under the robot and the tiles' top is the floor ──
 const TILE = 0.015, parts = [];
 for (const [file, tiles] of [['Field tiles.gltf', true], ['Field perimeter.gltf', false]]) {
-  const { g, meshOf } = open(new URL(file, root)), found = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  const { g, meshOf } = open(new URL(file, cad)), found = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   walk(g, meshOf, (path, _, list, l, h) => {
     if (/Quick Release Pin/.test(path.at(-1))) return; // the pins that join the panels: most of the export's triangles
     for (let r = 0; r < 3; r++) { lo[r] = Math.min(lo[r], l[r]); hi[r] = Math.max(hi[r], h[r]); }

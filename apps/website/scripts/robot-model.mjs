@@ -1,4 +1,4 @@
-// Turns the Onshape export (Robot.gltf, ~470 MB, not in git) and the decal PNGs in the repo root into what the home hero loads:
+// Turns the Onshape export (assets/cad/Robot.gltf, ~470 MB, not in git: it is on the team's Google Drive) and assets/robot-decals/ into what the home hero loads:
 //   node apps/website/scripts/robot-model.mjs
 // Output: public/robot/{robot,robot-lite}.bin (gzipped .glb) and public/robot/decal-*.webp. Each mesh is named "<mover>|<material>".
 // Triangles no visitor can ever see are left out. To check that, `--keep-hidden <folder>` writes complete models there instead.
@@ -11,12 +11,12 @@ import { Worker, isMainThread } from 'node:worker_threads';
 import { look, open, pick, save, shaded, walk } from './cad.mjs';
 import { SHAFTS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, GIVE, TARGET, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
 
-const root = new URL('../../../', import.meta.url);
+const assets = new URL('../../../assets/', import.meta.url);
 const keep = process.argv.indexOf('--keep-hidden');
 const out = keep > 0 ? pathToFileURL(`${process.argv[keep + 1]}/`) : new URL('../public/robot/', import.meta.url);
 mkdirSync(out, { recursive: true });
 
-const { g, meshOf } = open(new URL('Robot.gltf', root));
+const { g, meshOf } = open(new URL('cad/Robot.gltf', assets));
 const rgb = g.materials.map((m) => (m.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1]).map((c) => Math.round(c * 255)));
 
 // ── What each part is made of and which mechanism it moves with ──
@@ -134,4 +134,4 @@ new Worker(new URL(import.meta.url), { argv: process.argv.slice(2) }).on('error'
 await write('robot.bin', 0.00025, 0.004, 3);
 
 for (const [src, w] of [['Part 28', 1280], ['Part 32', 1024], ['Part 34', 1024], ['Part 61', 1600], ['Part 62', 1600], ['Number', 1024]])
-  await sharp(fileURLToPath(new URL(`${src}.png`, root))).resize({ width: w }).webp({ quality: 88 }).toFile(fileURLToPath(new URL(`decal-${src.replace('Part ', '').toLowerCase()}.webp`, out)));
+  await sharp(fileURLToPath(new URL(`robot-decals/${src}.png`, assets))).resize({ width: w }).webp({ quality: 88 }).toFile(fileURLToPath(new URL(`decal-${src.replace('Part ', '').toLowerCase()}.webp`, out)));

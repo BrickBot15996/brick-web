@@ -56,6 +56,9 @@ packages/
   config/             shared tsconfig / eslint / tailwind presets
 supabase/
   migrations/  functions/  seed.sql
+assets/
+  cad/                CAD exports of the robot and the field (Robot.gltf is git-ignored: 467 MB)
+  robot-decals/       artwork of the robot's printed panels
 docs/
   legacy-content/     content extracted from the old website and linktree (see §9)
 ```
