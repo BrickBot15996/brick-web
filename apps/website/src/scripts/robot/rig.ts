@@ -11,8 +11,6 @@ export const CAD_HEADING = Math.atan2(0.8407, -0.5415);
 
 /** View angles in degrees (0 = the robot's side, intake on the left) the turret can still face the viewer at: 270°, centred opposite the intake. */
 export const ANGLE_MIN = -225, ANGLE_MAX = 45;
-/** How far past a limit the robot gives while dragged. */
-export const GIVE = 14;
 export const TARGET = [0, 0.2, 0.01] as const;
 const LIFT = 0.17;
 /** Where the viewer's eye is at a view angle. */
@@ -20,9 +18,11 @@ export function eyeAt(angle: number, dist: number): [number, number, number] {
   const a = (angle * Math.PI) / 180;
   return [Math.cos(a) * Math.cos(LIFT) * dist + TARGET[0], Math.sin(LIFT) * dist + TARGET[1], Math.sin(a) * Math.cos(LIFT) * dist + TARGET[2]];
 }
-/** The turret follows the viewer as far as it can turn; past a limit it stays behind. */
-export const headingAt = (angle: number, eye: readonly number[]) =>
-  Math.atan2(eye[0]! - TURRET[0], eye[2]! - TURRET[2]) + ((angle - Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, angle))) * Math.PI) / 180;
+/** Heading that points the turret at a viewer at `angle`. */
+export function headingAt(angle: number, dist: number) {
+  const eye = eyeAt(angle, dist);
+  return Math.atan2(eye[0] - TURRET[0], eye[2] - TURRET[2]);
+}
 
 /** The key light keeps its place around the viewer: this is where it stands at ANGLE_LIT. */
 export const KEY_LIGHT = [1.5, 2.1, 1.35] as const;

@@ -9,7 +9,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { Worker, isMainThread } from 'node:worker_threads';
 import { look, open, pick, save, shaded, walk } from './cad.mjs';
-import { SHAFTS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, GIVE, TARGET, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
+import { SHAFTS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, TARGET, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
 
 const assets = new URL('../../../assets/', import.meta.url);
 const keep = process.argv.indexOf('--keep-hidden');
@@ -98,11 +98,14 @@ function visible(parts, step) {
     if (!whole) { const at = printed ? printedFace(p.world, idx) : idx; list.push({ p, idx: at, pos: p.world, mover: p.mover, twoSided: printed, first }); first += at.length / 3; }
   }
   const seen = new Uint8Array(first); let turn = 0;
-  const from = (angle, dist) => { const eye = eyeAt(angle, dist); look(list, seen, eye, TARGET, posed(headingAt(angle, eye) - CAD_HEADING, turn += 1.7)); return eye; };
-  for (let a = ANGLE_MIN - GIVE, n = 0; a <= ANGLE_MAX + GIVE; a += step, n++) {
+  // `aside`: how far the turret points away from the viewer, while it swings round
+  const from = (a, dist, aside = 0) => look(list, seen, eyeAt(a, dist), TARGET, posed(headingAt(a, dist) - CAD_HEADING + aside, turn += 1.7));
+  const lit = (a, aside = 0) => { const t = lightTurn(a), [x, y, z] = KEY_LIGHT; look(list, seen, [x * Math.cos(t) + z * Math.sin(t), y, z * Math.cos(t) - x * Math.sin(t)], TARGET, posed(headingAt(a, 1.72) - CAD_HEADING + aside, turn += 1.7)); };
+  for (let a = 0, n = 0; a < 360; a += step, n++) {
     from(a, 1.72); // desktop
-    if (n % 3 === 0) from(a, 2.7); // tall phones stand further back
-    if (n % 4 === 1) { const t = lightTurn(a), [x, y, z] = KEY_LIGHT, eye = eyeAt(a, 1.72); look(list, seen, [x * Math.cos(t) + z * Math.sin(t), y, z * Math.cos(t) - x * Math.sin(t)], TARGET, posed(headingAt(a, eye) - CAD_HEADING, turn += 1.7)); }
+    if (n % 3 === 0) { from(a, 2.7); for (let q = 1; q < 4; q++) from(a, 1.72, (q * Math.PI) / 2); } // tall phones stand further back
+    if (a > ANGLE_MAX && a < ANGLE_MIN + 360) from(a, 1.72, headingAt(a < (ANGLE_MAX + ANGLE_MIN + 360) / 2 ? ANGLE_MAX : ANGLE_MIN, 1.72) - headingAt(a, 1.72)); // held there, the turret waits at its limit
+    if (n % 4 === 1) { lit(a); if (n % 8 === 1) lit(a, Math.PI * (n % 16 === 1 ? 0.5 : -0.5)); }
   }
   const kept = new Map(list.filter((it) => !it.twoSided).map((it) => [it.p, (t) => seen[it.first + t]]));
   return kept;
