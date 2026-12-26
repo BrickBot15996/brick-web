@@ -40,7 +40,7 @@ function HeroEditor({ hero }: { hero: Hero }) {
         <BilingualField name="tagline" label="Tagline" multiline softMax={60} />
         <BilingualField name="intro" label="Short intro" multiline optional hint="FTC team #15996, CNU Focșani, the first FTC team in Vrancea county." />
       </Section>
-      <Section id="media" title="Main photo or video">
+      <Section id="media" title="Main photo or video" note="The home page opens with the 3D robot. This shows instead where a browser can’t display it.">
         <SelectField name="mediaType" label="Type" options={[{ value: 'image', label: 'Photo' }, { value: 'video', label: 'Video clip' }]} />
         {video
           ? <FileField name="media" label="Video" kind="video" folders={['site/home/']} optional hint="An MP4 file, under about 50 MB." />

@@ -1,0 +1,408 @@
+import {
+  ACESFilmicToneMapping, Box3, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DoubleSide, DirectionalLight, FrontSide, Group, Mesh,
+  MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion,
+  RepeatWrapping, Scene, SpotLight, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Material, type Object3D,
+} from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import * as rig from './rig';
+import { ANGLE_MAX, ANGLE_MIN, FLOOR, SHAFTS, eyeAt } from './rig';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
+// Everything is in metres in the CAD frame (see rig.ts). scripts/robot-model.mjs names each mesh "<mover>|<material>".
+const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
+const UP = V(0, 1, 0);
+
+// ── Measured on the CAD ──
+const TURRET = V(...rig.TURRET), FLYWHEEL = V(...rig.FLYWHEEL), FLYWHEEL_AXIS = V(...rig.FLYWHEEL_AXIS);
+const STOPPER = V(0.097, 0.256, 0.038);
+const STOPPER_OPEN = 1.08;
+const BALL_R = 0.063;
+/** Ball centre to flywheel axle while the ball rides the wheel, and the angle it travels before the hood lets go of it. */
+const ARC_R = 0.095;
+const ARC = (54 * Math.PI) / 180;
+
+// ── Timing in seconds; the shot follows the real robot's sequence ──
+const STOPPER_TIME = 0.2, FEED_TIME = 0.2;
+/** Short enough that a ball leaves the flywheel as fast as it was fed; slower and the next one runs into it. */
+const FLIGHTS = [0.3, 0.34, 0.38];
+/** Where each ball hits the screen: middle, left, right (-1…1). */
+const HITS = [0, -0.6, 0.6];
+const HIT_TIME = 0.09, FALL_TIME = 0.6, PAUSE = 0.1;
+/** Balls roll in at ROLL_SPEED (m/s); once the intake touches them they average GRAB_SPEED until they are in place. */
+const ROLL_SPEED = 1.15, GRAB_SPEED = 2.6, ROLL_GAP = 0.27;
+
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+const smooth = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
+
+/** The way in: along the floor, under the intake, between the rollers and straight up towards the flywheel. */
+const WAY_IN = new CatmullRomCurve3([V(0, FLOOR + BALL_R, 1.65), V(0, FLOOR + BALL_R, 1.1), V(0, FLOOR + BALL_R, 0.5), V(0, FLOOR + BALL_R, 0.27), V(0, 0.0715, 0.1875),
+  V(0, 0.1005, 0.064), V(0, 0.138, -0.002), V(0, 0.1945, -0.021), V(0, 0.234, -0.021), V(0, 0.274, -0.021)], false, 'centripetal');
+WAY_IN.arcLengthDivisions = 600;
+const IN_LENGTH = WAY_IN.getLength();
+/** The flywheel pulls each ball ahead of the next, so the arc counts as shorter than it is. */
+const PULL = 2.4;
+const EXIT = IN_LENGTH + (ARC_R * ARC) / PULL;
+const nearest = (p: Vector3) => { let best = 0, d = Infinity; for (let i = 0; i <= 1200; i++) { const e = WAY_IN.getPointAt(i / 1200).distanceToSquared(p); if (e < d) { d = e; best = i / 1200; } } return best * IN_LENGTH; };
+/** Resting places, top ball first (the CAD's own ball positions). */
+const RESTS = [V(0, 0.1945, -0.021), V(0, 0.1005, 0.064), V(0, 0.0715, 0.1875)].map(nearest);
+
+/** Where a ball touches the first intake roller. */
+const TOUCH = nearest(V(0, FLOOR + BALL_R, 0.265));
+const GRAB_TIMES = RESTS.map((s) => (s - TOUCH) / GRAB_SPEED);
+const LOAD_TIME = Math.max(...GRAB_TIMES.map((g, i) => i * ROLL_GAP + TOUCH / ROLL_SPEED + g));
+/** Distance ball i has come after x seconds: steady on the floor, then snatched in and stopped by the ball above it. */
+function loading(i: number, x: number) {
+  const s = Math.max(0, x) * ROLL_SPEED;
+  if (s < TOUCH) return s;
+  const d = RESTS[i]! - TOUCH, T = GRAB_TIMES[i]!, u = Math.min(1, (x - TOUCH / ROLL_SPEED) / T);
+  return TOUCH + d * u * u * (3 - 2 * u) + ROLL_SPEED * T * u * (1 - u) ** 2;
+}
+
+export interface RobotScene { launch(): void; setAngle(deg: number): void;
+  /** Dragging: `by` in degrees since the last call. */
+  drag(by: number): void; drop(speed: number): void;
+  /** Page scroll: turns by `by` degrees, eased, and stops at the turret's limits without a warning. */
+  scroll(by: number): void; dispose(): void; step(dt: number): void; /** Smallest distance between two ball centres, for checks: under 0.12 they would overlap. */ gap(): number }
+export interface Options { lite: boolean; still: boolean; angle: number; onReady(ready: boolean): void;
+  onAngle(deg: number): void;
+  /** The turret is out of travel: 1 at ANGLE_MAX, -1 at ANGLE_MIN, 0 when it is free again. */
+  onLimit(side: number): void }
+
+export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options): Promise<RobotScene> {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  const maxRatio = Math.min(devicePixelRatio, opts.lite ? 1.5 : 2);
+  renderer.setPixelRatio(maxRatio);
+
+  const scene = new Scene();
+  scene.background = new Color(0x000000);
+  const camera = new PerspectiveCamera(26, 1, 0.05, 12);
+  const lights = light(scene, renderer, opts.lite);
+
+  const file = opts.lite ? 'robot-lite' : 'robot';
+  const model = (name: string) => unpack(`/robot/${name}.bin`).then((glb) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''));
+  const [gltf, field, ...decals] = await Promise.all([
+    model(file), model('field'),
+    ...['28', '32', '34', '61', '62', 'number'].map(async (id) => {
+      const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp`);
+      t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+      return [id, new MeshPhysicalMaterial({ map: t, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide })] as const;
+    }),
+  ]).catch((e) => { renderer.dispose(); throw e; });
+  const decal = new Map(decals);
+
+  // ── Hang every mesh on the part of the robot it moves with ──
+  const pivot = (parent: Object3D, at: Vector3, origin = V(0, 0, 0)) => { const o = new Group(); o.position.copy(at).sub(origin); parent.add(o); return { o, at }; };
+  const chassis = pivot(scene, V(0, 0, 0));
+  const turret = pivot(scene, TURRET), flywheel = pivot(turret.o, FLYWHEEL, TURRET), stopper = pivot(turret.o, STOPPER, TURRET);
+  const shafts = SHAFTS.map(([y, z]) => pivot(scene, V(0, y!, z!)));
+  const materials = materialSet();
+  const balls: Group[] = [];
+  gltf.scene.updateMatrixWorld(true);
+  const meshes: Mesh[] = [];
+  for (const s of [gltf.scene, field.scene]) s.traverse((o) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh); });
+  for (const m of meshes) {
+    // three.js strips some characters from node names; the untouched one is in userData
+    const [mover, material] = ((m.userData.name as string | undefined) ?? m.name).split('|') as [string, string];
+    const made = materials(material); m.material = made;
+    m.castShadow = !material.startsWith('poly');
+    if (made.side === FrontSide) made.shadowSide = FrontSide; // the build keeps the faces the light sees
+
+    m.receiveShadow = true;
+    if (material.startsWith('carbon')) weaveUv(m, material === 'carbon-tube');
+    if (mover === 'field') { m.castShadow = false; if (material === 'tile') grainUv(m); continue; }
+    if (mover === 'ball') {
+      m.position.sub(new Box3().setFromObject(m).getCenter(V(0, 0, 0)));
+      // top, middle, bottom, as they sit in the robot
+      for (const color of ['ball-purple', 'ball-green', 'ball-purple']) { const g = new Group(), b = m.clone(); b.material = materials(color); g.add(b); scene.add(g); balls.push(g); }
+      continue;
+    }
+    const p = mover === 'chassis' ? chassis : mover === 'turret' ? turret : mover === 'flywheel' ? flywheel : mover === 'stopper' ? stopper : shafts[Number(mover.slice(5))]!;
+    m.position.sub(p.at);
+    p.o.add(m);
+    const id = material.match(/^poly-(\d+)$/)?.[1];
+    if (id) p.o.add(sticker(m, id, decal.get(id)!));
+  }
+  field.scene.rotation.y = rig.FIELD_TURN;
+  lights.add(field.scene); // the camera goes round the robot, so what should stand still for the viewer turns with it
+  // The team number fills the raised rectangle (160 × 70 mm) on both side panels.
+  for (const side of [1, -1]) {
+    const n = new Mesh(new PlaneGeometry(0.16, 0.07), decal.get('number')!);
+    n.position.set(side * 0.1714, 0.0525, 0); n.rotation.y = (side * Math.PI) / 2; n.receiveShadow = true;
+    chassis.o.add(n);
+  }
+
+  // ── Camera: seen from the robot's side with the intake on the left; `angle` turns the view towards the intake ──
+  const target = V(...rig.TARGET), shake = V(0, 0, 0);
+  let angle = opts.angle, heading = 0, width = 0, height = 0;
+  const eye = V(0, 0, 0);
+  /** `pull` is how far the user has dragged, which may be past a limit; the robot itself only gives a few degrees there. */
+  let pull = angle, speed = 0, held = false, limit = 0, scrolled = 0;
+  function place() {
+    const narrow = width / height < 1.1, dist = narrow ? rig.narrowDistance(width / height) : 1.72;
+    eye.set(...eyeAt(angle, dist));
+    camera.position.copy(eye); camera.lookAt(target);
+    camera.aspect = width / height;
+    camera.setViewOffset(width, height, narrow ? 0 : -0.17 * width, (narrow ? rig.SHIFT.narrow : rig.SHIFT.wide) * height, width, height);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    // It is the robot that turns, so the lights and reflections keep their place around the viewer.
+    lights.rotation.y = scene.environmentRotation.y = rig.lightTurn(angle);
+    heading = rig.headingAt(angle, eye.toArray());
+    turret.o.rotation.y = heading - rig.CAD_HEADING;
+  }
+  function turn() {
+    const over = pull - Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, pull));
+    angle = pull - over + Math.sign(over) * rig.GIVE * (1 - Math.exp(-Math.abs(over) / 30));
+    const at = Math.abs(over) > 0.5 ? Math.sign(over) : 0;
+    if (at !== limit) { limit = at; opts.onLimit(at); }
+    opts.onAngle(Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, Math.round(pull))));
+    place();
+  }
+  function setAngle(deg: number) { pull = Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, deg)); speed = 0; turn(); pose(0); draw(); }
+  /** After letting go: coast to a stop, or spring back from a limit. */
+  function settle(dt: number) {
+    if (held) { scrolled = 0; return; }
+    const end = Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, pull));
+    if (pull !== end) { speed = 0; pull = Math.abs(pull - end) < 0.3 ? end : end + (pull - end) * Math.exp(-dt * 11); turn(); }
+    else if (scrolled) {
+      const by = Math.abs(scrolled) < 0.05 ? scrolled : scrolled * (1 - Math.exp(-dt * 10));
+      scrolled -= by; pull = Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, pull + by)); turn();
+    } else if (speed) { pull = Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, pull + speed * dt)); speed = Math.abs(speed) < 3 ? 0 : speed * Math.exp(-dt * 5); turn(); }
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    width = r.width; height = r.height; renderer.setSize(width, height, false); place(); pose(0); draw();
+  }
+  let compiled = false;
+  const draw = () => { if (!compiled) return; camera.position.copy(eye).add(shake); renderer.render(scene, camera); };
+
+  // ── Ball positions ──
+  const out = V(0, 0, 0);
+  /** Point at distance s along the way through the robot. */
+  function along(s: number, to: Vector3) {
+    if (s <= IN_LENGTH) return to.copy(WAY_IN.getPointAt(clamp(s / IN_LENGTH)));
+    const a = Math.min(((s - IN_LENGTH) * PULL) / ARC_R, ARC), d = ARC_R * (1 - Math.cos(a));
+    return to.set(Math.sin(heading) * d, 0.274 + ARC_R * Math.sin(a), TURRET.z + Math.cos(heading) * d);
+  }
+  const screenPoint = (x: number, to: Vector3) => {
+    // half the screen's height tall when it hits, but never wider than its share of a narrow screen
+    const size = Math.min(0.5, 0.3 * camera.aspect), dist = BALL_R / (size * Math.tan((camera.fov * Math.PI) / 360));
+    to.set(x, 0.02, 0.5).unproject(camera).sub(eye).normalize();
+    return to.multiplyScalar(dist / to.dot(camera.getWorldDirection(out))).add(eye);
+  };
+
+  // ── State ──
+  let phase: 'load' | 'ready' | 'shoot' = 'load', t = 0, wheels = 0;
+  const travelled = [0, 0, 0], from = V(0, 0, 0), aim = V(0, 0, 0), bend = V(0, 0, 0), at = V(0, 0, 0), view = V(0, 0, 0), spin = new Quaternion();
+  const feedLength = EXIT - RESTS[2]!;
+  /** All three are fed in contact, so they keep their spacing; the last one leaves exactly at FEED_TIME. */
+  const feed = (x: number) => feedLength * Math.max(0, x / FEED_TIME) ** 1.25;
+  const exitAt = RESTS.map((s) => STOPPER_TIME + FEED_TIME * ((EXIT - s) / feedLength) ** (1 / 1.25));
+  const shotTime = Math.max(...exitAt.map((e, i) => e + FLIGHTS[i]!)) + HIT_TIME + FALL_TIME;
+
+  function setPhase(p: typeof phase) { phase = p; t = 0; canvas.dataset.phase = p; opts.onReady(p === 'ready'); }
+
+  function pose(dt: number) {
+    shake.set(0, 0, 0);
+    camera.getWorldDirection(view);
+    balls.forEach((ball, i) => {
+      ball.visible = true; ball.scale.setScalar(1);
+      let s = RESTS[i]!;
+      if (phase === 'load') {
+        const x = t - i * ROLL_GAP;
+        s = loading(i, x);
+        ball.visible = x > 0;
+        ball.scale.setScalar(clamp(x / 0.15) || 1e-3); // from some angles the start is in view
+      } else if (phase === 'shoot') {
+        if (t < exitAt[i]!) s += feed(t - STOPPER_TIME);
+        else {
+          const f = t - exitAt[i]!, hit = FLIGHTS[i]!;
+          along(EXIT, from); screenPoint(HITS[i]!, aim);
+          if (f < hit) {
+            // flatter than the hood's real angle, so the balls stay on screen
+            const x = f / hit, len = from.distanceTo(aim) * 0.52;
+            bend.set(Math.sin(heading) * Math.sin(ARC), Math.cos(ARC) * 0.3, Math.cos(heading) * Math.sin(ARC)).multiplyScalar(len).add(from);
+            ball.position.copy(from).multiplyScalar((1 - x) ** 2).addScaledVector(bend, 2 * x * (1 - x)).addScaledVector(aim, x * x);
+            ball.quaternion.premultiply(spin.setFromAxisAngle(at.crossVectors(UP, view), dt * 14));
+          } else {
+            // flattened against the glass for a moment, then it drops off
+            const x = f - hit, squash = x < HIT_TIME ? 1 - 0.28 * Math.sin((x / HIT_TIME) * Math.PI) : 1, fall = Math.max(0, x - HIT_TIME);
+            ball.position.copy(aim).addScaledVector(view, 0.35 * fall + BALL_R * (squash - 1) * -0.6).addScaledVector(UP, -2.4 * fall * fall - 0.05 * fall);
+            if (squash < 1) { ball.quaternion.setFromUnitVectors(V(0, 0, 1), view); ball.scale.set(1 + (1 - squash) * 0.35, 1 + (1 - squash) * 0.35, squash); }
+            else ball.quaternion.premultiply(spin.setFromAxisAngle(at.crossVectors(view, UP), dt * 5));
+            ball.visible = fall < FALL_TIME;
+            const j = 0.006 * Math.exp(-x * 14); shake.x += j * Math.sin(x * 130 + i); shake.y += j * Math.cos(x * 150 + i);
+          }
+          travelled[i] = EXIT; return;
+        }
+      }
+      along(s, ball.position);
+      // rolls without slipping: about +x it moves towards -z
+      const d = s - travelled[i]!; travelled[i] = s;
+      if (d) ball.quaternion.premultiply(spin.setFromAxisAngle(V(1, 0, 0), -d / BALL_R));
+    });
+    stopper.o.rotation.y = phase === 'shoot' ? STOPPER_OPEN * (smooth(t / STOPPER_TIME) - smooth((t - STOPPER_TIME - FEED_TIME - 0.15) / 0.25)) : 0;
+    // the rollers turn only while they carry balls; the flywheel never stops
+    const carrying = phase === 'load' ? true : phase === 'shoot' && t > STOPPER_TIME && t < STOPPER_TIME + FEED_TIME;
+    const speed = carrying ? (phase === 'shoot' ? 90 : 55) : 0;
+    wheels += (speed - wheels) * (1 - Math.exp(-dt * (phase === 'shoot' ? 40 : 9)));
+    shafts.forEach(({ o }, i) => { o.rotation.x += SHAFTS[i]![2]! * wheels * dt; });
+    flywheel.o.quaternion.premultiply(spin.setFromAxisAngle(FLYWHEEL_AXIS, -47 * dt));
+  }
+
+  function step(dt: number) {
+    t += dt;
+    if (phase === 'load' && t >= LOAD_TIME) setPhase('ready');
+    if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
+    settle(dt); pose(dt); draw();
+  }
+
+  // ── Loop: runs only while the hero is on screen; browsers already pause it in hidden tabs ──
+  let raf = 0, last = 0, slow = 0;
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    const ms = now - last; last = now;
+    // a machine that keeps missing 45 fps gets fewer pixels
+    if (ms < 200) slow = ms > 22 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 40 && renderer.getPixelRatio() > 1) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5)); resize(); }
+    step(Math.min(ms / 1000, 0.05));
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const start = () => { if (!raf && !opts.still) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const seen = new IntersectionObserver(([e]) => (e!.isIntersecting ? start() : stop()));
+  const sized = new ResizeObserver(resize);
+
+  setPhase(opts.still ? 'ready' : 'load');
+  resize();
+  await renderer.compileAsync(scene, camera);
+  compiled = true; draw();
+  sized.observe(canvas); seen.observe(canvas);
+
+  return {
+    launch() { if (phase === 'ready' && !opts.still) setPhase('shoot'); },
+    setAngle,
+    drag(by) { held = true; pull += by; turn(); if (opts.still) { pose(0); draw(); } },
+    drop(v) { held = false; if (opts.still) setAngle(pull); else speed = v; },
+    scroll(by) { scrolled += by; },
+    dispose() { stop(); seen.disconnect(); sized.disconnect(); renderer.dispose(); },
+    step(dt) { stop(); step(dt); }, gap() { return Math.min(...[[0, 1], [1, 2], [0, 2]].map(([a, b]) => (balls[a!]!.visible && balls[b!]!.visible ? balls[a!]!.position.distanceTo(balls[b!]!.position) : 1))); },
+  };
+}
+
+/** The .glb files are gzipped by the build and unpacked here, because hosts don't compress that file type themselves. */
+async function unpack(url: string) {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`${url}: ${res.status}`);
+  return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
+/** One hard key light with shadows, a cool rim from behind, and a dark studio with a few softboxes for the metal to reflect. */
+function light(scene: Scene, renderer: WebGLRenderer, lite: boolean) {
+  const key = new SpotLight(0xfff1dc, 46, 0, 0.42, 0.75, 2);
+  key.position.set(...rig.KEY_LIGHT); key.target.position.set(0, 0.12, 0.05);
+  key.castShadow = true; key.shadow.mapSize.setScalar(lite ? 1024 : 4096); key.shadow.camera.near = 1; key.shadow.camera.far = 5;
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.0015; key.shadow.radius = 5;
+  const rim = new DirectionalLight(0xc9d2ff, 1.1); rim.position.set(-1.6, 0.9, -1.6);
+  const lights = new Group(); lights.add(key, key.target, rim); scene.add(lights);
+
+  const studio = new Scene();
+  const panel = (w: number, h: number, power: number, color: number, x: number, y: number, z: number) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
+  };
+  studio.background = new Color(0x050506);
+  panel(3, 1.2, 9, 0xfff3e0, 3, 4, 3); panel(0.7, 4, 5, 0xffffff, 4, 1.2, -3.2); panel(5, 0.6, 3, 0xbfcaff, -4, 2.5, -2); panel(1.2, 1.2, 4, 0xffffff, 2.5, 0.8, 4.5); panel(3.5, 1.4, 5, 0xffffff, 5, 1.6, 0.4);
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studio, 0.03).texture; scene.environmentIntensity = 0.75;
+  pmrem.dispose();
+
+  return lights;
+}
+
+function materialSet() {
+  const weave = weaveTexture();
+  const fixed: Record<string, () => Material> = {
+    carbon: () => new MeshPhysicalMaterial({ map: weave, bumpMap: weave, bumpScale: 0.25, roughness: 0.46, metalness: 0.15, clearcoat: 0.55, clearcoatRoughness: 0.28 }),
+    printed: () => new MeshStandardMaterial({ color: 0x141415, roughness: 0.72 }),
+    aluminium: () => new MeshStandardMaterial({ color: 0xdfe1e4, metalness: 0.9, roughness: 0.42 }),
+    steel: () => new MeshStandardMaterial({ color: 0xb4b6ba, metalness: 1, roughness: 0.22 }),
+    rubber: () => new MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.93 }),
+    silicone: () => new MeshPhysicalMaterial({ color: 0x9a4fd0, roughness: 0.5, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xd9b3ff) }),
+    tile: () => new MeshStandardMaterial({ color: 0x4a4b50, map: grainTexture(), roughness: 0.95, envMapIntensity: 0.35 }),
+    rail: () => new MeshStandardMaterial({ color: 0x7d8087, metalness: 0.35, roughness: 0.5, emissive: 0x1c1d21 }), // the glow stands in for the hall's light on the side away from the key light
+    seam: () => new MeshStandardMaterial({ color: 0x101012, roughness: 1, envMapIntensity: 0.2 }),
+    poly: () => new MeshPhysicalMaterial({ color: 0xe6eef2, roughness: 0.07, transparent: true, opacity: 0.13, depthWrite: false, side: DoubleSide }),
+    'ball-purple': () => new MeshPhysicalMaterial({ color: 0x6a12c4, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4, side: DoubleSide }),
+    'ball-green': () => new MeshPhysicalMaterial({ color: 0x0b9a2a, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4, side: DoubleSide }),
+  };
+  const made = new Map<string, Material>();
+  return (name: string) => {
+    if (name.startsWith('poly-')) name = 'poly'; else if (name === 'carbon-tube') name = 'carbon';
+    let m = made.get(name);
+    if (!m) made.set(name, m = fixed[name]?.() ?? new MeshStandardMaterial({ color: `#${name.split('-')[1]}`, roughness: 0.5 }));
+    return m;
+  };
+}
+
+/** 2×2 twill, drawn once: the diagonal steps of a real carbon fibre sheet. */
+function weaveTexture() {
+  const n = 4, px = 32, c = document.createElement('canvas'); c.width = c.height = n * px;
+  const g = c.getContext('2d')!;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const warp = (i + j) % n < 2, x = i * px, y = j * px, s = warp ? g.createLinearGradient(x, 0, x + px, 0) : g.createLinearGradient(0, y, 0, y + px);
+    const [edge, mid] = warp ? ['#17181a', '#3a3c40'] : ['#0a0a0b', '#1b1c1e'];
+    s.addColorStop(0, edge!); s.addColorStop(0.5, mid!); s.addColorStop(1, edge!);
+    g.fillStyle = s; g.fillRect(x, y, px, px);
+  }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+/** The fine speckle of foam tiles. */
+function grainTexture() {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d')!, d = g.createImageData(n, n);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 215 + (Math.random() - 0.5) * 80; d.data.set([v, v, v, 255], i); }
+  g.putImageData(d, 0, 0);
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function grainUv(m: Mesh) {
+  const p = m.geometry.attributes.position as BufferAttribute, uv = new Float32Array(p.count * 2), k = 1 / 0.2;
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = k * (p.getX(i) * m.scale.x + m.position.x); uv[i * 2 + 1] = k * (p.getZ(i) * m.scale.z + m.position.z); }
+  m.geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
+const TUBE_R = 0.007;
+/** Lays the weave flat on each face at real scale (2.5 mm tows); around a tube (along x) it is wrapped instead. */
+function weaveUv(m: Mesh, tube: boolean) {
+  const { position: p, normal: n } = m.geometry.attributes as Record<string, BufferAttribute>, uv = new Float32Array(p!.count * 2), k = 1 / 0.01;
+  for (let i = 0; i < p!.count; i++) {
+    const x = p!.getX(i) * m.scale.x + m.position.x, y = p!.getY(i) * m.scale.y + m.position.y, z = p!.getZ(i) * m.scale.z + m.position.z;
+    const nx = n!.getX(i), ny = n!.getY(i), nz = n!.getZ(i), h = Math.hypot(nx, nz) || 1;
+    if (tube) { uv[i * 2] = k * x; uv[i * 2 + 1] = Math.round(k * 2 * Math.PI * TUBE_R) * (Math.atan2(ny, nz) / (2 * Math.PI)); continue; }
+    uv[i * 2] = k * (Math.abs(ny) > 0.7 ? x : (x * nz - z * nx) / h); uv[i * 2 + 1] = k * (Math.abs(ny) > 0.7 ? z : y);
+  }
+  m.geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
+
+/** A printed sticker: the outer face of a polycarbonate panel, with the artwork fitted to the panel's outline. */
+function sticker(m: Mesh, id: string, material: Material) {
+  const src = m.geometry, p = src.attributes.position as BufferAttribute, n = src.attributes.normal as BufferAttribute, idx = src.index!;
+  const outward = id === '28' ? V(0, 0, -1) : id === '32' || id === '62' ? V(-1, 0, 0) : V(1, 0, 0);
+  const right = V(0, 0, 0).crossVectors(UP, outward), pos: number[] = [], nor: number[] = [], h: number[] = [], v: number[] = [], a = V(0, 0, 0);
+  for (let i = 0; i < idx.count; i++) {
+    const k = idx.getX(i - (i % 3)); if (n.getX(k) * outward.x + n.getZ(k) * outward.z < 0.9) continue;
+    a.fromBufferAttribute(p, idx.getX(i)).multiply(m.scale).add(m.position);
+    h.push(a.dot(right)); v.push(a.y); a.addScaledVector(outward, 0.0002); pos.push(a.x, a.y, a.z); nor.push(outward.x, 0, outward.z);
+  }
+  const min = (l: number[]) => l.reduce((x, y) => Math.min(x, y), Infinity), max = (l: number[]) => l.reduce((x, y) => Math.max(x, y), -Infinity);
+  const h0 = min(h), v0 = min(v), hw = max(h) - h0, vh = max(v) - v0;
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3));
+  g.setAttribute('uv', new BufferAttribute(new Float32Array(h.flatMap((x, i) => [(x - h0) / hw, (v[i]! - v0) / vh])), 2));
+  const mesh = new Mesh(g, material); mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}

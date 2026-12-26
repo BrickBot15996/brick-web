@@ -41,6 +41,13 @@ const en = {
     ],
     stripPlain: 'FIRST Tech Challenge team #15996 from Focșani, Romania. Top 10 in the world in the 2025⁠–⁠26 season.',
     photoAlt: 'BrickBot students in yellow team shirts cheering with their arms up at the 2026 Romania Championship',
+    robot: {
+      launch: 'Launch',
+      season: 'Our 2025⁠–⁠26 season robot',
+      drag: 'Drag to turn it around',
+      limit: 'Turret limit. Turn it back.',
+      label: 'Our 2025⁠–⁠26 season robot in 3D. Turn it with the arrow keys.',
+    },
   },
   intro: {
     heading: 'Putting *Focșani* on the *World Map*',
@@ -168,6 +175,13 @@ const ro: Copy = {
     ],
     stripPlain: 'Echipa FIRST Tech Challenge #15996 din Focșani, România. Top 10 mondial în sezonul 2025⁠–⁠26.',
     photoAlt: 'Elevii BrickBot în tricouri galbene, aclamând cu brațele ridicate la Campionatul Național de Robotică 2026',
+    robot: {
+      launch: 'Lansează',
+      season: 'Robotul nostru din 2025⁠–⁠26',
+      drag: 'Trage de el ca să-l rotești',
+      limit: 'Tureta nu se mai rotește. Întoarce-l.',
+      label: 'Robotul nostru din sezonul 2025⁠–⁠26, în 3D. Rotește-l cu tastele săgeți.',
+    },
   },
   intro: {
     heading: 'Aducem *Focșanii* pe *harta lumii*',

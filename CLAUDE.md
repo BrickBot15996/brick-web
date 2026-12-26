@@ -134,7 +134,7 @@ Translated slugs are a starting proposal and can be adjusted.
 #### 3.1 Home
 A menu of **optional** modules. **The design agent chooses only some of them**, in any order, and decides the CTA(s). None is mandatory except a clear first impression of who BrickBot is.
 
-- **Hero:** tagline "We build our future Brick by Brick!" (legacy; can be reworked) and photos or video.
+- **Hero:** tagline "We build our future Brick by Brick!" (legacy; can be reworked) over the season's robot in 3D, which visitors can turn and launch (`components/home/Hero.astro`, `scripts/robot/`). The photo or video from the CMS shows only where the 3D can't. The models in `public/robot/` are built from the CAD by `apps/website/scripts/{robot,field}-model.mjs`; run them again after changing the camera or field position in `scripts/robot/rig.ts`.
 - **Short intro:** FTC team #15996, CNU Focșani, the first FIRST Tech Challenge team in Vrancea county, STEAM education.
 - **Impact numbers:** years active, total awards, people reached, outreach events. All values are **entered manually in the CMS**. They can't be computed, because Romanian teams weren't registered with FIRST before 2020.
 - **Mission / "what drives us"** teaser linking to The Team.

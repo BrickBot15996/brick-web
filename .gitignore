@@ -19,3 +19,6 @@ pnpm-debug.log*
 apps/website/.taste-skill
 apps/website/shots/
 .claude/worktrees/
+
+# Onshape export of the robot (467 MB); apps/website/scripts/robot-model.mjs turns it into public/robot/
+/Robot.gltf

@@ -1,0 +1,179 @@
+---
+/**
+ * The home hero: the 2025–26 robot in 3D (scripts/robot/scene.ts), or the photo or video set in the CMS wherever that can't be shown
+ * (no WebGL 2 or no graphics acceleration, a failed or very slow download, a lost graphics context, no JavaScript).
+ * The inline script decides before the first paint, so only one of the two is ever downloaded.
+ */
+import Img from '../Img.astro';
+import Tape from '../Tape.astro';
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import { routes, type Locale } from '../../lib/site';
+import { copy } from '../../lib/copy';
+import { content } from '../../lib/content';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale].hero;
+const [{ hero }, media] = await Promise.all([content.loadHome(), content.loadMedia()]);
+// The tagline breaks over two lines at its midpoint ("We build our future" / "brick by brick!"); the second line is highlighted.
+const words = hero.tagline[locale].trim().split(/\s+/);
+const cut = Math.ceil(words.length / 2);
+const wraps = ['template', 'noscript'] as const;
+---
+<section class="hero" aria-labelledby="hero-h">
+  {wraps.map((Wrap) => (
+    <Wrap>
+      <div class="hero__media">
+        {hero.mediaType === 'video' && hero.video
+          ? <video class="hero__img" src={media.url(hero.video)} poster={hero.poster?.src} autoplay muted loop playsinline preload="metadata" aria-label={t.photoAlt}></video>
+          : hero.image && <Img class="hero__img" src={hero.image} width={1616} height={1080} alt={t.photoAlt}
+             loading="eager" fetchpriority="high" sizes="100vw" />}
+      </div>
+    </Wrap>
+  ))}
+  <canvas class="rb__canvas" tabindex="0" role="slider" aria-label={t.robot.label} aria-valuemin="-225" aria-valuemax="45" aria-valuenow="18" aria-valuetext="18°"></canvas>
+  <script is:inline>
+    {
+      const hero = document.currentScript.parentElement;
+      hero.showPhoto = () => {
+        if (hero.querySelector('.hero__media')) return;
+        hero.classList.remove('rb', 'is-loaded', 'is-ready');
+        hero.prepend(hero.querySelector('template').content.cloneNode(true));
+      };
+      let gl = null;
+      try { gl = 'DecompressionStream' in window && document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); } catch { /* the photo it is */ }
+      if (gl) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        hero.classList.add('rb');
+        // ask for the models now rather than after the 3D code has loaded; `lite` is the same test as in the script below
+        const lite = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+        for (const name of [lite ? 'robot-lite' : 'robot', 'field'])
+          document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: '', fetchPriority: 'high', href: `/robot/${name}.bin` }));
+        setTimeout(() => { if (!hero.classList.contains('is-loaded')) hero.showPhoto(); }, 20000);
+      } else hero.showPhoto();
+    }
+  </script>
+  <div class="wrap hero__body">
+    <h1 id="hero-h" class="hero__title">
+      <span class="wordmark hero__wordmark" role="img" aria-label={t.name}></span>
+      <span class="hero__motto">
+        <span class="hero__line">{words.slice(0, cut).join(' ')}</span>
+        <span class="hero__line hl">{words.slice(cut).join(' ')}</span>
+      </span>
+    </h1>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href={routes.partners[locale]}>{t.primary}<Arrow /></a>
+      <a class="btn btn--ghost" href={routes.contact[locale]}>{t.secondary}</a>
+    </div>
+  </div>
+  <p class="rb__limit" role="status" data-text={t.robot.limit}><svg viewBox="0 0 58 24" width="58" height="24" aria-hidden="true"><path d="M52 2 42 12l10 10" /><path d="M34 2 24 12l10 10" /><path d="M16 2 6 12l10 10" /></svg><span></span></p>
+  <div class="rb__dock">
+    <button class="btn rb__launch" type="button" aria-disabled="true">{t.robot.launch}</button>
+    <p class="rb__note"><strong>{t.robot.season}</strong><span>{t.robot.drag}</span></p>
+  </div>
+  <div class="hero__base">
+    <Tape items={t.strip} plain={t.stripPlain} />
+  </div>
+</section>
+<script>
+  import type { RobotScene } from '../../scripts/robot/scene';
+  const root = document.querySelector<HTMLElement & { showPhoto(): void }>('.hero')!;
+  const canvas = root.querySelector('canvas')!, launch = root.querySelector<HTMLButtonElement>('.rb__launch')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  launch.hidden = still;
+  const limit = root.querySelector<HTMLElement>('.rb__limit')!;
+  let robot: RobotScene | undefined, hide: ReturnType<typeof setTimeout> | undefined;
+  // without `rb` the inline check has already put the photo there
+  if (root.classList.contains('rb')) import('../../scripts/robot/scene')
+    .then((m) => m.createRobotScene(canvas, {
+      lite: matchMedia('(max-width: 760px), (pointer: coarse)').matches, still, angle: Number(canvas.ariaValueNow),
+      // the button and the note come in when the first three balls are loaded; later reloads only dim the button
+      onReady: (ready) => { launch.ariaDisabled = String(!ready); if (ready) root.classList.add('is-ready'); },
+      onAngle: (deg) => { canvas.ariaValueNow = String(deg); canvas.ariaValueText = `${deg}°`; },
+      onLimit: (side) => {
+        clearTimeout(hide);
+        if (!side) { hide = setTimeout(() => { limit.classList.remove('is-on'); }, 1100); return; }
+        limit.classList.toggle('to-right', side < 0); // at the far end the way back is to the right
+        limit.querySelector('span')!.textContent = limit.dataset.text!;
+        limit.classList.add('is-on');
+      },
+    }))
+    .then((r) => {
+      if (!root.classList.contains('rb')) { r.dispose(); return; } // too late or lost: the photo is up
+      robot = r; root.classList.add('is-loaded');
+      if (!still) { onScroll(); addEventListener('scroll', onScroll, { passive: true }); }
+      if (import.meta.env.DEV) (window as unknown as { robot: RobotScene }).robot = r;
+    })
+    .catch((e) => { console.error(e); root.showPhoto(); });
+  canvas.addEventListener('webglcontextlost', () => { robot?.dispose(); robot = undefined; root.showPhoto(); });
+  launch.addEventListener('click', () => { if (launch.ariaDisabled !== 'true') robot?.launch(); });
+  canvas.addEventListener('keydown', (e) => {
+    const by = { ArrowLeft: -9, ArrowDown: -9, ArrowRight: 9, ArrowUp: 9 }[e.key];
+    if (!by || !robot) return;
+    e.preventDefault(); robot.setAngle(Number(canvas.ariaValueNow) + by);
+  });
+  // Scrolling the hero away turns the robot by SCROLL_TURN; scrolling back returns it.
+  const SCROLL_TURN = -150;
+  let turned = 0;
+  function onScroll() {
+    const to = SCROLL_TURN * Math.min(1, Math.max(0, scrollY / root.offsetHeight));
+    robot?.scroll(to - turned); turned = to;
+  }
+  // Drag anywhere on the scene to turn the robot; a vertical swipe on a phone still scrolls the page.
+  const DEG_PER_PX = 0.35;
+  let x = 0, at = 0, speed = 0;
+  canvas.addEventListener('pointerdown', (e) => { if (!robot || e.button) return; canvas.setPointerCapture(e.pointerId); x = e.clientX; at = e.timeStamp; speed = 0; robot.drag(0); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!robot || !canvas.hasPointerCapture(e.pointerId)) return;
+    const by = (e.clientX - x) * DEG_PER_PX, dt = Math.max(1, e.timeStamp - at) / 1000;
+    speed += (by / dt - speed) * 0.4; x = e.clientX; at = e.timeStamp; robot.drag(by);
+  });
+  canvas.addEventListener('lostpointercapture', (e) => robot?.drop(e.timeStamp - at > 80 ? 0 : Math.max(-400, Math.min(400, speed))));
+</script>
+<style>
+  .hero:not(.rb) :is(.rb__canvas, .rb__dock, .rb__limit) { display: none; }
+  .rb { --cx: 67%; --dock: calc(3vw + 62px); background: #000; }
+  .rb__canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s var(--ease); }
+  .is-loaded .rb__canvas { opacity: 1; cursor: grab; touch-action: pan-y; }
+  .is-loaded .rb__canvas:active { cursor: grabbing; }
+  .rb__canvas:focus-visible { outline: 2px solid var(--yellow); outline-offset: -6px; }
+  .rb .hero__body { align-self: start; padding-block: calc(var(--nav) + clamp(32px, 9vh, 110px)) 0; pointer-events: none; }
+  .rb .hero__actions a { pointer-events: auto; }
+
+  /* under the robot, which sits right of centre on wide screens */
+  .rb__dock, .rb__limit { position: absolute; left: var(--cx); bottom: var(--dock); translate: -50% 0; margin: 0; width: max-content; display: flex; align-items: center; white-space: nowrap; }
+  .rb__dock { gap: 20px; pointer-events: none; transition: opacity 0.2s; }
+  .rb:not(.is-ready) .rb__dock { visibility: hidden; }
+  .rb__launch {
+    pointer-events: auto; position: relative; background: rgb(0 0 0 / 0.72); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow), 0 0 36px rgb(255 236 23 / 0.38);
+    transition: background-color 0.25s, color 0.25s, box-shadow 0.35s;
+  }
+  .rb__launch:hover { background: var(--yellow); color: var(--black); }
+  .rb__launch[aria-disabled='true'] { background: rgb(0 0 0 / 0.72); color: var(--ink-3); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.16); cursor: default; }
+  .rb__note { margin: 0; display: grid; gap: 2px; line-height: 1.2; text-shadow: 0 1px 12px #000; }
+  .rb__note strong { font-weight: 700; font-size: 1.1rem; }
+  .rb__note span { font-size: 1rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-ready .rb__launch { animation: rb-pop 0.7s cubic-bezier(0.34, 1.7, 0.5, 1) backwards; }
+    .is-ready .rb__launch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--yellow); opacity: 0; pointer-events: none; animation: rb-ring 0.9s var(--ease) 0.25s; }
+    .is-ready .rb__note { animation: rb-in 0.7s var(--ease) 0.3s backwards; }
+    .rb__limit.is-on path { animation: rb-signal 1.1s linear infinite; }
+    .rb__limit path:nth-child(2) { animation-delay: 0.14s; }
+    .rb__limit path:nth-child(3) { animation-delay: 0.28s; }
+  }
+  @keyframes rb-pop { from { opacity: 0; transform: translateY(26px) scale(0.6); } }
+  @keyframes rb-ring { from { opacity: 0.9; transform: none; } to { opacity: 0; transform: scale(1.35, 1.8); } }
+  @keyframes rb-in { from { opacity: 0; transform: translateX(-14px); } }
+
+  /* takes the dock's place while the turret is at its limit */
+  .rb__limit { gap: 14px; min-height: 56px; pointer-events: none; color: var(--yellow); font-weight: 700; font-size: 1.15rem; opacity: 0; transition: opacity 0.2s; }
+  .rb__limit.is-on { opacity: 1; }
+  .rb__limit.is-on + .rb__dock { opacity: 0; }
+  .rb__limit svg { flex: none; fill: none; stroke: currentColor; stroke-width: 5; stroke-linejoin: miter; }
+  .rb__limit.to-right { flex-direction: row-reverse; }
+  .rb__limit.to-right svg { transform: scaleX(-1); }
+  /* the chevrons light up one after another towards the way back */
+  @keyframes rb-signal { 0%, 55%, 100% { opacity: 0.22; } 12%, 30% { opacity: 1; } }
+  @media (max-aspect-ratio: 11/10) { .rb { --cx: 50%; --dock: calc(7vw + 44px); min-height: max(100svh, 740px); } .rb .hero__body { padding-top: calc(var(--nav) + clamp(12px, 5vh, 64px)); } .rb .hero__actions { margin-top: 28px; } .rb__dock { gap: 14px; } .rb__limit { font-size: 1rem; } }
+  /* small phones: the two buttons stay on one line, or the second would cover the robot */
+  @media (max-width: 400px) { .rb .hero__actions { gap: 8px; } .rb .hero__actions a { padding-inline: 12px; } .rb__launch { padding-inline: 16px; } .rb__note strong { font-size: 1rem; } .rb__note span { font-size: 0.94rem; } }
+</style>

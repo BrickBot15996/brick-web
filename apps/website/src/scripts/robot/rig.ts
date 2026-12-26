@@ -1,0 +1,40 @@
+// Measurements shared by the scene (scene.ts) and the model build (scripts/robot-model.mjs, which runs this file in Node: no imports here).
+// Metres in the CAD frame: y up, the intake points to +z.
+
+/** Roller shafts (all along x) as [y, z], and which way each turns to carry a ball inwards. */
+export const SHAFTS: [number, number, number][] = [[0.1377, 0.2304, 1], [0.1656, 0.1592, 1], [0.181, 0.0865, 1], [0.1946, 0.0544, 1], [0.1616, -0.103, 1], [0.1318, -0.0887, -1], [0.1946, -0.1019, -1]];
+export const TURRET = [0, 0, -0.021] as const;
+export const FLYWHEEL = [0.079, 0.274, -0.0735] as const;
+export const FLYWHEEL_AXIS = [0.5415, 0, 0.8407] as const;
+/** Heading (atan2(x, z)) the turret shoots at in the CAD pose. */
+export const CAD_HEADING = Math.atan2(0.8407, -0.5415);
+
+/** View angles in degrees (0 = the robot's side, intake on the left) the turret can still face the viewer at: 270°, centred opposite the intake. */
+export const ANGLE_MIN = -225, ANGLE_MAX = 45;
+/** How far past a limit the robot gives while dragged. */
+export const GIVE = 14;
+export const TARGET = [0, 0.2, 0.01] as const;
+const LIFT = 0.17;
+/** Where the viewer's eye is at a view angle. */
+export function eyeAt(angle: number, dist: number): [number, number, number] {
+  const a = (angle * Math.PI) / 180;
+  return [Math.cos(a) * Math.cos(LIFT) * dist + TARGET[0], Math.sin(LIFT) * dist + TARGET[1], Math.sin(a) * Math.cos(LIFT) * dist + TARGET[2]];
+}
+/** The turret follows the viewer as far as it can turn; past a limit it stays behind. */
+export const headingAt = (angle: number, eye: readonly number[]) =>
+  Math.atan2(eye[0]! - TURRET[0], eye[2]! - TURRET[2]) + ((angle - Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, angle))) * Math.PI) / 180;
+
+/** The key light keeps its place around the viewer: this is where it stands at ANGLE_LIT. */
+export const KEY_LIGHT = [1.5, 2.1, 1.35] as const;
+export const ANGLE_LIT = 18;
+export const lightTurn = (angle: number) => ((ANGLE_LIT - angle) * Math.PI) / 180;
+
+/** How far up the picture is moved, as a share of its height: on wide screens to make room under the robot, on narrow ones down, below the text. */
+export const SHIFT = { wide: 0.07, narrow: -0.13 };
+/** How far away the viewer stands on narrow screens (width / height), so the robot fits between the text and the button. */
+export const narrowDistance = (aspect: number) => Math.max(2.55, 1.32 / aspect);
+
+/** Top of the field's tiles, where the wheels stand. */
+export const FLOOR = -0.0075;
+/** The field stands still like the lights. This turn puts its far corner behind the robot, a little to the left. */
+export const FIELD_TURN = (27 * Math.PI) / 180;
