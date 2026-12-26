@@ -9,7 +9,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { Worker, isMainThread } from 'node:worker_threads';
 import { look, open, pick, save, shaded, walk } from './cad.mjs';
-import { SHAFTS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, TARGET, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
+import { SHAFTS, WHEELS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, TARGET, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
 
 const assets = new URL('../../../assets/', import.meta.url);
 const keep = process.argv.indexOf('--keep-hidden');
@@ -48,6 +48,7 @@ function moverOf(path, node, lo, hi) {
     if (path[1]?.startsWith('Rhino Flywheel')) return 'flywheel';
     return path.at(-1) === 'Part 15' || node === 62 || node === 77 ? 'stopper' : 'turret';
   }
+  if (path[0].startsWith('Drivetrain') && /^(Left|Right) Wheel/.test(path[1])) return `wheel${WHEELS.findIndex(([x, , z]) => x * (lo[0] + hi[0]) > 0 && z * (lo[2] + hi[2]) > 0)}`;
   if (!/^(Indexer|Molded)/.test(path[0])) return 'chassis';
   const y = (lo[1] + hi[1]) * 500, z = (lo[2] + hi[2]) * 500, round = Math.abs(hi[1] - lo[1] - hi[2] + lo[2]) < 0.004;
   const i = SHAFTS.findIndex(([sy, sz]) => Math.hypot(y - sy * 1000, z - sz * 1000) < (/Slant|Vector/.test(path.join('/')) ? 26 : round ? 2.5 : 0));
@@ -64,11 +65,12 @@ walk(g, partsOf, (path, node, parts, lo, hi) => {
 
 for (const d of DECALS) assert.equal(items.filter((p) => p.material === `poly-${d.slice(5)}`).length, 1, `${d} must match exactly one panel`);
 assert.equal(ball, 3); for (let i = 0; i < 7; i++) assert(items.some((p) => p.mover === `shaft${i}`), `shaft ${i} is empty`);
+for (let i = 0; i < 4; i++) assert.equal(items.filter((p) => p.mover === `wheel${i}`).length, items.filter((p) => p.mover === 'wheel0').length, `wheel ${i} is not like the others`);
 
 // ── Which triangles can a visitor ever see? ──
 /** Moves a point of the CAD pose to where its mover has it, with the turret turned by `yaw` and the wheels by `spin`. */
 function poser(mover, yaw, spin) {
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cs = Math.cos(spin), ss = Math.sin(spin), shaft = mover.startsWith('shaft') ? SHAFTS[mover.slice(5)] : null, [ax, , az] = FLYWHEEL_AXIS;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cs = Math.cos(spin), ss = Math.sin(spin), shaft = mover.startsWith('shaft') ? SHAFTS[mover.slice(5)] : mover.startsWith('wheel') ? WHEELS[mover.slice(5)].slice(1) : null, [ax, , az] = FLYWHEEL_AXIS;
   return (p, k, o) => {
     let x = p[k], y = p[k + 1], z = p[k + 2];
     if (shaft) { const b = y - shaft[0], c = z - shaft[1]; y = shaft[0] + b * cs - c * ss; z = shaft[1] + b * ss + c * cs; }
