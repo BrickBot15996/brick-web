@@ -88,10 +88,11 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const model = (name: string) => unpack(`/robot/${name}.bin`).then((glb) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''));
   const [gltf, field, ...decals] = await Promise.all([
     model(file), model('field'),
-    ...['28', '32', '34', '61', '62', 'number'].map(async (id) => {
+    ...['28', '32', '34', '61', '62'].map(async (id) => {
       const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp`);
       t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
-      return [id, new MeshPhysicalMaterial({ map: t, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide })] as const;
+      // no tone mapping: it turns the brand yellow pale. The grey keeps the brightest side from clipping instead.
+      return [id, new MeshPhysicalMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide })] as const;
     }),
   ]).catch((e) => { renderer.dispose(); throw e; });
   const decal = new Map(decals);
@@ -130,12 +131,6 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   }
   field.scene.rotation.y = rig.FIELD_TURN;
   lights.add(field.scene); // the camera goes round the robot, so what should stand still for the viewer turns with it
-  // The team number fills the raised rectangle (160 × 70 mm) on both side panels.
-  for (const side of [1, -1]) {
-    const n = new Mesh(new PlaneGeometry(0.16, 0.07), decal.get('number')!);
-    n.position.set(side * 0.1714, 0.0525, 0); n.rotation.y = (side * Math.PI) / 2; n.receiveShadow = true;
-    chassis.o.add(n);
-  }
 
   // ── Camera: seen from the robot's side with the intake on the left; `angle` turns the view towards the intake ──
   const target = V(...rig.TARGET), shake = V(0, 0, 0);

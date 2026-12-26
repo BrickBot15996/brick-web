@@ -17,6 +17,9 @@ const out = keep > 0 ? pathToFileURL(`${process.argv[keep + 1]}/`) : new URL('..
 mkdirSync(out, { recursive: true });
 
 const { g, meshOf } = open(new URL('cad/Robot.gltf', assets));
+// Side plates redrawn since the robot was exported, in the same coordinates: they take the place of the ones in Robot.gltf.
+const plates = new Map(['Part 61', 'Part 62'].map((name) => [g.nodes.find((n) => n.name === name).mesh, open(new URL(`cad/${name}.gltf`, assets)).meshOf(0)]));
+const partsOf = (i) => plates.get(i)?.map((p) => ({ ...p, mat: meshOf(i)[0].mat })) ?? meshOf(i);
 const rgb = g.materials.map((m) => (m.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1]).map((c) => Math.round(c * 255)));
 
 // ── What each part is made of and which mechanism it moves with ──
@@ -52,7 +55,7 @@ function moverOf(path, node, lo, hi) {
 
 // ── Walk the assembly ──
 const items = [];
-walk(g, meshOf, (path, node, parts, lo, hi) => {
+walk(g, partsOf, (path, node, parts, lo, hi) => {
   const mover = moverOf(path, node, lo, hi); if (!mover) return;
   const size = Math.max(...hi.map((h, r) => h - lo[r]));
   for (const p of parts) items.push({ ...p, mover, material: materialOf(path, p), size, name: path.at(-1) });
@@ -133,5 +136,5 @@ if (!isMainThread) { await write('robot-lite.bin', 0.0009, 0.012, 4); process.ex
 new Worker(new URL(import.meta.url), { argv: process.argv.slice(2) }).on('error', (e) => { throw e; });
 await write('robot.bin', 0.00025, 0.004, 3);
 
-for (const [src, w] of [['Part 28', 1280], ['Part 32', 1024], ['Part 34', 1024], ['Part 61', 1600], ['Part 62', 1600], ['Number', 1024]])
-  await sharp(fileURLToPath(new URL(`robot-decals/${src}.png`, assets))).resize({ width: w }).webp({ quality: 88 }).toFile(fileURLToPath(new URL(`decal-${src.replace('Part ', '').toLowerCase()}.webp`, out)));
+for (const [src, w] of [['Part 28', 1280], ['Part 32', 1024], ['Part 34', 1024], ['Part 61', 1600], ['Part 62', 1600]])
+  await sharp(fileURLToPath(new URL(`robot-decals/${src}.png`, assets))).flatten({ background: '#000' }).resize({ width: w, withoutEnlargement: true }).webp({ quality: 88 }).toFile(fileURLToPath(new URL(`decal-${src.slice(5)}.webp`, out)));
