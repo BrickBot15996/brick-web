@@ -105,7 +105,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const chassis = pivot(scene, V(0, 0, 0));
   const turret = pivot(scene, TURRET), flywheel = pivot(turret.o, FLYWHEEL, TURRET), stopper = pivot(turret.o, STOPPER, TURRET);
   const shafts = SHAFTS.map(([y, z]) => pivot(scene, V(0, y!, z!)));
-  const materials = materialSet();
+  const materials = materialSet(opts.lite);
   const balls: Group[] = [];
   gltf.scene.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
@@ -119,6 +119,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 
     m.receiveShadow = true;
     if (material.startsWith('carbon')) weaveUv(m, material === 'carbon-tube');
+    if (!opts.lite && material === 'aluminium') weaveUv(m, false, 0.09); else if (!opts.lite && (material === 'silicone' || material === 'rubber')) speckleUv(m);
     if (mover === 'field') { m.castShadow = false; if (material === 'tile') grainUv(m); continue; }
     if (mover === 'ball') {
       m.position.sub(new Box3().setFromObject(m).getCenter(V(0, 0, 0)));
@@ -327,15 +328,20 @@ function light(scene: Scene, renderer: WebGLRenderer, lite: boolean) {
   return lights;
 }
 
-function materialSet() {
+function materialSet(lite: boolean) {
   const weave = weaveTexture();
+  /** Surface grain, too fine to see on a phone. The colour and roughness make up for the texture's average. */
+  const detail = (texture: () => CanvasTexture, color: number, roughness: number, bumpScale: number) => {
+    if (lite) return {};
+    const t = texture(); return { color, roughness, map: t, roughnessMap: t, bumpMap: t, bumpScale };
+  };
   const fixed: Record<string, () => Material> = {
     carbon: () => new MeshPhysicalMaterial({ map: weave, bumpMap: weave, bumpScale: 0.25, roughness: 0.46, metalness: 0.15, clearcoat: 0.55, clearcoatRoughness: 0.28 }),
     printed: () => new MeshStandardMaterial({ color: 0x141415, roughness: 0.72 }),
-    aluminium: () => new MeshStandardMaterial({ color: 0xdfe1e4, metalness: 0.9, roughness: 0.42 }),
+    aluminium: () => new MeshStandardMaterial({ color: 0xdfe1e4, metalness: 0.9, roughness: 0.42, ...detail(brushedTexture, 0xeef0f3, 0.5, 0.12) }),
     steel: () => new MeshStandardMaterial({ color: 0xb4b6ba, metalness: 1, roughness: 0.22 }),
-    rubber: () => new MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.93 }),
-    silicone: () => new MeshPhysicalMaterial({ color: 0x9a4fd0, roughness: 0.5, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xd9b3ff) }),
+    rubber: () => new MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.93, ...detail(() => grainTexture(110), 0x131314, 1, 0.5) }),
+    silicone: () => new MeshPhysicalMaterial({ color: 0x9a4fd0, roughness: 0.5, ...detail(() => grainTexture(110), 0xb35cf0, 0.68, 0.35), sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xd9b3ff) }),
     tile: () => new MeshStandardMaterial({ color: 0x4a4b50, map: grainTexture(), roughness: 0.95, envMapIntensity: 0.35 }),
     rail: () => new MeshStandardMaterial({ color: 0x7d8087, metalness: 0.35, roughness: 0.5, emissive: 0x1c1d21 }), // the glow stands in for the hall's light on the side away from the key light
     seam: () => new MeshStandardMaterial({ color: 0x101012, roughness: 1, envMapIntensity: 0.2 }),
@@ -365,11 +371,23 @@ function weaveTexture() {
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-/** The fine speckle of foam tiles. */
-function grainTexture() {
+/** Brushed metal: long scratches along x, light and dark, that carry on over the texture's edge. */
+function brushedTexture() {
+  const n = 512, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d')!; g.fillStyle = '#ececec'; g.fillRect(0, 0, n, n);
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * n, y = Math.random() * n, w = n * (0.15 + Math.random() * 0.6), h = 1 + Math.random() ** 3 * 2;
+    g.fillStyle = `rgb(${Math.random() < 0.5 ? '255 255 255' : '140 140 140'} / ${0.03 + Math.random() * 0.07})`;
+    for (const dx of [0, -n]) for (const dy of [0, -n]) g.fillRect(x + dx, y + dy, w, h);
+  }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+/** The fine speckle of foam tiles, silicone and rubber. */
+function grainTexture(spread = 80) {
   const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d')!, d = g.createImageData(n, n);
-  for (let i = 0; i < d.data.length; i += 4) { const v = 215 + (Math.random() - 0.5) * 80; d.data.set([v, v, v, 255], i); }
+  for (let i = 0; i < d.data.length; i += 4) { const v = 215 + (Math.random() - 0.5) * spread; d.data.set([v, v, v, 255], i); }
   g.putImageData(d, 0, 0);
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
   return t;
@@ -379,10 +397,19 @@ function grainUv(m: Mesh) {
   for (let i = 0; i < p.count; i++) { uv[i * 2] = k * (p.getX(i) * m.scale.x + m.position.x); uv[i * 2 + 1] = k * (p.getZ(i) * m.scale.z + m.position.z); }
   m.geometry.setAttribute('uv', new BufferAttribute(uv, 2));
 }
+/** Lays the speckle on each face from the side it faces most, about 0.25 mm a dot: these parts are too round for one flat direction. */
+function speckleUv(m: Mesh) {
+  const { position: p, normal: n } = m.geometry.attributes as Record<string, BufferAttribute>, uv = new Float32Array(p!.count * 2), k = 1 / 0.06;
+  for (let i = 0; i < p!.count; i++) {
+    const at = [p!.getX(i) * m.scale.x, p!.getY(i) * m.scale.y, p!.getZ(i) * m.scale.z], by = [n!.getX(i), n!.getY(i), n!.getZ(i)].map(Math.abs);
+    at.splice(by.indexOf(Math.max(...by)), 1); uv.set([k * at[0]!, k * at[1]!], i * 2);
+  }
+  m.geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
 const TUBE_R = 0.007;
-/** Lays the weave flat on each face at real scale (2.5 mm tows); around a tube (along x) it is wrapped instead. */
-function weaveUv(m: Mesh, tube: boolean) {
-  const { position: p, normal: n } = m.geometry.attributes as Record<string, BufferAttribute>, uv = new Float32Array(p!.count * 2), k = 1 / 0.01;
+/** Lays a texture `size` metres wide flat on each face, the weave at real scale (2.5 mm tows); around a tube (along x) it is wrapped instead. */
+function weaveUv(m: Mesh, tube: boolean, size = 0.01) {
+  const { position: p, normal: n } = m.geometry.attributes as Record<string, BufferAttribute>, uv = new Float32Array(p!.count * 2), k = 1 / size;
   for (let i = 0; i < p!.count; i++) {
     const x = p!.getX(i) * m.scale.x + m.position.x, y = p!.getY(i) * m.scale.y + m.position.y, z = p!.getZ(i) * m.scale.z + m.position.z;
     const nx = n!.getX(i), ny = n!.getY(i), nz = n!.getZ(i), h = Math.hypot(nx, nz) || 1;
