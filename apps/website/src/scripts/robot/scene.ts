@@ -119,7 +119,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 
     m.receiveShadow = true;
     if (material.startsWith('carbon')) weaveUv(m, material === 'carbon-tube');
-    if (!opts.lite && material === 'aluminium') weaveUv(m, false, 0.09); else if (!opts.lite && (material === 'silicone' || material === 'rubber')) speckleUv(m);
+    if (!opts.lite) {
+      if (material === 'aluminium' || material === 'printed') weaveUv(m, false, 0.09);
+      else if (material === 'silicone' || material === 'rubber' || mover === 'ball' || material.startsWith('plastic-')) speckleUv(m);
+    }
     if (mover === 'field') { m.castShadow = false; if (material === 'tile') grainUv(m); continue; }
     if (mover === 'ball') {
       m.position.sub(new Box3().setFromObject(m).getCenter(V(0, 0, 0)));
@@ -330,30 +333,33 @@ function light(scene: Scene, renderer: WebGLRenderer, lite: boolean) {
 
 function materialSet(lite: boolean) {
   const weave = weaveTexture();
+  const textures = new Map<() => CanvasTexture, CanvasTexture>(), speckle = () => grainTexture(110);
   /** Surface grain, too fine to see on a phone. The colour and roughness make up for the texture's average. */
   const detail = (texture: () => CanvasTexture, color: number, roughness: number, bumpScale: number) => {
     if (lite) return {};
-    const t = texture(); return { color, roughness, map: t, roughnessMap: t, bumpMap: t, bumpScale };
+    const t = textures.get(texture) ?? texture(); textures.set(texture, t);
+    return { color, roughness, map: t, roughnessMap: t, bumpMap: t, bumpScale };
   };
   const fixed: Record<string, () => Material> = {
     carbon: () => new MeshPhysicalMaterial({ map: weave, bumpMap: weave, bumpScale: 0.25, roughness: 0.46, metalness: 0.15, clearcoat: 0.55, clearcoatRoughness: 0.28 }),
-    printed: () => new MeshStandardMaterial({ color: 0x141415, roughness: 0.72 }),
+    printed: () => new MeshStandardMaterial({ color: 0x141415, roughness: 0.72, ...detail(layerTexture, 0x202022, 0.86, 0.6) }),
     aluminium: () => new MeshStandardMaterial({ color: 0xdfe1e4, metalness: 0.9, roughness: 0.42, ...detail(brushedTexture, 0xeef0f3, 0.5, 0.12) }),
     steel: () => new MeshStandardMaterial({ color: 0xb4b6ba, metalness: 1, roughness: 0.22 }),
-    rubber: () => new MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.93, ...detail(() => grainTexture(110), 0x131314, 1, 0.5) }),
-    silicone: () => new MeshPhysicalMaterial({ color: 0x9a4fd0, roughness: 0.5, ...detail(() => grainTexture(110), 0xb35cf0, 0.68, 0.35), sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xd9b3ff) }),
+    rubber: () => new MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.93, ...detail(speckle, 0x131314, 1, 0.5) }),
+    silicone: () => new MeshPhysicalMaterial({ color: 0x9a4fd0, roughness: 0.5, ...detail(speckle, 0xb35cf0, 0.68, 0.35), sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xd9b3ff) }),
     tile: () => new MeshStandardMaterial({ color: 0x4a4b50, map: grainTexture(), roughness: 0.95, envMapIntensity: 0.35 }),
     rail: () => new MeshStandardMaterial({ color: 0x7d8087, metalness: 0.35, roughness: 0.5, emissive: 0x1c1d21 }), // the glow stands in for the hall's light on the side away from the key light
     seam: () => new MeshStandardMaterial({ color: 0x101012, roughness: 1, envMapIntensity: 0.2 }),
     poly: () => new MeshPhysicalMaterial({ color: 0xe6eef2, roughness: 0.07, transparent: true, opacity: 0.13, depthWrite: false, side: DoubleSide }),
-    'ball-purple': () => new MeshPhysicalMaterial({ color: 0x6a12c4, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4, side: DoubleSide }),
-    'ball-green': () => new MeshPhysicalMaterial({ color: 0x0b9a2a, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4, side: DoubleSide }),
+    // the balls come right up to the screen, where specks of colour look like dirt: only their shine is uneven
+    'ball-purple': () => new MeshPhysicalMaterial({ color: 0x6a12c4, roughness: 0.38, ...detail(speckle, 0x6a12c4, 0.5, 0.07), map: null, clearcoat: 0.25, clearcoatRoughness: 0.4, side: DoubleSide }),
+    'ball-green': () => new MeshPhysicalMaterial({ color: 0x0b9a2a, roughness: 0.38, ...detail(speckle, 0x0b9a2a, 0.5, 0.07), map: null, clearcoat: 0.25, clearcoatRoughness: 0.4, side: DoubleSide }),
   };
   const made = new Map<string, Material>();
   return (name: string) => {
     if (name.startsWith('poly-')) name = 'poly'; else if (name === 'carbon-tube') name = 'carbon';
     let m = made.get(name);
-    if (!m) made.set(name, m = fixed[name]?.() ?? new MeshStandardMaterial({ color: `#${name.split('-')[1]}`, roughness: 0.5 }));
+    if (!m) made.set(name, m = fixed[name]?.() ?? new MeshStandardMaterial({ roughness: 0.5, ...detail(speckle, 0, 0.68, 0.25), color: new Color(`#${name.split('-')[1]}`).multiplyScalar(lite ? 1 : 1.4) }));
     return m;
   };
 }
@@ -383,7 +389,19 @@ function brushedTexture() {
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-/** The fine speckle of foam tiles, silicone and rubber. */
+/** The layers of a 3D print, about 0.7 mm each: coarser than real ones, which would be too fine to see. */
+function layerTexture() {
+  const n = 512, step = 4, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d')!;
+  for (let y = 0; y < n; y += step) {
+    const v = 205 + Math.random() * 35, s = g.createLinearGradient(0, y, 0, y + step);
+    s.addColorStop(0, `rgb(${v - 60} ${v - 60} ${v - 60})`); s.addColorStop(0.5, `rgb(${v} ${v} ${v})`); s.addColorStop(1, `rgb(${v - 60} ${v - 60} ${v - 60})`);
+    g.fillStyle = s; g.fillRect(0, y, n, step);
+  }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+/** The fine speckle of foam tiles, silicone, rubber and moulded plastic. */
 function grainTexture(spread = 80) {
   const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d')!, d = g.createImageData(n, n);
@@ -397,14 +415,16 @@ function grainUv(m: Mesh) {
   for (let i = 0; i < p.count; i++) { uv[i * 2] = k * (p.getX(i) * m.scale.x + m.position.x); uv[i * 2 + 1] = k * (p.getZ(i) * m.scale.z + m.position.z); }
   m.geometry.setAttribute('uv', new BufferAttribute(uv, 2));
 }
-/** Lays the speckle on each face from the side it faces most, about 0.25 mm a dot: these parts are too round for one flat direction. */
+/** Lays the speckle on each triangle from the side it faces most, about 0.25 mm a dot: these parts are too round for one flat direction. */
 function speckleUv(m: Mesh) {
-  const { position: p, normal: n } = m.geometry.attributes as Record<string, BufferAttribute>, uv = new Float32Array(p!.count * 2), k = 1 / 0.06;
-  for (let i = 0; i < p!.count; i++) {
-    const at = [p!.getX(i) * m.scale.x, p!.getY(i) * m.scale.y, p!.getZ(i) * m.scale.z], by = [n!.getX(i), n!.getY(i), n!.getZ(i)].map(Math.abs);
-    at.splice(by.indexOf(Math.max(...by)), 1); uv.set([k * at[0]!, k * at[1]!], i * 2);
+  const g = m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+  const { position: p, normal: n } = g.attributes as Record<string, BufferAttribute>, uv = new Float32Array(p!.count * 2), k = 1 / 0.06;
+  for (let i = 0; i < p!.count; i += 3) {
+    const by = [0, 1, 2].map((a) => Math.abs(n!.getComponent(i, a) + n!.getComponent(i + 1, a) + n!.getComponent(i + 2, a)));
+    const [a, b] = [0, 1, 2].filter((x) => x !== by.indexOf(Math.max(...by))), size = m.scale.toArray();
+    for (let j = i; j < i + 3; j++) uv.set([k * p!.getComponent(j, a!) * size[a!]!, k * p!.getComponent(j, b!) * size[b!]!], j * 2);
   }
-  m.geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+  g.setAttribute('uv', new BufferAttribute(uv, 2));
 }
 const TUBE_R = 0.007;
 /** Lays a texture `size` metres wide flat on each face, the weave at real scale (2.5 mm tows); around a tube (along x) it is wrapped instead. */
