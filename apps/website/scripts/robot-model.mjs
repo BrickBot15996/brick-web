@@ -28,6 +28,7 @@ function materialOf(path, p) {
   const name = path.at(-1), [r, gg, b, a] = rgb[p.mat], all = path.join('/');
   const spread = Math.max(r, gg, b) - Math.min(r, gg, b);
   if (name === 'Part 27' && path[0].startsWith('Drivetrain')) return 'carbon-tube'; // the bar high up between the inner plates
+  if (name === 'Part 35' || name === 'Part 41') return 'printed'; // as thin as the carbon plates, but 3D printed
   if (a < 255) return DECALS.includes(name) ? `poly-${name.slice(5)}` : 'poly';
   if (name.includes('Artifact')) return 'ball-purple';
   if (r === 178 && gg === 110) return 'silicone';
