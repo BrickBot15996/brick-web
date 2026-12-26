@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
-import { ANGLE_MAX, ANGLE_MIN, FLOOR, SHAFTS, WHEELS, eyeAt, wheelRatio } from './rig';
+import { ANGLE_MAX, ANGLE_MIN, FLOOR, SHAFTS, WHEELS, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
@@ -32,6 +32,8 @@ const FLIGHTS = [0.6, 0.68, 0.76];
 const LOB = 1.2;
 /** Where each ball hits the screen: middle, left, right (-1…1). */
 const HITS = [0, -0.6, 0.6];
+/** How far the intake's first row of wheels rises, in mm: over each ball that passes below, and once all three are in. */
+const LIFT_BALL = 2, LIFT_FULL = 5;
 const HIT_TIME = 0.09, FALL_TIME = 0.6, PAUSE = 0.1;
 /** Balls roll in at ROLL_SPEED (m/s); once the intake touches them they average GRAB_SPEED until they are in place. */
 const ROLL_SPEED = 1.15, GRAB_SPEED = 2.6, ROLL_GAP = 0.27;
@@ -106,7 +108,8 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const pivot = (parent: Object3D, at: Vector3, origin = V(0, 0, 0)) => { const o = new Group(); o.position.copy(at).sub(origin); parent.add(o); return { o, at }; };
   const chassis = pivot(scene, V(0, 0, 0));
   const turret = pivot(scene, TURRET), flywheel = pivot(turret.o, FLYWHEEL, TURRET), stopper = pivot(turret.o, STOPPER, TURRET);
-  const shafts = SHAFTS.map(([y, z]) => pivot(scene, V(0, y!, z!))), wheels = WHEELS.map((at) => ({ ...pivot(scene, V(...at)), ratio: wheelRatio(at) }));
+  const intake = pivot(scene, V(0, SHAFTS[1]![0], SHAFTS[1]![1]));
+  const shafts = SHAFTS.map(([y, z], i) => (i ? pivot(scene, V(0, y!, z!)) : pivot(intake.o, V(0, y!, z!), intake.at))), wheels = WHEELS.map((at) => ({ ...pivot(scene, V(...at)), ratio: wheelRatio(at) }));
   const materials = materialSet(opts.lite);
   const balls: Group[] = [];
   gltf.scene.updateMatrixWorld(true);
@@ -132,7 +135,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       for (const color of ['ball-purple', 'ball-green', 'ball-purple']) { const g = new Group(), b = m.clone(); b.material = materials(color); g.add(b); scene.add(g); balls.push(g); }
       continue;
     }
-    const p = mover === 'chassis' ? chassis : mover === 'turret' ? turret : mover === 'flywheel' ? flywheel : mover === 'stopper' ? stopper : (mover.startsWith('wheel') ? wheels : shafts)[Number(mover.slice(5))]!;
+    const p = mover === 'chassis' ? chassis : mover === 'turret' ? turret : mover === 'flywheel' ? flywheel : mover === 'stopper' ? stopper : mover === 'intake' ? intake : (mover.startsWith('wheel') ? wheels : shafts)[Number(mover.slice(5))]!;
     m.position.sub(p.at);
     p.o.add(m);
     const id = material.match(/^poly-(\d+)$/)?.[1];
@@ -196,7 +199,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   };
 
   // ── State ──
-  let phase: 'load' | 'ready' | 'shoot' = 'load', t = 0, rollers = 0, wanted = false;
+  let phase: 'load' | 'ready' | 'shoot' = 'load', t = 0, rollers = 0, wanted = false, lift = opts.still ? LIFT_FULL : 0;
   const travelled = [0, 0, 0], from = V(0, 0, 0), aim = V(0, 0, 0), bend = V(0, 0, 0), at = V(0, 0, 0), view = V(0, 0, 0), roll = new Quaternion();
   const feedLength = EXIT - RESTS[2]!;
   /** All three are fed in contact, so they keep their spacing; the last one leaves exactly at FEED_TIME. */
@@ -250,6 +253,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       const d = s - travelled[i]!; travelled[i] = s;
       if (d) ball.quaternion.premultiply(roll.setFromAxisAngle(V(1, 0, 0), -d / BALL_R));
     });
+    // each ball pushes the first row of wheels up as it passes below; once all are in the intake lifts clear, and it comes down again to shoot
+    const under = phase === 'load' ? Math.max(...balls.map((b) => LIFT_BALL * smooth(1.5 - Math.abs(b.position.z - SHAFTS[0]![1]) / 0.04))) : phase === 'ready' ? LIFT_FULL : 0;
+    lift += (under - lift) * (1 - Math.exp(-dt * (phase === 'load' && under > lift ? 140 : 16)));
+    intake.o.rotation.x = intakeTilt(lift);
     stopper.o.rotation.y = phase === 'shoot' ? STOPPER_OPEN * (smooth(t / STOPPER_TIME) - smooth((t - STOPPER_TIME - FEED_TIME - 0.15) / 0.25)) : 0;
     // the rollers turn only while they carry balls; the flywheel never stops
     const carrying = phase === 'load' ? true : phase === 'shoot' && t > STOPPER_TIME && t < STOPPER_TIME + FEED_TIME;
@@ -299,7 +306,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     scroll: spin.scroll,
     hits(x, y) {
       ray.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
-      return [chassis.o, turret.o].some((o) => ray.ray.intersectsBox(box.setFromObject(o)));
+      return [chassis.o, intake.o, turret.o].some((o) => ray.ray.intersectsBox(box.setFromObject(o)));
     },
     dispose() { stop(); seen.disconnect(); sized.disconnect(); renderer.dispose(); },
     step(dt) { stop(); step(dt); }, gap() { return Math.min(...[[0, 1], [1, 2], [0, 2]].map(([a, b]) => (balls[a!]!.visible && balls[b!]!.visible ? balls[a!]!.position.distanceTo(balls[b!]!.position) : 1))); },

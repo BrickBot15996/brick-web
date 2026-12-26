@@ -3,14 +3,17 @@
 
 /** Roller shafts (all along x) as [y, z], and which way each turns to carry a ball inwards. */
 export const SHAFTS: [number, number, number][] = [[0.1377, 0.2304, 1], [0.1656, 0.1592, 1], [0.181, 0.0865, 1], [0.1946, 0.0544, 1], [0.1616, -0.103, 1], [0.1318, -0.0887, -1], [0.1946, -0.1019, -1]];
+/** The front of the intake, with the first shaft, tilts about the second shaft. This is the turn about +x that lifts the first row of wheels by `mm`. */
+export const intakeTilt = (mm: number) => -mm / 1000 / (SHAFTS[0]![1] - SHAFTS[1]![1]);
 /** Drive wheels: the middle of each, with its gear and axle turning along x. */
 export const WHEELS: [number, number, number][] = [[-0.146, 0.044, 0.1106], [0.146, 0.044, 0.1106], [-0.146, 0.044, -0.1136], [0.146, 0.044, -0.1136]];
 const WHEEL_R = 0.0515;
 /** How far a wheel turns about +x for each turn of the robot on the spot (counted like view angles). Mecanum wheels cover their distance to the side and to the front added up. */
 export const wheelRatio = ([x, , z]: readonly number[]) => (-Math.sign(x!) * (Math.abs(x!) + Math.abs(z!))) / WHEEL_R;
 export const TURRET = [0, 0, -0.021] as const;
-export const FLYWHEEL = [0.079, 0.274, -0.0735] as const;
-export const FLYWHEEL_AXIS = [0.5415, 0, 0.8407] as const;
+/** The axis is 0.4° off the CAD's ([0.5541, 0, 0.8324]), which makes the flywheel wobble a little, like a real one. */
+export const FLYWHEEL = [0.0789, 0.274, -0.0734] as const;
+export const FLYWHEEL_AXIS = [0.5478, 0, 0.8366] as const;
 /** Heading (atan2(x, z)) the turret shoots at in the CAD pose. */
 export const CAD_HEADING = Math.atan2(0.8407, -0.5415);
 

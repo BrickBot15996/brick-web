@@ -9,7 +9,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { Worker, isMainThread } from 'node:worker_threads';
 import { look, open, pick, save, shaded, walk } from './cad.mjs';
-import { SHAFTS, WHEELS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, TARGET, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
+import { SHAFTS, WHEELS, TURRET, FLYWHEEL, FLYWHEEL_AXIS, CAD_HEADING, ANGLE_MIN, ANGLE_MAX, TARGET, intakeTilt, KEY_LIGHT, eyeAt, headingAt, lightTurn } from '../src/scripts/robot/rig.ts';
 
 const assets = new URL('../../../assets/', import.meta.url);
 const keep = process.argv.indexOf('--keep-hidden');
@@ -52,7 +52,9 @@ function moverOf(path, node, lo, hi) {
   if (!/^(Indexer|Molded)/.test(path[0])) return 'chassis';
   const y = (lo[1] + hi[1]) * 500, z = (lo[2] + hi[2]) * 500, round = Math.abs(hi[1] - lo[1] - hi[2] + lo[2]) < 0.004;
   const i = SHAFTS.findIndex(([sy, sz]) => Math.hypot(y - sy * 1000, z - sz * 1000) < (/Slant|Vector/.test(path.join('/')) ? 26 : round ? 2.5 : 0));
-  return i < 0 ? 'chassis' : `shaft${i}`;
+  if (i >= 0) return `shaft${i}`;
+  // the front of the intake tilts; the rod of the servo that lifts it and the long belt further back stay
+  return path[0].startsWith('Molded') && Math.hypot(y - 196, z - 137.9) > 6 && z > 130 ? 'intake' : 'chassis';
 }
 
 // ── Walk the assembly ──
@@ -71,9 +73,12 @@ for (let i = 0; i < 4; i++) assert.equal(items.filter((p) => p.mover === `wheel$
 /** Moves a point of the CAD pose to where its mover has it, with the turret turned by `yaw` and the wheels by `spin`. */
 function poser(mover, yaw, spin) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cs = Math.cos(spin), ss = Math.sin(spin), shaft = mover.startsWith('shaft') ? SHAFTS[mover.slice(5)] : mover.startsWith('wheel') ? WHEELS[mover.slice(5)].slice(1) : null, [ax, , az] = FLYWHEEL_AXIS;
+  // the intake is lowered, half up or up, in turn from one view to the next
+  const tilt = mover === 'intake' || mover === 'shaft0' ? intakeTilt([0, 2, 5][Math.round(spin / 1.7) % 3]) : 0, ct = Math.cos(tilt), st = Math.sin(tilt);
   return (p, k, o) => {
     let x = p[k], y = p[k + 1], z = p[k + 2];
     if (shaft) { const b = y - shaft[0], c = z - shaft[1]; y = shaft[0] + b * cs - c * ss; z = shaft[1] + b * ss + c * cs; }
+    if (tilt) { const b = y - SHAFTS[1][0], c = z - SHAFTS[1][1]; y = SHAFTS[1][0] + b * ct - c * st; z = SHAFTS[1][1] + b * st + c * ct; }
     if (mover === 'flywheel') {
       const a = x - FLYWHEEL[0], b = y - FLYWHEEL[1], c = z - FLYWHEEL[2], d = (a * ax + c * az) * (1 - cs);
       x = FLYWHEEL[0] + a * cs - az * b * ss + ax * d; y = FLYWHEEL[1] + b * cs + (az * a - ax * c) * ss; z = FLYWHEEL[2] + c * cs + ax * b * ss + az * d;
