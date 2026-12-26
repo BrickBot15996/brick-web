@@ -26,6 +26,8 @@ const ARC = (54 * Math.PI) / 180;
 const STOPPER_TIME = 0.2, FEED_TIME = 0.2;
 /** Short enough that a ball leaves the flywheel as fast as it was fed; slower and the next one runs into it. */
 const FLIGHTS = [0.6, 0.68, 0.76];
+/** Share of that per square root of a metre the narrow layout's lower lob rises. */
+const LOB = 1.2;
 /** Where each ball hits the screen: middle, left, right (-1…1). */
 const HITS = [0, -0.6, 0.6];
 const HIT_TIME = 0.09, FALL_TIME = 0.6, PAUSE = 0.1;
@@ -177,11 +179,11 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     return to.multiplyScalar(dist / to.dot(camera.getWorldDirection(out))).add(eye);
   };
 
-  /** Height at which a ball as far away as `p` is just out of view, with some room to spare: the higher it goes the faster it leaves, clear of the next ball. */
+  /** Height of the lob's top for a ball as far away as `p`: just out of view, or in the tall narrow layout still in sight above the robot. */
   const peak = (p: Vector3) => {
     const depth = p.sub(eye).dot(camera.getWorldDirection(out));
-    p.set(0, 1, 0.5).unproject(camera).sub(eye);
-    return eye.y + (p.y * depth) / p.dot(out) + 2 * BALL_R;
+    p.set(0, slot ? 0.8 : 1, 0.5).unproject(camera).sub(eye);
+    return eye.y + (p.y * depth) / p.dot(out) + (slot ? -1 : 2) * BALL_R;
   };
 
   // ── State ──
@@ -209,12 +211,14 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       } else if (phase === 'shoot') {
         if (t < exitAt[i]!) s += feed(t - STOPPER_TIME);
         else {
-          const f = t - exitAt[i]!, hit = FLIGHTS[i]!;
           along(EXIT, from); screenPoint(HITS[i]!, aim);
+          const top = peak(at.lerpVectors(from, aim, 0.5));
+          // the lower lob is a shorter one, as gravity has it; any slower and the balls would bump as they leave
+          const f = t - exitAt[i]!, hit = FLIGHTS[i]! * (slot ? Math.min(1, LOB * Math.sqrt(top - from.y)) : 1);
           if (f < hit) {
-            // steeper than the hood's real angle: a lob that peaks just past the top of the screen and drops back into the camera
+            // steeper than the hood's real angle: a lob that peaks near the top of the screen and drops back into the camera
             const x = f / hit, len = from.distanceTo(aim) * 0.42, to = Math.atan2(eye.x - TURRET.x, eye.z - TURRET.z);
-            bend.set(from.x + Math.sin(to) * len, 2 * peak(at.lerpVectors(from, aim, 0.5)) - (from.y + aim.y) / 2, from.z + Math.cos(to) * len);
+            bend.set(from.x + Math.sin(to) * len, 2 * top - (from.y + aim.y) / 2, from.z + Math.cos(to) * len);
             ball.position.copy(from).multiplyScalar((1 - x) ** 2).addScaledVector(bend, 2 * x * (1 - x)).addScaledVector(aim, x * x);
             ball.quaternion.premultiply(roll.setFromAxisAngle(at.crossVectors(UP, view), dt * 14));
           } else {
