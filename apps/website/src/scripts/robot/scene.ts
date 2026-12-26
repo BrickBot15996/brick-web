@@ -68,13 +68,25 @@ function grabbed(i: number, x: number, speed: number, T = GRAB_TIMES[i]!) {
   return TOUCH + d * u * u * (3 - 2 * u) + speed * T * u * (1 - u) ** 2;
 }
 
-/** The entrance, once: after ENTER_WAIT the robot drives in from ENTER_FROM metres back, braking all the way, over balls that lie at ROW (z, in the order they go in). */
-const ENTER_WAIT = 0.35, ENTER_TIME = 1.4, ENTER_FROM = 1.3, ROW = [-0.07, 0.08, 0.23];
-/** How far the robot still has to go after t seconds. */
-const behind = (t: number) => ENTER_FROM * (1 - clamp((t - ENTER_WAIT) / ENTER_TIME)) ** 2;
+/** The entrance, once: the robot pulls away ENTER_FROM metres back, drives at a steady speed and brakes on its mark, over balls that lie at ROW (z, in the order they go in). */
+const ENTER_FROM = 1.3, ENTER_SPEED = 1.1, PULL_AWAY = 0.25, BRAKE_TIME = 0.5, ROW = [-0.07, 0.08, 0.23];
+const ENTER_TIME = ENTER_FROM / ENTER_SPEED + (PULL_AWAY + BRAKE_TIME) / 2;
+/** Seconds of empty field before the robot shows at the edge of the screen; how far away that edge is depends on the screen. */
+const ENTER_WAIT = 0.15;
+/** Distance gone while the speed eases from 0 to 1 over T seconds (the integral of `smooth`). */
+const eased = (x: number, T: number) => { const u = clamp(x / T); return T * u ** 3 * (1 - u / 2) + Math.max(0, x - T); };
+/** How far the robot still has to go after t seconds: braking is pulling away played backwards. */
+const behind = (t: number) => {
+  const x = Math.min(ENTER_TIME, Math.max(0, t)), left = ENTER_TIME - x;
+  return ENTER_SPEED * (left < BRAKE_TIME ? eased(left, BRAKE_TIME) : ENTER_FROM / ENTER_SPEED - eased(x, PULL_AWAY));
+};
 /** When the intake reaches each ball of the row, how fast the robot is then, and how long the ball takes to its place: the last one's way is so short that it would seem to jump. */
-const MEETS = ROW.map((z, i) => { const left = Math.sqrt((TOUCH_Z - z) / ENTER_FROM); return { takes: Math.max(0.13, GRAB_TIMES[i]!), at: ENTER_WAIT + ENTER_TIME * (1 - left), speed: (2 * ENTER_FROM * left) / ENTER_TIME }; });
-const ENTRANCE = Math.max(ENTER_WAIT + ENTER_TIME, ...MEETS.map((m) => m.at + m.takes));
+const MEETS = ROW.map((z, i) => {
+  let at = 0, end = ENTER_TIME;
+  for (let k = 0; k < 30; k++) { const mid = (at + end) / 2; if (behind(mid) > TOUCH_Z - z) at = mid; else end = mid; }
+  return { at, speed: (behind(at - 0.001) - behind(at + 0.001)) / 0.002, takes: Math.max(0.13, GRAB_TIMES[i]!) };
+});
+const ENTRANCE = Math.max(ENTER_TIME, ...MEETS.map((m) => m.at + m.takes));
 
 export interface RobotScene { launch(): void; setAngle(deg: number): void;
   /** Dragging: `by` in degrees since the last call. */
@@ -314,6 +326,14 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 
   setPhase(opts.still ? 'ready' : 'load');
   resize();
+  if (entering) {
+    // starts the clock just before the front of the intake comes into view
+    robot.updateMatrixWorld(true);
+    box.setFromObject(intake.o).translate(V(0, 0, -robot.position.z));
+    const hidden = () => [box.min.x, box.max.x].every((x) => [box.min.y, box.max.y].every((y) => at.set(x, y, box.max.z - behind(t)).project(camera).x > 1));
+    while (t < ENTER_TIME && hidden()) t += 0.01;
+    t -= ENTER_WAIT; turn(); pose(0);
+  }
   await renderer.compileAsync(scene, camera);
   compiled = true; draw();
   sized.observe(canvas); seen.observe(canvas);
