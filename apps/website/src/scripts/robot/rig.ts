@@ -7,7 +7,7 @@ export const SHAFTS: [number, number, number][] = [[0.1377, 0.2304, 1], [0.1656,
 export const intakeTilt = (mm: number) => -mm / 1000 / (SHAFTS[0]![1] - SHAFTS[1]![1]);
 /** Drive wheels: the middle of each, with its gear and axle turning along x. */
 export const WHEELS: [number, number, number][] = [[-0.146, 0.044, 0.1106], [0.146, 0.044, 0.1106], [-0.146, 0.044, -0.1136], [0.146, 0.044, -0.1136]];
-const WHEEL_R = 0.0515;
+export const WHEEL_R = 0.0515;
 /** How far a wheel turns about +x for each turn of the robot on the spot (counted like view angles). Mecanum wheels cover their distance to the side and to the front added up. */
 export const wheelRatio = ([x, , z]: readonly number[]) => (-Math.sign(x!) * (Math.abs(x!) + Math.abs(z!))) / WHEEL_R;
 export const TURRET = [0, 0, -0.021] as const;

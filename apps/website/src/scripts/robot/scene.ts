@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
-import { ANGLE_MAX, ANGLE_MIN, FLOOR, SHAFTS, WHEELS, eyeAt, intakeTilt, wheelRatio } from './rig';
+import { ANGLE_MAX, ANGLE_MIN, FLOOR, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
@@ -54,16 +54,27 @@ const nearest = (p: Vector3) => { let best = 0, d = Infinity; for (let i = 0; i 
 const RESTS = [V(0, 0.1945, -0.021), V(0, 0.1005, 0.064), V(0, 0.0715, 0.1875)].map(nearest);
 
 /** Where a ball touches the first intake roller. */
-const TOUCH = nearest(V(0, FLOOR + BALL_R, 0.265));
+const TOUCH_Z = 0.265, TOUCH = nearest(V(0, FLOOR + BALL_R, TOUCH_Z));
 const GRAB_TIMES = RESTS.map((s) => (s - TOUCH) / GRAB_SPEED);
 const LOAD_TIME = Math.max(...GRAB_TIMES.map((g, i) => i * ROLL_GAP + TOUCH / ROLL_SPEED + g));
 /** Distance ball i has come after x seconds: steady on the floor, then snatched in and stopped by the ball above it. */
 function loading(i: number, x: number) {
   const s = Math.max(0, x) * ROLL_SPEED;
-  if (s < TOUCH) return s;
-  const d = RESTS[i]! - TOUCH, T = GRAB_TIMES[i]!, u = Math.min(1, (x - TOUCH / ROLL_SPEED) / T);
-  return TOUCH + d * u * u * (3 - 2 * u) + ROLL_SPEED * T * u * (1 - u) ** 2;
+  return s < TOUCH ? s : grabbed(i, x - TOUCH / ROLL_SPEED, ROLL_SPEED);
 }
+/** Distance ball i has come x seconds after the intake touched it at `speed`, when it takes T seconds to its place. */
+function grabbed(i: number, x: number, speed: number, T = GRAB_TIMES[i]!) {
+  const d = RESTS[i]! - TOUCH, u = Math.min(1, x / T);
+  return TOUCH + d * u * u * (3 - 2 * u) + speed * T * u * (1 - u) ** 2;
+}
+
+/** The entrance, once: after ENTER_WAIT the robot drives in from ENTER_FROM metres back, braking all the way, over balls that lie at ROW (z, in the order they go in). */
+const ENTER_WAIT = 0.35, ENTER_TIME = 1.4, ENTER_FROM = 1.3, ROW = [-0.07, 0.08, 0.23];
+/** How far the robot still has to go after t seconds. */
+const behind = (t: number) => ENTER_FROM * (1 - clamp((t - ENTER_WAIT) / ENTER_TIME)) ** 2;
+/** When the intake reaches each ball of the row, how fast the robot is then, and how long the ball takes to its place: the last one's way is so short that it would seem to jump. */
+const MEETS = ROW.map((z, i) => { const left = Math.sqrt((TOUCH_Z - z) / ENTER_FROM); return { takes: Math.max(0.13, GRAB_TIMES[i]!), at: ENTER_WAIT + ENTER_TIME * (1 - left), speed: (2 * ENTER_FROM * left) / ENTER_TIME }; });
+const ENTRANCE = Math.max(ENTER_WAIT + ENTER_TIME, ...MEETS.map((m) => m.at + m.takes));
 
 export interface RobotScene { launch(): void; setAngle(deg: number): void;
   /** Dragging: `by` in degrees since the last call. */
@@ -106,10 +117,11 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 
   // ── Hang every mesh on the part of the robot it moves with ──
   const pivot = (parent: Object3D, at: Vector3, origin = V(0, 0, 0)) => { const o = new Group(); o.position.copy(at).sub(origin); parent.add(o); return { o, at }; };
-  const chassis = pivot(scene, V(0, 0, 0));
-  const turret = pivot(scene, TURRET), flywheel = pivot(turret.o, FLYWHEEL, TURRET), stopper = pivot(turret.o, STOPPER, TURRET);
-  const intake = pivot(scene, V(0, SHAFTS[1]![0], SHAFTS[1]![1]));
-  const shafts = SHAFTS.map(([y, z], i) => (i ? pivot(scene, V(0, y!, z!)) : pivot(intake.o, V(0, y!, z!), intake.at))), wheels = WHEELS.map((at) => ({ ...pivot(scene, V(...at)), ratio: wheelRatio(at) }));
+  const robot = new Group(); scene.add(robot); // drives along z; everything below is measured from it
+  const chassis = pivot(robot, V(0, 0, 0));
+  const turret = pivot(robot, TURRET), flywheel = pivot(turret.o, FLYWHEEL, TURRET), stopper = pivot(turret.o, STOPPER, TURRET);
+  const intake = pivot(robot, V(0, SHAFTS[1]![0], SHAFTS[1]![1]));
+  const shafts = SHAFTS.map(([y, z], i) => (i ? pivot(robot, V(0, y!, z!)) : pivot(intake.o, V(0, y!, z!), intake.at))), wheels = WHEELS.map((at) => ({ ...pivot(robot, V(...at)), ratio: wheelRatio(at) }));
   const materials = materialSet(opts.lite);
   const balls: Group[] = [];
   gltf.scene.updateMatrixWorld(true);
@@ -132,7 +144,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     if (mover === 'ball') {
       m.position.sub(new Box3().setFromObject(m).getCenter(V(0, 0, 0)));
       // top, middle, bottom, as they sit in the robot
-      for (const color of ['ball-purple', 'ball-green', 'ball-purple']) { const g = new Group(), b = m.clone(); b.material = materials(color); g.add(b); scene.add(g); balls.push(g); }
+      for (const color of ['ball-purple', 'ball-green', 'ball-purple']) { const g = new Group(), b = m.clone(); b.material = materials(color); g.add(b); robot.add(g); balls.push(g); }
       continue;
     }
     const p = mover === 'chassis' ? chassis : mover === 'turret' ? turret : mover === 'flywheel' ? flywheel : mover === 'stopper' ? stopper : mover === 'intake' ? intake : (mover.startsWith('wheel') ? wheels : shafts)[Number(mover.slice(5))]!;
@@ -146,7 +158,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 
   // ── Camera: seen from the robot's side with the intake on the left; `angle` turns the view towards the intake ──
   const target = V(...rig.TARGET), shake = V(0, 0, 0);
-  let heading = 0, driven = opts.angle, width = 0, height = 0, slot = opts.slot();
+  let heading = 0, driven = opts.angle, entering = !opts.still, width = 0, height = 0, slot = opts.slot();
   const eye = V(0, 0, 0), spin = createSpin(opts.angle, opts.still);
   function place() {
     const { dist, shift } = slot ? rig.fitBetween(width, height, slot.top, slot.bottom) : rig.WIDE, { angle } = spin;
@@ -157,13 +169,17 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // It is the robot that turns, so the lights and reflections keep their place around the viewer.
     lights.rotation.y = scene.environmentRotation.y = rig.lightTurn(angle);
-    heading = rig.headingAt(spin.turret, dist);
+    // on its way in the robot sees the viewer at another angle than from its place
+    const seen = (Math.atan2(eye.z - target.z - robot.position.z, eye.x - target.x) * 180) / Math.PI - angle, aim = spin.turret;
+    heading = rig.headingAt(robot.position.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist);
     turret.o.rotation.y = heading - rig.CAD_HEADING;
   }
+  if (entering) robot.position.z = -behind(0);
   function turn() {
-    // the robot turns on its own wheels; view angles jump by 360 where they wrap
-    const by = (((spin.angle - driven + 540) % 360) - 180) * (Math.PI / 180); driven = spin.angle;
-    for (const w of wheels) w.o.rotation.x += Math.max(-WHEEL_STEP, Math.min(WHEEL_STEP, w.ratio * by));
+    // the robot turns and drives on its own wheels; view angles jump by 360 where they wrap
+    const z = entering ? -behind(t) : 0, by = (((spin.angle - driven + 540) % 360) - 180) * (Math.PI / 180); driven = spin.angle;
+    const ahead = (z - robot.position.z) / WHEEL_R; robot.position.z = z;
+    for (const w of wheels) w.o.rotation.x += Math.max(-WHEEL_STEP, Math.min(WHEEL_STEP, w.ratio * by + ahead));
     opts.onAngle(Math.round(Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, spin.angle))));
     place();
   }
@@ -215,7 +231,11 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     balls.forEach((ball, i) => {
       ball.visible = true; ball.scale.setScalar(1);
       let s = RESTS[i]!;
-      if (phase === 'load') {
+      if (phase === 'load' && entering) {
+        // the ball lies still until the intake comes over it
+        if (t < MEETS[i]!.at) { ball.position.set(0, FLOOR + BALL_R, ROW[i]! - robot.position.z); travelled[i] = TOUCH; return; }
+        s = grabbed(i, t - MEETS[i]!.at, MEETS[i]!.speed, MEETS[i]!.takes);
+      } else if (phase === 'load') {
         const x = t - i * ROLL_GAP;
         s = loading(i, x);
         ball.visible = x > 0;
@@ -269,9 +289,9 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   function step(dt: number) {
     if (wanted && spin.facing) { wanted = false; setPhase('shoot'); } // a shot asked for while the turret swings round waits for it
     t += dt;
-    if (phase === 'load' && t >= LOAD_TIME) setPhase('ready');
+    if (phase === 'load' && t >= (entering ? ENTRANCE : LOAD_TIME)) { entering = false; turn(); setPhase('ready'); }
     if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
-    if (spin.step(dt)) turn();
+    if (spin.step(dt) || entering) turn();
     pose(dt); draw();
   }
 
