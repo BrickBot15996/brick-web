@@ -122,20 +122,12 @@ const ENTER = ['.rows > li', '.steps > li', '.does > li', '.reach__list > li', '
   '.dphotos > li', '.stable tbody tr', '.score__table tr', '.pstat', '.sbuild__card', '.give__card', '.desc', '.bank', '.way', '.note',
   '.lead', '.intro__ftc', '.tiers', '.score__board', 'figure.board'].join();
 if ('IntersectionObserver' in window && !reduce && !settled) {
-  // An item starts once its photos are decoded, or its frame would move without them and they would pop in midway.
-  // One that is slow to load, or fails, holds its item back for 3 s at most.
-  const photosReady = (el: HTMLElement) => {
-    const photos = [...el.querySelectorAll('img')].map((img) => img.decode().catch(() => {}));
-    return photos.length ? Promise.race([Promise.all(photos), new Promise((done) => setTimeout(done, 3000))]) : null;
-  };
   const io = new IntersectionObserver((entries) => {
     entries.filter((e) => e.isIntersecting).forEach((e, i) => {
       const el = e.target as HTMLElement;
-      const enter = () => el.classList.replace('wait', 'enter');
       el.style.setProperty('--d', String(Math.min(i, 6)));
+      el.classList.replace('wait', 'enter');
       io.unobserve(el);
-      const ready = photosReady(el);
-      if (ready) ready.then(enter); else enter();
     });
   }, { rootMargin: '0px 0px -8% 0px' });
   // measure first, then write; an item inside another one moves with it
