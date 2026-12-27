@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
 import { ANGLE_MAX, ANGLE_MIN, FLOOR, GROUND, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
+import { HABITS, another, createShots, lasts, valueAt, type Habit } from './habits';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // Everything is in metres in the CAD frame (see rig.ts). scripts/robot-model.mjs names each mesh "<mover>|<material>".
@@ -30,8 +31,8 @@ const WHEEL_STEP = (0.4 * 2 * Math.PI) / 11;
 const FLIGHTS = [0.6, 0.68, 0.76];
 /** Share of that per square root of a metre the narrow layout's lower lob rises. */
 const LOB = 1.2;
-/** Where each ball hits the screen: middle, left, right (-1…1). */
-const HITS = [0, -0.6, 0.6];
+/** Seconds without a touch before the robot does something by itself, at least and at most, and how long it takes to drop it when it is touched. */
+const IDLE_MIN = 5, IDLE_MAX = 10, LET_GO = 0.25;
 /** How far the intake's first row of wheels rises, in mm: over each ball that passes below, and once all three are in. */
 const LIFT_BALL = 2, LIFT_FULL = 5;
 const HIT_TIME = 0.09, FALL_TIME = 0.6, PAUSE = 0.1;
@@ -143,7 +144,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const chassis = pivot(robot, V(0, 0, 0));
   const turret = pivot(robot, TURRET), flywheel = pivot(turret.o, FLYWHEEL, TURRET), stopper = pivot(turret.o, STOPPER, TURRET);
   const intake = pivot(robot, V(0, SHAFTS[1]![0], SHAFTS[1]![1]));
-  const shafts = SHAFTS.map(([y, z], i) => (i ? pivot(robot, V(0, y!, z!)) : pivot(intake.o, V(0, y!, z!), intake.at))), wheels = WHEELS.map((at) => ({ ...pivot(robot, V(...at)), ratio: wheelRatio(at) }));
+  const shafts = SHAFTS.map(([y, z], i) => (i ? pivot(robot, V(0, y!, z!)) : pivot(intake.o, V(0, y!, z!), intake.at))), wheels = WHEELS.map((at) => ({ ...pivot(robot, V(...at)), ratio: wheelRatio(at), diagonal: Math.sign(at[0] * at[2]) }));
   const materials = materialSet(opts.lite);
   const balls: Group[] = [];
   function mount(model: Object3D, decal?: Map<string, Material>) {
@@ -185,8 +186,12 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const target = V(...rig.TARGET), shake = V(0, 0, 0);
   let heading = 0, driven = opts.angle, entering = !opts.still, width = 0, height = 0, slot = opts.slot();
   const eye = V(0, 0, 0), spin = createSpin(opts.angle, opts.still);
+  /** What it is doing by itself: `share` falls from 1 to 0 when a visitor interrupts it, `side` mirrors it towards where there is room to turn. */
+  let habit: Habit | null = null, habitAt = 0, share = 1, side = 1, idle = 0, pause = IDLE_MIN, lastHabit = -1;
+  const doing = (what: keyof Habit) => (habit ? valueAt(habit[what], habitAt) * share : 0);
+  const viewed = () => spin.angle + side * doing('sway');
   function place() {
-    const { dist, shift } = slot ? rig.fitBetween(width, height, slot.top, slot.bottom) : rig.WIDE, { angle } = spin;
+    const { dist, shift } = slot ? rig.fitBetween(width, height, slot.top, slot.bottom) : rig.WIDE, angle = viewed(), away = robot.position;
     eye.set(...eyeAt(angle, dist));
     camera.position.copy(eye); camera.lookAt(target);
     camera.aspect = width / height;
@@ -196,16 +201,16 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     lights.rotation.y = scene.environmentRotation.y = rig.lightTurn(angle);
     for (const m of papers) m.envMapRotation.y = lights.rotation.y;
     // on its way in the robot sees the viewer at another angle than from its place
-    const seen = (Math.atan2(eye.z - target.z - robot.position.z, eye.x - target.x) * 180) / Math.PI - angle, aim = spin.turret;
-    heading = rig.headingAt(robot.position.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist);
+    const seen = (Math.atan2(eye.z - target.z - away.z, eye.x - target.x - away.x) * 180) / Math.PI - angle, aim = spin.turret + angle - spin.angle + side * doing('glance');
+    heading = rig.headingAt(habit || away.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist);
     turret.o.rotation.y = heading - rig.CAD_HEADING;
   }
   if (entering) robot.position.z = -behind(0);
   function turn() {
     // the robot turns and drives on its own wheels; view angles jump by 360 where they wrap
-    const z = entering ? -behind(t) : 0, by = (((spin.angle - driven + 540) % 360) - 180) * (Math.PI / 180); driven = spin.angle;
-    const ahead = (z - robot.position.z) / WHEEL_R; robot.position.z = z;
-    for (const w of wheels) w.o.rotation.x += Math.max(-WHEEL_STEP, Math.min(WHEEL_STEP, w.ratio * by + ahead));
+    const z = entering ? -behind(t) : doing('z'), x = side * doing('x'), angle = viewed(), by = (((angle - driven + 540) % 360) - 180) * (Math.PI / 180); driven = angle;
+    const ahead = (z - robot.position.z) / WHEEL_R, aside = (x - robot.position.x) / WHEEL_R; robot.position.set(x, 0, z);
+    for (const w of wheels) w.o.rotation.x += Math.max(-WHEEL_STEP, Math.min(WHEEL_STEP, w.ratio * by + ahead - w.diagonal * aside)); // to go sideways, the wheels of one diagonal turn against the other's
     opts.onAngle(Math.round(Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, spin.angle))));
     place();
   }
@@ -227,10 +232,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     const a = Math.min(((s - IN_LENGTH) * PULL) / ARC_R, ARC), d = ARC_R * (1 - Math.cos(a));
     return to.set(Math.sin(heading) * d, 0.274 + ARC_R * Math.sin(a), TURRET.z + Math.cos(heading) * d);
   }
-  const screenPoint = (x: number, to: Vector3) => {
+  const screenPoint = (x: number, y: number, to: Vector3) => {
     // half the screen's height tall when it hits, but never wider than its share of a narrow screen
     const size = Math.min(0.5, 0.3 * camera.aspect), dist = BALL_R / (size * Math.tan((camera.fov * Math.PI) / 360));
-    to.set(x, 0.02, 0.5).unproject(camera).sub(eye).normalize();
+    to.set(x, y, 0.5).unproject(camera).sub(eye).normalize();
     return to.multiplyScalar(dist / to.dot(camera.getWorldDirection(out))).add(eye);
   };
 
@@ -244,11 +249,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   // ── State ──
   let phase: 'load' | 'ready' | 'shoot' = 'load', t = 0, rollers = 0, wanted = false, lift = opts.still ? LIFT_FULL : 0;
   const travelled = [0, 0, 0], from = V(0, 0, 0), aim = V(0, 0, 0), bend = V(0, 0, 0), at = V(0, 0, 0), view = V(0, 0, 0), roll = new Quaternion();
-  const feedLength = EXIT - RESTS[2]!;
-  /** All three are fed in contact, so they keep their spacing; the last one leaves exactly at FEED_TIME. */
-  const feed = (x: number) => feedLength * Math.max(0, x / FEED_TIME) ** 1.25;
-  const exitAt = RESTS.map((s) => STOPPER_TIME + FEED_TIME * ((EXIT - s) / feedLength) ** (1 / 1.25));
-  const shotTime = Math.max(...exitAt.map((e, i) => e + FLIGHTS[i]!)) + HIT_TIME + FALL_TIME;
+  const nextShot = createShots(RESTS.map((s) => EXIT - s), FEED_TIME);
+  let shot = nextShot();
+  const exitAt = (i: number) => STOPPER_TIME + shot.leaves[i]!;
+  const shotTime = () => Math.max(...FLIGHTS.map((f, i) => exitAt(i) + f)) + HIT_TIME + FALL_TIME;
 
   function setPhase(p: typeof phase) { phase = p; t = 0; canvas.dataset.phase = p; opts.onReady(p === 'ready'); }
 
@@ -268,12 +272,12 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
         ball.visible = x > 0;
         ball.scale.setScalar(clamp(x / 0.15) || 1e-3); // from some angles the start is in view
       } else if (phase === 'shoot') {
-        if (t < exitAt[i]!) s += feed(t - STOPPER_TIME);
+        if (t < exitAt(i)) s += shot.feed(t - STOPPER_TIME);
         else {
-          along(EXIT, from); screenPoint(HITS[i]!, aim);
+          along(EXIT, from); screenPoint(...shot.hits[i]!, aim);
           const top = peak(at.lerpVectors(from, aim, 0.5));
           // the lower lob is a shorter one, as gravity has it; any slower and the balls would bump as they leave
-          const f = t - exitAt[i]!, hit = FLIGHTS[i]! * (slot ? Math.min(1, LOB * Math.sqrt(top - from.y)) : 1);
+          const f = t - exitAt(i), hit = FLIGHTS[i]! * (slot ? Math.min(1, LOB * Math.sqrt(top - from.y)) : 1);
           if (f < hit) {
             // steeper than the hood's real angle: a lob that peaks near the top of the screen and drops back into the camera
             const x = f / hit, len = from.distanceTo(aim) * 0.42, to = Math.atan2(eye.x - TURRET.x, eye.z - TURRET.z);
@@ -301,24 +305,32 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       if (d) ball.quaternion.premultiply(roll.setFromAxisAngle(V(1, 0, 0), -d / BALL_R));
     });
     // each ball pushes the first row of wheels up as it passes below; once all are in the intake lifts clear, and it comes down again to shoot
-    const under = phase === 'load' ? Math.max(...balls.map((b) => LIFT_BALL * smooth(1.5 - Math.abs(b.position.z - SHAFTS[0]![1]) / 0.04))) : phase === 'ready' ? LIFT_FULL : 0;
+    const under = phase === 'load' ? Math.max(...balls.map((b) => LIFT_BALL * smooth(1.5 - Math.abs(b.position.z - SHAFTS[0]![1]) / 0.04))) : phase === 'ready' ? LIFT_FULL * (1 - doing('tap')) : 0;
     lift += (under - lift) * (1 - Math.exp(-dt * (phase === 'load' && under > lift ? 140 : 16)));
     intake.o.rotation.x = intakeTilt(lift);
-    stopper.o.rotation.y = phase === 'shoot' ? STOPPER_OPEN * (smooth(t / STOPPER_TIME) - smooth((t - STOPPER_TIME - FEED_TIME - 0.15) / 0.25)) : 0;
+    stopper.o.rotation.y = phase === 'shoot' ? STOPPER_OPEN * (smooth(t / STOPPER_TIME) - smooth((t - STOPPER_TIME - shot.end - 0.15) / 0.25)) : 0;
     // the rollers turn only while they carry balls; the flywheel never stops
-    const carrying = phase === 'load' ? true : phase === 'shoot' && t > STOPPER_TIME && t < STOPPER_TIME + FEED_TIME;
+    const carrying = phase === 'load' ? true : phase === 'shoot' && t > STOPPER_TIME && t < STOPPER_TIME + shot.end;
     const speed = carrying ? (phase === 'shoot' ? 90 : 55) : 0;
     rollers += (speed - rollers) * (1 - Math.exp(-dt * (phase === 'shoot' ? 40 : 9)));
-    shafts.forEach(({ o }, i) => { o.rotation.x += SHAFTS[i]![2]! * rollers * dt; });
+    shafts.forEach(({ o }, i) => { o.rotation.x += SHAFTS[i]![2]! * (rollers + (i ? 0 : 40 * doing('tap'))) * dt; }); // a tap turns only the first row, clear of the balls
     flywheel.o.quaternion.premultiply(roll.setFromAxisAngle(FLYWHEEL_AXIS, -47 * dt));
   }
 
   function step(dt: number) {
-    if (wanted && spin.facing) { wanted = false; setPhase('shoot'); } // a shot asked for while the turret swings round waits for it
+    if (wanted && spin.facing && !habit) { wanted = false; shot = nextShot(); setPhase('shoot'); } // a shot asked for while the turret looks elsewhere waits for it
     t += dt;
     if (phase === 'load' && t >= (entering ? ENTRANCE : LOAD_TIME)) { entering = false; turn(); setPhase('ready'); }
-    if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
-    const turned = spin.step(dt) || entering;
+    if (phase === 'shoot' && t >= shotTime() + PAUSE) { travelled.fill(0); setPhase('load'); }
+    const spun = spin.step(dt), touched = spun || wanted || phase !== 'ready', own = !!habit;
+    if (habit) {
+      habitAt += dt; if (touched || share < 1) share -= dt / LET_GO;
+      if (share <= 0 || habitAt >= lasts(habit)) habit = null;
+    } else if ((idle = touched ? 0 : idle + dt) > pause) {
+      idle = 0; pause = IDLE_MIN + Math.random() * (IDLE_MAX - IDLE_MIN);
+      habit = HABITS[lastHabit = another(lastHabit, HABITS.length)]!; habitAt = 0; share = 1; side = spin.angle > (ANGLE_MIN + ANGLE_MAX) / 2 ? -1 : 1;
+    }
+    const turned = spun || own || entering;
     if (turned) turn();
     // the intake and the rollers take a moment to settle after the last ball
     pose(dt); draw(turned || phase !== 'ready' || t < 1.5);
