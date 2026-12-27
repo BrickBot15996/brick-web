@@ -131,6 +131,9 @@ const wraps = ['template', 'noscript'] as const;
   }
   canvas.addEventListener('pointermove', (e) => { mouse = e.pointerType === 'touch' || e.buttons ? undefined : { x: e.offsetX, y: e.offsetY }; showHint(); });
   canvas.addEventListener('pointerleave', () => { mouse = undefined; showHint(); });
+  // the turret follows the mouse all over the hero, also over the text
+  root.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') robot?.look(e.clientX - canvas.getBoundingClientRect().left); });
+  root.addEventListener('pointerleave', () => robot?.look(null));
   canvas.addEventListener('click', (e) => { if (moved < 5 && canShoot(e.offsetX, e.offsetY)) robot?.launch(); });
   canvas.addEventListener('keydown', (e) => {
     const by = { ArrowLeft: -9, ArrowDown: -9, ArrowRight: 9, ArrowUp: 9 }[e.key];

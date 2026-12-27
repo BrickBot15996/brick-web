@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
 import { ANGLE_MAX, ANGLE_MIN, FLOOR, GROUND, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
-import { HABITS, another, lasts, nextHits, valueAt, wobble, type Habit } from './habits';
+import { HABITS, another, createFollow, lasts, nextHits, valueAt, wobble, type Habit } from './habits';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // Everything is in metres in the CAD frame (see rig.ts). scripts/robot-model.mjs names each mesh "<mover>|<material>".
@@ -93,7 +93,7 @@ export interface RobotScene { launch(): void; setAngle(deg: number): void;
   /** Dragging: `by` in degrees since the last call. */
   drag(by: number): void; /** Lets go: the robot spins on and comes to rest where the turret can face the viewer. */ drop(): void;
   /** Page scroll: turns by `by` degrees. */
-  scroll(by: number): void;
+  scroll(by: number): void; /** The mouse is `x` px from the canvas's left edge, or null when it is gone: the turret follows it a little. */ look(x: number | null): void;
   /** Whether a point of the canvas (px from its top left) is on the robot, give or take: it tests the boxes around the chassis and the turret. */
   hits(x: number, y: number): boolean; dispose(): void; step(dt: number): void; /** Smallest distance between two ball centres, for checks: under 0.12 they would overlap. */ gap(): number }
 export interface Options { lite: boolean; still: boolean; angle: number;
@@ -188,6 +188,9 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const eye = V(0, 0, 0), spin = createSpin(opts.angle, opts.still);
   /** What it is doing by itself: `share` falls from 1 to 0 when a visitor interrupts it, `side` mirrors it towards where there is room to turn. */
   let habit: Habit | null = null, habitAt = 0, share = 1, side = 1, idle = 0, pause = IDLE_MIN, lastHabit = -1;
+  const follow = createFollow(); let mouse: number | null = null, poked = false;
+  /** What there is room for of it at the turret's limits. */
+  const followed = (aim: number) => Math.min(Math.max(0, ANGLE_MAX - aim), Math.max(Math.min(0, ANGLE_MIN - aim), follow.at));
   const doing = (what: keyof Habit) => (habit ? valueAt(habit[what], habitAt) * share : 0);
   const viewed = () => spin.angle + side * doing('sway');
   function place() {
@@ -202,7 +205,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     for (const m of papers) m.envMapRotation.y = lights.rotation.y;
     // on its way in the robot sees the viewer at another angle than from its place
     const seen = (Math.atan2(eye.z - target.z - away.z, eye.x - target.x - away.x) * 180) / Math.PI - angle, aim = spin.turret + angle - spin.angle + side * doing('glance');
-    heading = rig.headingAt(habit || away.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist) + (habit ? (side * share * wobble(habit.glance, habitAt) * Math.PI) / 180 : 0);
+    heading = rig.headingAt(habit || away.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + followed(aim) + seen - 360 * Math.round(seen / 360))) : aim + followed(aim), dist) + (habit ? (side * share * wobble(habit.glance, habitAt) * Math.PI) / 180 : 0);
     turret.o.rotation.y = heading - rig.CAD_HEADING;
   }
   if (entering) robot.position.z = -behind(0);
@@ -320,11 +323,11 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   }
 
   function step(dt: number) {
-    if (wanted && spin.facing && !habit) { wanted = false; hits = nextHits(); setPhase('shoot'); } // a shot asked for while the turret looks elsewhere waits for it
+    if (wanted && spin.facing && follow.centred && !habit) { wanted = false; hits = nextHits(); setPhase('shoot'); } // a shot asked for while the turret looks elsewhere waits for it
     t += dt;
     if (phase === 'load' && t >= (entering ? ENTRANCE : LOAD_TIME)) { entering = false; turn(); setPhase('ready'); }
     if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
-    const spun = spin.step(dt), touched = spun || wanted || phase !== 'ready', own = !!habit;
+    const spun = spin.step(dt), touched = spun || poked || wanted || phase !== 'ready', own = !!habit; poked = false;
     if (habit) {
       habitAt += dt; if (touched || share < 1) share -= dt / LET_GO;
       if (share <= 0 || habitAt >= lasts(habit)) habit = null;
@@ -332,7 +335,9 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       idle = 0; pause = IDLE_MIN + Math.random() * (IDLE_MAX - IDLE_MIN);
       habit = HABITS[lastHabit = another(lastHabit, HABITS.length)]!; habitAt = 0; share = 1; side = spin.angle > (ANGLE_MIN + ANGLE_MAX) / 2 ? -1 : 1;
     }
-    const turned = spun || own || entering;
+    // it looks at the viewer whenever it does anything else; view angles grow towards the left of the screen
+    const looked = follow.step(mouse === null || habit || spun || wanted || phase !== 'ready' ? 0 : ((slot ? 0.5 : 0.67) - mouse / width) / 0.4, dt);
+    const turned = spun || own || looked || entering;
     if (turned) turn();
     // the intake and the rollers take a moment to settle after the last ball
     pose(dt); draw(turned || phase !== 'ready' || t < 1.5);
@@ -381,6 +386,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     drag(by) { spin.drag(by); if (opts.still) show(); },
     drop() { spin.drop(); if (opts.still) show(); },
     scroll: spin.scroll,
+    look(x) { poked ||= x !== mouse; mouse = x; },
     hits(x, y) {
       ray.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
       return [chassis.o, intake.o, turret.o].some((o) => ray.ray.intersectsBox(box.setFromObject(o)));

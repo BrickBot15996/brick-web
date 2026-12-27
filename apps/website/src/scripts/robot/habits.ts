@@ -29,6 +29,25 @@ export function wobble(track: Track | undefined, t: number) {
   return sum;
 }
 
+/** The turret follows the mouse up to FOLLOW ° to either side, on a spring loose enough to run about 2° past a full swing. */
+const FOLLOW = 15, SPRING = 16, DAMPING = 0.55;
+export function createFollow() {
+  let at = 0, speed = 0;
+  return {
+    get at() { return at; },
+    /** Close enough to the viewer to shoot. */
+    get centred() { return Math.abs(at) < 1.5 && Math.abs(speed) < 40; },
+    /** `to` from -1 to 1. Returns whether it moved. */
+    step(to: number, dt: number) {
+      const goal = FOLLOW * Math.min(1, Math.max(-1, to)); if (at === goal && !speed) return false;
+      const n = Math.ceil(dt * 240), h = dt / n;
+      for (let i = 0; i < n; i++) { speed += (SPRING * SPRING * (goal - at) - 2 * DAMPING * SPRING * speed) * h; at += speed * h; }
+      if (Math.abs(goal - at) < 0.02 && Math.abs(speed) < 0.2) { at = goal; speed = 0; }
+      return true;
+    },
+  };
+}
+
 /** Another one of `n` than last time. */
 export const another = (last: number, n: number) => (last + 1 + Math.floor(Math.random() * (n - 1))) % n;
 
