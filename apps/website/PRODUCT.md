@@ -29,7 +29,7 @@ Success: a first-time visitor understands who BrickBot is, believes the team is 
 
 ## Positioning
 
-FIRST Tech Challenge team #15996 from "Unirea" National College, Focșani, Romania. It was the first FTC team in Vrancea county and has been active since 2016. The students design, build and program a competition robot every season. They also run the team's events, social media, design, photo/video and fundraising, and teach robotics in local primary schools.
+FIRST Tech Challenge team #15996 from "Unirea" National College, Focșani, Romania. It was the first FTC team in Vrancea county and has been active since 2016. The students design, build and program a competition robot every season. They also run the team's events, social media, design, photo/video and fundraising, and teach robotics in local secondary schools.
 
 Recent record (legacy data):
 - 2025–26 DECODE: Division Finalist Alliance and Design Award 2nd place at the FIRST Championship (Worlds) in May 2026, Finalist Alliance at the Romania National Championship, Think Award 2nd place at the East League Tournament, Finalist Alliance at the Bucharest Twin Cup.

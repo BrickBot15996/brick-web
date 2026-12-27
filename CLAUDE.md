@@ -316,7 +316,7 @@ English only. Its audience is people who arrive from social media.
   - Legacy cards:
     - "Join our global mentorship program, BrickBot Academy!" (highlighted)
     - "Support BrickBot through a secure online donation!" (now → brickbot.ro/en/donate)
-    - "Redirect 3.5% of your income tax to help BrickBot!" (visible until 24 May)
+    - "Redirect 3.5% of your income tax to help BrickBot!" (visible until 25 May)
 - Footer: "BrickBot © {year}".
 - Socials (and the contact email) are **shared** with the website footer and contact page through one source of truth in the database.
 
