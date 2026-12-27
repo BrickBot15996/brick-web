@@ -21,6 +21,14 @@
   .js:not(.settled) .phead__side { animation: rise 0.7s var(--ease) 0.1s both; }
   .js:not(.settled) :is(.phead__photo, .shead__photo) img { animation: photo-settle 1.3s var(--ease) backwards; }
 
+  /* while the font is on its way (layouts/Base.astro); only a wait long enough to notice ends in a fade */
+  .js.fontless:not(.settled) :is(.hero__line, .hero__actions, .phead__h, .shead__title, .phead__side) { animation-play-state: paused; }
+  .js.fontless:not(.settled) :is(.nav__links, .nav__actions, .devbar > *) { opacity: 0; }
+  .js.font-late:not(.settled) :is(.nav__links, .nav__actions, .devbar > *) { transition: opacity 0.35s; }
+  .js.font-late:not(.settled) .hero__line:first-child { animation-delay: 0s; }
+  .js.font-late:not(.settled) .hero__line + .hero__line { animation-delay: 0.1s; }
+  .js.font-late:not(.settled) .hero__actions { animation-delay: 0.2s; }
+
   /* tied to the scroll position; decoration only, so other browsers simply show the photo still */
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .hero__media { view-timeline: --hero; }

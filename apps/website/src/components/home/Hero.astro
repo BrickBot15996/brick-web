@@ -36,7 +36,7 @@ const wraps = ['template', 'noscript'] as const;
       const hero = document.currentScript.parentElement;
       hero.showPhoto = () => {
         if (hero.querySelector('.hero__media')) return;
-        hero.classList.remove('rb', 'is-loaded', 'is-ready');
+        hero.classList.remove('rb', 'is-lit', 'is-loaded', 'is-ready');
         hero.prepend(hero.querySelector('template').content.cloneNode(true));
       };
       let gl = null;
@@ -44,10 +44,12 @@ const wraps = ['template', 'noscript'] as const;
       if (gl) {
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         hero.classList.add('rb');
-        // ask for the models now rather than after the 3D code has loaded; `lite` is the same test as in the script below
-        const lite = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-        for (const name of [lite ? 'robot-lite' : 'robot', 'field'])
-          document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: '', fetchPriority: 'high', href: `/robot/${name}.bin` }));
+        // Ask for the models now rather than after the 3D code has loaded, but after the font, or the text would wait for them.
+        // Not with <link rel=preload>: Safari downloads those files a second time. `lite` is the same test as in the script below.
+        const lite = matchMedia('(max-width: 760px), (pointer: coarse)').matches ? '-lite' : '';
+        const font = document.fonts.load('700 1em "Anek Latin"').catch(() => {});
+        const get = (name, priority) => { const file = font.then(() => fetch(`/robot/${name}.bin`, { priority })); file.catch(() => {}); return file; };
+        hero.files = { field: get('field', 'high'), ball: get(`ball${lite}`, 'high'), robot: get(`robot${lite}`, 'auto') };
         setTimeout(() => { if (!hero.classList.contains('is-loaded')) hero.showPhoto(); }, 20000);
       } else hero.showPhoto();
     }
@@ -75,8 +77,8 @@ const wraps = ['template', 'noscript'] as const;
   <span class="rb__hint" aria-hidden="true"><span>{t.robot.hintDrag}</span><span>{t.robot.hintShoot}</span></span>
 </section>
 <script>
-  import type { RobotScene } from '../../scripts/robot/scene';
-  const root = document.querySelector<HTMLElement & { showPhoto(): void }>('.hero')!;
+  import type { Options, RobotScene } from '../../scripts/robot/scene';
+  const root = document.querySelector<HTMLElement & { showPhoto(): void; files: Options['files'] }>('.hero')!;
   const canvas = root.querySelector('canvas')!, launch = root.querySelector<HTMLButtonElement>('.rb__launch')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   launch.hidden = still;
@@ -87,7 +89,8 @@ const wraps = ['template', 'noscript'] as const;
   // without `rb` the inline check has already put the photo there
   if (root.classList.contains('rb')) import('../../scripts/robot/scene')
     .then((m) => m.createRobotScene(canvas, {
-      lite: matchMedia('(max-width: 760px), (pointer: coarse)').matches, still, angle: Number(canvas.ariaValueNow),
+      lite: matchMedia('(max-width: 760px), (pointer: coarse)').matches, still, angle: Number(canvas.ariaValueNow), files: root.files,
+      onField: () => root.classList.add('is-lit'),
       // the same query as the narrow layout in the styles; 12px of air above and below
       slot: () => matchMedia('(max-aspect-ratio: 11/10)').matches ? { top: actions.offsetTop + actions.offsetHeight + 12, bottom: dock.offsetTop - 12 } : null,
       // the button and the note come in when the first three balls are loaded; later reloads only dim the button
@@ -100,7 +103,7 @@ const wraps = ['template', 'noscript'] as const;
     }))
     .then((r) => {
       if (!root.classList.contains('rb')) { r.dispose(); return; } // too late or lost: the photo is up
-      robot = r; root.classList.add('is-loaded');
+      robot = r; root.classList.add('is-lit', 'is-loaded');
       if (!still) addEventListener('scroll', onScroll, { passive: true });
       if (import.meta.env.DEV) (window as unknown as { robot: RobotScene }).robot = r;
     })
@@ -154,8 +157,9 @@ const wraps = ['template', 'noscript'] as const;
 <style>
   .hero:not(.rb) :is(.rb__canvas, .rb__dock, .rb__hint) { display: none; }
   .rb { --cx: 67%; --dock: calc(3vw + 62px); background: #000; }
-  .rb__canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s var(--ease); }
-  .is-loaded .rb__canvas { opacity: 1; touch-action: pan-y; }
+  .rb__canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease); }
+  .is-lit .rb__canvas { opacity: 1; }
+  .is-loaded .rb__canvas { touch-action: pan-y; }
   .is-ready .rb__canvas { cursor: grab; }
   .is-ready .rb__canvas.can-shoot { cursor: pointer; }
   .is-ready .rb__canvas:active { cursor: grabbing; }

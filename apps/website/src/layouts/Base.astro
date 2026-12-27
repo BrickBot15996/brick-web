@@ -88,6 +88,18 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
   </head>
   <body style={`--wordmark: url(${cdn('brand/wordmark.svg')}); --logomark: url(${cdn('brand/logo.svg')}); --logoicon: url(${cdn('brand/logo-icon.svg')})`}>
+    {/* Until the font is there text is invisible: hold its entrances back, or they play unseen and the text pops in (styles/motion.css).
+        In the body, because scripts here wait for the stylesheets that declare the font. */}
+    <script is:inline>
+      {
+        const font = '700 1em "Anek Latin"', { classList } = document.documentElement;
+        if (!document.fonts.check(font)) {
+          classList.add('fontless');
+          const late = setTimeout(() => classList.add('font-late'), 100), show = () => { clearTimeout(late); classList.remove('fontless'); };
+          document.fonts.load(font).then(show, show); setTimeout(show, 3000);
+        }
+      }
+    </script>
     <DevBanner show={!import.meta.env.DEV && !isProduction(site)} locale={locale} />
     <a class="skip-link" href="#main">{t.skip}</a>
     <Nav locale={locale} route={route} paths={paths} />

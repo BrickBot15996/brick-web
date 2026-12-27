@@ -98,6 +98,8 @@ export interface RobotScene { launch(): void; setAngle(deg: number): void;
 export interface Options { lite: boolean; still: boolean; angle: number;
   /** Narrow layouts: the gap on the canvas the robot has to fit in, in px from its top. Null where it stands beside the text. */
   slot(): { top: number; bottom: number } | null; onReady(ready: boolean): void;
+  /** The model files, already on their way. */ files: Record<'field' | 'ball' | 'robot', Promise<Response>>;
+  /** The field with the balls is drawn; the robot follows. */ onField(): void;
   onAngle(deg: number): void }
 
 export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options): Promise<RobotScene> {
@@ -114,18 +116,20 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const camera = new PerspectiveCamera(26, 1, 0.05, 12);
   const lights = light(scene, renderer, opts.lite);
 
-  const file = opts.lite ? 'robot-lite' : 'robot';
-  const model = (name: string) => unpack(`/robot/${name}.bin`).then((glb) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''));
-  const [gltf, field, ...decals] = await Promise.all([
-    model(file), model('field'),
+  const model = (name: keyof Options['files']) => opts.files[name].then(unpack).then((glb) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''));
+  const failed = (e: unknown) => { sized.disconnect(); renderer.dispose(); throw e; };
+  const sized = new ResizeObserver(() => resize());
+  const robotFiles = Promise.all([
+    model('robot'),
     ...['28', '32', '34', '61', '62'].map(async (id) => {
       const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp`);
       t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
       // no tone mapping: it turns the brand yellow pale. The grey keeps the brightest side from clipping instead.
       return [id, new MeshPhysicalMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide })] as const;
     }),
-  ]).catch((e) => { renderer.dispose(); throw e; });
-  const decal = new Map(decals);
+  ]);
+  robotFiles.catch(() => {}); // handled where it is awaited, after the field
+  const [field, ballModel] = await Promise.all([model('field'), model('ball')]).catch(failed);
 
   // ── Hang every mesh on the part of the robot it moves with ──
   const pivot = (parent: Object3D, at: Vector3, origin = V(0, 0, 0)) => { const o = new Group(); o.position.copy(at).sub(origin); parent.add(o); return { o, at }; };
@@ -136,35 +140,38 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const shafts = SHAFTS.map(([y, z], i) => (i ? pivot(robot, V(0, y!, z!)) : pivot(intake.o, V(0, y!, z!), intake.at))), wheels = WHEELS.map((at) => ({ ...pivot(robot, V(...at)), ratio: wheelRatio(at) }));
   const materials = materialSet(opts.lite);
   const balls: Group[] = [];
-  gltf.scene.updateMatrixWorld(true);
-  const meshes: Mesh[] = [];
-  for (const s of [gltf.scene, field.scene]) s.traverse((o) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh); });
-  for (const m of meshes) {
-    // three.js strips some characters from node names; the untouched one is in userData
-    const [mover, material] = ((m.userData.name as string | undefined) ?? m.name).split('|') as [string, string];
-    const made = materials(material); m.material = made;
-    m.castShadow = !material.startsWith('poly');
-    if (made.side === FrontSide) made.shadowSide = FrontSide; // the build keeps the faces the light sees
+  function mount(model: Object3D, decal?: Map<string, Material>) {
+    model.updateMatrixWorld(true);
+    const meshes: Mesh[] = [];
+    model.traverse((o) => { if ((o as Mesh).isMesh) meshes.push(o as Mesh); });
+    for (const m of meshes) {
+      // three.js strips some characters from node names; the untouched one is in userData
+      const [mover, material] = ((m.userData.name as string | undefined) ?? m.name).split('|') as [string, string];
+      const made = materials(material); m.material = made;
+      m.castShadow = !material.startsWith('poly');
+      if (made.side === FrontSide) made.shadowSide = FrontSide; // the build keeps the faces the light sees
 
-    m.receiveShadow = true;
-    if (material.startsWith('carbon')) weaveUv(m, material === 'carbon-tube');
-    if (!opts.lite) {
-      if (material === 'aluminium' || material === 'printed') weaveUv(m, false, 0.09);
-      else if (material === 'silicone' || material === 'rubber' || mover === 'ball' || material.startsWith('plastic-')) speckleUv(m);
+      m.receiveShadow = true;
+      if (material.startsWith('carbon')) weaveUv(m, material === 'carbon-tube');
+      if (!opts.lite) {
+        if (material === 'aluminium' || material === 'printed') weaveUv(m, false, 0.09);
+        else if (material === 'silicone' || material === 'rubber' || mover === 'ball' || material.startsWith('plastic-')) speckleUv(m);
+      }
+      if (mover === 'field') { m.castShadow = false; if (material === 'tile') grainUv(m); continue; }
+      if (mover === 'ball') {
+        m.position.sub(new Box3().setFromObject(m).getCenter(V(0, 0, 0)));
+        // top, middle, bottom, as they sit in the robot
+        for (const color of ['ball-purple', 'ball-green', 'ball-purple']) { const g = new Group(), b = m.clone(); b.material = materials(color); g.add(b); robot.add(g); balls.push(g); }
+        continue;
+      }
+      const p = mover === 'chassis' ? chassis : mover === 'turret' ? turret : mover === 'flywheel' ? flywheel : mover === 'stopper' ? stopper : mover === 'intake' ? intake : (mover.startsWith('wheel') ? wheels : shafts)[Number(mover.slice(5))]!;
+      m.position.sub(p.at);
+      p.o.add(m);
+      const id = material.match(/^poly-(\d+)$/)?.[1];
+      if (id) p.o.add(sticker(m, id, decal!.get(id)!));
     }
-    if (mover === 'field') { m.castShadow = false; if (material === 'tile') grainUv(m); continue; }
-    if (mover === 'ball') {
-      m.position.sub(new Box3().setFromObject(m).getCenter(V(0, 0, 0)));
-      // top, middle, bottom, as they sit in the robot
-      for (const color of ['ball-purple', 'ball-green', 'ball-purple']) { const g = new Group(), b = m.clone(); b.material = materials(color); g.add(b); robot.add(g); balls.push(g); }
-      continue;
-    }
-    const p = mover === 'chassis' ? chassis : mover === 'turret' ? turret : mover === 'flywheel' ? flywheel : mover === 'stopper' ? stopper : mover === 'intake' ? intake : (mover.startsWith('wheel') ? wheels : shafts)[Number(mover.slice(5))]!;
-    m.position.sub(p.at);
-    p.o.add(m);
-    const id = material.match(/^poly-(\d+)$/)?.[1];
-    if (id) p.o.add(sticker(m, id, decal.get(id)!));
   }
+  mount(field.scene); mount(ballModel.scene);
   field.scene.rotation.y = rig.FIELD_TURN;
   lights.add(field.scene); // the camera goes round the robot, so what should stand still for the viewer turns with it
 
@@ -320,12 +327,18 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   const start = () => { if (!raf && !opts.still) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const seen = new IntersectionObserver(([e]) => (e!.isIntersecting ? start() : stop()));
-  const sized = new ResizeObserver(resize);
 
   const ray = new Raycaster(), box = new Box3();
 
   setPhase(opts.still ? 'ready' : 'load');
   resize();
+  if (entering) {
+    // the empty field with the balls on it; it stands still, so getting the robot ready can't make it stutter
+    await renderer.compileAsync(scene, camera).catch(failed);
+    compiled = true; draw(); sized.observe(canvas); opts.onField();
+  }
+  const [gltf, ...decals] = await robotFiles.catch(failed);
+  mount(gltf.scene, new Map(decals));
   if (entering) {
     // starts the clock just before the front of the intake comes into view
     robot.updateMatrixWorld(true);
@@ -354,9 +367,8 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
 }
 
 /** The .glb files are gzipped by the build and unpacked here, because hosts don't compress that file type themselves. */
-async function unpack(url: string) {
-  const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error(`${url}: ${res.status}`);
+async function unpack(res: Response) {
+  if (!res.ok || !res.body) throw new Error(`${res.url}: ${res.status}`);
   return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 

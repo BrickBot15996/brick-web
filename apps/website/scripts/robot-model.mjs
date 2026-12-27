@@ -1,6 +1,6 @@
 // Turns the Onshape export (assets/cad/Robot.gltf, ~470 MB, not in git: it is on the team's Google Drive) and assets/robot-decals/ into what the home hero loads:
 //   node apps/website/scripts/robot-model.mjs
-// Output: public/robot/{robot,robot-lite}.bin (gzipped .glb) and public/robot/decal-*.webp. Each mesh is named "<mover>|<material>".
+// Output: public/robot/{robot,ball}{,-lite}.bin (gzipped .glb; the ball has its own file because the page shows it before the robot is there) and public/robot/decal-*.webp. Each mesh is named "<mover>|<material>".
 // Triangles no visitor can ever see are left out. To check that, `--keep-hidden <folder>` writes complete models there instead.
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -118,7 +118,7 @@ function visible(parts, step) {
   return kept;
 }
 
-async function write(file, error, minSize, step) {
+async function write(suffix, error, minSize, step) {
   const groups = new Map(), simplified = new Map(), parts = []; let all = 0, tris = 0;
   for (const p of items) {
     if (p.size < minSize) continue;
@@ -140,12 +140,15 @@ async function write(file, error, minSize, step) {
     const key = `${p.mover}|${p.material}`; if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push({ P: pick(full.P, use), N: pick(full.N, use) });
   }
-  await save(new URL(file, out), groups, `${tris} of ${all} triangles`);
+  const ballOnly = [...groups].filter(([key]) => key.startsWith('ball|')); assert.equal(ballOnly.length, 1);
+  groups.delete(ballOnly[0][0]);
+  await save(new URL(`ball${suffix}.bin`, out), new Map(ballOnly), 'the ball');
+  await save(new URL(`robot${suffix}.bin`, out), groups, `${tris} of ${all} triangles, the ball included`);
 }
 // the two models are built side by side
-if (!isMainThread) { await write('robot-lite.bin', 0.0009, 0.012, 4); process.exit(); }
+if (!isMainThread) { await write('-lite', 0.0009, 0.012, 4); process.exit(); }
 new Worker(new URL(import.meta.url), { argv: process.argv.slice(2) }).on('error', (e) => { throw e; });
-await write('robot.bin', 0.00025, 0.004, 3);
+await write('', 0.00025, 0.004, 3);
 
 for (const [src, w] of [['Part 28', 1280], ['Part 32', 1024], ['Part 34', 1024], ['Part 61', 1600], ['Part 62', 1600]])
   await sharp(fileURLToPath(new URL(`robot-decals/${src}.png`, assets))).flatten({ background: '#000' }).resize({ width: w, withoutEnlargement: true }).webp({ quality: 88 }).toFile(fileURLToPath(new URL(`decal-${src.slice(5)}.webp`, out)));
