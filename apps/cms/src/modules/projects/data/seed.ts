@@ -16,7 +16,7 @@ const projectRows: ProjectSeed[] = [
     name: { en: 'BrickBot Caravan', ro: 'BrickBot Caravan' },
     summary: { en: 'A series of visits and presentations in the schools of our town.', ro: 'O serie de vizite și prezentări în școlile din orașul nostru.' } },
   { id: 'first-steps-into-steam', external: null, editedBy: vlad, editedAt: daysAgo(12, 18),
-    name: { en: 'FIRST Steps Into STEAM', ro: 'FIRST Steps Into STEAM' },
+    name: { en: 'FIRST Step Into STEAM', ro: 'FIRST Step Into STEAM' },
     summary: { en: 'Technical and non-technical workshops that introduce secondary school students from rural areas to STEAM education.', ro: 'Ateliere tehnice și non-tehnice prin care le prezentăm educația STEAM elevilor de gimnaziu din mediul rural.' } },
   { id: 'ftc-sparks', external: null, editedBy: ana, editedAt: daysAgo(15, 16),
     name: { en: 'FTC Sparks', ro: 'FTC Sparks' },

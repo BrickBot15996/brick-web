@@ -257,7 +257,7 @@ Photos and videos showing the **fun, human side** of the team and of competition
   - Focșani Tech Challenge: a league meet we organise each year to bring the teams from our area to our town
   - Brick By Brick School: our structured preparation programme for recruits
   - BrickBot Caravan: visits and presentations in the schools of our town
-  - FIRST Steps Into STEAM: technical and non-technical workshops introducing secondary school students from rural areas to STEAM
+  - FIRST Step Into STEAM: technical and non-technical workshops introducing secondary school students from rural areas to STEAM
   - FTC Sparks: online meetups with teams from all over the world, sharing experiences and perspectives
   - BrickDocs: our documentation platform (external, `docs.brickbot.ro`)
 - Legacy projects (The Vault, Checkpoint, Sparks, BrickBot Academy, SimplicityFTC) are not on the site; BrickBot Academy stays a short URL (`/academy`) and a linktree card.
