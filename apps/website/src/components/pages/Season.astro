@@ -11,13 +11,14 @@ import { routes, site, type Locale } from '../../lib/site';
 import { awardParts, awardText } from '../../lib/awards';
 import { type Season } from '../../lib/seasons';
 import { content } from '../../lib/content';
-import { teamEvents, type ScoutEvent } from '../../lib/ftcscout';
+import { inRomanian, teamEvents, type ScoutEvent } from '../../lib/ftcscout';
 import { eventNode, jsonLd } from '../../lib/schema';
 interface Props { locale: Locale; season: Season }
 const { locale, season } = Astro.props;
 const [seasons, gallery, { posts }, media] = await Promise.all([content.loadSeasons(), content.loadGallery(), content.loadBlog(), content.loadMedia()]);
 const base = routes.seasons[locale];
-const events: ScoutEvent[] = season.ftc ? await teamEvents(season.ftc) : [];
+const official: ScoutEvent[] = season.ftc ? await teamEvents(season.ftc) : [];
+const events = locale === 'ro' ? official.map(inRomanian) : official;
 const today = new Date().toISOString().slice(0, 10);
 const matched = (code: string) => season.awards.filter((a) => a.at === code);
 // A custom rank / result an editor set on an imported event (CMS Seasons module) replaces the imported one.

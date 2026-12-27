@@ -73,8 +73,8 @@ const allianceOf = (types: Set<string>, isDivision: boolean): ScoutEvent['allian
 
 /** FTCScout shows names and places as event organisers typed them: tidy them for a sponsor-facing page. */
 const NAME_FIX: Record<string, string> = { 'Meet TehnoZ (principle name TBA)': 'Meet TehnoZ' };
-/** Romanian place names inside event names get the same diacritics as places. */
-const fixName = (n: string) => Object.entries({ Braila: 'Brăila', Focsani: 'Focșani', Timisoara: 'Timișoara', Pitesti: 'Pitești', Barlad: 'Bârlad', Botosani: 'Botoșani', Buzau: 'Buzău' })
+/** Romanian place names inside event and venue names get the same diacritics as places. */
+const fixName = (n: string) => Object.entries({ Braila: 'Brăila', Focsani: 'Focșani', Timisoara: 'Timișoara', Pitesti: 'Pitești', Barlad: 'Bârlad', Botosani: 'Botoșani', Buzau: 'Buzău', Bucuresti: 'București', BUCURESTI: 'București', 'Piatra Neamt': 'Piatra Neamț', 'Sala Polivalenta': 'Sala Polivalentă', 'Colegiul National': 'Colegiul Național' })
   .reduce((acc, [a, b]) => acc.replace(new RegExp(`\\b${a}\\b`, 'g'), b), NAME_FIX[n] ?? n);
 const CITY_FIX: Record<string, string> = {
   'Piatra - Neamț': 'Piatra Neamț', 'Piatra Neamt': 'Piatra Neamț', 'Piatra Neamţ': 'Piatra Neamț', 'Piatra-Neamț': 'Piatra Neamț',
@@ -83,9 +83,16 @@ const CITY_FIX: Record<string, string> = {
 };
 const place = (city: string | null, state: string | null, country: string | null) => {
   const c = city ? (CITY_FIX[city.trim()] ?? city.trim()) : null;
-  // Romanian county codes (VN, NT…) mean nothing to most readers; US states stay (Houston, TX).
-  return [c, country === 'Romania' ? null : state, country].filter(Boolean).join(', ');
+  // County and region codes (VN, 36…) mean nothing to most readers; US states stay (Houston, TX).
+  return [c, country === 'USA' ? state : null, country].filter(Boolean).join(', ');
 };
+
+/** The place and venue as the Romanian pages write them. Only a city that ends a venue is translated: "School of Bucharest" is a name. */
+export const inRomanian = (e: ScoutEvent): ScoutEvent => ({
+  ...e,
+  place: e.place.replace(/^Bucharest\b/, 'București').replace(/Romania$/, 'România').replace(/Italy$/, 'Italia').replace(/USA$/, 'SUA'),
+  venue: e.venue && e.venue.replace(/, Bucharest$/, ', București'),
+});
 
 const memo = new Map<number, Promise<ScoutEvent[]>>();
 
@@ -116,7 +123,7 @@ async function load(season: number): Promise<ScoutEvent[]> {
       start: info.start,
       end: info.end,
       place: place(info.city, info.state, info.country),
-      venue: info.venue && info.venue.trim() !== 'TBD' ? info.venue.trim().replace(/[,\s]+$/, '') : null,
+      venue: info.venue && info.venue.trim() !== 'TBD' ? fixName(info.venue.trim()).replace(/[,\s]+$/, '') : null,
       remote: info.remote,
       rank: ev.stats?.rank ?? null,
       played: (ev.stats?.qualMatchesPlayed ?? 0) > 0,
