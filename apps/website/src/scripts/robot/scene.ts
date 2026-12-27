@@ -551,7 +551,7 @@ function weaveUv(m: Mesh, tube: boolean, size = 0.01) {
 }
 
 /** A printed sticker: the outer face of a polycarbonate panel, with the artwork fitted to the panel's outline. */
-/** The stickers are glued on by hand: a square of STICKER metres of grainy paper with slight waves, as a normal map that repeats without a seam.
+/** The stickers are glued on by hand: a square of STICKER metres of grainy paper with slight waves and a few air bubbles, as a normal map that repeats without a seam.
  *  Slopes are stored STEEPER times too steep, because 8 bits are too coarse for ones this gentle. */
 const STICKER = 0.5, STEEPER = 4;
 function stickerNormals() {
@@ -560,6 +560,17 @@ function stickerNormals() {
   // [waves across, waves up, steepest slope, phase]
   const waves = [[1, 0, 0.08], [0, 1, 0.06], [1, 2, 0.05], [-3, 1, 0.05], [2, 4, 0.03], [-5, 3, 0.025], [7, 4, 0.015]].map(([a, b, slope]) => { const l = Math.hypot(a!, b!); return [a!, b!, (slope! * a!) / l, (slope! * b!) / l, random() * 2 * Math.PI] as const; });
   for (let i = 0; i < n * n; i++) for (const [a, b, sx, sy, phase] of waves) { const c = Math.cos(((a * (i % n) + b * Math.floor(i / n)) / n) * 2 * Math.PI + phase); dx[i]! += sx * c; dy[i]! += sy * c; }
+  // air bubbles, apart from each other so that no two make a shape together
+  const bubbles: [number, number][] = [], apart = (a: number, b: number) => Math.min(Math.abs(a - b), n - Math.abs(a - b));
+  while (bubbles.length < 30) {
+    const x = Math.floor(random() * n), y = Math.floor(random() * n); if (bubbles.some(([a, b]) => Math.hypot(apart(a, x), apart(b, y)) < 50)) continue;
+    bubbles.push([x, y]);
+    const size = 1.6 + random() * 2.2, wide = size * (0.9 + random() * 0.2), slope = 0.2 + random() * 0.15;
+    for (let v = -14; v <= 14; v++) for (let u = -14; u <= 14; u++) {
+      const i = ((y + v + n) % n) * n + ((x + u + n) % n), f = -slope * 1.65 * Math.exp(-((u / wide) ** 2 + (v / size) ** 2) / 2); // 1.65: `slope` is the steepest it gets
+      dx[i]! += (f * u) / wide; dy[i]! += (f * v) / size;
+    }
+  }
   for (let i = 0; i < n * n; i++) { dx[i]! += (random() - 0.5) * 0.05; dy[i]! += (random() - 0.5) * 0.05; } // the paper's grain
   for (let i = 0; i < n * n; i++) { const x = -dx[i]! * STEEPER, y = -dy[i]! * STEEPER, l = Math.hypot(x, y, 1); d.set([x / l, y / l, 1 / l].map((k) => Math.round(127.5 + 127.5 * k)), i * 4); d[i * 4 + 3] = 255; }
   const t = new DataTexture(d, n, n); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
