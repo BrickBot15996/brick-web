@@ -51,6 +51,29 @@
 @keyframes drift { from { translate: 0 -5%; } to { translate: 0 5%; } }
 @keyframes draw { from { transform: scaleY(0); } }
 
+/* Safari 27.3 (macOS 27.3.1) plays opacity, translate and scale animations outside the page, and while the page scrolls they
+   freeze and then jump to the end. Animating custom properties instead makes the page draw every frame itself.
+   shortcut: Safari on a computer only (phones are smooth), by a feature only Safari supports; delete this block once a Safari release fixes it. */
+@property --in-o { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --in-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --in-r { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --in-s { syntax: '<number>'; inherits: false; initial-value: 1; }
+@supports (font: -apple-system-body) {
+  @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .js:not(.settled) .enter { opacity: var(--in-o); translate: 0 var(--in-y); animation-name: enter-drawn; }
+    .js:not(.settled) figure.enter:not(.intro__photo, .reach__a, .reach__b) img { scale: var(--in-s); animation-name: settle-drawn; }
+    .js:not(.settled) [data-reveal] { opacity: var(--in-o); transform: translateY(var(--in-y)); transition: --in-o 0.9s var(--ease), --in-y 0.9s var(--ease), clip-path 0.9s var(--ease); }
+    .js:not(.settled) [data-reveal]:not(.is-in) { --in-o: 0; --in-y: 26px; opacity: var(--in-o); transform: translateY(var(--in-y)); }
+    .js:not(.settled) .swall[data-reveal] > li {
+      opacity: var(--in-o); translate: 0 var(--in-y); rotate: var(--in-r);
+      transition: --in-o 0.35s calc(var(--i) * 38ms), --in-y 0.7s var(--ease) calc(var(--i) * 38ms), --in-r 0.7s var(--ease) calc(var(--i) * 38ms);
+    }
+    .js:not(.settled) .swall[data-reveal]:not(.is-in) > li { --in-o: 0; --in-y: -46px; --in-r: -2.5deg; opacity: var(--in-o); translate: 0 var(--in-y); rotate: var(--in-r); }
+  }
+}
+@keyframes enter-drawn { from { --in-o: 0; --in-y: 30px; } }
+@keyframes settle-drawn { from { --in-s: 1.09; } }
+
 /* underlines that draw from the left */
 .nav__link { position: relative; }
 .nav__link::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; }
