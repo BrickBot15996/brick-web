@@ -336,7 +336,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       habit = HABITS[lastHabit = another(lastHabit, HABITS.length)]!; habitAt = 0; share = 1; side = spin.angle > (ANGLE_MIN + ANGLE_MAX) / 2 ? -1 : 1;
     }
     // it looks at the viewer whenever it does anything else; view angles grow towards the left of the screen
-    const looked = follow.step(mouse === null || habit || spun || wanted || phase !== 'ready' ? 0 : ((slot ? 0.5 : 0.67) - mouse / width) / 0.4, dt);
+    const looked = follow.step(mouse === null || habit || spun || wanted || entering || phase === 'shoot' ? 0 : ((slot ? 0.5 : 0.67) - mouse / width) / 0.4, dt);
     const turned = spun || own || looked || entering;
     if (turned) turn();
     // the intake and the rollers take a moment to settle after the last ball
