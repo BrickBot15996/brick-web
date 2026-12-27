@@ -53,13 +53,13 @@
 
 /* Safari 27.3 (macOS 27.3.1) plays opacity, translate and scale animations outside the page, and while the page scrolls they
    freeze and then jump to the end. Animating custom properties instead makes the page draw every frame itself.
-   shortcut: Safari on a computer only (phones are smooth), by a feature only Safari supports; delete this block once a Safari release fixes it. */
+   shortcut: Safari only, iPhones included (same engine, not tested there), by a feature only it supports; delete this block once a Safari release fixes it. */
 @property --in-o { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --in-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --in-r { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @property --in-s { syntax: '<number>'; inherits: false; initial-value: 1; }
 @supports (font: -apple-system-body) {
-  @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     .js:not(.settled) .enter { opacity: var(--in-o); translate: 0 var(--in-y); animation-name: enter-drawn; }
     .js:not(.settled) figure.enter:not(.intro__photo, .reach__a, .reach__b) img { scale: var(--in-s); animation-name: settle-drawn; }
     .js:not(.settled) [data-reveal] { opacity: var(--in-o); transform: translateY(var(--in-y)); transition: --in-o 0.9s var(--ease), --in-y 0.9s var(--ease), clip-path 0.9s var(--ease); }
