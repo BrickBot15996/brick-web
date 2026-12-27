@@ -142,9 +142,12 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .groups__cap a:hover { color: var(--yellow); }
 
 /* partners: tiers */
-.tiers { background: var(--surface); --pad: 10px; padding: var(--pad); }
+.tiers { background: var(--surface); --slide: 0.45s var(--ease); --pad: 10px; padding: var(--pad); }
 .tiers__cols { --col-w: calc(72% / var(--n)); position: relative; overflow: hidden; border-radius: var(--r-in); }
-.tiers__lit { position: absolute; inset-block: 0; right: 0; width: var(--col-w); translate: calc((var(--at, var(--n)) - var(--n)) * 100%) 0; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--yellow); border-radius: var(--r-in); transition: translate 0.45s var(--ease); }
+.tiers__lit, .tiers__cols::after { position: absolute; inset-block: 0; right: 0; width: var(--col-w); translate: calc((var(--at, var(--n)) - var(--n)) * 100%) 0; border-radius: var(--r-in); transition: translate var(--slide); }
+.tiers__lit { background: var(--surface-2); }
+/* its border is drawn over the table, or the lines between the rows would cut it */
+.tiers__cols::after { content: ''; z-index: 1; box-shadow: inset 0 0 0 2px var(--yellow); pointer-events: none; }
 .tiers__table { position: relative; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .tiers__table thead th:not(:first-child) { position: relative; width: var(--col-w); }
 .tiers__pick { display: block; color: inherit; text-decoration: none; outline: 0; }
@@ -172,8 +175,13 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 /* the name is the card's link, stretched over the card */
 .tiers__cardhead .tiers__name { font-size: 1.6rem; letter-spacing: 0.04em; line-height: 1.1; }
 .tiers__cardhead .tiers__name::after { content: ''; position: absolute; inset: 0; }
-.tiers__want { position: absolute; left: 0; top: 0; z-index: 3; padding: 9px 14px; border-radius: 10px; background: var(--yellow); color: #000; font-weight: 700; font-stretch: 110%; line-height: 1.1; white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.9; transform-origin: 0 0; transition: opacity 0.15s, scale 0.2s var(--ease); }
+.tiers__want { display: flex; gap: 0.28em; position: absolute; left: 0; top: 0; z-index: 3; padding: 9px 14px; border-radius: 10px; background: var(--yellow); color: #000; font-weight: 700; font-stretch: 110%; line-height: 1.1; white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.9; transform-origin: 0 0; transition: opacity 0.15s, scale 0.2s var(--ease); }
 .tiers__want.is-on { opacity: 1; scale: 1; }
+/* a window over all the names in a row: it slides to the package's name together with the highlight */
+.tiers__names { display: flex; overflow-x: clip; }
+.tiers__names b { flex: none; padding-right: 1em; font-weight: inherit; }
+.tiers__want.is-on .tiers__names { transition: width var(--slide); }
+.tiers__want.is-on b { transition: translate var(--slide); }
 .tiers__card ul { list-style: none; padding: 0; display: grid; gap: 8px; }
 .tiers__card li { display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .tiers__card .tick { margin: 0; width: 18px; height: 18px; flex: none; }
@@ -284,7 +292,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .seasonnav__yrs { font-size: 0.92rem; color: var(--ink-3); }
 .seasonnav a[aria-current='page'] { background: var(--yellow); color: var(--black); }
 .seasonnav a[aria-current='page'] .seasonnav__yrs { color: rgb(0 0 0 / 0.7); }
-@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__cols, .tiers__lit, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie { corner-shape: squircle; } }
+@supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__cols, .tiers__lit, .tiers__cols::after, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie { corner-shape: squircle; } }
 .shead__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
 .shead__title { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
 .shead__h { max-width: none; }

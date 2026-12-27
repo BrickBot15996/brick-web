@@ -99,26 +99,41 @@ onScroll();
 
 // Sponsorship packages: the highlight slides to the package pointed at or focused, and stays there. "I want …" follows the mouse.
 document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
-  const want = cols.parentElement!.querySelector<HTMLElement>('.tiers__want')!;
+  const board = cols.parentElement!;
+  const want = board.querySelector<HTMLElement>('.tiers__want')!;
+  const names = want.querySelector<HTMLElement>('.tiers__names')!;
+  const picks = [...cols.querySelectorAll('.tiers__pick')];
+  const labels = [...names.children] as HTMLElement[];
   let mouse = { clientX: 0, clientY: 0 };
+  let at = -1;
+  let width = 0; // the label's, once its name has slid in
   const place = () => {
-    const box = cols.parentElement!.getBoundingClientRect();
+    const box = board.getBoundingClientRect();
     // stays inside the board, which cuts off what sticks out: moved left at its right edge, above the mouse at its bottom
-    const x = Math.min(mouse.clientX - box.left + 14, box.width - want.offsetWidth - 8);
+    const x = Math.min(mouse.clientX - box.left + 14, box.width - width - 8);
     const y = mouse.clientY - box.top;
     want.style.translate = `${x}px ${y + 20 + want.offsetHeight + 8 > box.height ? y - want.offsetHeight - 10 : y + 20}px`;
   };
-  cols.querySelectorAll<HTMLElement>('.tiers__pick').forEach((a, i) => {
+  const name = (i: number) => {
+    at = i;
+    const w = labels[i].offsetWidth + 1 - parseFloat(getComputedStyle(labels[i]).paddingRight); // + 1: offsetWidth is rounded
+    width = want.offsetWidth - names.offsetWidth + w;
+    const before = labels.slice(0, i).reduce((sum, l) => sum + l.offsetWidth, 0);
+    names.style.width = `${w}px`;
+    for (const l of labels) l.style.translate = `${-before}px 0`;
+  };
+  picks.forEach((a, i) => {
     for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => cols.style.setProperty('--at', String(i + 1)));
-    a.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      mouse = e;
-      want.textContent = a.dataset.want!;
-      want.classList.add('is-on');
-      place();
-    });
-    a.addEventListener('pointerleave', () => want.classList.remove('is-on'));
   });
+  cols.addEventListener('pointermove', (e) => {
+    const i = picks.indexOf((e.target as Element).closest('.tiers__pick')!);
+    if (e.pointerType !== 'mouse' || i < 0) { want.classList.remove('is-on'); return; }
+    mouse = e;
+    if (i !== at) name(i);
+    place();
+    want.classList.add('is-on');
+  });
+  cols.addEventListener('pointerleave', () => want.classList.remove('is-on'));
   window.addEventListener('scroll', () => { if (want.classList.contains('is-on')) place(); }, { passive: true });
 });
 
