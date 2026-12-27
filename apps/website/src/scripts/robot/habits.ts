@@ -4,7 +4,7 @@
 type Track = readonly (readonly [number, number])[];
 export interface Habit { /** Turret, ° off the viewer. */ glance?: Track; /** Body, °; the turret stays on the viewer. */ sway?: Track; /** Driving, m: sideways (mecanum wheels) and ahead. */ x?: Track; z?: Track; /** Intake pressed down, 0 to 1. */ tap?: Track }
 export const HABITS: readonly Habit[] = [
-  { glance: [[0, 0], [0.4, 40], [1.3, 40], [1.9, -34], [2.7, -34], [3.1, 0]] },
+  { glance: [[0, 0], [0.4, 40], [1.3, 40], [1.9, -24], [2.8, -24], [3.2, 0], [4, 0]] }, // the last bit is for the wobble to die down
   { x: [[0, 0], [0.5, 0.045], [1.3, 0.045], [1.8, 0]], z: [[0.65, 0], [1.15, 0.05], [1.95, 0.05], [2.45, 0]] },
   { sway: [[0, 0], [0.7, 16], [1.2, 16], [2.1, -9], [2.5, -9], [3.1, 0]] },
   { tap: [[0, 0], [0.12, 1], [0.3, 1], [0.45, 0], [0.6, 0], [0.72, 1], [1.2, 1], [1.4, 0]] },
@@ -17,6 +17,16 @@ export function valueAt(track: Track | undefined, t: number) {
   const i = track.findIndex(([at]) => at > t); if (i < 0) return track.at(-1)![1]; if (!i) return track[0]![1];
   const [t0, a] = track[i - 1]!, [t1, b] = track[i]!;
   return a + (b - a) * smooth((t - t0) / (t1 - t0));
+}
+
+/** The turret is heavy: from just before each stop of its track it swings past and back, up to 2°, for about half a second. */
+export function wobble(track: Track | undefined, t: number) {
+  let sum = 0;
+  track?.forEach(([at, to], i) => {
+    const x = 7 * (t - at + 0.1), from = i ? track[i - 1]![1] : to;
+    if (x > 0) sum += Math.sign(to - from) * 2.2 * x * Math.exp(1 - x) * Math.sin(3.1 * x);
+  });
+  return sum;
 }
 
 /** Another one of `n` than last time. */

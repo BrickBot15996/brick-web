@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
 import { ANGLE_MAX, ANGLE_MIN, FLOOR, GROUND, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
-import { HABITS, another, lasts, nextHits, valueAt, type Habit } from './habits';
+import { HABITS, another, lasts, nextHits, valueAt, wobble, type Habit } from './habits';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // Everything is in metres in the CAD frame (see rig.ts). scripts/robot-model.mjs names each mesh "<mover>|<material>".
@@ -202,7 +202,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     for (const m of papers) m.envMapRotation.y = lights.rotation.y;
     // on its way in the robot sees the viewer at another angle than from its place
     const seen = (Math.atan2(eye.z - target.z - away.z, eye.x - target.x - away.x) * 180) / Math.PI - angle, aim = spin.turret + angle - spin.angle + side * doing('glance');
-    heading = rig.headingAt(habit || away.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist);
+    heading = rig.headingAt(habit || away.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist) + (habit ? (side * share * wobble(habit.glance, habitAt) * Math.PI) / 180 : 0);
     turret.o.rotation.y = heading - rig.CAD_HEADING;
   }
   if (entering) robot.position.z = -behind(0);
