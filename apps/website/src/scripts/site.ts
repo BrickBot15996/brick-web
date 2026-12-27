@@ -106,7 +106,7 @@ document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
   const labels = [...names.children] as HTMLElement[];
   let mouse = { clientX: 0, clientY: 0 };
   let at = -1;
-  let width = 0; // the label's, once its name has slid in
+  let width = 0; // the label's, once it has its new size
   const place = () => {
     const box = board.getBoundingClientRect();
     // stays inside the board, which cuts off what sticks out: moved left at its right edge, above the mouse at its bottom
@@ -116,11 +116,10 @@ document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
   };
   const name = (i: number) => {
     at = i;
-    const w = labels[i].offsetWidth + 1 - parseFloat(getComputedStyle(labels[i]).paddingRight); // + 1: offsetWidth is rounded
+    const w = labels[i].offsetWidth + 1; // + 1: offsetWidth is rounded
     width = want.offsetWidth - names.offsetWidth + w;
-    const before = labels.slice(0, i).reduce((sum, l) => sum + l.offsetWidth, 0);
     names.style.width = `${w}px`;
-    for (const l of labels) l.style.translate = `${-before}px 0`;
+    labels.forEach((l, j) => l.classList.toggle('is-at', j === i));
   };
   picks.forEach((a, i) => {
     for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => cols.style.setProperty('--at', String(i + 1)));
