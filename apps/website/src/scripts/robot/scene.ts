@@ -188,7 +188,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const eye = V(0, 0, 0), spin = createSpin(opts.angle, opts.still);
   /** What it is doing by itself: `share` falls from 1 to 0 when a visitor interrupts it, `side` mirrors it towards where there is room to turn. */
   let habit: Habit | null = null, habitAt = 0, share = 1, side = 1, idle = 0, pause = IDLE_MIN, lastHabit = -1;
-  const follow = createFollow(); let mouse: number | null = null, poked = false;
+  const follow = createFollow(); let mouse: number | null = null;
   /** What there is room for of it at the turret's limits. */
   const followed = (aim: number) => Math.min(Math.max(0, ANGLE_MAX - aim), Math.max(Math.min(0, ANGLE_MIN - aim), follow.at));
   const doing = (what: keyof Habit) => (habit ? valueAt(habit[what], habitAt) * share : 0);
@@ -327,7 +327,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     t += dt;
     if (phase === 'load' && t >= (entering ? ENTRANCE : LOAD_TIME)) { entering = false; turn(); setPhase('ready'); }
     if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
-    const spun = spin.step(dt), touched = spun || poked || wanted || phase !== 'ready', own = !!habit; poked = false;
+    const spun = spin.step(dt), touched = spun || wanted || phase !== 'ready', own = !!habit;
     if (habit) {
       habitAt += dt; if (touched || share < 1) share -= dt / LET_GO;
       if (share <= 0 || habitAt >= lasts(habit)) habit = null;
@@ -335,8 +335,8 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       idle = 0; pause = IDLE_MIN + Math.random() * (IDLE_MAX - IDLE_MIN);
       habit = HABITS[lastHabit = another(lastHabit, HABITS.length)]!; habitAt = 0; share = 1; side = spin.angle > (ANGLE_MIN + ANGLE_MAX) / 2 ? -1 : 1;
     }
-    // it looks at the viewer whenever it does anything else; view angles grow towards the left of the screen
-    const looked = follow.step(mouse === null || habit || spun || wanted || entering || phase === 'shoot' ? 0 : ((slot ? 0.5 : 0.67) - mouse / width) / 0.4, dt);
+    // it looks at the viewer while it shoots or turns, and looks around on its own; view angles grow towards the left of the screen
+    const looked = follow.step(mouse === null || habit?.glance || spun || wanted || entering || phase === 'shoot' ? 0 : ((slot ? 0.5 : 0.67) - mouse / width) / 0.4, dt);
     const turned = spun || own || looked || entering;
     if (turned) turn();
     // the intake and the rollers take a moment to settle after the last ball
@@ -386,7 +386,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     drag(by) { spin.drag(by); if (opts.still) show(); },
     drop() { spin.drop(); if (opts.still) show(); },
     scroll: spin.scroll,
-    look(x) { poked ||= x !== mouse; mouse = x; },
+    look(x) { mouse = x; },
     hits(x, y) {
       ray.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
       return [chassis.o, intake.o, turret.o].some((o) => ray.ray.intersectsBox(box.setFromObject(o)));
