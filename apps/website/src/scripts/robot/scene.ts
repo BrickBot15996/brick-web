@@ -1,11 +1,11 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, BackSide, Box3, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, DoubleSide, DirectionalLight, FrontSide, Group, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster,
-  RepeatWrapping, Scene, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Object3D,
+  RepeatWrapping, Scene, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Texture,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
-import { ANGLE_MAX, ANGLE_MIN, FLOOR, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
+import { ANGLE_MAX, ANGLE_MIN, FLOOR, GROUND, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
@@ -121,12 +121,14 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const failed = (e: unknown) => { sized.disconnect(); renderer.dispose(); throw e; };
   const sized = new ResizeObserver(() => resize());
   const robotFiles = Promise.all([
-    model('robot'),
+    model('robot'), new TextureLoader().loadAsync(`/robot/ground.webp?v=${opts.version}`),
     ...['28', '32', '34', '61', '62'].map(async (id) => {
       const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp?v=${opts.version}`);
       t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
       // no tone mapping: it turns the brand yellow pale. The grey keeps the brightest side from clipping instead.
-      return [id, new MeshPhysicalMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide })] as const;
+      const m = new MeshPhysicalMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide });
+      m.onBeforeCompile = shutIn;
+      return [id, m] as const;
     }),
   ]);
   robotFiles.catch(() => {}); // handled where it is awaited, after the field
@@ -341,8 +343,8 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     await renderer.compileAsync(scene, camera).catch(failed);
     compiled = true; draw(); sized.observe(canvas); opts.onField();
   }
-  const [gltf, ...decals] = await robotFiles.catch(failed);
-  mount(gltf.scene, new Map(decals));
+  const [gltf, shadow, ...decals] = await robotFiles.catch(failed);
+  mount(gltf.scene, new Map(decals)); robot.add(contact(shadow));
   if (entering) {
     // starts the clock just before the front of the intake comes into view
     robot.updateMatrixWorld(true);
@@ -407,6 +409,26 @@ function light(scene: Scene, renderer: WebGLRenderer, lite: boolean) {
   return lights;
 }
 
+/** Takes the contact shadows of the model build (scripts/occlusion.mjs) off the light from all around, and a little off the lamps' light. Models without them have none. */
+function shutIn(shader: { vertexShader: string; fragmentShader: string }) {
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float _ao; varying float vShut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvShut = _ao;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShut;').replace('#include <aomap_fragment>', `
+    float open = 1.0 - vShut; open = pow(open, 1.4);
+    reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= open; reflectedLight.directDiffuse *= mix(1.0, open, 0.35); reflectedLight.directSpecular *= mix(1.0, open, 0.35);
+    #ifdef USE_CLEARCOAT
+      clearcoatSpecularIndirect *= open;
+    #endif
+    #ifdef USE_SHEEN
+      sheenSpecularIndirect *= open;
+    #endif`);
+}
+/** The robot's contact shadow on the floor; it drives along. */
+function contact(map: Texture) {
+  const m = new Mesh(new PlaneGeometry(GROUND, GROUND), new MeshBasicMaterial({ color: 0, alphaMap: map, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = FLOOR + 0.0004; m.renderOrder = -1;
+  return m;
+}
+
 function materialSet(lite: boolean) {
   const weave = weaveTexture();
   const textures = new Map<() => CanvasTexture, CanvasTexture>(), speckle = () => grainTexture(110);
@@ -436,6 +458,7 @@ function materialSet(lite: boolean) {
     if (name.startsWith('poly-')) name = 'poly'; else if (name === 'carbon-tube') name = 'carbon';
     let m = made.get(name);
     if (!m) made.set(name, m = fixed[name]?.() ?? new MeshStandardMaterial({ roughness: 0.5, ...detail(speckle, 0, 0.68, 0.25), color: new Color(`#${name.split('-')[1]}`).multiplyScalar(lite ? 1 : 1.4) }));
+    m.onBeforeCompile = shutIn;
     return m;
   };
 }
@@ -527,15 +550,15 @@ function weaveUv(m: Mesh, tube: boolean, size = 0.01) {
 function sticker(m: Mesh, id: string, material: Material) {
   const src = m.geometry, p = src.attributes.position as BufferAttribute, n = src.attributes.normal as BufferAttribute, idx = src.index!;
   const outward = id === '28' ? V(0, 0, -1) : id === '32' || id === '62' ? V(-1, 0, 0) : V(1, 0, 0);
-  const right = V(0, 0, 0).crossVectors(UP, outward), pos: number[] = [], nor: number[] = [], h: number[] = [], v: number[] = [], a = V(0, 0, 0);
+  const right = V(0, 0, 0).crossVectors(UP, outward), shade = src.attributes._ao, shut: number[] = [], pos: number[] = [], nor: number[] = [], h: number[] = [], v: number[] = [], a = V(0, 0, 0);
   for (let i = 0; i < idx.count; i++) {
     const k = idx.getX(i - (i % 3)); if (n.getX(k) * outward.x + n.getZ(k) * outward.z < 0.9) continue;
     a.fromBufferAttribute(p, idx.getX(i)).multiply(m.scale).add(m.position);
-    h.push(a.dot(right)); v.push(a.y); a.addScaledVector(outward, 0.0002); pos.push(a.x, a.y, a.z); nor.push(outward.x, 0, outward.z);
+    h.push(a.dot(right)); v.push(a.y); a.addScaledVector(outward, 0.0002); pos.push(a.x, a.y, a.z); nor.push(outward.x, 0, outward.z); if (shade) shut.push(shade.getX(idx.getX(i)));
   }
   const min = (l: number[]) => l.reduce((x, y) => Math.min(x, y), Infinity), max = (l: number[]) => l.reduce((x, y) => Math.max(x, y), -Infinity);
   const h0 = min(h), v0 = min(v), hw = max(h) - h0, vh = max(v) - v0;
-  const g = new BufferGeometry();
+  const g = new BufferGeometry(); if (shut.length) g.setAttribute('_ao', new BufferAttribute(new Float32Array(shut), 1));
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3));
   g.setAttribute('uv', new BufferAttribute(new Float32Array(h.flatMap((x, i) => [(x - h0) / hw, (v[i]! - v0) / vh])), 2));
   const mesh = new Mesh(g, material); mesh.castShadow = mesh.receiveShadow = true;

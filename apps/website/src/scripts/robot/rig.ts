@@ -48,5 +48,7 @@ export function fitBetween(width: number, height: number, top: number, bottom: n
 
 /** Top of the field's tiles, where the wheels stand. */
 export const FLOOR = -0.0075;
+/** Width of the square under the robot that its contact shadow covers. */
+export const GROUND = 0.9;
 /** The field stands still like the lights. This turn puts its far corner behind the robot, a little to the left. */
 export const FIELD_TURN = (27 * Math.PI) / 180;

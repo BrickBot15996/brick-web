@@ -149,7 +149,7 @@ export function look(list, seen, eye, target, poseOf, px = 0.0003, cx0 = W / 2, 
 /** The triangles `use` of a flat list of corners. */
 export const pick = (a, use) => { const o = new Float32Array(use.length * 9); use.forEach((t, i) => o.set(a.subarray(t * 9, t * 9 + 9), i * 9)); return o; };
 
-/** One mesh per group ("<mover>|<material>" → [{ P, N }]), compressed and gzipped. */
+/** One mesh per group ("<mover>|<material>" → [{ P, N }], with contact shadows `A` or without), compressed and gzipped. */
 export async function save(url, groups, note) {
   const doc = new Document(), buffer = doc.createBuffer(), scene = doc.createScene();
   for (const [key, list] of groups) {
@@ -157,6 +157,7 @@ export async function save(url, groups, note) {
     const prim = doc.createPrimitive()
       .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(join('P')).setBuffer(buffer))
       .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(join('N')).setBuffer(buffer));
+    if (list[0].A) prim.setAttribute('_AO', doc.createAccessor().setType('SCALAR').setArray(Uint8Array.from(join('A'), (x) => Math.round(63 * x) * 4)).setNormalized(true).setBuffer(buffer));
     scene.addChild(doc.createNode(key).setMesh(doc.createMesh(key).addPrimitive(prim)));
   }
   await doc.transform(weld(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 8 }));
