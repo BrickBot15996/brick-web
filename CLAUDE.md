@@ -36,7 +36,7 @@ There is no separate admin app: user and permission management is a section of t
 | Hosting | **Cloudflare Workers with static assets**, deployed by Workers Builds from GitHub | All four apps are static, which avoids the 3 MiB Worker size limit on the free plan. |
 | Analytics | Cloudflare Web Analytics | Replaces the old Vercel Analytics. |
 | Bot protection | Cloudflare Turnstile | Contact form. |
-| Forms | **Google Forms** (kept) | Recruiting, Academy, portfolio submission. Linked through short URLs. |
+| Forms | **Google Forms** (kept) | Recruiting, Academy. Linked through short URLs. |
 | Donations | Stripe payment link (kept) | **When Stripe is added, the donate function must also take RON transactions.** The Romanian pages show RON (rounded up to the nearest 5 RON at the BNR rate, `fx_rates`), and their donations must be charged in RON, not EUR. The website's donation pop-up (Stripe's Payment Element, `components/DonateDialog.astro`) already charges RON on Romanian pages; the donation site's checkout still charges EUR only. On phones, the sticky Donate button opens a donation sheet (apps/donate); when Stripe is added, put Stripe's Payment Element in that sheet instead of the Checkout redirect. |
 
 ### Content flow
@@ -281,7 +281,6 @@ Starting set (seed):
 |---|---|
 | `/apply` | `https://forms.gle/kr4LBrLzFzvTW4S18` |
 | `/academy` | `https://forms.gle/16HcqxaW3yd2SXBd7` |
-| `/submit-portfolio` | `https://forms.gle/YGcVdcwkANbtqKNs5` |
 | `/formular230` | `https://formular230.ro/asociatia-brickbot` |
 | `/stripe` | `https://donate.stripe.com/00w6oI2wK5wBfQT0Sw5J602` (new; `/donate` and `/doneaza` are now real pages) |
 | `/docs` | `https://docs.brickbot.ro` |
