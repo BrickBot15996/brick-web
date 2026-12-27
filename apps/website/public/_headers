@@ -4,3 +4,7 @@
   Cache-Control: public, max-age=31536000, immutable
   # Stripe's card form (an iframe on js.stripe.com) uses the same font.
   Access-Control-Allow-Origin: *
+
+# The home hero's 3D files: their addresses carry a version that follows their contents (components/home/Hero.astro).
+/robot/*
+  Cache-Control: public, max-age=31536000, immutable

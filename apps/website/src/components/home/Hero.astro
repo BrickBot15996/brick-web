@@ -1,4 +1,6 @@
 ---
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 /**
  * The home hero: the 2025–26 robot in 3D (scripts/robot/scene.ts), or the photo or video set in the CMS wherever that can't be shown
  * (no WebGL 2 or no graphics acceleration, a failed or very slow download, a lost graphics context, no JavaScript).
@@ -10,6 +12,10 @@ import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { copy } from '../../lib/copy';
 import { content } from '../../lib/content';
+// Browsers keep the robot's files for good (public/_headers), so their addresses change with their contents.
+const robotDir = new URL('public/robot/', `file://${process.cwd()}/`), robotHash = createHash('sha256');
+for (const file of readdirSync(robotDir).sort()) robotHash.update(readFileSync(new URL(file, robotDir)));
+const robotVersion = robotHash.digest('hex').slice(0, 10);
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale].hero;
@@ -19,7 +25,7 @@ const words = hero.tagline[locale].trim().split(/\s+/);
 const cut = Math.ceil(words.length / 2);
 const wraps = ['template', 'noscript'] as const;
 ---
-<section class="hero" aria-labelledby="hero-h">
+<section class="hero" aria-labelledby="hero-h" data-version={robotVersion}>
   {wraps.map((Wrap) => (
     <Wrap>
       <div class="hero__media">
@@ -48,7 +54,7 @@ const wraps = ['template', 'noscript'] as const;
         // Not with <link rel=preload>: Safari downloads those files a second time. `lite` is the same test as in the script below.
         const lite = matchMedia('(max-width: 760px), (pointer: coarse)').matches ? '-lite' : '';
         const font = document.fonts.load('700 1em "Anek Latin"').catch(() => {});
-        const get = (name, priority) => { const file = font.then(() => fetch(`/robot/${name}.bin`, { priority })); file.catch(() => {}); return file; };
+        const get = (name, priority) => { const file = font.then(() => fetch(`/robot/${name}.bin?v=${hero.dataset.version}`, { priority })); file.catch(() => {}); return file; };
         hero.files = { field: get('field', 'high'), ball: get(`ball${lite}`, 'high'), robot: get(`robot${lite}`, 'auto') };
         setTimeout(() => { if (!hero.classList.contains('is-loaded')) hero.showPhoto(); }, 20000);
       } else hero.showPhoto();
@@ -89,7 +95,7 @@ const wraps = ['template', 'noscript'] as const;
   // without `rb` the inline check has already put the photo there
   if (root.classList.contains('rb')) import('../../scripts/robot/scene')
     .then((m) => m.createRobotScene(canvas, {
-      lite: matchMedia('(max-width: 760px), (pointer: coarse)').matches, still, angle: Number(canvas.ariaValueNow), files: root.files,
+      lite: matchMedia('(max-width: 760px), (pointer: coarse)').matches, still, angle: Number(canvas.ariaValueNow), files: root.files, version: root.dataset.version!,
       onField: () => root.classList.add('is-lit'),
       // the same query as the narrow layout in the styles; 12px of air above and below
       slot: () => matchMedia('(max-aspect-ratio: 11/10)').matches ? { top: actions.offsetTop + actions.offsetHeight + 12, bottom: dock.offsetTop - 12 } : null,

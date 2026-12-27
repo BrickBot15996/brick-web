@@ -1,7 +1,7 @@
 import {
-  ACESFilmicToneMapping, Box3, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DoubleSide, DirectionalLight, FrontSide, Group, Mesh,
+  ACESFilmicToneMapping, AdditiveBlending, BackSide, Box3, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, DoubleSide, DirectionalLight, FrontSide, Group, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster,
-  RepeatWrapping, Scene, SpotLight, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Object3D,
+  RepeatWrapping, Scene, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, type Material, type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
@@ -98,7 +98,7 @@ export interface RobotScene { launch(): void; setAngle(deg: number): void;
 export interface Options { lite: boolean; still: boolean; angle: number;
   /** Narrow layouts: the gap on the canvas the robot has to fit in, in px from its top. Null where it stands beside the text. */
   slot(): { top: number; bottom: number } | null; onReady(ready: boolean): void;
-  /** The model files, already on their way. */ files: Record<'field' | 'ball' | 'robot', Promise<Response>>;
+  /** The model files, already on their way. */ files: Record<'field' | 'ball' | 'robot', Promise<Response>>; /** Goes behind the decals' addresses: browsers keep them for good. */ version: string;
   /** The field with the balls is drawn; the robot follows. */ onField(): void;
   onAngle(deg: number): void }
 
@@ -108,6 +108,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // see draw()
   const maxRatio = Math.min(devicePixelRatio, opts.lite ? 1.5 : 2);
   renderer.setPixelRatio(maxRatio);
 
@@ -122,7 +123,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const robotFiles = Promise.all([
     model('robot'),
     ...['28', '32', '34', '61', '62'].map(async (id) => {
-      const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp`);
+      const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp?v=${opts.version}`);
       t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
       // no tone mapping: it turns the brand yellow pale. The grey keeps the brightest side from clipping instead.
       return [id, new MeshPhysicalMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25, side: DoubleSide })] as const;
@@ -209,7 +210,8 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     width = r.width; height = r.height; slot = opts.slot(); renderer.setSize(width, height, false); place(); pose(0); draw();
   }
   let compiled = false;
-  const draw = () => { if (!compiled) return; camera.position.copy(eye).add(shake); renderer.render(scene, camera); };
+  /** Shadows are nearly half of the work, so a robot at rest keeps the ones it has: only its flywheel turns, which casts the same shadow all the way round. */
+  const draw = (moved = true) => { if (!compiled) return; if (moved) renderer.shadowMap.needsUpdate = true; camera.position.copy(eye).add(shake); renderer.render(scene, camera); };
 
   // ── Ball positions ──
   const out = V(0, 0, 0);
@@ -310,8 +312,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     t += dt;
     if (phase === 'load' && t >= (entering ? ENTRANCE : LOAD_TIME)) { entering = false; turn(); setPhase('ready'); }
     if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
-    if (spin.step(dt) || entering) turn();
-    pose(dt); draw();
+    const turned = spin.step(dt) || entering;
+    if (turned) turn();
+    // the intake and the rollers take a moment to settle after the last ball
+    pose(dt); draw(turned || phase !== 'ready' || t < 1.5);
   }
 
   // ── Loop: runs only while the hero is on screen; browsers already pause it in hidden tabs ──
@@ -381,15 +385,23 @@ function light(scene: Scene, renderer: WebGLRenderer, lite: boolean) {
   const rim = new DirectionalLight(0xc9d2ff, 1.1); rim.position.set(-1.6, 0.9, -1.6);
   const lights = new Group(); lights.add(key, key.target, rim); scene.add(lights);
 
-  const studio = new Scene();
-  const panel = (w: number, h: number, power: number, color: number, x: number, y: number, z: number) => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide }));
+  // What the metal and the clear coats reflect: softboxes that fade towards their edges, and around them a dim sports hall. It is drawn once.
+  const studio = new Scene(), glow = glowTexture();
+  const panel = (w: number, h: number, power: number, color: number, x: number, y: number, z: number, soft = true) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide, ...(soft && { map: glow, blending: AdditiveBlending, transparent: true, depthWrite: false }) }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
   };
-  studio.background = new Color(0x050506);
-  panel(3, 1.2, 9, 0xfff3e0, 3, 4, 3); panel(0.7, 4, 5, 0xffffff, 4, 1.2, -3.2); panel(5, 0.6, 3, 0xbfcaff, -4, 2.5, -2); panel(1.2, 1.2, 4, 0xffffff, 2.5, 0.8, 4.5); panel(3.5, 1.4, 5, 0xffffff, 5, 1.6, 0.4);
+  // the hall: dark walls, a floor lit in the middle
+  studio.add(new Mesh(new SphereGeometry(12, 32, 16), new MeshBasicMaterial({ color: 0x040405, side: BackSide })));
+  const floor = new Mesh(new CircleGeometry(7, 48), new MeshBasicMaterial({ color: new Color(0x8a8a92).multiplyScalar(0.2), map: glow, blending: AdditiveBlending, transparent: true, depthWrite: false }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.1; studio.add(floor);
+  // the softboxes
+  panel(3.4, 1.5, 11, 0xfff3e0, 3, 4, 3); panel(0.9, 4.6, 6, 0xffffff, 4, 1.2, -3.2); panel(6, 0.8, 3.4, 0xbfcaff, -4, 2.5, -2); panel(1.6, 1.6, 5, 0xffffff, 2.5, 0.8, 4.5); panel(3.8, 1.6, 5, 0xffffff, 5, 1.6, 0.4);
+  // rows of lamps under the roof, and the lit top of the field's wall all the way round
+  for (const x of [-4.5, -1.5, 1.5, 4.5]) for (let z = -7; z <= 7; z += 2) panel(0.5, 0.2, 4, 0xeaf0ff, x, 5.5, z, false);
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI; panel(1.65, 0.07, 0.7, 0xc4c8d2, Math.cos(a) * 6, -0.25, Math.sin(a) * 6, false); }
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(studio, 0.03).texture; scene.environmentIntensity = 0.75;
+  scene.environment = pmrem.fromScene(studio, 0.012, 0.1, 100, { size: lite ? 256 : 512 }).texture; scene.environmentIntensity = 0.75;
   pmrem.dispose();
 
   return lights;
@@ -440,6 +452,14 @@ function weaveTexture() {
   }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
   return t;
+}
+/** A softbox: even in the middle, fading out towards its edges. */
+function glowTexture() {
+  const n = 128, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d')!, d = g.createImageData(n, n), side = (i: number) => smooth((0.5 - Math.abs((i + 0.5) / n - 0.5)) / 0.28);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = 255 * side(x) * side(y); d.data.set([v, v, v, 255], (y * n + x) * 4); }
+  g.putImageData(d, 0, 0);
+  return new CanvasTexture(c);
 }
 /** Brushed metal: long scratches along x, light and dark, that carry on over the texture's edge. */
 function brushedTexture() {
