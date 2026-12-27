@@ -177,13 +177,12 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .tiers__cardhead .tiers__name::after { content: ''; position: absolute; inset: 0; }
 .tiers__want { display: flex; gap: 0.28em; position: absolute; left: 0; top: 0; z-index: 3; padding: 9px 14px; border-radius: 10px; background: var(--yellow); color: #000; font-weight: 700; font-stretch: 110%; line-height: 1.1; white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.9; transform-origin: 0 0; transition: opacity 0.15s, scale 0.2s var(--ease); }
 .tiers__want.is-on { opacity: 1; scale: 1; }
-/* the names lie on top of each other: one fades out as the next one fades in, while the box takes its width, all in the time the highlight slides */
-.tiers__names { display: grid; overflow-x: clip; }
-.tiers__names b { grid-area: 1 / 1; justify-self: start; font-weight: inherit; opacity: 0; }
+/* the names lie on top of each other: one dissolves into the next (plus-lighter: together they always add up to full ink) while the box takes its width, all in the time the highlight slides */
+.tiers__names { display: grid; overflow-x: clip; isolation: isolate; }
+.tiers__names b { grid-area: 1 / 1; justify-self: start; font-weight: inherit; opacity: 0; mix-blend-mode: plus-lighter; }
 .tiers__names b.is-at { opacity: 1; }
 .tiers__want.is-on .tiers__names { transition: width var(--slide); }
-.tiers__want.is-on b { transition: opacity 0.15s; }
-.tiers__want.is-on b.is-at { transition: opacity 0.35s 0.1s; }
+.tiers__want.is-on b { transition: opacity 0.45s ease-in-out; }
 .tiers__card ul { list-style: none; padding: 0; display: grid; gap: 8px; }
 .tiers__card li { display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .tiers__card .tick { margin: 0; width: 18px; height: 18px; flex: none; }
