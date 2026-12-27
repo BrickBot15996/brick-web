@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as rig from './rig';
 import { ANGLE_MAX, ANGLE_MIN, FLOOR, GROUND, SHAFTS, WHEELS, WHEEL_R, eyeAt, intakeTilt, wheelRatio } from './rig';
 import { createSpin } from './spin';
-import { HABITS, another, createShots, lasts, valueAt, type Habit } from './habits';
+import { HABITS, another, lasts, nextHits, valueAt, type Habit } from './habits';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // Everything is in metres in the CAD frame (see rig.ts). scripts/robot-model.mjs names each mesh "<mover>|<material>".
@@ -249,10 +249,12 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   // ── State ──
   let phase: 'load' | 'ready' | 'shoot' = 'load', t = 0, rollers = 0, wanted = false, lift = opts.still ? LIFT_FULL : 0;
   const travelled = [0, 0, 0], from = V(0, 0, 0), aim = V(0, 0, 0), bend = V(0, 0, 0), at = V(0, 0, 0), view = V(0, 0, 0), roll = new Quaternion();
-  const nextShot = createShots(RESTS.map((s) => EXIT - s), FEED_TIME);
-  let shot = nextShot();
-  const exitAt = (i: number) => STOPPER_TIME + shot.leaves[i]!;
-  const shotTime = () => Math.max(...FLIGHTS.map((f, i) => exitAt(i) + f)) + HIT_TIME + FALL_TIME;
+  const feedLength = EXIT - RESTS[2]!;
+  /** All three are fed in contact, so they keep their spacing; the last one leaves exactly at FEED_TIME. */
+  const feed = (x: number) => feedLength * Math.max(0, x / FEED_TIME) ** 1.25;
+  const exitAt = RESTS.map((s) => STOPPER_TIME + FEED_TIME * ((EXIT - s) / feedLength) ** (1 / 1.25));
+  const shotTime = Math.max(...exitAt.map((e, i) => e + FLIGHTS[i]!)) + HIT_TIME + FALL_TIME;
+  let hits = nextHits();
 
   function setPhase(p: typeof phase) { phase = p; t = 0; canvas.dataset.phase = p; opts.onReady(p === 'ready'); }
 
@@ -272,12 +274,12 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
         ball.visible = x > 0;
         ball.scale.setScalar(clamp(x / 0.15) || 1e-3); // from some angles the start is in view
       } else if (phase === 'shoot') {
-        if (t < exitAt(i)) s += shot.feed(t - STOPPER_TIME);
+        if (t < exitAt[i]!) s += feed(t - STOPPER_TIME);
         else {
-          along(EXIT, from); screenPoint(...shot.hits[i]!, aim);
+          along(EXIT, from); screenPoint(...hits[i]!, aim);
           const top = peak(at.lerpVectors(from, aim, 0.5));
           // the lower lob is a shorter one, as gravity has it; any slower and the balls would bump as they leave
-          const f = t - exitAt(i), hit = FLIGHTS[i]! * (slot ? Math.min(1, LOB * Math.sqrt(top - from.y)) : 1);
+          const f = t - exitAt[i]!, hit = FLIGHTS[i]! * (slot ? Math.min(1, LOB * Math.sqrt(top - from.y)) : 1);
           if (f < hit) {
             // steeper than the hood's real angle: a lob that peaks near the top of the screen and drops back into the camera
             const x = f / hit, len = from.distanceTo(aim) * 0.42, to = Math.atan2(eye.x - TURRET.x, eye.z - TURRET.z);
@@ -308,9 +310,9 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     const under = phase === 'load' ? Math.max(...balls.map((b) => LIFT_BALL * smooth(1.5 - Math.abs(b.position.z - SHAFTS[0]![1]) / 0.04))) : phase === 'ready' ? LIFT_FULL * (1 - doing('tap')) : 0;
     lift += (under - lift) * (1 - Math.exp(-dt * (phase === 'load' && under > lift ? 140 : 16)));
     intake.o.rotation.x = intakeTilt(lift);
-    stopper.o.rotation.y = phase === 'shoot' ? STOPPER_OPEN * (smooth(t / STOPPER_TIME) - smooth((t - STOPPER_TIME - shot.end - 0.15) / 0.25)) : 0;
+    stopper.o.rotation.y = phase === 'shoot' ? STOPPER_OPEN * (smooth(t / STOPPER_TIME) - smooth((t - STOPPER_TIME - FEED_TIME - 0.15) / 0.25)) : 0;
     // the rollers turn only while they carry balls; the flywheel never stops
-    const carrying = phase === 'load' ? true : phase === 'shoot' && t > STOPPER_TIME && t < STOPPER_TIME + shot.end;
+    const carrying = phase === 'load' ? true : phase === 'shoot' && t > STOPPER_TIME && t < STOPPER_TIME + FEED_TIME;
     const speed = carrying ? (phase === 'shoot' ? 90 : 55) : 0;
     rollers += (speed - rollers) * (1 - Math.exp(-dt * (phase === 'shoot' ? 40 : 9)));
     shafts.forEach(({ o }, i) => { o.rotation.x += SHAFTS[i]![2]! * (rollers + (i ? 0 : 40 * doing('tap'))) * dt; }); // a tap turns only the first row, clear of the balls
@@ -318,10 +320,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   }
 
   function step(dt: number) {
-    if (wanted && spin.facing && !habit) { wanted = false; shot = nextShot(); setPhase('shoot'); } // a shot asked for while the turret looks elsewhere waits for it
+    if (wanted && spin.facing && !habit) { wanted = false; hits = nextHits(); setPhase('shoot'); } // a shot asked for while the turret looks elsewhere waits for it
     t += dt;
     if (phase === 'load' && t >= (entering ? ENTRANCE : LOAD_TIME)) { entering = false; turn(); setPhase('ready'); }
-    if (phase === 'shoot' && t >= shotTime() + PAUSE) { travelled.fill(0); setPhase('load'); }
+    if (phase === 'shoot' && t >= shotTime + PAUSE) { travelled.fill(0); setPhase('load'); }
     const spun = spin.step(dt), touched = spun || wanted || phase !== 'ready', own = !!habit;
     if (habit) {
       habitAt += dt; if (touched || share < 1) share -= dt / LET_GO;
