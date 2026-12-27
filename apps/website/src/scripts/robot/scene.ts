@@ -565,10 +565,12 @@ function stickerNormals() {
   while (bubbles.length < 30) {
     const x = Math.floor(random() * n), y = Math.floor(random() * n); if (bubbles.some(([a, b]) => Math.hypot(apart(a, x), apart(b, y)) < 50)) continue;
     bubbles.push([x, y]);
-    const size = 1.6 + random() * 2.2, wide = size * (0.9 + random() * 0.2), slope = 0.2 + random() * 0.15;
-    for (let v = -14; v <= 14; v++) for (let u = -14; u <= 14; u++) {
-      const i = ((y + v + n) % n) * n + ((x + u + n) % n), f = -slope * 1.65 * Math.exp(-((u / wide) ** 2 + (v / size) ** 2) / 2); // 1.65: `slope` is the steepest it gets
-      dx[i]! += (f * u) / wide; dy[i]! += (f * v) / size;
+    // every third one is a short slot: round about a line instead of a point
+    const size = 1.6 + random() * 1.8, slope = 0.15 + random() * 0.09, half = bubbles.length % 3 ? random() : 4 + random() * 5, turn = random() * Math.PI, c = Math.cos(turn), s = Math.sin(turn);
+    for (let v = -20; v <= 20; v++) for (let u = -20; u <= 20; u++) {
+      const along = Math.max(-half, Math.min(half, u * c + v * s)), a = (u - along * c) / size, b = (v - along * s) / size;
+      const i = ((y + v + n) % n) * n + ((x + u + n) % n), f = -slope * 1.65 * Math.exp(-(a * a + b * b) / 2); // 1.65: `slope` is the steepest it gets
+      dx[i]! += f * a; dy[i]! += f * b;
     }
   }
   for (let i = 0; i < n * n; i++) { dx[i]! += (random() - 0.5) * 0.05; dy[i]! += (random() - 0.5) * 0.05; } // the paper's grain
