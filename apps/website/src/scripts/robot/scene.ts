@@ -115,7 +115,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
   const scene = new Scene();
   scene.background = new Color(0x000000);
   const camera = new PerspectiveCamera(26, 1, 0.05, 12);
-  const { lights, windows } = light(scene, renderer, opts.lite), films: MeshPhysicalMaterial[] = [];
+  const lights = light(scene, renderer, opts.lite), papers: MeshStandardMaterial[] = [];
 
   const model = (name: keyof Options['files']) => opts.files[name].then(unpack).then((glb) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''));
   const failed = (e: unknown) => { sized.disconnect(); renderer.dispose(); throw e; };
@@ -127,9 +127,10 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
       const t = await new TextureLoader().loadAsync(`/robot/decal-${id}.webp?v=${opts.version}`);
       t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
       // no tone mapping: it turns the brand yellow pale. The grey keeps the brightest side from clipping instead.
-      const m = new MeshPhysicalMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.5, clearcoat: 0.8, clearcoatRoughness: 0.2, side: DoubleSide });
-      m.normalMap = m.clearcoatNormalMap = uneven.clone(); m.normalScale.setScalar(1 / STEEPER); m.clearcoatNormalScale.setScalar(1 / STEEPER);
-      m.onBeforeCompile = film; m.envMap = windows; m.envMapIntensity = scene.environmentIntensity; films.push(m);
+      const m = new MeshStandardMaterial({ map: t, color: new Color().setScalar(0.72), toneMapped: false, roughness: 0.68, side: DoubleSide });
+      m.normalMap = uneven.clone(); m.normalScale.setScalar(1 / STEEPER);
+      m.onBeforeCompile = shutIn; papers.push(m);
+      m.envMap = scene.environment; m.envMapIntensity = 0.45; // less light from all around than the rest gets: paper lit evenly from every side looks like a screen
       return [id, m] as const;
     }),
   ]);
@@ -193,7 +194,7 @@ export async function createRobotScene(canvas: HTMLCanvasElement, opts: Options)
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // It is the robot that turns, so the lights and reflections keep their place around the viewer.
     lights.rotation.y = scene.environmentRotation.y = rig.lightTurn(angle);
-    for (const m of films) m.envMapRotation.y = lights.rotation.y;
+    for (const m of papers) m.envMapRotation.y = lights.rotation.y;
     // on its way in the robot sees the viewer at another angle than from its place
     const seen = (Math.atan2(eye.z - target.z - robot.position.z, eye.x - target.x) * 180) / Math.PI - angle, aim = spin.turret;
     heading = rig.headingAt(robot.position.z ? Math.min(ANGLE_MAX, Math.max(ANGLE_MIN, aim + seen - 360 * Math.round(seen / 360))) : aim, dist);
@@ -407,14 +408,9 @@ function light(scene: Scene, renderer: WebGLRenderer, lite: boolean) {
   for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI; panel(1.65, 0.07, 0.7, 0xc4c8d2, Math.cos(a) * 6, -0.25, Math.sin(a) * 6, false); }
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studio, 0.012, 0.1, 100, { size: lite ? 256 : 512 }).texture; scene.environmentIntensity = 0.75;
-  // Upright panels seen from slightly above never reflect the lamps, only what stands low: for the stickers there are tall windows around the hall, whose light slides over them as they turn.
-  for (const [turn, w, power] of [[-150, 1.1, 2.2], [-98, 0.8, 2.6], [-47, 0.9, 2.6], [24, 0.7, 2.2], [68, 1, 2.6], [122, 0.9, 2.6]] as const) {
-    const a = ((rig.ANGLE_LIT + turn) * Math.PI) / 180; panel(w, 6, power, 0xf4f6ff, Math.cos(a) * 4, -0.4, Math.sin(a) * 4);
-  }
-  const windows = pmrem.fromScene(studio, 0.012, 0.1, 100, { size: 256 }).texture;
   pmrem.dispose();
 
-  return { lights, windows };
+  return lights;
 }
 
 /** Takes the contact shadows of the model build (scripts/occlusion.mjs) off the light from all around, and a little off the lamps' light. Models without them have none. */
@@ -429,11 +425,6 @@ function shutIn(shader: { vertexShader: string; fragmentShader: string }) {
     #ifdef USE_SHEEN
       sheenSpecularIndirect *= open;
     #endif`);
-}
-/** The stickers' film: less light comes evenly from all around, so that what it reflects shows. */
-function film(shader: { vertexShader: string; fragmentShader: string }) {
-  shutIn(shader);
-  shader.fragmentShader = shader.fragmentShader.replace('clearcoatSpecularIndirect *= open;', 'clearcoatSpecularIndirect *= open; reflectedLight.indirectDiffuse *= 0.65;');
 }
 /** The robot's contact shadow on the floor; it drives along. */
 function contact(map: Texture) {
@@ -560,26 +551,16 @@ function weaveUv(m: Mesh, tube: boolean, size = 0.01) {
 }
 
 /** A printed sticker: the outer face of a polycarbonate panel, with the artwork fitted to the panel's outline. */
-/** The stickers are glued on by hand: a square of STICKER metres with slight waves, a few air bubbles and two faint creases, as a normal map that repeats without a seam.
+/** The stickers are glued on by hand: a square of STICKER metres of grainy paper with slight waves, as a normal map that repeats without a seam.
  *  Slopes are stored STEEPER times too steep, because 8 bits are too coarse for ones this gentle. */
-const STICKER = 0.5, STEEPER = 8;
+const STICKER = 0.5, STEEPER = 4;
 function stickerNormals() {
   const n = 512, d = new Uint8Array(n * n * 4), dx = new Float32Array(n * n), dy = new Float32Array(n * n);
   let seed = 15996; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // [waves across, waves up, steepest slope, phase]
-  const waves = [[1, 0, 0.03], [0, 1, 0.024], [1, 2, 0.018], [-3, 1, 0.013], [2, 4, 0.01], [-5, 3, 0.007], [7, 4, 0.005]].map(([a, b, slope]) => { const l = Math.hypot(a!, b!); return [a!, b!, (slope! * a!) / l, (slope! * b!) / l, random() * 2 * Math.PI] as const; });
+  const waves = [[1, 0, 0.08], [0, 1, 0.06], [1, 2, 0.05], [-3, 1, 0.05], [2, 4, 0.03], [-5, 3, 0.025], [7, 4, 0.015]].map(([a, b, slope]) => { const l = Math.hypot(a!, b!); return [a!, b!, (slope! * a!) / l, (slope! * b!) / l, random() * 2 * Math.PI] as const; });
   for (let i = 0; i < n * n; i++) for (const [a, b, sx, sy, phase] of waves) { const c = Math.cos(((a * (i % n) + b * Math.floor(i / n)) / n) * 2 * Math.PI + phase); dx[i]! += sx * c; dy[i]! += sy * c; }
-  const stamp = (x: number, y: number, reach: number, slope: (u: number, v: number) => readonly [number, number]) => {
-    for (let v = -reach; v <= reach; v++) for (let u = -reach; u <= reach; u++) { const i = ((Math.round(y) + v + n) % n) * n + ((Math.round(x) + u + n) % n), [a, b] = slope(u, v); dx[i]! += a; dy[i]! += b; }
-  };
-  for (let k = 0; k < 14; k++) {
-    const size = 2 + random() * 3, height = 0.05 + random() * 0.05;
-    stamp(random() * n, random() * n, 16, (u, v) => { const f = (-height / size) * Math.exp(-(u * u + v * v) / (2 * size * size)); return [f * u, f * v]; });
-  }
-  for (let k = 0; k < 2; k++) {
-    const turn = random() * Math.PI, c = Math.cos(turn), s = Math.sin(turn), length = 45 + random() * 40;
-    stamp(random() * n, random() * n, 150, (u, v) => { const along = u * c + v * s, off = v * c - u * s, f = -0.07 * (off / 1.6) * Math.exp(-(off * off) / 5 - (along * along) / (2 * length * length)); return [-s * f, c * f]; });
-  }
+  for (let i = 0; i < n * n; i++) { dx[i]! += (random() - 0.5) * 0.05; dy[i]! += (random() - 0.5) * 0.05; } // the paper's grain
   for (let i = 0; i < n * n; i++) { const x = -dx[i]! * STEEPER, y = -dy[i]! * STEEPER, l = Math.hypot(x, y, 1); d.set([x / l, y / l, 1 / l].map((k) => Math.round(127.5 + 127.5 * k)), i * 4); d[i * 4 + 3] = 255; }
   const t = new DataTexture(d, n, n); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
   return t;
@@ -598,7 +579,7 @@ function sticker(m: Mesh, id: string, material: Material) {
   const g = new BufferGeometry(); if (shut.length) g.setAttribute('_ao', new BufferAttribute(new Float32Array(shut), 1));
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3));
   g.setAttribute('uv', new BufferAttribute(new Float32Array(h.flatMap((x, i) => [(x - h0) / hw, (v[i]! - v0) / vh])), 2));
-  const { normalMap } = material as MeshPhysicalMaterial;
+  const { normalMap } = material as MeshStandardMaterial;
   normalMap!.repeat.set(hw / STICKER, vh / STICKER); normalMap!.offset.set((+id * 0.37) % 1, (+id * 0.61) % 1); // another piece of it for each panel
   const mesh = new Mesh(g, material); mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
