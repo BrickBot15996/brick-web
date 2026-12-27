@@ -97,11 +97,29 @@ const onScroll = () => {
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 onScroll();
 
-// Sponsorship packages: the highlight slides to the package pointed at or focused, and stays there
+// Sponsorship packages: the highlight slides to the package pointed at or focused, and stays there. "I want …" follows the mouse.
 document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
-  cols.querySelectorAll('.tiers__pick').forEach((a, i) => {
+  const want = cols.parentElement!.querySelector<HTMLElement>('.tiers__want')!;
+  let mouse = { clientX: 0, clientY: 0 };
+  const place = () => {
+    const box = cols.parentElement!.getBoundingClientRect();
+    // stays inside the board, which cuts off what sticks out: moved left at its right edge, above the mouse at its bottom
+    const x = Math.min(mouse.clientX - box.left + 14, box.width - want.offsetWidth - 8);
+    const y = mouse.clientY - box.top;
+    want.style.translate = `${x}px ${y + 20 + want.offsetHeight + 8 > box.height ? y - want.offsetHeight - 10 : y + 20}px`;
+  };
+  cols.querySelectorAll<HTMLElement>('.tiers__pick').forEach((a, i) => {
     for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => cols.style.setProperty('--at', String(i + 1)));
+    a.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      mouse = e;
+      want.textContent = a.dataset.want!;
+      want.classList.add('is-on');
+      place();
+    });
+    a.addEventListener('pointerleave', () => want.classList.remove('is-on'));
   });
+  window.addEventListener('scroll', () => { if (want.classList.contains('is-on')) place(); }, { passive: true });
 });
 
 // Heading reveals

@@ -155,6 +155,9 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .tiers__table thead th { border-top: 0; vertical-align: bottom; padding-top: 22px; padding-bottom: 18px; }
 .tiers__table tbody th { text-align: left; font-weight: 500; color: var(--ink); font-size: 1.04rem; }
 .tiers__name { display: block; font-weight: 700; font-size: 0.86rem; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+/* where no mouse can point at a package, its name has to look like a link */
+.tiers__cardhead .tiers__name { color: var(--yellow); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; }
+@media (hover: none) { .tiers__pick .tiers__name { color: var(--yellow); text-decoration: underline; text-underline-offset: 0.3em; } }
 .tiers__price { display: block; margin-top: 4px; font-weight: 800; font-size: clamp(1.15rem, 2.3vw, 2.1rem); font-stretch: 112%; line-height: 1; color: var(--ink); white-space: nowrap; }
 .tiers__price small { display: block; font-size: 0.82rem; font-weight: 500; font-stretch: 100%; color: var(--ink-3); margin-bottom: 4px; }
 .tick { width: 22px; height: 22px; margin-inline: auto; fill: none; stroke: var(--yellow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -164,13 +167,13 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .tiers__card:first-child, .tiers__card:last-child { border-top: 0; }
 .tiers__card:last-child { background: var(--surface-2); border-radius: var(--r-in); }
 .tiers__card:nth-last-child(2) { border-bottom: 0; }
-.tiers__cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; }
+.tiers__cardhead { display: flex; justify-content: space-between; align-items: last baseline; gap: 16px; margin-bottom: 12px; }
 .tiers__cardhead .tiers__price { margin-top: 0; font-size: 1.6rem; }
-.tiers__go .arr { display: block; margin-inline: auto; width: 20px; height: 20px; color: var(--yellow); }
-.tiers__card > .link { margin-top: 18px; }
-/* the link covers the card; the usual press scale would shrink that area mid-click */
-.tiers__card > .link::after { content: ''; position: absolute; inset: 0; }
-.tiers__card > .link:active:not(:disabled) { scale: none; }
+/* the name is the card's link, stretched over the card */
+.tiers__cardhead .tiers__name { font-size: 1.6rem; letter-spacing: 0.04em; line-height: 1.1; }
+.tiers__cardhead .tiers__name::after { content: ''; position: absolute; inset: 0; }
+.tiers__want { position: absolute; left: 0; top: 0; z-index: 3; padding: 9px 14px; border-radius: 10px; background: var(--yellow); color: #000; font-weight: 700; font-stretch: 110%; line-height: 1.1; white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.9; transform-origin: 0 0; transition: opacity 0.15s, scale 0.2s var(--ease); }
+.tiers__want.is-on { opacity: 1; scale: 1; }
 .tiers__card ul { list-style: none; padding: 0; display: grid; gap: 8px; }
 .tiers__card li { display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .tiers__card .tick { margin: 0; width: 18px; height: 18px; flex: none; }
