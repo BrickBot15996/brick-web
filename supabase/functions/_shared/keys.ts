@@ -12,6 +12,7 @@ export const VARIANT_MAX_WIDTH = 2560;
 /** content type → [extension, size class] */
 const TYPES: Record<string, { ext: string; cap: keyof typeof MAX_BYTES }> = {
   'image/webp': { ext: 'webp', cap: 'image' },
+  'image/png': { ext: 'png', cap: 'image' }, // brand/ only: press kit logos journalists download
   'image/svg+xml': { ext: 'svg', cap: 'image' },
   'application/pdf': { ext: 'pdf', cap: 'pdf' },
   'video/mp4': { ext: 'mp4', cap: 'video' },
@@ -41,6 +42,7 @@ export function validateObject(o: unknown): ObjectSpec {
 
   const t = TYPES[contentType];
   if (!t) throw new KeyError(`${contentType} files can’t be uploaded. Use WebP, SVG, PDF or MP4.`);
+  if (t.ext === 'png' && segs[0] !== 'brand') throw new KeyError('PNG files are only kept in brand/.');
   const m = FILE.exec(file);
   if (!m) throw new KeyError(`“${file}” must look like name.abc123.${t.ext} (lowercase, no spaces or accents).`);
   const [, , , width, poster, ext] = m;
@@ -60,7 +62,7 @@ export function validateObject(o: unknown): ObjectSpec {
 export type MediaRow = { key: string; kind: string; widths: number[] | null; poster: string | null };
 
 const ROW_TYPE: Record<string, string> = { image: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf', video: 'video/mp4' };
-export const CONTENT_TYPE_BY_EXT: Record<string, string> = { webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf', mp4: 'video/mp4' };
+export const CONTENT_TYPE_BY_EXT: Record<string, string> = { webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', pdf: 'application/pdf', mp4: 'video/mp4' };
 
 /** Every R2 object that belongs to a library record: the WebP variants, or the single object, plus a video poster. */
 export function objectsOf(row: MediaRow): string[] {
@@ -74,7 +76,7 @@ export function objectsOf(row: MediaRow): string[] {
  * every derived key must pass the same validator as an upload, and a poster must be the video's own poster key.
  */
 export function validatedObjectsOf(row: MediaRow): string[] {
-  const type = ROW_TYPE[row.kind];
+  const type = row.kind === 'image' && row.key.endsWith('.png') ? 'image/png' : ROW_TYPE[row.kind];
   if (!type) throw new KeyError('That file can’t be deleted here.');
   if (row.kind !== 'image' && row.widths?.length) throw new KeyError('That file can’t be deleted here.');
   if (row.poster && (row.kind !== 'video' || row.poster !== row.key.replace(/\.mp4$/, '.poster.webp'))) {

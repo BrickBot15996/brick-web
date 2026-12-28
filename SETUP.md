@@ -127,6 +127,11 @@ Lets members connect an AI assistant to the CMS and Stock at `auth.brickbot.ro/m
 - [x] **Push `main`** so the CMS, Stock and auth apps deploy. No new build variables or secrets.
 - [x] **Apply the provider-name migration** (done 2026-12-25): `supabase db push --remote` (`20261225140000_ai_provider.sql`).
 
+### Press kit PNGs
+PNGs uploaded to `brand/` stay PNG. Until both steps are done, the CMS refuses them (SVGs work). In this order:
+- [ ] **Apply the migration** to the production project: `supabase db push --remote` (`20261229120000_media_brand_png.sql`).
+- [ ] **Deploy the function:** `supabase functions deploy media`.
+
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").
 - [x] **Deploy hooks.** Workers & Pages → the project (`brickbot-website`, then `brickbot-links`) → Settings → Build → *Deploy Hooks* → add one for branch `main`. Copy each URL into the root `.env` as `DEPLOY_HOOK_WEBSITE` and `DEPLOY_HOOK_LINKS`.

@@ -408,7 +408,7 @@ All three functions have `verify_jwt = true`; the guard then re-checks the user 
   before signing or deleting, whatever the caller validated.
 - A key is accepted when: top folder is one of `brand site seasons gallery blog sponsors documents press projects links external`;
   every folder is lowercase kebab ASCII; the file is `{name}.{6-char id}[-{width ≤ 2560}].webp`, `{name}.{id}.svg|pdf|mp4` or
-  `{name}.{id}.poster.webp`; the extension matches the content type (`image/webp`, `image/svg+xml`, `application/pdf`, `video/mp4`);
+  `{name}.{id}.poster.webp`, or `brand/{name}.{id}.png` (press kit logos, kept as PNG); the extension matches the content type (`image/webp`, `image/png`, `image/svg+xml`, `application/pdf`, `video/mp4`);
   size within 15 MB (images), 30 MB (PDF), 100 MB (video). New top folders go in `TOP_FOLDERS` in `_shared/keys.ts`.
 - `delete` removes every R2 object of the row (the `-{width}.webp` variants from `widths`, otherwise the single key, plus `poster`),
   then the row. Rows are member-written, so before touching R2 the function validates `key`, every derived variant key and `poster` with the

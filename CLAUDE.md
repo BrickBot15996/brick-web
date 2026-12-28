@@ -461,7 +461,7 @@ The bucket is rebuilt from scratch with this structure.
   - They get a 6-character random id, e.g. `team-photo.k3f9a2`.
   - **Raster images** are resized in the browser into WebP variants named `{name}.{id}-{width}.webp`, for widths **480 / 960 / 1600** (no 2560: it loaded too slowly; owner, 2026-12-05). Only widths no larger than the original are generated. Example: `seasons/decode/team-photo.k3f9a2-960.webp`.
   - The database stores the base key (`seasons/decode/team-photo.k3f9a2`), the generated widths and the original's dimensions. Sites build `srcset` from them.
-  - SVG, PDF and video files are stored once, as `{name}.{id}.{ext}`.
+  - SVG, PDF and video files are stored once, as `{name}.{id}.{ext}`. So are PNGs uploaded to `brand/`: the press kit offers them as downloads, so they stay PNG.
   - Replacing a file always creates new keys; the database is updated and the old objects are deleted.
   - Because CMS keys never change content, they can be cached for 1 year (Cache Rule in `SETUP.md`).
 - **Requesting files:** `docs/cdn-manifest.md` lists only the files whose key is **fixed in code** (brand assets, third-party badges, a few page photos), with path, description, format and dimensions, plus a status (`requested` / `uploaded`). The owner uploads those by hand. Everything else is content: it is uploaded and assigned in the CMS, and agents never add CMS-managed files to the manifest.

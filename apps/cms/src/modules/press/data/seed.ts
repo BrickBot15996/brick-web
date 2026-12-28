@@ -11,6 +11,7 @@ export const press: PressKit = {
   marks: {
     logoSvgDark: 'brand/logo.svg', logoSvgLight: null, logoPngDark: null, logoPngLight: null,
     wordmarkSvgDark: 'brand/wordmark.svg', wordmarkSvgLight: null, wordmarkPngDark: null, wordmarkPngLight: null,
+    lockupSvgDark: 'brand/lockup.svg', lockupSvgLight: null, lockupPngDark: null, lockupPngLight: null,
   },
   photos: [
     { id: 'team-2025-26', kind: 'team', file: 'press/photos/team-2025-26.webp', alt: { en: 'The BrickBot team posing with the robot', ro: 'Echipa BrickBot pozând cu robotul' } },

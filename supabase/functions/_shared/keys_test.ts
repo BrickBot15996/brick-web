@@ -12,6 +12,7 @@ Deno.test('accepts what media-upload.ts generates', () => {
   ok('gallery/general/clip.a1b2c3.mp4', 'video/mp4', 90 * 1024 * 1024);
   ok('gallery/general/clip.a1b2c3.poster.webp', 'image/webp');
   ok('projects/brick-by-brick-school/logo.abcdef.svg', 'image/svg+xml');
+  ok('brand/logo-black.abc123.png', 'image/png');
 });
 
 Deno.test('rejects bad folders and names', () => {
@@ -30,6 +31,9 @@ Deno.test('rejects bad folders and names', () => {
 
 Deno.test('extension must match content type; widths only on webp variants', () => {
   no('site/home/x.abc123-480.png', 'image/webp');
+  no('site/home/x.abc123.png', 'image/png'); // PNGs only in brand/
+  no('brand/x.abc123-480.png', 'image/png');
+  no('brand/x.png', 'image/png');
   no('site/home/x.abc123.svg', 'image/webp');
   no('site/home/x.abc123.exe', 'application/octet-stream');
   no('site/home/x.abc123-480.pdf', 'application/pdf');
@@ -60,6 +64,7 @@ Deno.test('delete validation: accepts rows the CMS writes', () => {
   assertEquals(validatedObjectsOf(row({ widths: [200] })), ['gallery/general/a.abc123-200.webp']);
   assertEquals(validatedObjectsOf(row({ key: 'sponsors/x.abc123.svg', kind: 'svg', widths: null })), ['sponsors/x.abc123.svg']);
   assertEquals(validatedObjectsOf(row({ key: 'documents/x.abc123.pdf', kind: 'pdf', widths: null })), ['documents/x.abc123.pdf']);
+  assertEquals(validatedObjectsOf(row({ key: 'brand/x.abc123.png', kind: 'image', widths: null })), ['brand/x.abc123.png']);
   assertEquals(
     validatedObjectsOf(row({ key: 'gallery/general/c.abc123.mp4', kind: 'video', widths: null, poster: 'gallery/general/c.abc123.poster.webp' })),
     ['gallery/general/c.abc123.mp4', 'gallery/general/c.abc123.poster.webp'],
@@ -71,6 +76,8 @@ Deno.test('delete validation: refuses crafted rows (the audited attacks)', () =>
   refused(row({ key: 'brand/logo.svg', kind: 'svg', widths: null })); // hand-uploaded brand file
   refused(row({ key: 'seasons/decode/team-photo.webp', kind: 'image', widths: null })); // placeholder, no id
   refused(row({ key: 'gallery/general/a.abc123', widths: null })); // image without a .webp ending
+  refused(row({ key: 'brand/logo.png', widths: null })); // hand-uploaded brand file
+  refused(row({ key: 'brand/x.abc123.png' })); // a kept PNG has no variants
   refused(row({ key: 'x', widths: [1] }));
   refused(row({ key: '../other/a.abc123' }));
   refused(row({ key: 'gallery/../brand/a.abc123' }));

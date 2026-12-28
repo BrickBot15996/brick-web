@@ -105,7 +105,7 @@ export function MediaPicker(props: MediaPickerProps) {
               kinds={kinds}
               onFiles={(f) => up.add(f)}
               buttonLabel="Upload new"
-              hint={<>Goes into <b>{into}</b>. Pick several files at once if you like. Images are resized to WebP in your browser first.</>}
+              hint={<>Goes into <b>{into}</b>. Pick several files at once if you like. {into.startsWith('brand') ? 'PNGs are kept as they are.' : 'Images are resized to WebP in your browser first.'}</>}
             />
             <UploadQueue items={up.items} onRetry={up.retry} onDismiss={up.dismiss} />
             {files.isPending && <div className="mp__grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton mp__skel" />)}</div>}

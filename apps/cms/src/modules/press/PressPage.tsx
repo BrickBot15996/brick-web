@@ -40,17 +40,13 @@ function validate(f: Form): Errors {
   return e;
 }
 
-/** Slot order: the four logo files, then the four wordmark files. */
-const SLOTS: { key: keyof PressMarks; label: string; kind: 'svg' | 'image'; tile: 'light' | 'dark' }[] = [
-  { key: 'logoSvgDark', label: 'Logo, SVG, for dark backgrounds', kind: 'svg', tile: 'dark' },
-  { key: 'logoSvgLight', label: 'Logo, SVG, for light backgrounds', kind: 'svg', tile: 'light' },
-  { key: 'logoPngDark', label: 'Logo, PNG, for dark backgrounds', kind: 'image', tile: 'dark' },
-  { key: 'logoPngLight', label: 'Logo, PNG, for light backgrounds', kind: 'image', tile: 'light' },
-  { key: 'wordmarkSvgDark', label: 'Wordmark, SVG, for dark backgrounds', kind: 'svg', tile: 'dark' },
-  { key: 'wordmarkSvgLight', label: 'Wordmark, SVG, for light backgrounds', kind: 'svg', tile: 'light' },
-  { key: 'wordmarkPngDark', label: 'Wordmark, PNG, for dark backgrounds', kind: 'image', tile: 'dark' },
-  { key: 'wordmarkPngLight', label: 'Wordmark, PNG, for light backgrounds', kind: 'image', tile: 'light' },
-];
+/** Every mark, for dark then light backgrounds, as SVG then PNG. */
+const SLOTS = ([['logo', 'Logo'], ['wordmark', 'Wordmark'], ['lockup', 'Logo and wordmark']] as const).flatMap(([mark, name]) =>
+  (['Dark', 'Light'] as const).flatMap((ground) => (['Svg', 'Png'] as const).map((format) => ({
+    key: `${mark}${format}${ground}` as keyof PressMarks, format,
+    label: `${name}, ${format.toUpperCase()}, for ${ground.toLowerCase()} backgrounds`,
+    tile: ground.toLowerCase() as 'dark' | 'light',
+  }))));
 
 export function PressPage() {
   const q = usePressKit();
@@ -64,10 +60,11 @@ function PressEditor({ kit }: { kit: PressKit }) {
   const form = useEditForm<Form>({ initial: toForm(kit), validate, save: (v) => save.mutateAsync(fromForm(v)) });
   return (
     <SettingsPage form={form} title="Press kit" edited={{ by: kit.editedBy, at: kit.editedAt }} viewHref={`${WEBSITE}/en/press`}>
-      <Section title="Logos and wordmark" note="The files journalists download, from the media library. An empty box is left off the page.">
+      <Section title="Logos and wordmark" note="The files journalists download. Yellow marks go on dark backgrounds, black ones on light backgrounds. Upload them to brand/, where PNGs stay PNG. An empty box is left off the page, except that the yellow marks fall back to the site’s own files.">
         <div className="press-grid">
           {SLOTS.map((s) => (
-            <FileField key={s.key} name={`marks.${s.key}`} label={s.label} kind={s.kind} tile={s.tile} folders={['brand/']} optional chooseLabel={s.kind === 'svg' ? 'Choose SVG' : 'Choose PNG'} />
+            <FileField key={s.key} name={`marks.${s.key}`} label={s.label} kind={s.format === 'Svg' ? 'svg' : 'image'} tile={s.tile} folders={['brand/']} optional chooseLabel={`Choose ${s.format.toUpperCase()}`}
+              hint={s.format === 'Png' && form.values.marks[s.key] && !form.values.marks[s.key]!.endsWith('.png') ? 'This file isn’t a PNG, so the page doesn’t offer it. Upload the PNG again.' : undefined} />
           ))}
         </div>
       </Section>

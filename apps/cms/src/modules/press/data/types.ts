@@ -1,6 +1,6 @@
 import type { Bilingual, Edited } from '../../../lib/data';
 
-/** Logo and wordmark files, CDN keys under brand/. "dark"/"light" is the background the file is made for. */
+/** Logo, wordmark and lockup (logo + wordmark) files, CDN keys under brand/. "dark"/"light" is the background the file is made for. */
 export interface PressMarks {
   logoSvgDark: string | null;
   logoSvgLight: string | null;
@@ -10,6 +10,10 @@ export interface PressMarks {
   wordmarkSvgLight: string | null;
   wordmarkPngDark: string | null;
   wordmarkPngLight: string | null;
+  lockupSvgDark: string | null;
+  lockupSvgLight: string | null;
+  lockupPngDark: string | null;
+  lockupPngLight: string | null;
 }
 export type PressPhotoKind = 'team' | 'robot';
 export interface PressPhoto { id: string; kind: PressPhotoKind; /** CDN key under press/photos/ */ file: string; alt: Bilingual }

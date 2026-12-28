@@ -8,7 +8,7 @@ import type { MediaFile, PreparedUpload } from './media';
 
 /**
  * The browser side of an upload (CLAUDE.md §11): name → kebab-case slug, a 6-character id, raster images resized into
- * WebP variants, SVG / PDF / MP4 kept as they are, a video poster taken from its first frame. Nothing here talks to
+ * WebP variants, SVG / PDF / MP4 and brand/ PNGs kept as they are, a video poster taken from its first frame. Nothing here talks to
  * the network: the prepared objects go through `mediaApi.upload`.
  */
 
@@ -119,6 +119,12 @@ async function prepareRaster(file: File, folder: string, slug: string, id: strin
   try { bmp = await createImageBitmap(file); } catch { throw new UploadError(`Couldn’t read ${file.name}. It may be damaged or in a format this browser can’t open.`); }
   const { width: W, height: H } = bmp;
   const base = `${folder}${slug}.${id}`;
+  // brand/ PNGs are the press kit's downloads: kept as PNG, not turned into WebP.
+  if (folder.startsWith('brand/') && file.type === 'image/png') {
+    bmp.close();
+    const key = `${base}.png`;
+    return { kind: 'image', key, folder, objects: [{ key, blob: file, contentType: 'image/png' }], width: W, height: H, size: file.size };
+  }
   const widths = variantWidths(W, H);
   const objects = [];
   for (const w of widths) {

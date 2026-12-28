@@ -6,7 +6,7 @@ import { rankSearch } from '../../../lib/data/search';
 import type { PressApi } from './api';
 import type { PressKit, PressMarks, PressPhoto } from './types';
 
-const KEYS: (keyof PressMarks)[] = ['logoSvgDark', 'logoSvgLight', 'logoPngDark', 'logoPngLight', 'wordmarkSvgDark', 'wordmarkSvgLight', 'wordmarkPngDark', 'wordmarkPngLight'];
+const KEYS: (keyof PressMarks)[] = ['logoSvgDark', 'logoSvgLight', 'logoPngDark', 'logoPngLight', 'wordmarkSvgDark', 'wordmarkSvgLight', 'wordmarkPngDark', 'wordmarkPngLight', 'lockupSvgDark', 'lockupSvgLight', 'lockupPngDark', 'lockupPngLight'];
 
 const SELECT = `*, ${EDITED_BY}` as const;
 async function get(): Promise<PressKit> {
