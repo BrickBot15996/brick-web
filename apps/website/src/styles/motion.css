@@ -8,6 +8,8 @@
   /* site.ts puts .wait on what is still below the screen and swaps it for .enter as it scrolls in; --d staggers a batch */
   .js:not(.settled) .wait { opacity: 0; }
   .js:not(.settled) .enter { animation: enter 0.75s var(--ease) calc(var(--d, 0) * 75ms) backwards; }
+  /* the sponsors page's wall: the bricks on the first screen are laid as it opens, the others course by course as they scroll in */
+  .js:not(.settled) .swall--full > li:not(.wait) { animation: lay 0.7s var(--ease) calc(0.15s + var(--d, var(--i)) * 70ms) backwards; }
   .js:not(.settled) figure.enter:not(.intro__photo, .reach__a, .reach__b) img { animation: photo-settle 1.3s var(--ease) calc(var(--d, 0) * 75ms) backwards; }
   /* sponsorship packages: the ticks land column by column */
   .js:not(.settled) .tiers.enter .tiers__table .tick { animation: tick 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.25s + var(--col, 0) * 90ms) backwards; }
@@ -72,6 +74,7 @@
     .js:not(.settled) figure.enter:not(.intro__photo, .reach__a, .reach__b) img { scale: var(--in-s); animation-name: settle-drawn; }
     .js:not(.settled) [data-reveal] { opacity: var(--in-o); transform: translateY(var(--in-y)); transition: --in-o 0.9s var(--ease), --in-y 0.9s var(--ease), clip-path 0.9s var(--ease); }
     .js:not(.settled) [data-reveal]:not(.is-in) { --in-o: 0; --in-y: 26px; opacity: var(--in-o); transform: translateY(var(--in-y)); }
+    .js:not(.settled) .swall--full > li:not(.wait) { opacity: var(--in-o); translate: 0 var(--in-y); rotate: var(--in-r); animation-name: lay-drawn; }
     .js:not(.settled) .swall[data-reveal] > li {
       opacity: var(--in-o); translate: 0 var(--in-y); rotate: var(--in-r);
       transition: --in-o 0.35s calc(var(--i) * 38ms), --in-y 0.7s var(--ease) calc(var(--i) * 38ms), --in-r 0.7s var(--ease) calc(var(--i) * 38ms);
@@ -79,6 +82,8 @@
     .js:not(.settled) .swall[data-reveal]:not(.is-in) > li { --in-o: 0; --in-y: -46px; --in-r: -2.5deg; opacity: var(--in-o); translate: 0 var(--in-y); rotate: var(--in-r); }
   }
 }
+@keyframes lay { from { opacity: 0; translate: 0 -70px; rotate: -2.5deg; } }
+@keyframes lay-drawn { from { --in-o: 0; --in-y: -70px; --in-r: -2.5deg; } }
 @keyframes enter-drawn { from { --in-o: 0; --in-y: 30px; } }
 @keyframes settle-drawn { from { --in-s: 1.09; } }
 

@@ -75,18 +75,49 @@ a.swall__open:hover .arr { transform: translateX(4px); }
 .swall__brick::before { right: calc(100% + var(--joint)); }
 .swall__brick::after { left: calc(100% + var(--joint)); }
 @media (min-width: 1021px) {
-  .swall__brick:nth-child(9n + 6) { grid-column: 2 / span 2; }
-  .swall__brick:nth-child(9n + 6)::before, .swall__brick:nth-child(9n)::after { content: ''; }
+  .swall:not(.swall--full) > .swall__brick:nth-child(9n + 6) { grid-column: 2 / span 2; }
+  .swall:not(.swall--full) > .swall__brick:nth-child(9n + 6)::before, .swall:not(.swall--full) > .swall__brick:nth-child(9n)::after { content: ''; }
 }
 @media (max-width: 1020px) {
-  .swall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .swall__brick:nth-child(5n + 4) { grid-column: 2 / span 2; }
-  .swall__brick:nth-child(5n + 4)::before, .swall__brick:nth-child(5n)::after { content: ''; }
+  .swall:not(.swall--full) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .swall:not(.swall--full) > .swall__brick:nth-child(5n + 4) { grid-column: 2 / span 2; }
+  .swall:not(.swall--full) > .swall__brick:nth-child(5n + 4)::before, .swall:not(.swall--full) > .swall__brick:nth-child(5n)::after { content: ''; }
 }
 @media (max-width: 640px) {
-  .swall__brick { height: 80px; }
+  .swall:not(.swall--full) > .swall__brick { height: 80px; }
   .swall__face { padding: 8px 10px; }
   .swall__face img { max-width: 84%; }
+}
+
+/* the sponsors page: courses of 4 and 3 (3 and 2 on tablets, 2 and 1 on phones); the open brick is the last one and fills up its course */
+.wallsec { padding-top: clamp(32px, 4vw, 56px); }
+.swall--full { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.swall--full > .swall__brick { height: clamp(112px, 13vw, 196px); }
+.swall--full .swall__face img { max-width: min(260px, 72%); height: clamp(44px, 5vw, 80px); transition: translate 0.45s var(--ease); }
+.swall--full .swall__open { font-size: clamp(1.1rem, 2.2vw, 2.1rem); }
+.swall__name { position: absolute; inset: auto 12px clamp(10px, 1.3vw, 20px); font-size: clamp(0.82rem, 1vw, 1rem); font-weight: 500; font-stretch: 100%; line-height: 1.2; color: var(--ink-2); transition: opacity 0.25s, translate 0.45s var(--ease); }
+/* a mouse brings up the name; where there is none, the names are always there */
+.swall__face:is(:hover, :focus-visible) > .swall__name { color: var(--yellow); }
+@media (hover: hover) { .swall__face:not(:hover, :focus-visible) > .swall__name { opacity: 0; translate: 0 8px; } }
+@media (hover: hover) { .swall--full .swall__face:is(:hover, :focus-visible) > img { translate: 0 -10px; } }
+@media (hover: none) { .swall--full .swall__face > img { translate: 0 -10px; } }
+@media (min-width: 1021px) {
+  .swall--full > :nth-child(7n + 5) { grid-column: 2 / span 2; }
+  .swall--full > :nth-child(7n + 5)::before, .swall--full > :nth-child(7n):not(:last-child)::after { content: ''; }
+  .swall--full > :last-child { grid-column: var(--last-4) / -1; }
+}
+@media (min-width: 641px) and (max-width: 1020px) {
+  .swall--full { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .swall--full > .swall__brick { height: 150px; }
+  .swall--full > :nth-child(5n + 4) { grid-column: 2 / span 2; }
+  .swall--full > :nth-child(5n + 4)::before, .swall--full > :nth-child(5n):not(:last-child)::after { content: ''; }
+  .swall--full > :last-child { grid-column: var(--last-3) / -1; }
+}
+@media (max-width: 640px) {
+  .swall--full { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .swall--full > :nth-child(3n) { grid-column: 2 / span 2; }
+  .swall--full > :nth-child(3n)::before, .swall--full > :nth-child(3n):not(:last-child)::after { content: ''; }
+  .swall--full > :last-child { grid-column: var(--last-2) / -1; }
 }
 
 /* bricks are laid one after another when their wall scrolls in */

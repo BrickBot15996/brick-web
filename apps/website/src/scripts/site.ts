@@ -150,7 +150,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
 // Groups that rise in item by item (styles/motion.css). Only what is still below the screen is held back, so nothing that
 // was already painted disappears, and without JS everything is simply there.
 const ENTER = ['.rows > li', '.steps > li', '.does > li', '.reach__list > li', '.awards > li', '.checks > li', '.timeline > li',
-  '.faq__item', '.pfacts > div', '.facts > div', '.projs > li', '.posts > li', '.masonry > li', '.groups > li', '.logos > li', '.kit > li',
+  '.faq__item', '.pfacts > div', '.facts > div', '.projs > li', '.posts > li', '.masonry > li', '.groups > li', '.logos > li', '.swall--full > li', '.kit > li',
   '.dphotos > li', '.stable tbody tr', '.score__table tr', '.pstat', '.sbuild__card', '.give__card', '.desc', '.bank', '.way', '.note',
   '.lead', '.intro__ftc', '.tiers', '.score__board', 'figure.board'].join();
 if ('IntersectionObserver' in window && !reduce && !settled) {

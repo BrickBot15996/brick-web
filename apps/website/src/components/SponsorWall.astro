@@ -2,26 +2,31 @@
 /**
  * The sponsor wall: every current sponsor is a brick, laid in running bond, with one yellow brick left open for the next
  * partner. The bond comes from the grid (bricks.css), so it holds for any number of sponsors.
+ * `full` is the sponsors page's: larger bricks with the companies' names, and the open brick last, filling up its course.
  */
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { content } from '../lib/content';
 import { copy } from '../lib/copy';
 import { sponsorsShown } from '../lib/seasons';
 import { routes, type Locale } from '../lib/site';
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props { locale: Locale; full?: boolean }
+const { locale, full } = Astro.props;
 const { sponsors } = sponsorsShown(await content.loadSeasons(), await content.loadSponsors());
 const half = Math.floor(sponsors.length / 2);
-const bricks = [...sponsors.slice(0, half), null, ...sponsors.slice(half)];
+const bricks = full ? [...sponsors, null] : [...sponsors.slice(0, half), null, ...sponsors.slice(half)];
+/** The grid column where the last brick starts, in courses of n and n - 1 bricks. */
+const lastStart = (n: number) => { const k = (bricks.length - 1) % (2 * n - 1); return k < n ? 2 * k + 1 : 2 * (k - n) + 2; };
+const lasts = `--last-4:${lastStart(4)};--last-3:${lastStart(3)};--last-2:${lastStart(2)}`;
 ---
-<ul class="swall" data-reveal>
+<ul class:list={['swall', full && 'swall--full']} data-reveal={full ? undefined : true} style={full && lasts}>
   {bricks.map((s, i) => {
-    const logo = s?.logo && <img src={s.logo.src} srcset={s.logo.srcset} sizes={s.logo.srcset ? '210px' : undefined} alt={s.name} loading="lazy" decoding="async" />;
+    const logo = s?.logo && <img src={s.logo.src} srcset={s.logo.srcset} sizes={s.logo.srcset ? (full ? '260px' : '210px') : undefined} alt={s.name} loading="lazy" decoding="async" />;
+    const face = <>{logo || s?.name}{full && logo && <span class="swall__name" aria-hidden="true">{s!.name}</span>}</>;
     return (
       <li class="swall__brick" style={`--i:${i}`}>
         {!s ? <a class="swall__face swall__open" href={routes.partners[locale]}>{copy[locale].support.board}<Arrow /></a>
-          : s.href ? <a class="swall__face" href={s.href} rel="noopener" target="_blank">{logo || s.name}</a>
-          : <span class="swall__face">{logo || s.name}</span>}
+          : s.href ? <a class="swall__face" href={s.href} rel="sponsored noopener" target="_blank">{face}</a>
+          : <span class="swall__face">{face}</span>}
       </li>
     );
   })}
