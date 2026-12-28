@@ -431,6 +431,8 @@ The owner's account and infrastructure setup is tracked in **`SETUP.md`**. Read 
 
 **Git branches (owner, 2026-11-30):** two branches only. `main` is what the apps deploy from: Workers Builds deploy it to the development domains until the production cutover (SETUP.md §3), and the Supabase production project is the live backend. `dev` is where all work happens, for every app and for shared code alike; the apps are too tightly knit for separate branches. Do not create per-app or per-feature branches. Commit to `dev` whenever the work calls for it. Merging `dev` into `main` and pushing `main` waits for the owner's go-ahead, except for changes that are large or impactful, which agents may merge and push without asking. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
 
+**Subagents (owner, 2026-12-28):** hand independent work to a subagent, especially when the owner sends a new, unrelated request while you are busy with another. Give it a clear brief, keep it out of the files you are editing, and review its result before committing.
+
 ---
 
 ## 11. CDN structure (`cdn.brickbot.ro`, R2)

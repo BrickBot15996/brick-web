@@ -76,11 +76,13 @@ a.swall__open:hover .arr { transform: translateX(4px); }
 .swall__brick::after { left: calc(100% + var(--joint)); }
 @media (min-width: 1021px) {
   .swall:not(.swall--full) > .swall__brick:nth-child(9n + 6) { grid-column: 2 / span 2; }
+  .swall__brick--not5 { display: none; }
   .swall:not(.swall--full) > .swall__brick:nth-child(9n + 6)::before, .swall:not(.swall--full) > .swall__brick:nth-child(9n)::after { content: ''; }
 }
 @media (max-width: 1020px) {
   .swall:not(.swall--full) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .swall:not(.swall--full) > .swall__brick:nth-child(5n + 4) { grid-column: 2 / span 2; }
+  .swall:not(.swall--full) > .swall__brick--not3 { display: none; }
   .swall:not(.swall--full) > .swall__brick:nth-child(5n + 4)::before, .swall:not(.swall--full) > .swall__brick:nth-child(5n)::after { content: ''; }
 }
 @media (max-width: 640px) {

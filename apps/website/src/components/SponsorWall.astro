@@ -2,7 +2,8 @@
 /**
  * The sponsor wall: every current sponsor is a brick, laid in running bond, with one yellow brick left open for the next
  * partner. The bond comes from the grid (bricks.css), so it holds for any number of sponsors.
- * `full` is the sponsors page's: larger bricks with the companies' names, without the open brick (the page's own call to action follows), and plain bricks to finish the last course.
+ * `full` is the sponsors page's: larger bricks with the companies' names, without the open brick (the page's own call to action follows).
+ * Plain bricks finish the last course, so that the wall always stands on a full one.
  */
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { content } from '../lib/content';
@@ -15,8 +16,10 @@ const { sponsors } = sponsorsShown(await content.loadSeasons(), await content.lo
 const half = Math.floor(sponsors.length / 2);
 const bricks = full ? sponsors : [...sponsors.slice(0, half), null, ...sponsors.slice(half)];
 /** How many plain bricks finish the last course, in courses of n and n - 1 bricks. */
-const missing = (n: number) => { const k = sponsors.length % (2 * n - 1); return !k ? 0 : k <= n ? n - k : 2 * n - 1 - k; };
-const blanks = full ? [0, 1, 2].map((j) => [4, 3, 2].filter((n) => j >= missing(n)).map((n) => `swall__brick--not${n}`)) : [];
+const missing = (n: number) => { const k = bricks.length % (2 * n - 1); return !k ? 0 : k <= n ? n - k : 2 * n - 1 - k; };
+/** The longer courses' lengths, one per layout (bricks.css). */
+const courses = full ? [4, 3, 2] : [5, 3];
+const blanks = Array.from({ length: Math.max(...courses.map(missing)) }, (_, j) => courses.filter((n) => j >= missing(n)).map((n) => `swall__brick--not${n}`));
 ---
 <ul class:list={['swall', full && 'swall--full']} data-reveal={full ? undefined : true}>
   {bricks.map((s, i) => {
