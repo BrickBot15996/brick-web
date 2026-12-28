@@ -95,7 +95,7 @@ const r = (id: RouteId) => routes[id][locale];
       <Img src="gallery/balcescu-field.webp" width={1680} height={1120} alt={t.outreach.photoB} sizes="(min-width: 1020px) 42vw, 100vw" zoom />
     </figure>
     <div class="reach__text">
-      <h2 id="reach-h" class="h-lg" data-reveal>{t.outreach.heading}</h2>
+      <h2 id="reach-h" class="h-lg" data-reveal set:html={hl(t.outreach.heading)} />
       <p class="lead">{t.outreach.body}</p>
       <ul class="reach__list">
         {t.outreach.items.map((it, i) => {

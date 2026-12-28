@@ -83,7 +83,7 @@ const en = {
     photoAlt: 'The BrickBot robot on the field at the 2026 FIRST Championship',
   },
   outreach: {
-    heading: 'More than robots',
+    heading: '*More* than robots',
     body: 'We also take robotics to schools and public events, so more people can discover it.',
     items: [
       { t: 'Public events', d: 'Stands at fairs and festivals, where anyone can learn about us and our robots.' },
@@ -218,7 +218,7 @@ const ro: Copy = {
     photoAlt: 'Robotul BrickBot pe teren la Campionatul Mondial FIRST 2026',
   },
   outreach: {
-    heading: 'Mai mult decât roboți',
+    heading: '*Mai mult* decât roboți',
     body: 'Ducem robotica și în școli și la evenimente publice, ca să o descopere cât mai mulți oameni.',
     items: [
       { t: 'Evenimente publice', d: 'Standuri la târguri și festivaluri, unde oricine poate afla despre noi și despre roboții noștri.' },
