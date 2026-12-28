@@ -177,12 +177,24 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
 - [x] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
 
 ## 3. Cutover (pending: the public site still runs on the old Vercel project)
+- [ ] **Google Search Console** (can be done now). Add `brickbot.ro` as a *Domain* property and verify it with the TXT record in Cloudflare DNS; it covers every subdomain. Right after the cutover: Sitemaps → submit `https://brickbot.ro/sitemap.xml`, then URL Inspection → *Request indexing* for `/ro/`, `/en/`, `/ro/parteneri/` and `/en/partners/`.
 - [ ] **Cache Rule for the CDN.** Go to Rules → Cache Rules → *Create rule*.
   - Match: hostname equals `cdn.brickbot.ro`.
   - Set it eligible for cache, with **Edge TTL = 1 year** (ignore origin) and **Browser TTL = 1 year**.
   - Do this only after the placeholder images are replaced through the CMS. Otherwise re-uploading a placeholder at the same path would keep serving the old file.
-- [ ] **Turn indexing on.** In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
-- [ ] **Cutover.** Point `brickbot.ro` and `links.brickbot.ro` to the Cloudflare Workers (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), then delete the Vercel projects.
+- [ ] **Turn indexing on.** In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. For the donation site see its own step below. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
+- [ ] **Cutover.** Point `brickbot.ro` and `links.brickbot.ro` to the Cloudflare Workers (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), do the `www` step below, then delete the Vercel projects.
+- [ ] **Keep `www.brickbot.ro` working** (before deleting the Vercel projects: today Vercel does this redirect).
+  1. DNS: replace the `www` record that points to Vercel with a proxied one (`AAAA`, `www`, `100::`).
+  2. Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on.
+  3. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
+- [ ] **Donation site.** Attach `donate.brickbot.ro` to `brickbot-donate`. In its build variables set `SITE_URL=https://brickbot.ro` and `DONATE_URL=https://donate.brickbot.ro` (otherwise it links to the dev website and stays unindexed), and set the Supabase function secret `DONATE_URL` to the same address. Rebuild, then open its links to the website.
+- [ ] **Retire the development domains.** Once production works, add Redirect Rules (301, keeping path and query string) from `dev.brickbot.ro`, `dev.links.brickbot.ro` and `dev.donate.brickbot.ro` to the production hosts, so shared dev links don't open a stale copy.
+- [ ] **Long cache for the website's CSS and JS.** Add to `apps/website/public/_headers` (the names under `/_astro/` change with their contents), then rebuild:
+  ```
+  /_astro/*
+    Cache-Control: public, max-age=31536000, immutable
+  ```
 - [ ] **Move `cdn.brickbot.ro` to the new bucket** (same session as the cutover: the old site loses its images at this moment). Until launch the new bucket is served at `cdn-next.brickbot.ro`, because `cdn.brickbot.ro` still serves the old site's bucket.
   1. R2 → old bucket → Settings → Custom Domains: disconnect `cdn.brickbot.ro`.
   2. R2 → new bucket → Settings → Custom Domains: connect `cdn.brickbot.ro`.

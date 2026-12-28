@@ -4,7 +4,7 @@
  *
  * Logos live at `projects/{slug}/logo.svg` on the CDN. Until one is uploaded the team logo stands in for it.
  */
-import type { ImageRef, MediaIndex, Project } from '@brickbot/content';
+import type { ImageRef, Locale, MediaIndex, Project } from '@brickbot/content';
 
 export type { Project, Stat, Fact, ProjectPhoto, Partner } from '@brickbot/content';
 
@@ -63,4 +63,15 @@ export function withSample(p: Project, media: MediaIndex): ShownProject {
       { name: 'Banca Transilvania', logo: media.img('sponsors/banca-transilvania.webp'), href: 'https://www.bancatransilvania.ro' },
     ],
   };
+}
+
+/** The meta description of a project page: its summary, then the opening sentences of its longer text, up to 210 characters (search results cut the end at about 155). */
+export function projectDescription(p: Project, locale: Locale): string {
+  let out = p.summary[locale].trim();
+  for (const { segment } of new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(p.body[locale].join(' '))) {
+    const longer = `${out} ${segment.trim()}`;
+    if (longer.length > 210) break;
+    out = longer;
+  }
+  return out;
 }

@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import Project from '../../../components/pages/Project.astro';
 import { content } from '../../../lib/content';
-import { projectPagesOf, type Project as P } from '../../../lib/projects';
+import { projectDescription, projectPagesOf, type Project as P } from '../../../lib/projects';
 import { routes } from '../../../lib/site';
 import { copy } from '../../../lib/copy';
 export async function getStaticPaths() {
@@ -13,6 +13,6 @@ const paths = { en: `${routes.projects.en}${project.slug}/`, ro: `${routes.proje
 const title = `${project.name.en} · a BrickBot project, Focșani`;
 const crumbs = [{ name: copy.en.nav.projects, path: routes.projects.en }, { name: project.name.en, path: paths.en }];
 ---
-<Base locale="en" route="projects" paths={paths} share={`project-${project.slug}`} title={title} description={project.summary.en} crumbs={crumbs}>
+<Base locale="en" route="projects" paths={paths} share={`project-${project.slug}`} title={title} description={projectDescription(project, 'en')} crumbs={crumbs}>
   <Project locale="en" project={project} />
 </Base>
