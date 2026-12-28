@@ -18,4 +18,3 @@ The website's fixed page photos (home, Our story, Join, Partner with us) and its
 | `donate/og-en.jpg`, `donate/og-ro.jpg` | Social previews of the donate site, English and Romanian: the hero copy and button over the robot photo with its sponsor plate. Used by: donate `/en/` and `/ro/` (og:image). Rendered by `apps/donate/og/render.mjs`; the files are in `apps/donate/og/`. Re-render when the donate hero photo or copy changes | JPG, 1200×630 | uploaded |
 | `external/first.svg` | FIRST logo, shown beside the FIRST paragraph on Our story | SVG, 167×101 | uploaded |
 | `external/anpc-sal.webp` | ANPC SAL badge (website footer, mandatory) | WebP, 510×127 (SVG preferred) | uploaded |
-| `external/anpc-sol.webp` | EU ODR / SOL badge (website footer, mandatory) | WebP, 509×126 (SVG preferred) | uploaded |

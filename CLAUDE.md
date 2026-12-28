@@ -265,7 +265,7 @@ Photos and videos showing the **fun, human side** of the team and of competition
 - Legacy projects (The Vault, Checkpoint, Sparks, BrickBot Academy, SimplicityFTC) are not on the site; BrickBot Academy stays a short URL (`/academy`) and a linktree card.
 
 ### 3.11 Footer and legal
-- **Footer:** wordmark, social icons, links to all sections, Terms, Privacy, **ANPC SAL and ODR badges** (mandatory for Romanian online payments), **Nație prin Educație logo bar** (an image set in CMS Site settings, since the logo set changes each season), "BrickBot © {year}".
+- **Footer:** wordmark, social icons, links to all sections, Terms, Privacy, **ANPC SAL badge** (mandatory; links to reclamatiisal.anpc.ro. The SOL/ODR badge is no longer required: ANPC Order 449/2022 as amended by Order 270/2026), **Nație prin Educație logo bar** (an image set in CMS Site settings, since the logo set changes each season), "BrickBot © {year}".
 - **Terms and Privacy** are stored as Markdown in the repo (rarely change, legally sensitive). Start from the legacy text in `docs/legacy-content/*.json` and update it:
   - email → `contact@brickbot.ro`
   - address → 15 Cezar Bolliac
@@ -522,7 +522,7 @@ donate/{name}.webp                      OBSOLETE (donation site, §1): catalogue
 donate/og-{locale}.jpg                  OBSOLETE (donation site, §1): social previews
 
 external/                               third-party marks
-  anpc-sal.svg, anpc-sol.svg
+  anpc-sal.svg
   natie-prin-educatie.svg               Nație prin Educație logo bar
   first.svg, ftc.svg                    FIRST / FTC marks, if used
   cnu.svg                               "Unirea" National College

@@ -134,7 +134,6 @@ const en = {
     privacy: 'Privacy',
     natie: 'FIRST Tech Challenge Romania, run by Nație prin Educație',
     sal: 'ANPC: alternative dispute resolution (SAL)',
-    sol: 'EU online dispute resolution (SOL)',
   },
 };
 
@@ -269,7 +268,6 @@ const ro: Copy = {
     privacy: 'Confidențialitate',
     natie: 'FIRST Tech Challenge România, organizat de Nație prin Educație',
     sal: 'ANPC: soluționarea alternativă a litigiilor (SAL)',
-    sol: 'Soluționarea online a litigiilor în UE (SOL)',
   },
 };
 
