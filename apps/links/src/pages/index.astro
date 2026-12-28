@@ -33,6 +33,8 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <link rel="icon" href={cdn('brand/logo.svg')} type="image/svg+xml" />
     <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-latin-ro.woff2" as="font" type="font/woff2" crossorigin />
+    {/* the logo is drawn with CSS masks, which the browser only finds once the CSS is in: fetch them with the page */}
+    {['brand/logo.svg', 'brand/wordmark.svg'].map((k) => <link rel="preload" href={cdn(k)} as="image" type="image/svg+xml" crossorigin />)}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BrickBot" />
     <meta property="og:title" content={title} />
@@ -69,7 +71,7 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
               <a class:list={['card', l.highlighted && 'card--pin']} href={l.href} data-start={l.start} data-end={l.end} hidden={!isLive(l, today)}>
                 {l.highlighted && l.image && (
                   <span class="card__photo">
-                    <img src={l.image.src} srcset={l.image.srcset} sizes="(min-width: 520px) 520px, 100vw" alt="" decoding="async" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />
+                    <img src={l.image.src} srcset={l.image.srcset} sizes="(min-width: 520px) 520px, 100vw" alt="" decoding="async" fetchpriority="high" style={l.imagePosition ? `object-position:${l.imagePosition}` : undefined} />
                     {chipOf(l) && <span class="chip">{chipOf(l)}</span>}
                   </span>
                 )}

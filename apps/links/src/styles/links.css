@@ -6,24 +6,22 @@ html { overflow-x: clip; }
 body { overflow-x: clip; font-size: 1.125rem; line-height: 1.5; background: transparent; } /* html keeps the black, so the glow behind the page shows */
 @layer base { a { text-decoration: none; } }
 .page { width: min(100%, 520px); margin: 0 auto; min-height: calc(100svh - var(--devbar, 0px)); padding: clamp(24px, 4vh, 40px) 18px 24px; display: flex; flex-direction: column; }
-.body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px; }
+.body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
 
 /* the floor glow keeps a short page from ending in nothing */
 body::before { content: ''; position: fixed; inset: 40% 0 0; z-index: -2; pointer-events: none; background: radial-gradient(60% 55% at 50% 100%, rgb(255 236 23 / 0.11), transparent 100%); }
 
 .head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .head__link { display: flex; flex-direction: column; align-items: center; gap: 12px; transition: opacity 0.2s, scale 0.25s var(--ease); }
-.head__link:hover { opacity: 0.8; }
 .head__link:active { scale: 0.97; }
 /* mark and wordmark: shared .mark/.word/.word--under (optical nudge included); only the sizes live here */
-.head__link .mark { width: 88px; }
+.head__link .mark { width: 72px; }
 .head__link .word { width: 220px; }
 .head__team { margin-top: 10px; font-size: 1.25rem; font-weight: 800; font-stretch: 116%; line-height: 1.2; color: var(--yellow); }
 .head__line { margin-top: 4px; font-size: 1rem; color: var(--ink-2); max-width: 30em; }
 
-.socials { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 20px; }
+.socials { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 14px; }
 .ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
-.ico:hover { color: var(--yellow); background: var(--surface); }
 .ico svg { width: 25px; height: 25px; transition: scale 0.25s var(--ease); }
 .ico:active svg { scale: 0.9; }
 /* seven marks don't fit a narrow phone at 48px: four on a row, then three */
@@ -33,7 +31,7 @@ body::before { content: ''; position: fixed; inset: 40% 0 0; z-index: -2; pointe
    The icon tile (and the chip) are concentric with it: --ri = max(--ro - k * --pad, k * 4px), --pad counting the border. */
 .links { display: grid; gap: 12px; }
 .card { --ro: 18px; --pad: 12px; --ri: max(calc(var(--ro) - var(--k) * var(--pad)), calc(var(--k) * 4px)); display: block; border: 1px solid var(--line); border-radius: var(--ro); background: var(--surface); overflow: hidden; transition: border-color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
-.card:hover, .card:focus-visible { border-color: var(--yellow); background: var(--surface-2); }
+.card:focus-visible { border-color: var(--yellow); background: var(--surface-2); }
 .card:focus-visible { outline-offset: 3px; border-radius: var(--ro); }
 .card:active { scale: 0.985; }
 .card--pin { --ro: var(--r-board); border: 2px solid var(--yellow); }
@@ -42,7 +40,6 @@ body::before { content: ''; position: fixed; inset: 40% 0 0; z-index: -2; pointe
 /* the photo has its own clear area; no words sit on it except the chip, which has a solid black ground */
 .card__photo { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface-2); }
 .card__photo img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.8s var(--ease); }
-.card:hover .card__photo img { scale: 1.04; }
 .card__photo .chip { position: absolute; left: 12px; top: 12px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: var(--r-sm); background: var(--black); font-size: 0.875rem; line-height: 1.2; }
 .chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
@@ -61,8 +58,17 @@ body::before { content: ''; position: fixed; inset: 40% 0 0; z-index: -2; pointe
 .card__address { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9rem; line-height: 1.35; color: var(--ink-3); }
 .card__text .chip { margin-bottom: 4px; }
 .arr { width: 22px; height: 22px; color: var(--ink-3); }
-.card:hover .arr { transform: translateX(4px); }
-.card:hover .arr, .card--pin .arr { color: var(--yellow); }
+.card--pin .arr { color: var(--yellow); }
+
+/* hover only with a real pointer: on a phone it would stay lit after a tap, and still be lit on coming Back */
+@media (hover: hover) and (pointer: fine) {
+  .head__link:hover { opacity: 0.8; }
+  .ico:hover { color: var(--yellow); background: var(--surface); }
+  .card:hover { border-color: var(--yellow); background: var(--surface-2); }
+  .card:hover .card__photo img { scale: 1.04; }
+  .card:hover .arr { transform: translateX(4px); color: var(--yellow); }
+}
+.head__link, .ico, .card { -webkit-tap-highlight-color: transparent; } /* each has its own press state */
 
 .foot { padding-top: 32px; text-align: center; color: var(--ink-3); font-size: 0.9rem; }
 

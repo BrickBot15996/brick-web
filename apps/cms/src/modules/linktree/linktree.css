@@ -44,15 +44,15 @@
   .lt-page :where(p, ul, li) { margin: 0; padding: 0; }
   .lt-page :where(ul) { list-style: none; }
   .lt-page::before { content: ''; position: absolute; inset: 40% 0 0; z-index: -1; background: radial-gradient(60% 55% at 50% 100%, rgb(255 236 23 / 0.11), transparent 100%); }
-  .lt-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px; }
+  .lt-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
   .lt-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .lt-head__mark, .lt-head__word { display: block; background: var(--lt-yellow); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-  .lt-head__mark { width: 88px; aspect-ratio: 325.6 / 231.89; }
+  .lt-head__mark { width: 72px; aspect-ratio: 325.6 / 231.89; }
   /* §12: the wordmark's box reaches up and right, so nudge it when it is centred under the mark */
   .lt-head__word { width: 220px; margin-top: 12px; aspect-ratio: 1114.99 / 217.14; translate: 2.5% -13.8%; }
   .lt-page .lt-head__team { margin-top: 10px; font-size: 1.25rem; font-weight: 800; font-stretch: 116%; line-height: 1.2; color: var(--lt-yellow); }
   .lt-page .lt-head__line { margin-top: 4px; font-size: 1rem; color: var(--lt-ink-2); max-width: 30em; }
-  .lt-page .lt-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 20px; }
+  .lt-page .lt-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 14px; }
   .lt-ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--lt-r-sm); color: var(--lt-ink-2); }
   .lt-ico svg { width: 25px; height: 25px; }
   .lt-links { display: grid; gap: 12px; }
