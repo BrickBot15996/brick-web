@@ -60,7 +60,8 @@
   .ed__head { display: flex; flex-direction: column; gap: 4px; }
   .ed__back { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-bottom: 2px; min-height: 44px; font-weight: 400; font-stretch: 100%; font-size: 1.05rem; }
   .ed__titlerow { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
-  .ed__title { font-size: 1.6rem; font-weight: 800; font-stretch: 116%; line-height: 1.05; letter-spacing: -0.01em; min-width: 0; overflow-wrap: anywhere; }
+  /* One line: it repeats a field as it is typed, and wrapping would push that field down. */
+  .ed__title { flex: 1 1 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.6rem; font-weight: 800; font-stretch: 116%; line-height: 1.2; letter-spacing: -0.01em; min-width: 0; }
   .ed__actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .ed__edited { color: var(--color-ink-2); font-size: 0.98rem; }
   .ed__edited b { color: var(--color-ink); font-weight: 700; overflow-wrap: anywhere; }
@@ -160,6 +161,7 @@
   .ed__head { flex-flow: row wrap; align-items: center; gap: 4px 16px; }
   .ed__back { flex: 1 0 100%; align-self: auto; }
   .ed__titlerow { display: contents; }
+  .ed__title { flex: 0 1 auto; }
   .ed__edited { order: 1; flex: 1 1 200px; }
   .ed__actions { order: 2; }
 }

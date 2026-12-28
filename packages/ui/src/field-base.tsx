@@ -25,8 +25,12 @@ export function AutoTextarea({ value, ...rest }: React.TextareaHTMLAttributes<HT
   const fit = () => {
     const el = ref.current;
     if (!el) return;
+    // Measuring collapses the box for a moment; its parent keeps its height, or a page scrolled to its end would jump.
+    const box = el.parentElement!;
+    box.style.minHeight = `${box.offsetHeight}px`;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight + 3}px`;
+    box.style.minHeight = '';
   };
   useLayoutEffect(fit, [value]);
   useEffect(() => {
