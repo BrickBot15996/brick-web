@@ -12,7 +12,7 @@ Accounts and infrastructure that must exist before (or while) the apps are built
 - [x] DNS for brickbot.ro is managed by Cloudflare.
 - [x] R2 bucket exists. Until launch it is served at `cdn-next.brickbot.ro` (`cdn.brickbot.ro` still serves the old site; see §3).
 - [x] This repo belongs to the BrickBot GitHub org.
-- [x] All five apps are deployed (checked 2026-12-19). `dev.brickbot.ro` (website) and `dev.links.brickbot.ro` (links) run on the development domains; `cms.`, `auth.` and `stock.brickbot.ro` already serve the new builds on their final hostnames. `brickbot.ro` and `links.brickbot.ro` still serve the old site, so the cutover in §3 is pending.
+- [x] All five apps are deployed (checked 2026-12-19). `dev.brickbot.ro` (website) and `dev.links.brickbot.ro` (links) run on the development domains; `cms.`, `auth.` and `stock.brickbot.ro` already serve the new builds on their final hostnames. `links.brickbot.ro` serves the new linktree since 2026-12-28 (its `CDN_URL` is still `cdn-next.brickbot.ro`); `brickbot.ro` still serves the old site, so the rest of the cutover in §3 is pending.
 
 ---
 
@@ -182,8 +182,8 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   - Match: hostname equals `cdn.brickbot.ro`.
   - Set it eligible for cache, with **Edge TTL = 1 year** (ignore origin) and **Browser TTL = 1 year**.
   - Do this only after the placeholder images are replaced through the CMS. Otherwise re-uploading a placeholder at the same path would keep serving the old file.
-- [ ] **Turn indexing on.** In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
-- [ ] **Cutover.** Point `brickbot.ro` and `links.brickbot.ro` to the Cloudflare Workers (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), do the `www` step below, then delete the Vercel projects.
+- [ ] **Turn indexing on** (linktree done 2026-12-28; the website is pending). In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
+- [ ] **Cutover** (`links.brickbot.ro` done 2026-12-28; `brickbot.ro` is pending). Point `brickbot.ro` and `links.brickbot.ro` to the Cloudflare Workers (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), do the `www` step below, then delete the Vercel projects.
 - [ ] **Keep `www.brickbot.ro` working** (before deleting the Vercel projects: today Vercel does this redirect).
   1. DNS: replace the `www` record that points to Vercel with a proxied one (`AAAA`, `www`, `100::`).
   2. Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on.
