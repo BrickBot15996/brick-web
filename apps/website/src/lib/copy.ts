@@ -83,7 +83,7 @@ const en = {
   },
   outreach: {
     heading: 'More than robots',
-    body: 'FIRST is also about sharing with your community, making STEAM education available for everyone and changing people’s lives.',
+    body: 'We also take robotics to schools and public events, so more people can discover it.',
     items: [
       { t: 'Public events', d: 'Stands at fairs and festivals, where anyone can learn about us and our robots.' },
       { t: 'BrickBot in Schools', project: 'brickbot-caravan', d: 'We visit schools and teach kids the basics of robotics.' },
@@ -110,7 +110,7 @@ const en = {
     },
     collab: {
       title: 'Partner without money',
-      body: 'Products, services, a workshop for our team, or a spot for the robot at your event. Not every partnership is a payment.',
+      body: 'You can offer products or services, hold a workshop for our team or invite our robot to your event.',
       cta: 'Get in touch',
     },
   },
@@ -218,7 +218,7 @@ const ro: Copy = {
   },
   outreach: {
     heading: 'Mai mult decât roboți',
-    body: 'FIRST înseamnă și să împărtășești cu comunitatea ta, să faci educația STEAM accesibilă tuturor și să schimbi vieți.',
+    body: 'Ducem robotica și în școli și la evenimente publice, ca să o descopere cât mai mulți oameni.',
     items: [
       { t: 'Evenimente publice', d: 'Standuri la târguri și festivaluri, unde oricine poate afla despre noi și despre roboții noștri.' },
       { t: 'BrickBot în școli', project: 'brickbot-caravan', d: 'Mergem în școli și îi învățăm pe copii bazele roboticii.' },
@@ -245,7 +245,7 @@ const ro: Copy = {
     },
     collab: {
       title: 'Parteneriat fără bani',
-      body: 'Produse, servicii, un atelier pentru echipa noastră sau un loc pentru robot la evenimentul tău. Nu orice parteneriat înseamnă o plată.',
+      body: 'Poți oferi produse sau servicii, poți ține un atelier pentru echipa noastră sau ne poți invita cu robotul la evenimentul tău.',
       cta: 'Scrie-ne',
     },
   },
