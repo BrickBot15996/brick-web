@@ -382,7 +382,7 @@ a:focus-visible > .nav__plogo--icon .ico { color: var(--yellow); }
 @media (hover: hover) and (pointer: fine) { .footer__natie:hover img, .footer__anpc a:hover img { scale: 1.05; filter: brightness(1.15); } }
 .footer__natie:active img, .footer__anpc a:active img { scale: 0.97; }
 .footer__anpc { display: flex; flex-wrap: wrap; gap: 12px; }
-.footer__anpc img { height: 46px; width: auto; }
+.footer__anpc img { height: 50px; width: auto; }
 .footer__legal { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 20px 40px; color: var(--ink-3); font-size: 0.98rem; }
 .footer__legal a { text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .footer__legal a:hover { color: var(--yellow); } }
