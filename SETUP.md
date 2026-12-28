@@ -129,8 +129,8 @@ Lets members connect an AI assistant to the CMS and Stock at `auth.brickbot.ro/m
 
 ### Press kit PNGs
 PNGs uploaded to `brand/` stay PNG. Until both steps are done, the CMS refuses them (SVGs work). In this order:
-- [ ] **Apply the migration** to the production project: `supabase db push --remote` (`20261229120000_media_brand_png.sql`).
-- [ ] **Deploy the function:** `supabase functions deploy media`.
+- [x] **Apply the migration** to the production project (done 2026-12-28): `supabase db push --remote` (`20261229120000_media_brand_png.sql`).
+- [x] **Deploy the function** (done 2026-12-28): `supabase functions deploy media`.
 
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").
