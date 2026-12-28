@@ -80,7 +80,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
     <a class="btn btn--primary" href={contact('sponsorships')}>{t.primary}<Arrow /></a>
     {/* Download buttons appear only once the file is uploaded (the CMS "Support" module). Until then they are
         hidden, and the page layout stays as it is. */}
-    {deckKey && <a class="btn btn--ghost" href={media.url(deckKey)}>{t.deck}<Arrow /></a>}
+    {deckKey && <a class="btn btn--ghost" href={media.url(deckKey)} download>{t.deck}<Arrow /></a>}
   </Fragment>
 </PageHead>
 
@@ -145,7 +145,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
   <div class="wrap split">
     <SecHead id="how-h" title={t.howH}>
       {/* Hidden until the sample contract is uploaded (the CMS "Support" module). */}
-      {support.contract && <a class="btn btn--ghost" href={media.url(support.contract)}>{t.sample}<Arrow /></a>}
+      {support.contract && <a class="btn btn--ghost" href={media.url(support.contract)} download>{t.sample}<Arrow /></a>}
     </SecHead>
     <ol class="steps">
       {how.map((s) => <li>{s.t && <h3>{s.t}</h3>}<p>{s.d}</p></li>)}
@@ -157,7 +157,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
 <section class="sec" aria-labelledby="reach-h">
   <div class="wrap feature">
     <figure class="feature__photo board">
-      <Img src="gallery/june-first.webp" width={1600} height={1067} alt={t.reachAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
+      <Img src="site/june-first.p7do4k" width={2048} height={1366} alt={t.reachAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="reach-h" class="h-lg" data-reveal>{t.reachH}</h2>

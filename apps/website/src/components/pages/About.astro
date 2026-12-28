@@ -54,7 +54,7 @@ const [{ milestones }, seasons] = await Promise.all([content.loadTeam(), content
 const seasonHref = `${routes.seasons[locale]}${currentSeasonOf(seasons).slug}/`;
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede}
-          photo={{ key: 'gallery/our-story.webp', width: 1600, height: 1069, alt: t.photoAlt, position: '50% 40%', tall: true, ratio: '3 / 2' }} />
+          photo={{ key: 'site/story/our-story.nokbu7', width: 1600, height: 1069, alt: t.photoAlt, position: '50% 40%', tall: true, ratio: '3 / 2' }} />
 
 <section class="sec" aria-labelledby="first-h">
   <div class="wrap split">
@@ -82,7 +82,7 @@ const seasonHref = `${routes.seasons[locale]}${currentSeasonOf(seasons).slug}/`;
 <section class="sec" aria-labelledby="school-h">
   <div class="wrap feature feature--flip">
     <figure class="feature__photo board">
-      <Img src="gallery/made-at-cnu.webp" width={1600} height={1066} alt={t.schoolAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
+      <Img src="site/story/made-at-cnu.bbxuqv" width={6000} height={4000} alt={t.schoolAlt} sizes="(min-width: 1020px) 58vw, 100vw" zoom />
     </figure>
     <div class="feature__text">
       <h2 id="school-h" class="h-lg" data-reveal set:html={hl(t.schoolH)} />

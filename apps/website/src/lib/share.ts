@@ -9,16 +9,16 @@ import { projectPagesOf } from './projects';
 import type { RouteId } from './site';
 
 const PAGES: Partial<Record<RouteId, string>> = {
-  about: 'gallery/our-story.webp',
-  team: 'gallery/made-at-cnu.webp',
+  about: 'site/story/our-story.nokbu7',
+  team: 'site/story/made-at-cnu.bbxuqv',
   gallery: 'gallery/decode/dsc05752.yv8na1',
-  projects: 'gallery/balcescu-field.webp',
-  join: 'gallery/load-robotics.webp',
-  partners: 'gallery/robot-on-field.webp',
-  donate: 'gallery/working-on-robot.webp',
+  projects: 'site/home/balcescu-field.t03cj8',
+  join: 'site/join/load-robotics.hpgpbk',
+  partners: 'site/home/robot-on-field.fp4ozu',
+  donate: 'site/join/working-on-robot.fixm5p',
   sponsors: 'gallery/decode/gala-sponsorilor.qu7yte',
   press: 'gallery/decode/dsc09653.9pbuvj',
-  contact: 'gallery/june-first.webp',
+  contact: 'site/june-first.p7do4k',
 };
 
 let memo: Promise<Map<string, string>> | undefined;
