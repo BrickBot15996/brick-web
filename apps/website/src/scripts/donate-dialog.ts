@@ -194,6 +194,22 @@ if (dlg) {
     dlg.showModal();
     ready().then(paint, () => { payErr.textContent = payErr.dataset.failed!; });
   }));
+  // The on-screen keyboard: iOS (and Chrome by default) only shrinks the visual viewport, which CSS can't see.
+  const vv = window.visualViewport;
+  const fit = () => {
+    const kb = dlg.open && vv!.scale < 1.05 && document.documentElement.clientHeight - vv!.height > 120; // 120: more than a browser toolbar
+    dlg.classList.toggle('dd--kb', kb);
+    if (!kb) return;
+    dlg.style.setProperty('--vv-top', `${vv!.offsetTop}px`);
+    dlg.style.setProperty('--vv-h', `${vv!.height}px`);
+  };
+  vv?.addEventListener('scroll', fit);
+  vv?.addEventListener('resize', () => {
+    fit();
+    if (dlg.classList.contains('dd--kb')) dlg.querySelector(':focus')?.scrollIntoView({ block: 'nearest' });
+  });
+  dlg.addEventListener('close', () => dlg.classList.remove('dd--kb'));
+
   const close = () => { if (!busy) dlg.close(); }; // never while a payment is on its way
   dlg.addEventListener('cancel', (e) => { if (busy) e.preventDefault(); }); // Esc
   dlg.querySelectorAll('[data-donate-close]').forEach((b) => b.addEventListener('click', close));

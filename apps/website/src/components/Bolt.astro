@@ -2,6 +2,7 @@
 /**
  * A lightning strike, drawn at build time: midpoint displacement from the top to a point near the bottom, with branches.
  * It strikes once when it scrolls into view (data-reveal, styles/electric.css) and then stays as a faint afterglow.
+ * The viewBox leaves 60 units free on each side for the glow: a CSS mask on the bolt cuts everything outside its box.
  * The seed is fixed, so every build draws the same bolt.
  */
 interface Props { class?: string; seed?: number }
@@ -22,7 +23,7 @@ const forks = [0.2, 0.36, 0.5, 0.64, 0.8].map((at, i) => {
   return jag(from, [Math.min(285, Math.max(15, from[0] + side * len * 0.75)), Math.min(585, from[1] + len)], len * 0.5);
 });
 ---
-<svg class:list={['bolt', cls]} data-reveal viewBox="0 0 300 600" aria-hidden="true" focusable="false">
+<svg class:list={['bolt', cls]} data-reveal viewBox="-60 0 420 600" aria-hidden="true" focusable="false">
   {/* an SVG filter, not CSS blur(): Safari ignores CSS filters on elements inside an SVG */}
   <filter id={`glow-${seed}`} filterUnits="userSpaceOnUse" x="-60" y="-60" width="420" height="720"><feGaussianBlur stdDeviation="8" /></filter>
   <g class="bolt__glow" filter={`url(#glow-${seed})`}><path pathLength="1" d={d(main)} />{forks.map((f) => <path pathLength="1" d={d(f)} />)}</g>

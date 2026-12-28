@@ -302,7 +302,7 @@ a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { col
 .way--sponsor .way__body { position: relative; z-index: 1; }
 /* the strike is a sibling laid over the card, so it holds still while the card lifts */
 .way__strike { grid-column: 1 / span 7; grid-row: 1 / span 2; position: relative; z-index: 1; pointer-events: none; }
-.way__bolt { top: -120px; right: 5%; height: calc(100% + 70px); -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%); }
+.way__bolt { top: -120px; right: 5%; translate: calc(60% / 4.2); /* the free 60 of its 420 units */ height: calc(100% + 70px); -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%); }
 .way--sponsor .way__title { font-size: clamp(2.1rem, 4.4vw, 4.1rem); line-height: 0.98; max-width: 8em; }
 .way--sponsor p { font-size: 1.2rem; max-width: 21em; }
 .way--sponsor .way__body { display: flex; flex-direction: column; gap: 14px; flex: 1; }

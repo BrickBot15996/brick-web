@@ -92,5 +92,9 @@ html:has(.dd[open]) { overflow: hidden; }
   .dd__other.is-on label > span { font-size: 0; }
   .dd__other small { bottom: 11px; }
 }
+/* The on-screen keyboard covers the page instead of shrinking it, so the pop-up moves into what is left above it and its
+   form scrolls there (--vv-top, --vv-h: scripts/donate-dialog.ts). */
+.dd.dd--kb { inset-block: calc(var(--vv-top) + 12px) auto; margin-block: 0; max-height: calc(var(--vv-h) - 12px); }
+.dd--kb .dd__photo { height: 0; }
 @media (max-width: 760px) and (max-height: 800px) { .dd__photo { height: 0; } } /* a thinner strip would cut the faces */
 @media (prefers-reduced-motion: reduce) { .dd, .dd::backdrop, .dd__pane { transition: none; } .dd .dd__bolt, .dd__wait { animation: none; } }
