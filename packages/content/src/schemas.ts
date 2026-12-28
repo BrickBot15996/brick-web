@@ -53,7 +53,8 @@ export const deck = z.object({ season_id: z.string(), file: key });
 export const hero = z.object({ id: z.literal(1), tagline: bi, intro: bi, media_type: z.enum(['image', 'video']), media: key, poster: key });
 export const faq = z.object({ id: z.string(), question: bi, answer: bi, sort: z.number() });
 export const form230 = z.object({ id: z.literal(1), starts_on: date, ends_on: date, text: bi, link: z.string() });
-const markKeys = ['logoSvgDark', 'logoSvgLight', 'logoPngDark', 'logoPngLight', 'wordmarkSvgDark', 'wordmarkSvgLight', 'wordmarkPngDark', 'wordmarkPngLight'] as const;
+const markKeys = ['logoSvgDark', 'logoSvgLight', 'logoPngDark', 'logoPngLight', 'wordmarkSvgDark', 'wordmarkSvgLight', 'wordmarkPngDark', 'wordmarkPngLight',
+  'lockupSvgDark', 'lockupSvgLight', 'lockupPngDark', 'lockupPngLight'] as const;
 export const press = z.object({
   id: z.literal(1), marks: z.object(Object.fromEntries(markKeys.map((k) => [k, key.optional()])) as Record<(typeof markKeys)[number], z.ZodOptional<z.ZodNullable<z.ZodString>>>),
   photos: arr(z.object({ id: z.string(), kind: z.enum(['team', 'robot']), file: z.string(), alt: bi })),

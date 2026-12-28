@@ -121,6 +121,7 @@ export function mapPress(r: R<typeof s.press>, m: MediaIndex): T.PressKit {
     marks: {
       logoSvgDark: k.logoSvgDark ?? null, logoSvgLight: k.logoSvgLight ?? null, logoPngDark: k.logoPngDark ?? null, logoPngLight: k.logoPngLight ?? null,
       wordmarkSvgDark: k.wordmarkSvgDark ?? null, wordmarkSvgLight: k.wordmarkSvgLight ?? null, wordmarkPngDark: k.wordmarkPngDark ?? null, wordmarkPngLight: k.wordmarkPngLight ?? null,
+      lockupSvgDark: k.lockupSvgDark ?? null, lockupSvgLight: k.lockupSvgLight ?? null, lockupPngDark: k.lockupPngDark ?? null, lockupPngLight: k.lockupPngLight ?? null,
     },
     photos: r.photos.map((p) => ({ id: p.id, kind: p.kind, image: m.img(p.file), alt: p.alt })),
     shortDescription: r.short_description, longDescription: r.long_description, contactEmail: r.contact_email,

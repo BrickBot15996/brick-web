@@ -9,6 +9,9 @@ html:has(.dd[open]) { overflow: hidden; }
 .dd[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); opacity: 1; translate: none; scale: none; }
 .dd::backdrop { background: rgb(0 0 0 / 0.78); opacity: 0; transition: opacity 0.3s, display 0.4s allow-discrete, overlay 0.4s allow-discrete; }
 .dd[open]::backdrop { opacity: 1; }
+/* overflow: hidden doesn't stop a finger from panning the page while the keyboard is open; the form (.dd__main) still scrolls. */
+.dd, .dd::backdrop { touch-action: pinch-zoom; }
+.dd__main { touch-action: pan-y pinch-zoom; }
 @starting-style { .dd[open] { opacity: 0; translate: 0 18px; scale: 0.98; } .dd[open]::backdrop { opacity: 0; } }
 
 .dd__photo { position: relative; height: clamp(120px, 100dvh - 530px, 330px); }
@@ -94,7 +97,9 @@ html:has(.dd[open]) { overflow: hidden; }
 }
 /* The on-screen keyboard covers the page instead of shrinking it, so the pop-up moves into what is left above it and its
    form scrolls there (--vv-top, --vv-h: scripts/donate-dialog.ts). */
-.dd.dd--kb { inset-block: calc(var(--vv-top) + 12px) auto; margin-block: 0; max-height: calc(var(--vv-h) - 12px); }
+/* The panel runs on behind the keyboard, so no strip of the page can show between the two; only the form stops at its edge. */
+.dd.dd--kb { inset-block: calc(var(--vv-top) + 12px) 0; margin-block: 0; height: auto; max-height: none; }
+.dd--kb .dd__main { max-height: calc(var(--vv-h) - 12px); }
 .dd--kb .dd__photo { height: 0; }
 @media (max-width: 760px) and (max-height: 800px) { .dd__photo { height: 0; } } /* a thinner strip would cut the faces */
 @media (prefers-reduced-motion: reduce) { .dd, .dd::backdrop, .dd__pane { transition: none; } .dd .dd__bolt, .dd__wait { animation: none; } }

@@ -130,10 +130,11 @@ export interface Faq { id: string; question: Bilingual; /** Markdown */ answer: 
 export interface Form230 { start: string; end: string; text: Bilingual; link: string }
 export interface Home { hero: Hero; faq: Faq[]; form230: Form230 }
 
-/** CDN keys of the logo and wordmark files (svg/png), keyed as in the CMS's PressMarks. */
+/** CDN keys of the logo, wordmark and lockup files (svg/png), keyed as in the CMS's PressMarks. */
 export interface PressMarks {
   logoSvgDark: string | null; logoSvgLight: string | null; logoPngDark: string | null; logoPngLight: string | null;
   wordmarkSvgDark: string | null; wordmarkSvgLight: string | null; wordmarkPngDark: string | null; wordmarkPngLight: string | null;
+  lockupSvgDark: string | null; lockupSvgLight: string | null; lockupPngDark: string | null; lockupPngLight: string | null;
 }
 export interface PressPhoto { id: string; kind: 'team' | 'robot'; image: ImageRef; alt: Bilingual }
 export interface PressKit { marks: PressMarks; photos: PressPhoto[]; shortDescription: Bilingual; longDescription: Bilingual; contactEmail: string }

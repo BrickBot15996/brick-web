@@ -403,6 +403,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 .kit { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .kit__item { background: var(--surface); display: flex; flex-direction: column; }
 .kit__art { display: grid; place-items: center; min-height: 200px; padding: 32px; background: var(--diode); }
+.kit__art--light { background: #fff; }
 .kit__art img { max-height: 90px; width: auto; max-width: 100%; }
 .kit__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 20px 20px; }
 .kit__dl { display: flex; gap: 8px; flex-wrap: wrap; }

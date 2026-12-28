@@ -14,19 +14,26 @@ const { locale } = Astro.props;
 const [press, media] = await Promise.all([content.loadPress(), content.loadMedia()]);
 // Descriptions are given in both languages on both pages: journalists often need the other one.
 const descriptions = { short: press.shortDescription, long: press.longDescription };
-// Three blocks (logo, wordmark, logo and wordmark), each offering SVG and PNG. They are the fixed files under brand/ on the CDN
-// (the press-kit marks in the CMS are not used here). A format whose file is not on the CDN yet is simply not offered.
+// Logo, wordmark and both together, in yellow for dark backgrounds and black for light ones, each as SVG and PNG. The files are
+// the press-kit marks in the CMS; the yellow ones fall back to the fixed files under brand/. A missing file is not offered.
 const exists = async (key: string) => { try { return (await fetch(media.url(key), { method: 'HEAD' })).ok; } catch { return false; } };
-const mark = async (base: string, label: string, w: number, h: number) => ({
-  label, w, h,
-  svg: (await exists(`brand/${base}.svg`)) ? `brand/${base}.svg` : null,
-  png: (await exists(`brand/${base}.png`)) ? `brand/${base}.png` : null,
-});
-const logos = (await Promise.all([
-  mark('logo', { en: 'Logo', ro: 'Simbol' }[locale], 326, 232),
-  mark('wordmark', 'Wordmark', 1115, 217),
-  mark('lockup', { en: 'Logo and wordmark', ro: 'Simbol și wordmark' }[locale], 1545, 272),
-])).filter((l) => l.svg || l.png);
+const mark = async (base: 'logo' | 'wordmark' | 'lockup', ground: 'Dark' | 'Light', label: string, w: number, h: number) => {
+  const file = async (format: 'Svg' | 'Png') => {
+    const ext = `.${format.toLowerCase()}`;
+    const chosen = press.marks[`${base}${format}${ground}`];
+    if (chosen?.endsWith(ext) && await exists(chosen)) return chosen;
+    const fixed = `brand/${base}${ext}`;
+    return ground === 'Dark' && await exists(fixed) ? fixed : null;
+  };
+  const [svg, png] = await Promise.all([file('Svg'), file('Png')]);
+  return { label, w, h, svg, png, light: ground === 'Light' };
+};
+const names = { logo: { en: 'Logo', ro: 'Simbol' }[locale], wordmark: 'Wordmark', lockup: { en: 'Logo and wordmark', ro: 'Simbol și wordmark' }[locale] };
+const onLight = { en: 'for light backgrounds', ro: 'pentru fundal deschis' }[locale];
+const logos = (await Promise.all((['Dark', 'Light'] as const).flatMap((g) => {
+  const label = (n: string) => (g === 'Light' ? `${n}, ${onLight}` : n);
+  return [mark('logo', g, label(names.logo), 326, 232), mark('wordmark', g, label(names.wordmark), 1115, 217), mark('lockup', g, label(names.lockup), 1545, 272)];
+}))).filter((l) => l.svg || l.png);
 const t = {
   en: {
     title: 'Press kit',
@@ -86,7 +93,7 @@ const langName = (l: Locale) => (l === 'en' ? t.inEn : t.inRo);
     <ul class="kit">
       {logos.map((l) => (
         <li class="kit__item board">
-          <span class="kit__art"><img src={media.url(l.svg ?? l.png!)} alt="" width={l.w} height={l.h} loading="lazy" /></span>
+          <span class:list={['kit__art', { 'kit__art--light': l.light }]}><img src={media.url(l.svg ?? l.png!)} alt="" width={l.w} height={l.h} loading="lazy" /></span>
           <span class="kit__foot">
             <span>{l.label}</span>
             <span class="kit__dl">
