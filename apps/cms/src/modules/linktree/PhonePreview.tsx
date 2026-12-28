@@ -64,7 +64,7 @@ export function PhonePreview({ form }: { form: FormApi<LinktreeForm> }) {
                         )}
                         <span className="lt-card__row">
                           <span className="lt-card__icon" aria-hidden="true">
-                            {c.icon && <img key={c.icon} src={mediaUrl(c.icon)} alt="" onError={(e) => { e.currentTarget.hidden = true; }} />}
+                            {c.icon && <img key={c.icon} src={mediaUrl(c.icon)} alt="" crossOrigin="anonymous" style={{ ['--icon' as string]: `url("${mediaUrl(c.icon)}")` }} onError={(e) => { e.currentTarget.hidden = true; }} />}
                             <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
                           </span>
                           <span className="lt-card__text">

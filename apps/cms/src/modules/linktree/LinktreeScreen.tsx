@@ -83,7 +83,7 @@ function LinktreeEditor({ tree, settings }: { tree: Linktree; settings: SiteSett
                 <TextField name={`cards.${i}.title`} label="Title" multiline />
                 <TextField name={`cards.${i}.href`} label="Opens" type="url" placeholder="https://" />
                 <TextField name={`cards.${i}.display`} label="Address shown under the title" optional placeholder="brickbot.ro/apply" hint="Leave empty to show the address it opens, without https://." />
-                <FileField name={`cards.${i}.icon`} label="Icon" kind="svg" folders={['links/icons/']} tile="dark" optional compact hint="Without one the card shows a link mark." />
+                <FileField name={`cards.${i}.icon`} label="Icon" kind="svg" folders={['links/icons/']} tile="dark" optional compact hint="Shown in yellow, whatever its colours. Use one with a transparent background. Without one the card shows a link mark." />
                 <ToggleField name={`cards.${i}.highlighted`} label="Highlighted" hint="Moves the card to the top with a yellow border and, if you add one, a photo." />
                 <HighlightFields i={i} />
                 <div className="lt__dates">

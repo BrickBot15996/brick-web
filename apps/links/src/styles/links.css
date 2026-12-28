@@ -48,7 +48,9 @@ body::before { content: ''; position: fixed; inset: 40% 0 0; z-index: -2; pointe
 /* the pin's border is 1px thicker: 1px less padding keeps tile, title and arrow on the same lines as the rows below */
 .card--pin .card__row { padding: 10px 14px 10px 10px; }
 .card__icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: var(--ri); background: var(--black); color: var(--yellow); }
-.card__icon img { width: 28px; height: 28px; object-fit: contain; }
+/* any uploaded icon is drawn in the brand yellow: its shape masks a yellow box and the picture itself is moved out of view.
+   Still an <img>, so scripts/links.ts can notice a missing file. */
+.card__icon img { width: 28px; height: 28px; object-position: -99px 0; background: var(--yellow); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 .card__icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .card__icon img + svg { display: none; }
 .card__text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
