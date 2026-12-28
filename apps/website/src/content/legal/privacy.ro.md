@@ -1,4 +1,4 @@
-Ultima actualizare: 26 noiembrie 2026
+Ultima actualizare: 28 decembrie 2026
 
 La Asociația BrickBot construim roboți cu precizie și tratăm datele tale personale cu aceeași grijă. Această politică explică simplu și transparent ce informații colectăm atunci când vizitezi brickbot.ro, ne scrii sau susții educația STEM printr-o donație, și cum le folosim.
 
@@ -8,6 +8,7 @@ La Asociația BrickBot construim roboți cu precizie și tratăm datele tale per
 
 - Date de identificare: nume, prenume și adresă de e-mail, pentru a-ți trimite confirmarea și mulțumirile noastre.
 - Date financiare: nu stocăm datele cardului. Plățile sunt procesate în siguranță de partenerul nostru de plăți, Stripe. Noi primim doar confirmarea tranzacției și istoricul necesar contabilității noastre, ca ONG.
+- Evidența noastră: pentru fiecare donație online, baza noastră de date păstrează suma, data, limba paginii și numărul plății din Stripe. Nu conține numele sau adresa ta de e-mail; acestea rămân la Stripe.
 
 **Formularul de contact.** Când ne scrii prin formular, colectăm numele, adresa de e-mail, subiectul ales, titlul și mesajul tău.
 
@@ -16,6 +17,8 @@ La Asociația BrickBot construim roboți cu precizie și tratăm datele tale per
 - Pentru a opri spamul și fraudele cu carduri, acest formular și cel de donații folosesc Cloudflare Turnstile, care verifică semnale tehnice din browserul tău pentru a deosebi oamenii de roboți. Nu folosește cookie-uri de publicitate.
 
 **Vizitarea site-ului.** Folosim Cloudflare Web Analytics pentru a număra vizitele. Nu folosește cookie-uri, nu te urmărește pe alte site-uri și nu îți creează un profil; vedem doar cifre agregate, precum numărul de vizualizări și țările din care vin vizitele.
+
+**Google Maps și YouTube.** Pagina de contact afișează o hartă Google, iar galeria afișează imagini de previzualizare de pe YouTube și redă unele videoclipuri prin această platformă. Când acestea se încarcă, Google primește date tehnice, precum adresa IP și tipul browserului, și poate folosi cookie-uri. Google prelucrează aceste date conform propriei [politici de confidențialitate](https://policies.google.com/privacy?hl=ro).
 
 ## 2. Cum folosim datele tale
 
@@ -31,7 +34,9 @@ Nu vindem și nu facem comerț cu informații. Folosim datele tale doar pentru:
 Singurele servicii externe care lucrează cu datele tale sunt:
 
 - **Stripe**, procesatorul nostru de plăți.
+- **Supabase**, care rulează codul din spatele formularelor de contact și de donații și găzduiește baza de date cu evidența donațiilor. Mesajele de contact trec prin acest serviciu, dar nu sunt salvate în baza de date.
 - **Resend**, serviciul de e-mail care livrează mesajele din formularul de contact.
+- **Google**, care găzduiește căsuțele de e-mail ale echipei și oferă harta și videoclipurile YouTube de pe acest site.
 - **Cloudflare**, care găzduiește acest site și oferă Turnstile și Web Analytics.
 - **Autoritățile statului**, doar atunci când legea ne obligă să raportăm documentele financiar-contabile ale asociației.
 
