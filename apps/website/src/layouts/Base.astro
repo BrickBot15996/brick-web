@@ -47,7 +47,7 @@ const ld = noindex ? null : jsonLd([
   ...(schema ?? []),
 ]);
 // the default card (brand/og-default.jpg) and the share images are 1200×630; a blog cover carries no fixed size
-const ogAlt = hasShare ? pageTitle : locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logo-ul BrickBot peste o fotografie cu echipa sărbătorind';
+const ogAlt = hasShare ? pageTitle : locale === 'en' ? 'BrickBot logo and wordmark over a photo of the team celebrating' : 'Logoul BrickBot peste o fotografie cu echipa sărbătorind';
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>
