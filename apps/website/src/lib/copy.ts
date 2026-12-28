@@ -86,8 +86,8 @@ const en = {
     body: 'FIRST is also about sharing with your community, making STEAM education available for everyone and changing people’s lives.',
     items: [
       { t: 'Public events', d: 'Stands at fairs and festivals, where anyone can learn about us and our robots.' },
-      { t: 'BrickBot in Schools', project: 'brickbot-caravan', d: 'We teach kids the basics about robotics, to help kickstart their journey.' },
-      { t: 'Working with Professionals', project: 'industry-connections', d: 'We give our members and volunteers the opportunity to learn from industry experts.' },
+      { t: 'BrickBot in Schools', project: 'brickbot-caravan', d: 'We visit schools and teach kids the basics of robotics.' },
+      { t: 'Working with Professionals', project: 'industry-connections', d: 'Our members and volunteers visit companies and learn from the people who work there.' },
     ],
     ask: 'Running a school program, a fair or a company event? Bring us along.',
     cta: 'Plan something with us',
@@ -221,8 +221,8 @@ const ro: Copy = {
     body: 'FIRST înseamnă și să împărtășești cu comunitatea ta, să faci educația STEAM accesibilă tuturor și să schimbi vieți.',
     items: [
       { t: 'Evenimente publice', d: 'Standuri la târguri și festivaluri, unde oricine poate afla despre noi și despre roboții noștri.' },
-      { t: 'BrickBot în școli', project: 'brickbot-caravan', d: 'Îi învățăm pe copii bazele roboticii, ca să le dăm un impuls pe drumul lor.' },
-      { t: 'Lucrul cu profesioniști', project: 'industry-connections', d: 'Le oferim membrilor și voluntarilor noștri ocazia să învețe de la experți din industrie.' },
+      { t: 'BrickBot în școli', project: 'brickbot-caravan', d: 'Mergem în școli și îi învățăm pe copii bazele roboticii.' },
+      { t: 'Lucrul cu profesioniști', project: 'industry-connections', d: 'Membrii și voluntarii noștri vizitează companii și învață de la oamenii care lucrează acolo.' },
     ],
     ask: 'Organizezi un program școlar, un târg sau un eveniment de firmă? Ia-ne cu tine.',
     cta: 'Hai să plănuim ceva',
