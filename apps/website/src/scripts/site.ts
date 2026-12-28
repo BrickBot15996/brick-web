@@ -88,12 +88,14 @@ if (toggle && menu) {
   window.matchMedia('(min-width: 1181px)').addEventListener('change', (m) => m.matches && set(false));
 }
 
-// Nav border once the page scrolls
+// Nav border once the page scrolls; on the home page, also its wordmark once the hero's has gone under it (phones, global.css)
 const nav = document.querySelector<HTMLElement>('[data-nav]');
+const heroName = document.querySelector('.hero__wordmark');
 
 let ticking = false;
 const onScroll = () => {
   nav?.toggleAttribute('data-scrolled', window.scrollY > 8);
+  if (nav && heroName) nav.toggleAttribute('data-named', heroName.getBoundingClientRect().bottom <= nav.getBoundingClientRect().bottom);
   ticking = false;
 };
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });

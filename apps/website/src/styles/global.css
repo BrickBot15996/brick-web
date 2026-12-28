@@ -417,6 +417,10 @@ a:hover > .nav__plogo--icon .ico, a:focus-visible > .nav__plogo--icon .ico { col
 @media (max-width: 760px) {
   :root { --r-board: 18px; }
   .hero__img { object-position: 64% 40%; }
+  /* One wordmark at a time: the nav's wipes in when the hero's has scrolled under it (scripts/site.ts) or the menu covers it. */
+  .js:has(.hero__wordmark) .nav:not([data-named], [data-menu]) .brand .word { clip-path: inset(0 100% 0 0); }
+  .nav .brand .word { clip-path: inset(0); }
+  @media (prefers-reduced-motion: no-preference) { .nav .brand .word { transition: clip-path 0.4s var(--ease), scale 0.35s var(--ease); } }
   .hero__media::after {
     background: linear-gradient(0deg, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.7) 30%, rgb(0 0 0 / 0) 50%),
                 linear-gradient(180deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0) 18%);
