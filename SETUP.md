@@ -182,14 +182,13 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   - Match: hostname equals `cdn.brickbot.ro`.
   - Set it eligible for cache, with **Edge TTL = 1 year** (ignore origin) and **Browser TTL = 1 year**.
   - Do this only after the placeholder images are replaced through the CMS. Otherwise re-uploading a placeholder at the same path would keep serving the old file.
-- [ ] **Turn indexing on.** In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. For the donation site see its own step below. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
+- [ ] **Turn indexing on.** In the `website` and `links` Workers Builds set `SITE_URL=https://brickbot.ro` and `LINKS_URL=https://links.brickbot.ro` (both builds, since the linktree links to the website), then rebuild. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
 - [ ] **Cutover.** Point `brickbot.ro` and `links.brickbot.ro` to the Cloudflare Workers (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), do the `www` step below, then delete the Vercel projects.
 - [ ] **Keep `www.brickbot.ro` working** (before deleting the Vercel projects: today Vercel does this redirect).
   1. DNS: replace the `www` record that points to Vercel with a proxied one (`AAAA`, `www`, `100::`).
   2. Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on.
   3. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
-- [ ] **Donation site.** Attach `donate.brickbot.ro` to `brickbot-donate`. In its build variables set `SITE_URL=https://brickbot.ro` and `DONATE_URL=https://donate.brickbot.ro` (otherwise it links to the dev website and stays unindexed), and set the Supabase function secret `DONATE_URL` to the same address. Rebuild, then open its links to the website.
-- [ ] **Retire the development domains.** Once production works, add Redirect Rules (301, keeping path and query string) from `dev.brickbot.ro`, `dev.links.brickbot.ro` and `dev.donate.brickbot.ro` to the production hosts, so shared dev links don't open a stale copy.
+- [ ] **Retire the development domains.** Once production works, add Redirect Rules (301, keeping path and query string) from `dev.brickbot.ro` and `dev.links.brickbot.ro` to the production hosts, so shared dev links don't open a stale copy.
 - [ ] **Long cache for the website's CSS and JS.** Add to `apps/website/public/_headers` (the names under `/_astro/` change with their contents), then rebuild:
   ```
   /_astro/*
