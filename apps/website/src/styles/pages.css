@@ -300,6 +300,7 @@ main > section:last-of-type, main > article:last-of-type { padding-bottom: clamp
 @supports (corner-shape: squircle) { .tiers__card:last-child, .tiers__cols, .tiers__lit, .tiers__cols::after, .give__status, .seasonnav a, .chip, .field input, .field select, .field textarea, .psample, .cform__status, .natie { corner-shape: squircle; } }
 .shead__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
 .shead__title { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.shead__logo { width: auto; height: clamp(84px, 11vw, 150px); max-width: min(100%, 320px); object-fit: contain; object-position: left center; }
 .shead__h { max-width: none; }
 .shead__yrs { display: block; color: var(--ink-3); font-size: 0.5em; font-stretch: 100%; margin-top: 10px; }
 .shead__photo { grid-column: 7 / span 6; aspect-ratio: 3 / 2; background: var(--surface); }

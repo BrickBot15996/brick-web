@@ -9,6 +9,7 @@ import Faq from './Faq.astro';
 import { routes, type Locale, type RouteId } from '../../lib/site';
 import { copy } from '../../lib/copy';
 import { content } from '../../lib/content';
+import { hl } from '../../lib/md';
 import { projectPagesOf } from '../../lib/projects';
 import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
@@ -21,8 +22,6 @@ const shown = sponsorsShown(seasons, allSponsors);
 const projectHref = (slug?: string) => projectPagesOf(projects).some((p) => p.slug === slug) ? `${routes.projects[locale]}${slug}/` : undefined;
 const reachIcons = ['megaphone', 'graduation', 'bulb'] as const;
 const r = (id: RouteId) => routes[id][locale];
-// *words* in a heading (lib/copy.ts) are set in yellow
-const hl = (s: string) => s.replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
 ---
 <Hero locale={locale} />
 

@@ -4,6 +4,7 @@ import SponsorWall from '../SponsorWall.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { plainTitle } from '../../lib/md';
 import { withDe } from '../../lib/ro';
 import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
@@ -12,14 +13,14 @@ const { season, sponsors } = sponsorsShown(await content.loadSeasons(), await co
 const years = season?.years ?? '';
 const t = {
   en: {
-    title: 'Our sponsors',
+    title: '*Our* sponsors',
     lede: `${sponsors.length} companies and institutions backed our ${years} season, the one that took us to the FIRST Championship. Thank you.`,
     nextH: 'Want your logo here this season?',
     nextP: 'Packages start at €200, and every one is a contract with Asociația BrickBot.',
     nextCta: 'Partner with us',
   },
   ro: {
-    title: 'Sponsorii noștri',
+    title: 'Sponsorii *noștri*',
     lede: `${withDe(sponsors.length)} companii și instituții ne-au susținut în sezonul ${years}, cel care ne-a dus la Campionatul Mondial FIRST. Vă mulțumim.`,
     nextH: 'Vrei logoul tău aici în acest sezon?',
     nextP: 'Pachetele pornesc de la 200 € și fiecare are la bază un contract cu Asociația BrickBot.',
@@ -29,7 +30,7 @@ const t = {
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
 
-<section class="wallsec" aria-label={t.title}>
+<section class="wallsec" aria-label={plainTitle(t.title)}>
   <SponsorWall locale={locale} full />
 </section>
 

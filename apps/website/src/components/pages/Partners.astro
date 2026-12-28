@@ -6,7 +6,7 @@ import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
 import { content } from '../../lib/content';
 import { currentSeasonOf } from '../../lib/seasons';
-import { steps } from '../../lib/md';
+import { steps, plainTitle } from '../../lib/md';
 import { routes, type Locale } from '../../lib/site';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -28,21 +28,21 @@ const how = steps(support.contractText[locale]);
 
 const t = {
   en: {
-    title: 'Partner with us',
+    title: 'Partner with *us*',
     lede: 'Back a world-class team of teenagers, and put your name in front of everyone who follows them.',
     primary: 'Talk sponsorship', deck: 'Download the sponsor deck',
     photoAlt: 'The BrickBot competition robot, its side panel covered in sponsor logos and team number 15996 at the back',
-    whyH: 'Why put your name on this team?',
+    whyH: '*Why* put your name on this team?',
     why: [
       { t: 'Your logo travels with us', d: 'We compete across Romania and abroad: the FIRST Championship in Houston, the Italy Championship, offseason cups in Bucharest. Depending on your package, your brand shows up in our posts, the portfolio, the website, the roll-up, on the robot and on the team shirts.' },
       { t: 'You fund real engineering education', d: 'Students design, build and program a competition robot from scratch every season, then teach robotics to younger kids in Focșani schools. Your sponsorship helps pay for parts, tools and travel.' },
       { t: 'It’s done properly', d: 'Every sponsorship is a written contract with Asociația BrickBot, a registered NGO (CIF 50846996). Payments go to the association’s bank account.' },
     ],
-    pkgH: 'Sponsorship packages',
+    pkgH: '*Sponsorship* packages',
     pkgLede: 'Benefits stack up: every package includes everything in the ones before it. Products and services count too, so tell us what you have in mind.',
     choose: (name: string) => `Choose ${name}`, want: 'I want', reply: 'Pick a package or just ask a question: our fundraising team usually replies within 2 days.',
     from: 'from', benefit: 'Benefit', included: 'Included', notIncluded: 'Not included',
-    howH: 'How a sponsorship works',
+    howH: '*How* a sponsorship works',
     sample: 'Download a sponsorship contract',
     reachH: 'Not here to fund us?',
     reachP: 'Partner with us on outreach instead. We bring the robot and the team to schools, fairs and company events, and we’re always looking for workshops, mentors and venues.',
@@ -50,21 +50,21 @@ const t = {
     reachAlt: 'BrickBot members with their robots and awards at an exhibition booth',
   },
   ro: {
-    title: 'Devino partenerul nostru',
+    title: 'Devino partenerul *nostru*',
     lede: 'Susține o echipă de talie mondială, formată din adolescenți, și pune-ți numele în fața tuturor celor care o urmăresc.',
     primary: 'Hai să vorbim', deck: 'Descarcă prezentarea pentru sponsori',
     photoAlt: 'Robotul de competiție BrickBot, cu logourile sponsorilor pe panoul lateral și numărul echipei 15996 în spate',
-    whyH: 'De ce să-ți pui numele pe echipa asta?',
+    whyH: '*De ce* să-ți pui numele pe echipa asta?',
     why: [
       { t: 'Logoul tău călătorește cu noi', d: 'Concurăm în toată țara și în străinătate: Campionatul Mondial FIRST din Houston, Campionatul Italiei, cupe din afara sezonului, la București. În funcție de pachet, brandul tău apare în postările noastre, în portofoliu, pe site, pe roll-up, pe robot și pe tricourile echipei.' },
       { t: 'Finanțezi educație reală în inginerie', d: 'Elevii proiectează, construiesc și programează de la zero un robot de competiție în fiecare sezon, apoi predau robotică celor mici în școlile din Focșani. Sponsorizarea ta ajută la plata pieselor, a sculelor și a drumurilor.' },
       { t: 'Totul e făcut ca la carte', d: 'Fiecare sponsorizare are la bază un contract scris cu Asociația BrickBot, un ONG înregistrat (CIF 50846996). Plățile ajung în contul asociației.' },
     ],
-    pkgH: 'Pachete de sponsorizare',
+    pkgH: 'Pachete de *sponsorizare*',
     pkgLede: 'Beneficiile se adună: fiecare pachet include tot ce oferă cele dinaintea lui. Primim și produse sau servicii, așa că spune-ne ce ai în minte.',
     choose: (name: string) => `Alege ${name}`, want: 'Vreau pachetul', reply: 'Alege un pachet sau pune-ne o întrebare: echipa de fundraising răspunde de obicei în 2 zile.',
     from: 'de la', benefit: 'Beneficiu', included: 'Inclus', notIncluded: 'Neinclus',
-    howH: 'Cum funcționează o sponsorizare',
+    howH: '*Cum* funcționează o sponsorizare',
     sample: 'Descarcă un contract de sponsorizare',
     reachH: 'Vrei să ne ajuți altfel?',
     reachP: 'Fii partenerul nostru în proiectele noastre din comunitate. Venim cu robotul și echipa în școli, la târguri și la evenimente de firmă și căutăm mereu ateliere, mentori și spații.',
@@ -103,7 +103,7 @@ const tick = '<svg viewBox="0 0 16 16" class="tick" aria-hidden="true"><path d="
       <div class="tiers__cols" style={`--n: ${tiers.length}`}>
       <span class="tiers__lit" aria-hidden="true"></span>
       <table class="tiers__table">
-        <caption class="sr-only">{t.pkgH}</caption>
+        <caption class="sr-only">{plainTitle(t.pkgH)}</caption>
         <thead>
           <tr>
             <th scope="col"><span class="sr-only">{t.benefit}</span></th>

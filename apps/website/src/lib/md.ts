@@ -5,6 +5,11 @@
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safe = (h: string) => (/^(https?:|mailto:|tel:|\/|#)/i.test(h.trim()) ? h.trim() : '');
 
+/** A title to HTML: *words* are set in yellow. */
+export const hl = (title: string): string => esc(title).replace(/\*(.+?)\*/g, '<span class="hl">$1</span>');
+/** The same title as plain text, for labels. */
+export const plainTitle = (title: string): string => title.replace(/\*(.+?)\*/g, '$1');
+
 /** Inline Markdown to HTML (no block elements). */
 export function inline(md: string): string {
   return esc(md)

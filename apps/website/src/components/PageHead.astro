@@ -5,6 +5,7 @@
  */
 import Img from './Img.astro';
 import Tape from './Tape.astro';
+import { hl } from '../lib/md';
 import type { ImageRef } from '@brickbot/content';
 import type { Locale } from '../lib/site';
 interface Photo { key: string | ImageRef; width?: number; height?: number; alt: string; position?: string; tall?: boolean; ratio?: string }
@@ -16,7 +17,7 @@ const { locale, title, lede, photo, strip, stripPlain, compact } = Astro.props;
 ---
 <header class:list={['phead', compact && 'phead--compact', photo && 'phead--photo']}>
   <div class="wrap phead__grid">
-    <h1 class="h-xl phead__h">{title}</h1>
+    <h1 class="h-xl phead__h" set:html={hl(title)} />
     {(lede || Astro.slots.has('actions')) && (
       <div class="phead__side">
         {lede && <p class="lead">{lede}</p>}

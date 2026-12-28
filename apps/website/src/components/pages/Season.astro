@@ -157,6 +157,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
     </script>
     <div class="shead__grid">
       <div class="shead__title">
+        {season.gameLogo && <Img class="shead__logo" src={season.gameLogo} alt="" sizes="320px" loading="eager" />}
         <h1 class="h-xl shead__h">{season.name} <span class="shead__yrs">{season.years}</span></h1>
       </div>
       {season.teamPhoto && (

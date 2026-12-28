@@ -3,6 +3,7 @@ import PageHead from '../PageHead.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { plainTitle } from '../../lib/md';
 import { projectLogo } from '../../lib/projects';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -10,12 +11,12 @@ const [projects, media] = await Promise.all([content.loadProjects(), content.loa
 const logo = (p: (typeof projects)[number]) => projectLogo(p, media);
 const t = {
   en: {
-    title: 'Our projects',
+    title: '*Our* projects',
     lede: 'What we run beyond the competition season: events, school programs and resources for other teams.',
     open: 'Explore', ext: 'Opens in a new tab',
   },
   ro: {
-    title: 'Proiectele noastre',
+    title: 'Proiectele *noastre*',
     lede: 'Ce facem dincolo de sezonul competițional: evenimente, programe în școli și resurse pentru alte echipe.',
     open: 'Descoperă', ext: 'Se deschide într-o filă nouă',
   },
@@ -23,7 +24,7 @@ const t = {
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
 
-<section class="sec sec--tight" aria-label={t.title}>
+<section class="sec sec--tight" aria-label={plainTitle(t.title)}>
   <div class="wrap">
     <ul class="projs">
       {projects.map((p) => {

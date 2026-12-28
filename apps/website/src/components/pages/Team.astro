@@ -8,7 +8,7 @@ import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 import { awardText } from '../../lib/awards';
 import { extraResults } from '../../lib/seasons';
-import { beforeList, inline, listItems } from '../../lib/md';
+import { beforeList, inline, listItems, plainTitle } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const valueIcons = ['megaphone', 'bulb', 'trophy', 'users'] as const;
@@ -19,11 +19,11 @@ const withPhotos = seasons.filter((s) => s.teamPhoto);
 const does = listItems(team.studentsDo[locale]);
 const t = {
   en: {
-    title: 'The team',
+    title: 'The *team*',
     photoAlt: 'The 2026⁠–⁠27 BrickBot team in yellow shirts on the steps of “Unirea” National College',
-    driveH: 'What drives us',
-    doH: 'What our students actually do',
-    awardsH: 'Our awards',
+    driveH: 'What *drives* us',
+    doH: 'What our students *actually* do',
+    awardsH: '*Our* awards',
     season: 'Season', event: 'Event', award: 'Award or result',
     photosH: 'Season by season',
     photoOf: (y: string) => `The BrickBot team in ${y}`,
@@ -31,11 +31,11 @@ const t = {
     joinCta: 'Join BrickBot',
   },
   ro: {
-    title: 'Echipa',
+    title: '*Echipa*',
     photoAlt: 'Echipa BrickBot 2026⁠–⁠27, în tricouri galbene, pe treptele Colegiului Național „Unirea”',
-    driveH: 'Ce ne motivează',
-    doH: 'Ce fac efectiv membrii noștri',
-    awardsH: 'Premiile noastre',
+    driveH: 'Ce ne *motivează*',
+    doH: 'Ce fac *efectiv* membrii noștri',
+    awardsH: 'Premiile *noastre*',
     season: 'Sezon', event: 'Competiție', award: 'Premiu sau rezultat',
     photosH: 'Sezon cu sezon',
     photoOf: (y: string) => `Echipa BrickBot în ${y}`,
@@ -76,7 +76,7 @@ const heroPhoto = latest ? { key: latest.teamPhoto!, alt: t.photoOf(latest.years
     </div>
     <div class="board scoretable" role="region" aria-labelledby="awards-h" tabindex="0">
       <table class="stable">
-        <caption class="sr-only">{t.awardsH}</caption>
+        <caption class="sr-only">{plainTitle(t.awardsH)}</caption>
         <thead><tr><th scope="col">{t.season}</th><th scope="col">{t.event}</th><th scope="col">{t.award}</th></tr></thead>
         <tbody>
           {withAwards.flatMap((s) => [

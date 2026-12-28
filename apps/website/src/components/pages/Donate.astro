@@ -4,6 +4,7 @@ import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import DonateDialog from '../DonateDialog.astro';
 import { routes, site, form230Open, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { plainTitle } from '../../lib/md';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const [{ association: as }, { form230 }] = await Promise.all([content.loadSiteSettings(), content.loadHome()]);
@@ -13,7 +14,7 @@ const until = new Date(form230.end + 'T12:00:00');
 const untilLabel = `${until.toLocaleDateString(locale === 'en' ? 'en-GB' : 'ro-RO', { day: 'numeric', month: 'long' })} ${until.getFullYear()}`;
 const t = {
   en: {
-    title: 'Donate to BrickBot',
+    title: 'Donate to *BrickBot*',
     lede: 'Your donation helps us through the season: robot parts, field elements, merch and travel. Here are two ways to give, and our bank details if you’d rather transfer.',
     photoAlt: 'BrickBot members presenting the robot to a class of young pupils',
     f230H: 'Redirect 3.5% of your income tax',
@@ -34,7 +35,7 @@ const t = {
     terms: 'Donations are covered by our Terms, including the refund policy.',
   },
   ro: {
-    title: 'Donează pentru BrickBot',
+    title: 'Donează pentru *BrickBot*',
     lede: 'Donația ta ne ajută să ducem sezonul la capăt: piese pentru robot, elemente de teren, merch și drumuri. Iată două moduri de a dona, plus datele bancare dacă preferi un transfer.',
     photoAlt: 'Membri BrickBot prezentând robotul unei clase de elevi mici',
     f230H: 'Redirecționează 3,5% din impozitul pe venit',
@@ -62,7 +63,7 @@ const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
 
-<section class="sec sec--tight" aria-label={t.title}>
+<section class="sec sec--tight" aria-label={plainTitle(t.title)}>
   <div class="wrap give">
     <article class:list={['give__card give__card--230 board', !open230 && 'is-closed']}>
       <h2 class="give__h">{t.f230H}</h2>
