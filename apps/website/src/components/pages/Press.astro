@@ -28,7 +28,7 @@ const mark = async (base: 'logo' | 'wordmark' | 'lockup', ground: 'Dark' | 'Ligh
   const [svg, png] = await Promise.all([file('Svg'), file('Png')]);
   return { label, w, h, svg, png, light: ground === 'Light' };
 };
-const names = { logo: { en: 'Logo', ro: 'Simbol' }[locale], wordmark: 'Wordmark', lockup: { en: 'Logo and wordmark', ro: 'Simbol și wordmark' }[locale] };
+const names = { logo: 'Logo', wordmark: 'Wordmark', lockup: { en: 'Logo and wordmark', ro: 'Logo și wordmark' }[locale] };
 const onLight = { en: 'for light backgrounds', ro: 'pentru fundal deschis' }[locale];
 const logos = (await Promise.all((['Dark', 'Light'] as const).flatMap((g) => {
   const label = (n: string) => (g === 'Light' ? `${n}, ${onLight}` : n);
