@@ -23,7 +23,7 @@ Nu vindem și nu facem comerț cu informații. Folosim datele tale doar pentru:
 
 - procesarea sigură a donațiilor și sponsorizărilor;
 - emiterea documentelor cerute de lege (chitanțe, contracte de sponsorizare);
-- a răspunde mesajelor pe care ni le trimiți;
+- răspunsul la mesajele pe care ni le trimiți;
 - comunicarea legată de plată și, dacă ți-ai dat acordul, scurte noutăți despre evoluția echipei la competițiile de robotică.
 
 ## 3. Cine mai are acces la datele tale

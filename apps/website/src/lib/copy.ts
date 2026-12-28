@@ -3,6 +3,7 @@
  * ("Home & FAQ"); the editorial copy here stays in code.
  */
 import type { Locale } from './site';
+import { withDe } from './ro';
 
 const en = {
   meta: {
@@ -143,7 +144,7 @@ const ro: Copy = {
   meta: {
     title: 'Echipa de robotică BrickBot din Focșani · FTC #15996',
     description:
-      'BrickBot, echipa de robotică FTC #15996 din Focșani: elevi de liceu în top 10 mondial în 2025–26. Sponsorizează sau devino partenerul sezonului nostru.',
+      'BrickBot, echipa de robotică FTC #15996 din Focșani: elevi de liceu în top 10 mondial în 2025–26. Sponsorizează-ne sau devino partenerul nostru în acest sezon.',
   },
   skip: 'Sari la conținut',
   menu: { open: 'Deschide meniul', close: 'Închide meniul', back: 'Înapoi' },
@@ -175,18 +176,18 @@ const ro: Copy = {
       { hi: '', text: 'Echipa FIRST Tech Challenge #15996' },
     ],
     stripPlain: 'Echipa FIRST Tech Challenge #15996 din Focșani, România. Top 10 mondial în sezonul 2025⁠–⁠26.',
-    photoAlt: 'Elevii BrickBot în tricouri galbene, aclamând cu brațele ridicate la Campionatul Național de Robotică 2026',
+    photoAlt: 'Elevii BrickBot în tricouri galbene, strigând de bucurie, cu brațele ridicate, la Campionatul Național de Robotică 2026',
     robot: {
       launch: 'Lansează',
       season: 'Robotul nostru din 2025⁠–⁠26',
       drag: 'Trage de el ca să-l rotești',
       hintDrag: 'Trage ca să rotești',
       hintShoot: 'Apasă ca să lansezi',
-      label: 'Robotul nostru din sezonul 2025⁠–⁠26, în 3D. Rotește-l cu tastele săgeți.',
+      label: 'Robotul nostru din sezonul 2025⁠–⁠26, în 3D. Rotește-l cu tastele săgeată.',
     },
   },
   intro: {
-    heading: 'Aducem *Focșanii* pe *harta lumii*',
+    heading: 'Punem *Focșaniul* pe *harta lumii*',
     ftcQ: 'Ce este FIRST Tech Challenge?',
     ftcA: 'O competiție internațională de robotică pentru elevi între 12 și 18 ani. În fiecare septembrie se anunță un joc nou, iar echipele au câteva luni să construiască un robot care să-l joace. În România, competiția este organizată de Nație prin Educație.',
     facts: [
@@ -205,13 +206,13 @@ const ro: Copy = {
       { event: 'Campionatul Mondial FIRST', result: 'Finaliști de divizie' },
       { event: 'Campionatul Mondial FIRST', result: 'Design Award, locul 2' },
       { event: 'Campionatul Național al României', result: 'Alianța finalistă' },
-      { event: 'East League Tournament', result: 'Think Award, locul 2' },
+      { event: 'Turneul Ligii Est', result: 'Think Award, locul 2' },
       { event: 'Bucharest Twin Cup', result: 'Alianța finalistă' },
     ],
     highlights: [
-      { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'Am doborât recordul mondial', d: 'Împreună cu AiCitizens, la Campionatul Național al României. Era recordul mondial la acel moment.', alt: 'Piloții BrickBot și AiCitizens sărbătorind la marginea terenului după doborârea recordului mondial' },
-      { key: 'gallery/decode/dsc05774.mt6oe0', t: 'Ne-am câștigat divizia la Națională', d: 'Divizia Coandă a Campionatului Național al României.', alt: 'BrickBot și partenerii de alianță pe scena Campionatului Național al României, cu bannerul echipei' },
-      { key: 'gallery/decode/img-20260408-111111-051.gyecyn', t: 'L-am întâlnit pe Președinte', d: 'I-am arătat robotul nostru lui Nicușor Dan, Președintele României.', alt: 'Membri BrickBot ținând robotul lângă Nicușor Dan, Președintele României' },
+      { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'Am doborât recordul mondial', d: 'Împreună cu AiCitizens, la Campionatul Național al României. Era recordul mondial în acel moment.', alt: 'Driverii BrickBot și AiCitizens sărbătorind la marginea terenului după doborârea recordului mondial' },
+      { key: 'gallery/decode/dsc05774.mt6oe0', t: 'Ne-am câștigat divizia la Campionatul Național', d: 'Divizia Coandă, la Campionatul Național al României.', alt: 'BrickBot și partenerii de alianță pe scena Campionatului Național al României, cu bannerul echipei' },
+      { key: 'gallery/decode/img-20260408-111111-051.gyecyn', t: 'Ne-am întâlnit cu Președintele', d: 'I-am arătat robotul nostru lui Nicușor Dan, Președintele României.', alt: 'Membri BrickBot ținând robotul lângă Nicușor Dan, Președintele României' },
     ],
     link: 'Vezi tot sezonul',
     photoAlt: 'Robotul BrickBot pe teren la Campionatul Mondial FIRST 2026',
@@ -222,17 +223,17 @@ const ro: Copy = {
     items: [
       { t: 'Evenimente publice', d: 'Standuri la târguri și festivaluri, unde oricine poate afla despre noi și despre roboții noștri.' },
       { t: 'BrickBot în școli', project: 'brickbot-caravan', d: 'Mergem în școli și îi învățăm pe copii bazele roboticii.' },
-      { t: 'Lucrul cu profesioniști', project: 'industry-connections', d: 'Membrii și voluntarii noștri vizitează companii și învață de la oamenii care lucrează acolo.' },
+      { t: 'În vizită la profesioniști', project: 'industry-connections', d: 'Membrii și voluntarii noștri vizitează companii și învață de la oamenii care lucrează acolo.' },
     ],
-    ask: 'Organizezi un program școlar, un târg sau un eveniment de firmă? Ia-ne cu tine.',
+    ask: 'Organizezi un program școlar, un târg sau un eveniment de firmă? Cheamă-ne și pe noi.',
     cta: 'Hai să plănuim ceva',
     photoA: 'Copii care interacționează cu echipa BrickBot la standul nostru, la un eveniment public din Focșani',
-    photoB: 'Elevi și vizitatori adunați în jurul unui element roșu de joc din Parcul Bălcescu, unii în tricouri BrickBot',
+    photoB: 'Elevi și vizitatori adunați în jurul unui element de joc roșu, în Parcul Bălcescu, unii în tricouri BrickBot',
   },
   support: {
     heading: '*Susține* sezonul nostru',
     lede: 'Un sezon înseamnă piese, elemente de teren, transport și cazare la competiții în străinătate. Iată cum poți face parte din sezonul nostru.',
-    board: 'Logo-ul tău aici',
+    board: 'Logoul tău aici',
     sponsor: {
       title: 'Sponsorizează un sezon',
       body: 'Sponsorizările sunt contracte cu Asociația BrickBot. Suma pe care o dai te încadrează într-un pachet de sponsorizare, iar pachetul stabilește beneficiile.',
@@ -240,7 +241,7 @@ const ro: Copy = {
     },
     donate: {
       title: 'Donează',
-      body: 'Donează o singură dată prin Stripe. Plătești impozit pe venit în România? Redirecționează-ne 3,5% din el prin Formularul 230, din începutul anului până spre sfârșitul lui mai.',
+      body: 'Fă o donație unică prin Stripe. Plătești impozit pe venit în România? Redirecționează-ne 3,5% din el prin Formularul 230, de la începutul anului până spre sfârșitul lui mai.',
       cta: 'Cum poți dona',
     },
     collab: {
@@ -250,7 +251,7 @@ const ro: Copy = {
     },
   },
   sponsors: {
-    heading: (n: number, years: string) => `*${n}* de parteneri ne-au susținut în sezonul ${years}`,
+    heading: (n: number, years: string) => `${withDe(n).replace(String(n), `*${n}*`)} parteneri ne-au susținut în sezonul ${years}`,
     link: 'Vezi sponsorii noștri',
   },
   faq: {

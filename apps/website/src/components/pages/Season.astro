@@ -11,6 +11,7 @@ import { routes, site, type Locale } from '../../lib/site';
 import { awardParts, awardText } from '../../lib/awards';
 import { type Season } from '../../lib/seasons';
 import { content } from '../../lib/content';
+import { withDe } from '../../lib/ro';
 import { inRomanian, teamEvents, type ScoutEvent } from '../../lib/ftcscout';
 import { eventNode, jsonLd } from '../../lib/schema';
 interface Props { locale: Locale; season: Season }
@@ -66,7 +67,7 @@ const t = {
     robotAlt: `Robotul BrickBot pentru ${season.name}`, onshape: 'Deschide proiectul CAD în Onshape', portfolio: 'Citește portofoliul',
     robotH: 'Robotul', robotP: `Robotul nostru din ${season.name}. Modelul CAD complet e public pe Onshape.`,
     portfolioH: 'Portofoliul de inginerie', portfolioP: `Portofoliul pe care l-am prezentat juriului. Arată cum am proiectat, construit și programat robotul din ${season.name} și cum a lucrat echipa.`, pdf: 'PDF, se deschide într-o filă nouă',
-    nextH: 'Următoarea competiție', nextIn: (d: number) => (d === 0 ? 'azi' : d === 1 ? 'mâine' : `peste ${d} zile`),
+    nextH: 'Următoarea competiție', nextIn: (d: number) => (d === 0 ? 'azi' : d === 1 ? 'mâine' : `peste ${withDe(d)} zile`),
     eventsH: 'Competiții',
     date: 'Data', event: 'Competiție', where: 'Unde', result: 'Rezultat',
     rank: (n: number) => `Locul ${n}`, remote: 'Online',

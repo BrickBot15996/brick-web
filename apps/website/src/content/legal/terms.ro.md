@@ -2,7 +2,7 @@ Ultima actualizare: 26 noiembrie 2026
 
 ## 1. Informații generale
 
-Acest site este operat de Asociația BrickBot, o organizație non-guvernamentală, non-profit, cu sediul în Focșani, str. Cezar Bolliac nr. 15, județul Vrancea, înregistrată legal în România cu CIF 50846996. Scopul platformei noastre este de a susține educația STEM și de a finanța participarea echipei noastre de robotică la competiții naționale și internaționale.
+Acest site este operat de Asociația BrickBot, o organizație neguvernamentală, nonprofit, cu sediul în Focșani, str. Cezar Bolliac nr. 15, județul Vrancea, înregistrată legal în România cu CIF 50846996. Scopul platformei noastre este să susțină educația STEM și să finanțeze participarea echipei noastre de robotică la competiții naționale și internaționale.
 
 ## 2. Natura tranzacțiilor: donații și sponsorizări
 
@@ -14,7 +14,7 @@ Toate plățile făcute prin acest site reprezintă donații voluntare sau spons
 
 ## 3. Politica de returnare
 
-Având în vedere natura legală a donațiilor către un ONG, sumele transferate sunt, în principiu, nerambursabile. Totuși, tratăm fiecare interacțiune cu transparență și corectitudine și vom returna integral suma doar în următoarele situații excepționale:
+Având în vedere natura juridică a donațiilor către un ONG, sumele transferate sunt, în principiu, nerambursabile. Totuși, tratăm fiecare interacțiune cu transparență și corectitudine și vom returna integral suma doar în următoarele situații excepționale:
 
 - **Erori tehnice:** o donație a fost procesată de două ori din cauza unei erori de sistem.
 - **Tranzacții neautorizate:** plata a fost făcută fraudulos, fără acordul titularului cardului.

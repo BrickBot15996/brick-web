@@ -4,6 +4,7 @@ import Img from '../Img.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { withDe } from '../../lib/ro';
 import { readingMinutes } from '../../lib/blog';
 import PostTags from '../PostTags.astro';
 import { seasonBySlug } from '../../lib/seasons';
@@ -24,8 +25,8 @@ const fmt = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(loca
 const t = {
   en: { title: 'BrickLog', lede: 'Competition recaps, engineering notes and life on the team, written by the students.', filters: 'Filters', clear: 'Clear all', f: { season: 'Season', topic: 'Topic', project: 'Project' }, one: '1 post', many: '{n} posts', none: 'No posts', noneH: 'Nothing matches these filters', noneP: 'Try removing one, or start over.', reset: 'Reset filters', min: 'min read',
         soon: 'Under construction', emptyH: 'The BrickLog is under construction', emptyP: 'We’ll post competition recaps, engineering notes and stories from the team here. Until then, you can find our latest news on Instagram.', emptyCta: 'Follow us on Instagram', seasons: 'See our seasons' },
-  ro: { title: 'BrickLog', lede: 'Povești de la competiții, note de inginerie și viața în echipă, scrise de elevi.', filters: 'Filtre', clear: 'Șterge tot', f: { season: 'Sezon', topic: 'Subiect', project: 'Proiect' }, one: '1 articol', many: '{n} articole', none: 'Niciun articol', noneH: 'Niciun articol nu se potrivește filtrelor', noneP: 'Încearcă să elimini unul sau începe de la zero.', reset: 'Resetează filtrele', min: 'min de citit',
-        soon: 'În construcție', emptyH: 'BrickLog este în construcție', emptyP: 'Aici vom publica povești de la competiții, note de inginerie și momente din viața echipei. Până atunci, găsești noutățile noastre pe Instagram.', emptyCta: 'Urmărește-ne pe Instagram', seasons: 'Vezi sezoanele noastre' },
+  ro: { title: 'BrickLog', lede: 'Povești de la competiții, articole tehnice și viața în echipă, scrise de elevi.', filters: 'Filtre', clear: 'Șterge tot', f: { season: 'Sezon', topic: 'Subiect', project: 'Proiect' }, one: '1 articol', many: '{n} articole', none: 'Niciun articol', noneH: 'Niciun articol nu se potrivește filtrelor', noneP: 'Încearcă să elimini unul sau începe de la zero.', reset: 'Resetează filtrele', min: 'min de citit',
+        soon: 'În construcție', emptyH: 'BrickLog este în construcție', emptyP: 'Aici vom publica povești de la competiții, articole tehnice și momente din viața echipei. Până atunci, găsești noutățile noastre pe Instagram.', emptyCta: 'Urmărește-ne pe Instagram', seasons: 'Vezi sezoanele noastre' },
 }[locale];
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact />
@@ -39,7 +40,7 @@ const t = {
             <button class="bfilter__toggle" type="button" aria-expanded="false" aria-controls="bfilter-panel" data-bf-toggle>
               {t.filters}<span class="bfilter__badge" data-bf-badge hidden>0</span>
             </button>
-            <p class="bfilter__count" role="status" aria-live="polite" data-bf-count>{list.length === 1 ? t.one : t.many.replace('{n}', String(list.length))}</p>
+            <p class="bfilter__count" role="status" aria-live="polite" data-bf-count>{list.length === 1 ? t.one : t.many.replace('{n}', locale === 'ro' ? withDe(list.length) : String(list.length))}</p>
             <button class="bfilter__clear" type="button" hidden data-bf-clear>{t.clear}</button>
           </div>
           <div class="bfilter__panel" id="bfilter-panel" data-bf-panel>

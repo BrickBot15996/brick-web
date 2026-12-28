@@ -4,6 +4,7 @@ import SponsorWall from '../SponsorWall.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import { routes, type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
+import { withDe } from '../../lib/ro';
 import { sponsorsShown } from '../../lib/seasons';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -19,8 +20,8 @@ const t = {
   },
   ro: {
     title: 'Sponsorii noștri',
-    lede: `${sponsors.length} de companii și instituții ne-au susținut în sezonul ${years}, cel care ne-a dus la Campionatul Mondial FIRST. Vă mulțumim.`,
-    nextH: 'Vrei logo-ul tău aici în acest sezon?',
+    lede: `${withDe(sponsors.length)} companii și instituții ne-au susținut în sezonul ${years}, cel care ne-a dus la Campionatul Mondial FIRST. Vă mulțumim.`,
+    nextH: 'Vrei logoul tău aici în acest sezon?',
     nextP: 'Pachetele pornesc de la 200 € și fiecare are la bază un contract cu Asociația BrickBot.',
     nextCta: 'Devino partener',
   },

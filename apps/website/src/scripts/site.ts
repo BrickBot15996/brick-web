@@ -1,4 +1,6 @@
 /** Site behaviour: menu, nav state, reveals, field tape. */
+import { withDe } from '../lib/ro';
+
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Automated browsers (screenshots, audits) get the settled page: no scroll-gated states, no lazy gaps.
 const settled = navigator.webdriver === true;
@@ -328,7 +330,7 @@ document.querySelectorAll<HTMLElement>('[data-blogfilter]').forEach((root) => {
     const active = facets.reduce((a, f) => a + sel[f].size, 0);
     badge.textContent = String(active); badge.hidden = !active;
     bar.querySelector<HTMLElement>('[data-bf-clear]')!.hidden = !active;
-    count.textContent = n === 0 ? root.dataset.none! : n === 1 ? root.dataset.one! : root.dataset.many!.replace('{n}', String(n));
+    count.textContent = n === 0 ? root.dataset.none! : n === 1 ? root.dataset.one! : root.dataset.many!.replace('{n}', document.documentElement.lang === 'ro' ? withDe(n) : String(n));
     empty.hidden = n !== 0;
     const next = new URLSearchParams();
     facets.forEach((f) => { if (sel[f].size) next.set(f, [...sel[f]].join(',')); });
@@ -580,7 +582,7 @@ if (dialog) {
 document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
   const days = Math.max(0, Math.round((new Date(el.dataset.countdown + 'T00:00:00').getTime() - Date.now()) / 86400000));
   const ro = el.dataset.locale === 'ro';
-  el.textContent = days === 0 ? (ro ? 'azi' : 'today') : days === 1 ? (ro ? 'mâine' : 'tomorrow') : ro ? `peste ${days} zile` : `in ${days} days`;
+  el.textContent = days === 0 ? (ro ? 'azi' : 'today') : days === 1 ? (ro ? 'mâine' : 'tomorrow') : ro ? `peste ${withDe(days)} zile` : `in ${days} days`;
 });
 
 // Contact form: preselect ?dept= and ?package=, validate, send to the Edge Function (nothing is stored, CLAUDE.md §3.9)

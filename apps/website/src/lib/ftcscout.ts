@@ -74,7 +74,7 @@ const allianceOf = (types: Set<string>, isDivision: boolean): ScoutEvent['allian
 /** FTCScout shows names and places as event organisers typed them: tidy them for a sponsor-facing page. */
 const NAME_FIX: Record<string, string> = { 'Meet TehnoZ (principle name TBA)': 'Meet TehnoZ' };
 /** Romanian place names inside event and venue names get the same diacritics as places. */
-const fixName = (n: string) => Object.entries({ Braila: 'Brăila', Focsani: 'Focșani', Timisoara: 'Timișoara', Pitesti: 'Pitești', Barlad: 'Bârlad', Botosani: 'Botoșani', Buzau: 'Buzău', Bucuresti: 'București', BUCURESTI: 'București', 'Piatra Neamt': 'Piatra Neamț', 'Sala Polivalenta': 'Sala Polivalentă', 'Colegiul National': 'Colegiul Național' })
+const fixName = (n: string) => Object.entries({ Braila: 'Brăila', Focsani: 'Focșani', Timisoara: 'Timișoara', Pitesti: 'Pitești', Barlad: 'Bârlad', Botosani: 'Botoșani', Buzau: 'Buzău', Bucuresti: 'București', BUCURESTI: 'București', 'Piatra Neamt': 'Piatra Neamț', 'Sala Polivalenta': 'Sala Polivalentă', 'Colegiul National': 'Colegiul Național', Iasi: 'Iași', Creanga: 'Creangă', festivitati: 'festivități' })
   .reduce((acc, [a, b]) => acc.replace(new RegExp(`\\b${a}\\b`, 'g'), b), NAME_FIX[n] ?? n);
 const CITY_FIX: Record<string, string> = {
   'Piatra - Neamț': 'Piatra Neamț', 'Piatra Neamt': 'Piatra Neamț', 'Piatra Neamţ': 'Piatra Neamț', 'Piatra-Neamț': 'Piatra Neamț',

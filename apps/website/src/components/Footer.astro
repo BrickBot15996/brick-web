@@ -19,11 +19,11 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="wrap footer__grid">
     <div class="footer__about">
-      <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'Acasă BrickBot'} class="brand brand--lg" />
+      <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'BrickBot, prima pagină'} class="brand brand--lg" />
       <p>{f.lede.split('\n').map((line, i) => (<Fragment>{i > 0 && <br />}{line}</Fragment>))}</p>
       <Socials />
     </div>
-    <nav class="footer__cols" aria-label="Footer">
+    <nav class="footer__cols" aria-label={locale === 'en' ? 'Footer' : 'Subsol'}>
       <div><h2>{f.cols.about}</h2><ul>
         <li><a href={r('about')}>{n.story}</a></li><li><a href={r('team')}>{n.team}</a></li><li><a href={r('gallery')}>{n.gallery}</a></li></ul></div>
       <div><h2>{f.cols.team}</h2><ul>

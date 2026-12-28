@@ -54,7 +54,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
 <div class="wrap">
   <div class:list={['pboard board', stats.length > 0 && 'pboard--stats']}>
     <div class="pstage">
-      <img {...logoAttrs(p, '(min-width: 760px) 50vw, 100vw')} alt={`${p.name[locale]} logo`} loading="eager" fetchpriority="high" />
+      <img {...logoAttrs(p, '(min-width: 760px) 50vw, 100vw')} alt={locale === 'ro' ? `Logoul ${p.name.ro}` : `${p.name.en} logo`} loading="eager" fetchpriority="high" />
     </div>
     {stats.length > 0 && (
       <dl class="pstats" aria-label={t.impact}>
