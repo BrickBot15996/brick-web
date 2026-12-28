@@ -1,5 +1,7 @@
 /** The donation pop-up (components/DonateDialog.astro). Stripe's Payment Element takes the card; the `donate` function creates the payment. */
 import type { StripeLike, ElementsLike } from './stripe-types';
+import { layerOpened, layerClosed } from './layer';
+import { parseAmount } from '../lib/amount';
 
 interface TurnstileLike { render(el: HTMLElement, o: object): string; reset(id: string): void }
 class HumanError extends Error {}
@@ -14,7 +16,7 @@ const script = (src: string) => new Promise<void>((ok, no) => {
 const dlg = document.querySelector<HTMLDialogElement>('[data-donate]');
 if (dlg) {
   const ro = document.documentElement.lang === 'ro';
-  const min = Number(dlg.dataset.min), max = Number(dlg.dataset.max);
+  const min = Number(dlg.dataset.min) * 100, max = Number(dlg.dataset.max) * 100; // amounts below are in cents / bani
   const panes = [...dlg.querySelectorAll<HTMLElement>('[data-pane]')];
   const form = panes[0] as HTMLFormElement;
   const email = form.querySelector<HTMLInputElement>('input[type=email]')!;
@@ -22,8 +24,9 @@ if (dlg) {
   const other = otherBox.querySelector<HTMLInputElement>('input[type=text]')!;
   const err = dlg.querySelector<HTMLElement>('#dd-err')!;
   const picked = () => form.querySelector<HTMLInputElement>('input[name=amount]:checked')!.value;
-  const amount = () => Number(picked() === 'other' ? other.value : picked());
-  const money = (n: number) => { const s = n.toLocaleString(ro ? 'ro-RO' : 'en-GB', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions); return ro ? `${s}\u00a0RON` : `€${s}`; };
+  const amount = () => (picked() === 'other' ? parseAmount(other.value) ?? 0 : Number(picked()) * 100);
+  const badOther = () => other.value.trim() !== '' && parseAmount(other.value) === null;
+  const money = (minor: number) => { const s = (minor / 100).toLocaleString(ro ? 'ro-RO' : 'en-GB', { useGrouping: 'always', minimumFractionDigits: minor % 100 ? 2 : 0 } as unknown as Intl.NumberFormatOptions); return ro ? `${s}\u00a0RON` : `€${s}`; };
 
   const payErr = dlg.querySelector<HTMLElement>('[data-pay-err]')!;
   const payBtn = form.querySelector<HTMLButtonElement>('[type=submit]')!;
@@ -40,7 +43,7 @@ if (dlg) {
     stripe = w.Stripe!(dlg.dataset.key!, { locale: ro ? 'ro' : 'en' });
     const n = amount();
     elements = stripe.elements({
-      mode: 'payment', amount: (valid(n) ? n : min) * 100, currency, paymentMethodTypes: ['card'],
+      mode: 'payment', amount: valid(n) ? n : min, currency, paymentMethodTypes: ['card'],
       fonts: ['latin', 'ro'].map((f) => ({
         family: 'Anek Latin', weight: '100 800', src: `url(${location.origin}/fonts/anek-latin-${f}.woff2)`,
         ...(f === 'ro' ? { unicodeRange: 'U+0102-0103, U+015E-015F, U+0162-0163, U+0218-021B' } : {}),
@@ -99,7 +102,7 @@ if (dlg) {
     const t = await human();
     const res = await fetch(dlg.dataset.endpoint!, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ embedded: true, amount: n * 100, email: mail, locale: ro ? 'ro' : 'en', token: t }),
+      body: JSON.stringify({ embedded: true, amount: n, email: mail, locale: ro ? 'ro' : 'en', token: t }),
       signal: AbortSignal.timeout(20_000),
     });
     const j = await res.json().catch(() => null);
@@ -159,11 +162,13 @@ if (dlg) {
 
   const paint = () => {
     const n = amount();
-    if (valid(n)) elements?.update({ amount: n * 100 });
+    if (valid(n)) elements?.update({ amount: n });
     dlg.querySelectorAll<HTMLElement>('[data-amt]').forEach((el) => { el.textContent = n ? el.dataset.amt!.replace('{amt}', money(n)) : el.dataset.none ?? ''; });
     otherBox.classList.toggle('is-on', picked() === 'other');
-    err.textContent = '';
-    other.removeAttribute('aria-invalid');
+    const bad = picked() === 'other' && badOther() && !/^\d+[.,]$/.test(other.value.trim()); // "12." is still being typed
+    const msg = bad ? err.dataset.format! : '';
+    if (err.textContent !== msg) err.textContent = msg; // a live region: rewriting it would announce it again
+    if (bad) other.setAttribute('aria-invalid', 'true'); else other.removeAttribute('aria-invalid');
   };
   const go = (step: string) => {
     dlg.dataset.step = step;
@@ -173,13 +178,13 @@ if (dlg) {
   };
 
   form.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name !== 'amount') return; paint(); if (i.value === 'other') other.focus(); });
-  other.addEventListener('input', () => { other.value = other.value.replace(/\D/g, ''); paint(); });
+  other.addEventListener('input', paint);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (busy) return;
     const n = amount();
     if (!valid(n)) {
-      err.textContent = err.dataset.range!;
+      err.textContent = picked() === 'other' && badOther() ? err.dataset.format! : err.dataset.range!;
       other.setAttribute('aria-invalid', 'true');
       other.focus();
     } else if (email.reportValidity()) void pay(n, email.value.trim());
@@ -192,6 +197,7 @@ if (dlg) {
     if (dlg.dataset.step === 'done') go('form');
     paint(); // the browser may have restored another choice
     dlg.showModal();
+    layerOpened(() => { if (busy) return false; dlg.close(); }); // the phone's Back button
     ready().then(paint, () => { payErr.textContent = payErr.dataset.failed!; });
   }));
   // The on-screen keyboard: iOS (and Chrome by default) only shrinks the visual viewport, which CSS can't see.
@@ -208,7 +214,8 @@ if (dlg) {
     fit();
     if (dlg.classList.contains('dd--kb')) dlg.querySelector(':focus')?.scrollIntoView({ block: 'nearest' });
   });
-  dlg.addEventListener('close', () => dlg.classList.remove('dd--kb'));
+  // `close` arrives later, so after modal()'s close-and-reopen the dialog is open again: that is not a close.
+  dlg.addEventListener('close', () => { if (dlg.open) return; dlg.classList.remove('dd--kb'); layerClosed(); });
 
   const close = () => { if (!busy) dlg.close(); }; // never while a payment is on its way
   dlg.addEventListener('cancel', (e) => { if (busy) e.preventDefault(); }); // Esc

@@ -1,11 +1,28 @@
 /** Site behaviour: menu, nav state, reveals, field tape. */
 import { withDe } from '../lib/ro';
+import { layerClosed, layerLeave, layerOpened } from './layer';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Automated browsers (screenshots, audits) get the settled page: no scroll-gated states, no lazy gaps.
 const settled = navigator.webdriver === true;
 if (settled) document.documentElement.classList.add('settled');
 if (settled) document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+
+// iOS Safari only shows :active styles once something listens for touches
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+// Desktop dropdowns are CSS-only (hover, focus): Escape shuts the open one until the pointer or focus comes back to it
+document.querySelectorAll<HTMLElement>('.nav__item.has-menu').forEach((item) => {
+  const open = () => item.removeAttribute('data-shut');
+  item.addEventListener('pointerenter', open);
+  item.addEventListener('focusout', (e) => { if (!item.contains(e.relatedTarget as Node | null)) open(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !item.matches(':hover, :focus-within')) return;
+    const inMenu = item.querySelector('.nav__menu')!.contains(document.activeElement);
+    item.setAttribute('data-shut', '');
+    if (inMenu) item.querySelector<HTMLElement>('.nav__link')!.focus();
+  });
+});
 
 // Mobile menu: a root panel plus one drill-down panel per section with sub-pages. Panels animate their items in and out
 // (data-anim, see global.css); the menu itself also animates out before it is hidden.
@@ -37,18 +54,35 @@ if (toggle && menu) {
     current = root;
   };
 
+  // While the menu is open the page behind it can't be tabbed into or read out
+  let behind: HTMLElement[] = [];
+  const hold = (on: boolean) => {
+    behind.forEach((el) => (el.inert = false));
+    behind = on ? [...document.body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el !== navEl && !el.inert) : [];
+    behind.forEach((el) => (el.inert = true));
+  };
+  // the phone's Back: up from a sub-panel first (false = the menu stays open), then out of the menu
+  const onBack = () => {
+    if (current === root) return set(false);
+    current.querySelector<HTMLElement>('[data-back]')?.click();
+    return false;
+  };
+
   const set = (open: boolean) => {
     window.clearTimeout(timer);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', (open ? toggle.dataset.close : toggle.dataset.open) ?? '');
     document.body.style.overflow = open ? 'hidden' : '';
+    hold(open);
     if (open) {
-      reset();
+      // reopened while still closing: keep the panels as they are, so nothing blinks
+      if (menu.hidden) { reset(); menu.hidden = false; show(root, 'open'); }
       menu.removeAttribute('data-closing');
-      menu.hidden = false;
-      show(root, 'open');
       navEl?.toggleAttribute('data-menu', true);
+      layerOpened(onBack);
     } else if (!menu.hidden) {
+      layerClosed();
+      if (menu.contains(document.activeElement)) toggle.focus({ preventScroll: true });
       menu.setAttribute('data-closing', '');
       timer = window.setTimeout(() => {
         menu.hidden = true;
@@ -81,9 +115,20 @@ if (toggle && menu) {
       const back = menu.querySelector<HTMLElement>(`[data-open-panel="${id}"]`);
       back?.setAttribute('aria-expanded', 'false');
       back?.focus({ preventScroll: true });
-      return;
     }
-    if (el.closest('a')) set(false);
+  });
+  // Any link in the header while the menu is open (the menu's, the logo, the language)
+  navEl?.addEventListener('click', (ev) => {
+    const e = ev as MouseEvent;
+    const a = (e.target as HTMLElement).closest('a');
+    if (!a || toggle.getAttribute('aria-expanded') !== 'true') return;
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target !== '_blank') {
+      e.preventDefault();
+      // this very page: closing the menu is all there is to do
+      if (a.href !== location.href) layerLeave(a.href);
+    }
+    set(false);
   });
   window.matchMedia('(min-width: 1181px)').addEventListener('change', (m) => m.matches && set(false));
 }
@@ -106,6 +151,7 @@ document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
   const board = cols.parentElement!;
   const want = board.querySelector<HTMLElement>('.tiers__want')!;
   const names = want.querySelector<HTMLElement>('.tiers__names')!;
+  const head = cols.querySelector('thead')!;
   const picks = [...cols.querySelectorAll('.tiers__pick')];
   const labels = [...names.children] as HTMLElement[];
   let mouse = { clientX: 0, clientY: 0 };
@@ -116,7 +162,9 @@ document.querySelectorAll<HTMLElement>('.tiers__cols').forEach((cols) => {
     // stays inside the board, which cuts off what sticks out: moved left at its right edge, above the mouse at its bottom
     const x = Math.min(mouse.clientX - box.left + 14, box.width - width - 8);
     const y = mouse.clientY - box.top;
-    want.style.translate = `${x}px ${y + 20 + want.offsetHeight + 8 > box.height ? y - want.offsetHeight - 10 : y + 20}px`;
+    const top = y + 20 + want.offsetHeight + 8 > box.height ? y - want.offsetHeight - 10 : y + 20;
+    // never over the header row: it would cover the prices
+    want.style.translate = `${x}px ${Math.max(top, head.getBoundingClientRect().bottom - box.top + 6)}px`;
   };
   const name = (i: number) => {
     at = i;
@@ -173,10 +221,10 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
 }
 
 // Marquees (field tape; data-marquee="back" rolls the other way): one shared rAF loop, only for those in view.
-// Constant auto-scroll + nudged by page scroll + draggable (mouse and touch). Reduced motion: calmer, no scroll coupling.
+// Constant auto-scroll + nudged by page scroll + draggable (mouse and touch). Reduced motion: still (draggable), no scroll coupling.
 {
   type M = { el: HTMLElement; run: HTMLElement; dir: 1 | -1; unit: number; off: number; speed: number; vel: number; drag: boolean; hover: boolean; seen: boolean };
-  const AUTO = reduce ? 18 : 42;   // px per second
+  const AUTO = reduce ? 0 : 42;    // px per second
   const all: M[] = [];
   const live = new Set<M>();
   let raf = 0, last = 0, lastY = window.scrollY, pending = 0;
@@ -207,7 +255,8 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
       if (Math.abs(m.vel) < 4) m.vel = 0;
       paint(m);
     });
-    raf = live.size ? requestAnimationFrame(frame) : 0;
+    // with no auto-roll, the loop only runs while a flick is still gliding
+    raf = [...live].some((m) => AUTO || m.vel) ? requestAnimationFrame(frame) : 0;
   };
   const wake = () => { if (!raf && live.size) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
@@ -246,6 +295,7 @@ if ('IntersectionObserver' in window && !reduce && !settled) {
         m.drag = false; el.classList.remove('is-dragging');
         m.vel = Math.abs(v) > 60 ? Math.max(-2500, Math.min(2500, v)) : 0;
         const o = mate(); if (o) { o.drag = false; o.vel = -m.vel; }
+        wake();
         // the click that follows a drag must not activate a link
         const stop = (c: Event) => { c.preventDefault(); c.stopPropagation(); };
         el.addEventListener('click', stop, { capture: true, once: true });
@@ -288,6 +338,10 @@ document.querySelectorAll<HTMLElement>('[data-filter-scope]').forEach((scope) =>
   chips.forEach((chip) => chip.addEventListener('click', () => {
     const v = chip.dataset.filter ?? '';
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    // ?season= keeps the choice across reloads, Back and shared links (restored before paint by FilterRestore.astro)
+    const url = new URL(location.href);
+    if (chip === chips[0]) url.searchParams.delete('season'); else url.searchParams.set('season', v);
+    history.replaceState(history.state, '', url);
     let n = 0;
     scope.querySelectorAll<HTMLElement>('[data-item]').forEach((it) => {
       const was = it.hidden;
@@ -297,6 +351,12 @@ document.querySelectorAll<HTMLElement>('[data-filter-scope]').forEach((scope) =>
     });
   }));
 });
+
+// The language switch keeps the page's query (?season=, ?dept=). Capture phase: the href is right before anything follows it.
+for (const type of ['click', 'auxclick', 'contextmenu']) document.addEventListener(type, (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a.nav__lang');
+  if (a) a.search = location.search;
+}, true);
 
 // BrickLog filters: AND across facets, OR within topic/project, one season; state lives in ?season=&topic=a,b&project=x
 document.querySelectorAll<HTMLElement>('[data-blogfilter]').forEach((root) => {
@@ -352,15 +412,24 @@ document.querySelectorAll<HTMLElement>('[data-blogfilter]').forEach((root) => {
   apply();
 });
 
+// The score tables stack on phones (pages.css): nothing scrolls there, so their scroll region is not a focus stop.
+const stacked = matchMedia('(max-width: 760px)');
+const scrollStops = () => document.querySelectorAll('.scoretable').forEach((el) => (stacked.matches ? el.removeAttribute('tabindex') : el.setAttribute('tabindex', '0')));
+stacked.addEventListener('change', scrollStops);
+scrollStops();
+
 // Copy buttons (IBAN, press descriptions)
 document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
-  const label = btn.textContent;
+  // both labels share one grid cell (pages.css), so the button is as wide as the longer one from the start
+  const faces = [btn.textContent, btn.dataset.copied ?? btn.textContent].map((text) => Object.assign(document.createElement('span'), { textContent: text }));
+  btn.classList.add('copybtn');
+  btn.replaceChildren(...faces);
   btn.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(btn.dataset.copy ?? ''); } catch { return; }
-    btn.textContent = btn.dataset.copied ?? label;
+    btn.toggleAttribute('data-done', true);
     const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
     if (status) status.textContent = btn.dataset.copied ?? '';
-    setTimeout(() => { btn.textContent = label; if (status) status.textContent = ''; }, 2200);
+    setTimeout(() => { btn.removeAttribute('data-done'); if (status) status.textContent = ''; }, 2200);
   });
 });
 
@@ -437,15 +506,38 @@ if (dialog) {
       media.replaceChildren(f);
     } else if (src) {
       const img = document.createElement('img');
-      img.src = src.dataset.full || src.currentSrc || src.src; img.alt = src.alt;
+      // the thumbnail already on the page stands in until the full file is here
+      const full = src.dataset.full || src.currentSrc || src.src;
+      const ready = src.complete && src.naturalWidth ? src.currentSrc || src.src : '';
+      img.src = ready || full; img.alt = src.alt;
+      if (ready && ready !== full) {
+        const big = new Image();
+        big.src = full;
+        big.decode().then(() => { img.src = full; }, () => {});
+      }
       // Scale to fill the viewer whatever the file's pixel size (pages.css), from the original's proportions on the page.
       const ar = (w: number, h: number) => { if (w && h) img.style.setProperty('--ar', String(w / h)); };
       ar(Number(src.getAttribute('width')), Number(src.getAttribute('height')));
       if (!img.style.getPropertyValue('--ar')) img.addEventListener('load', () => ar(img.naturalWidth, img.naturalHeight), { once: true });
       media.replaceChildren(img);
     }
-    cap.textContent = trigger.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+    cap.textContent = captionOf(trigger);
+    const shown = media.querySelector('img');
+    if (shown && shown.alt === cap.textContent) shown.alt = ''; // said once, by the caption
     steps.forEach((s) => (s.hidden = list.length < 2));
+    for (const n of [at - 1, at + 1]) {
+      const b = list[(n + list.length) % list.length];
+      const full = b !== trigger && !b.dataset.video ? b.querySelector('img')?.dataset.full : undefined;
+      if (full) new Image().src = full;
+    }
+  };
+  // a figcaption, or the line under the figure on the Season, Press and Team grids (without its Download link)
+  const captionOf = (b: HTMLElement) => {
+    const el = b.closest('figure')?.querySelector('figcaption') ?? b.closest('li')?.querySelector('.groups__cap');
+    if (!el) return '';
+    const c = el.cloneNode(true) as HTMLElement;
+    c.querySelectorAll('a[download]').forEach((a) => a.remove());
+    return c.textContent!.replace(/[\s·]+$/, '').trim();
   };
   // The photo grows out of its place on the page to the middle of the screen, and shrinks back on close.
   // Only transform and clip-path animate; the clip reproduces the thumbnail's crop so the picture doesn't squash.
@@ -466,9 +558,12 @@ if (dialog) {
   };
   const chrome = () => [...dialog.querySelectorAll<HTMLElement>('.lightbox__btn:not([hidden]), figcaption')];
   const fade = (to: number, ms: number) => {
-    const o = to ? [0, 1] : [1, 0];
-    chrome().forEach((el) => el.animate({ opacity: o }, { duration: ms, easing: 'ease-out', fill: 'both' }));
-    try { return dialog.animate({ opacity: [o[0], o[1]] }, { duration: ms, easing: 'ease-out', pseudoElement: '::backdrop', fill: 'both' } as KeyframeAnimationOptions); } catch { return null; }
+    // on the way out, from wherever a swipe down left it
+    const o = to ? [0, 1] : [Number(dialog.style.getPropertyValue('--fade') || 1), 0];
+    const all = chrome().map((el) => el.animate({ opacity: o }, { duration: ms, easing: 'ease-out', fill: 'both' }));
+    try { all.push(dialog.animate({ opacity: o }, { duration: ms, easing: 'ease-out', pseudoElement: '::backdrop', fill: 'both' } as KeyframeAnimationOptions)); } catch { /* no backdrop animation here */ }
+    // faded in is the resting state: let go, so a swipe can dim them again
+    if (to) all.forEach((a) => a.finished.then(() => a.cancel(), () => {}));
   };
   // The photo's own spot on the page stays empty while it is shown big, so it never peeks through the backdrop.
   let hiddenThumb: HTMLImageElement | null = null;
@@ -485,6 +580,7 @@ if (dialog) {
     // Keep the backdrop clear while the picture loads: the page must not go dark before the photo starts to grow.
     if (animated) dialog.dataset.opening = '';
     dialog.showModal();
+    layerOpened(dismiss, true);
     document.documentElement.style.overflow = 'hidden';
     if (!animated) return;
     img.style.visibility = 'hidden';
@@ -499,10 +595,11 @@ if (dialog) {
     hideThumb(thumb);
     fade(1, 320);
     chrome().forEach((el) => (el.style.opacity = ''));
-    a.finished.catch(() => {}).then(() => { a.commitStyles?.(); a.cancel(); });
+    a.finished.then(() => a.cancel(), () => {}); // rejects when closed mid-opening
   };
   const dismiss = () => {
     if (closing) return;
+    dropGhosts();
     const img = media.querySelector('img');
     const thumb = list[at]?.querySelector<HTMLImageElement>('img');
     const r = thumb?.getBoundingClientRect();
@@ -524,48 +621,118 @@ if (dialog) {
   });
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); dismiss(); }); // Esc
   dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', dismiss);
-  // Next or previous photo: it slides in from the side it comes from.
-  const step = (dir: number) => {
+  // Next or previous photo: it slides in from the side it comes from. After a swipe (`from`, where the finger left it)
+  // the old one also carries on off the screen.
+  const dropGhosts = () => media.querySelectorAll('[data-ghost]').forEach((g) => g.remove());
+  const step = (dir: number, from?: number) => {
     if (list.length < 2 || closing) return;
+    dropGhosts();
+    const old = media.firstElementChild as HTMLElement | null;
+    const box = from !== undefined && old instanceof HTMLImageElement && !still() ? old.getBoundingClientRect() : null;
     show(at + dir);
     if (hiddenThumb) hideThumb(list[at]?.querySelector('img'));
     const el = media.firstElementChild as HTMLElement | null;
-    if (el && !still()) el.animate([{ translate: `${dir * 24}% 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 280, easing: EASE });
+    if (!el || still()) return;
+    const timing = { duration: 280, easing: EASE };
+    if (from === undefined) { el.animate([{ translate: `${dir * 24}% 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], timing); return; }
+    // the two move as one strip, so no gap opens between them
+    const way = from + dir * innerWidth;
+    el.animate([{ translate: `${way}px 0` }, { translate: '0 0' }], timing);
+    if (!box || !old) return;
+    old.dataset.ghost = '';
+    Object.assign(old.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', translate: '', visibility: '', pointerEvents: 'none' });
+    old.setAttribute('aria-hidden', 'true');
+    media.append(old);
+    old.animate({ translate: ['0 0', `${-way}px 0`] }, { ...timing, fill: 'forwards' }).finished.then(() => old.remove(), () => {});
   };
   steps.forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.lightboxStep))));
   dialog.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
   });
-  // Swiping (touch and pen): the photo follows the finger sideways; past 60 px it moves on, otherwise it springs back.
-  let swipe: { id: number; x: number; y: number } | null = null;
+  // Swiping (touch and pen): the photo follows the finger. Sideways moves on, down closes; a short quick flick counts too.
+  const FLICK = 0.11; // px per ms
+  type Swipe = { id: number; x: number; y: number; axis: '' | 'x' | 'y'; d: number; t: number; v: number };
+  let swipe: Swipe | null = null;
+  const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
+  window.visualViewport?.addEventListener('resize', () => dialog.toggleAttribute('data-zoomed', zoomed()));
+  const undim = () => {
+    delete dialog.dataset.dragging;
+    dialog.style.removeProperty('--fade');
+    chrome().forEach((el) => (el.style.opacity = ''));
+  };
+  const springBack = (el: HTMLElement | null) => {
+    const from = el?.style.translate;
+    if (el) el.style.translate = '';
+    undim();
+    if (el && from && !still()) el.animate([{ translate: from }, { translate: '0 0' }], { duration: 220, easing: EASE });
+  };
   media.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' || list.length < 2 || closing) return;
-    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    media.setPointerCapture(e.pointerId); // the lift lands on the photo, so it can't count as a backdrop click that closes
+    if (e.pointerType === 'mouse' || closing) return;
+    const el = media.firstElementChild as HTMLElement | null;
+    // a second finger is a pinch, not a swipe
+    if (!e.isPrimary || zoomed()) { if (swipe) { swipe = null; springBack(el); } return; }
+    // the clip's own controls keep their drags
+    if (el instanceof HTMLVideoElement && e.clientY > el.getBoundingClientRect().bottom - 64) return;
+    // caught while still moving: carry on from where it is on screen
+    let x = 0, y = 0;
+    if (el) {
+      const now = getComputedStyle(el).translate.split(' ').map(parseFloat);
+      x = now[0] || 0; y = now[1] || 0;
+      dropGhosts();
+      el.getAnimations().forEach((a) => a.cancel());
+      el.style.translate = x || y ? `${x}px ${y}px` : '';
+    }
+    swipe = { id: e.pointerId, x: e.clientX - x, y: e.clientY - y, axis: x ? 'x' : y ? 'y' : '', d: x || y, t: e.timeStamp, v: 0 };
   });
   media.addEventListener('pointermove', (e) => {
     if (swipe?.id !== e.pointerId) return;
-    const dx = e.clientX - swipe.x;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (!swipe.axis) {
+      if (Math.hypot(dx, dy) < 8) return;
+      swipe.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    const d = swipe.axis === 'x' ? dx : dy;
+    swipe.v = (d - swipe.d) / Math.max(e.timeStamp - swipe.t, 8);
+    swipe.d = d; swipe.t = e.timeStamp;
     const el = media.firstElementChild as HTMLElement | null;
-    if (el && Math.abs(dx) > Math.abs(e.clientY - swipe.y)) el.style.translate = `${dx}px 0`;
+    if (!el) return;
+    if (swipe.axis === 'x') { el.style.translate = `${list.length < 2 ? d * 0.2 : d}px 0`; return; }
+    el.style.translate = `0 ${d > 0 ? d : d * 0.2}px`; // nothing above: it resists
+    const fade = 1 - Math.min(Math.max(d, 0) / (innerHeight * 0.6), 0.8);
+    dialog.dataset.dragging = '';
+    dialog.style.setProperty('--fade', String(fade));
+    chrome().forEach((c) => (c.style.opacity = String(fade)));
   });
   const endSwipe = (e: PointerEvent) => {
     if (swipe?.id !== e.pointerId) return;
-    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    const { axis, d, t, v: last } = swipe;
     swipe = null;
     const el = media.firstElementChild as HTMLElement | null;
-    const from = el?.style.translate || '0px 0';
-    if (el) el.style.translate = '';
-    if (e.type === 'pointerup' && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-    else if (el && from !== '0px 0') el.animate([{ translate: from }, { translate: '0 0' }], { duration: 220, easing: EASE });
+    const v = e.timeStamp - t > 80 ? 0 : last; // a finger that stopped before lifting has no speed
+    const flick = Math.abs(v) >= FLICK && Math.abs(d) > 20;
+    const goes = e.type === 'pointerup' && (flick ? Math.sign(v) === Math.sign(d) : Math.abs(d) > (axis === 'x' ? 60 : 120));
+    if (goes && axis === 'x' && list.length > 1) {
+      step(d < 0 ? 1 : -1, d);
+    } else if (goes && axis === 'y' && d > 0) {
+      const thumb = list[at]?.querySelector('img')?.getBoundingClientRect();
+      // back to its place on the page, or on down and out if that place is off screen
+      if (still() || (el instanceof HTMLImageElement && thumb && thumb.bottom > 0 && thumb.top < innerHeight)) { dismiss(); undim(); return; }
+      closing = true;
+      fade(0, 200);
+      const out = el?.animate({ translate: `0 ${innerHeight}px`, opacity: 0 }, { duration: 200, easing: 'ease-out', fill: 'forwards' });
+      (out?.finished ?? Promise.resolve()).catch(() => {}).then(() => { closing = false; dialog.close(); });
+    } else springBack(el);
   };
   media.addEventListener('pointerup', endSwipe);
   media.addEventListener('pointercancel', endSwipe);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dismiss(); });
   dialog.addEventListener('close', () => {
+    layerClosed();
     document.documentElement.style.overflow = '';
     delete dialog.dataset.opening;
+    swipe = null;
+    undim();
     hideThumb(null);
     dialog.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     media.replaceChildren();
@@ -602,21 +769,40 @@ if (form) {
   const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const d = form.dataset;
   const mail = `<a href="mailto:${d.email}">${d.email}</a>`;
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')];
+  /** Writes (or clears) the message under a field; true when the field is fine. */
+  const checkField = (f: HTMLInputElement | HTMLTextAreaElement) => {
+    const box = document.getElementById(f.getAttribute('aria-describedby')!)!;
+    const value = f.value.trim();
+    // The same address rule as the Edge Function (_shared/contact.ts), which is stricter than the browser's.
+    const msg = !value ? box.dataset.required! : f.type === 'email' && !/^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[^\s@<>(),;:"[\]\\]{2,}$/.test(value) ? d.msgBadEmail! : '';
+    box.textContent = msg;
+    if (msg) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');
+    return !msg;
+  };
+  form.addEventListener('input', (e) => { const f = e.target as HTMLInputElement; if (f.hasAttribute('aria-invalid')) checkField(f); });
+  const fail = (msg = '') => { status.innerHTML = `${msg} ${mail}.`; status.dataset.state = 'error'; };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!form.checkValidity()) { status.textContent = d.msgInvalid ?? ''; status.dataset.state = 'error'; form.reportValidity(); return; }
-    if (!d.endpoint) { status.innerHTML = `${d.msgOff} ${mail}.`; status.dataset.state = 'error'; return; }
-    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const label = btn.innerHTML; btn.disabled = true; btn.textContent = d.msgSending ?? '';
+    if (btn.hasAttribute('aria-busy')) return;
     status.textContent = ''; delete status.dataset.state;
+    const bad = fields.filter((f) => !checkField(f));
+    if (bad.length) { bad[0].focus(); return; }
+    if (!d.endpoint) { fail(d.msgOff); return; }
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    // No token: the bot check hasn't loaded or finished, and the function would refuse the message.
+    if (form.querySelector('.cf-turnstile') && !data['cf-turnstile-response']) { fail(d.msgCheck); return; }
+    // Not `disabled`, which would drop the focus.
+    const label = btn.innerHTML;
+    btn.style.width = `${btn.offsetWidth}px`; btn.setAttribute('aria-busy', 'true'); btn.textContent = d.msgSending ?? '';
     try {
       const res = await fetch(d.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, token: data['cf-turnstile-response'] }) });
       if (!res.ok) throw new Error(String(res.status));
       form.reset(); status.textContent = d.msgOk ?? ''; status.dataset.state = 'ok';
     } catch {
-      status.innerHTML = `${d.msgErr} ${mail}.`; status.dataset.state = 'error';
+      fail(d.msgErr);
     } finally {
-      btn.disabled = false; btn.innerHTML = label;
+      btn.removeAttribute('aria-busy'); btn.style.width = ''; btn.innerHTML = label;
       (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
     }
   });

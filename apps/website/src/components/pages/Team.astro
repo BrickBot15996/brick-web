@@ -2,6 +2,7 @@
 import PageHead from '../PageHead.astro';
 import SecHead from '../SecHead.astro';
 import Img from '../Img.astro';
+import FilterRestore from '../FilterRestore.astro';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Icon from '../Icon.astro';
 import { routes, type Locale } from '../../lib/site';
@@ -75,24 +76,25 @@ const heroPhoto = latest ? { key: latest.teamPhoto!, alt: t.photoOf(latest.years
       {withAwards.map((s, i) => <button class="chip" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={s.slug}>{s.years}</button>)}
     </div>
     <div class="board scoretable" role="region" aria-labelledby="awards-h" tabindex="0">
-      <table class="stable">
+      <table class="stable" role="table">
         <caption class="sr-only">{plainTitle(t.awardsH)}</caption>
-        <thead><tr><th scope="col">{t.season}</th><th scope="col">{t.event}</th><th scope="col">{t.award}</th></tr></thead>
-        <tbody>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t.season}</th><th scope="col" role="columnheader">{t.event}</th><th scope="col" role="columnheader">{t.award}</th></tr></thead>
+        <tbody role="rowgroup">
           {withAwards.flatMap((s) => [
             ...s.awards.map((a) => ({ s, event: a.event[locale], award: awardText(a, locale) })),
             ...extraResults(s).map((x) => ({ s, event: x.name[locale], award: x.result[locale] })),
           ].map((a) => (
-            <tr data-item={a.s.slug} hidden={a.s.slug !== withAwards[0]?.slug}>
-              <td class="stable__season"><a href={`${routes.seasons[locale]}${a.s.slug}/`}>{a.s.name} <span>{a.s.years}</span></a></td>
-              <th scope="row">{a.event}</th>
-              <td class="stable__res">{a.award}</td>
+            <tr role="row" data-item={a.s.slug} hidden={a.s.slug !== withAwards[0]?.slug}>
+              <td role="cell" class="stable__season"><a href={`${routes.seasons[locale]}${a.s.slug}/`}>{a.s.name} <span>{a.s.years}</span></a></td>
+              <th scope="row" role="rowheader">{a.event}</th>
+              <td role="cell" class="stable__res">{a.award}</td>
             </tr>
           )))}
         </tbody>
       </table>
     </div>
   </div>
+  <FilterRestore />
 </section>
 
 <section class="sec" aria-labelledby="photos-h">

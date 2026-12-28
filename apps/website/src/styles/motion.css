@@ -43,13 +43,13 @@
   }
 
   .faq__icon { transition: rotate 0.35s var(--ease); }
-  .faq__item:not(.is-open) summary:hover .faq__icon { rotate: 90deg; }
+  @media (hover: hover) and (pointer: fine) { .faq__item:not(.is-open) summary:hover .faq__icon { rotate: 90deg; } }
   .tile > * { transition: scale 0.35s var(--ease), rotate 0.35s var(--ease); }
-  li:hover > .tile > *, a:hover > .tile > * { scale: 1.16; rotate: -6deg; }
+  @media (hover: hover) and (pointer: fine) { li:hover > .tile > *, a:hover > .tile > * { scale: 1.16; rotate: -6deg; } }
   .socials a svg { transition: translate 0.3s var(--ease); }
-  .socials a:hover svg { translate: 0 -2px; }
+  @media (hover: hover) and (pointer: fine) { .socials a:hover svg { translate: 0 -2px; } }
   .logos__item img { transition: opacity 0.2s, scale 0.45s var(--ease); }
-  .logos__item a:hover img { scale: 1.05; }
+  @media (hover: hover) and (pointer: fine) { .logos__item a:hover img { scale: 1.05; } }
   .chip { transition: color 0.2s, border-color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
   .chip:active { scale: 0.95; }
   .way:active, .proj:active, .post:active { scale: 0.99; }
@@ -87,14 +87,30 @@
 @keyframes enter-drawn { from { --in-o: 0; --in-y: 30px; } }
 @keyframes settle-drawn { from { --in-s: 1.09; } }
 
+/* Press states, so a tap is answered (hover only exists for a mouse). Small controls sink a little, rows light up. The
+   transition is set on :active alone, so it can't replace what an element already animates. */
+:is(.nav__toggle, .nav__lang, .lightbox__btn, .socials a, .seasonnav a, .masonry__btn, .zoom, .swall__face, .ptag, .dd__x):active { scale: 0.97; transition: scale 0.12s var(--ease); }
+:is(.mmenu__link, .mmenu__more, .mmenu__back, .nav__menu a, .faq__item summary, .tiers__card, .pmore > li, .footer__legal a, .footer__cols a, .stable tbody a):active { background-color: rgb(255 255 255 / 0.08); }
+/* the browser's own tap flash goes only where one of these (or a press state above the file) takes its place */
+:is(.nav__toggle, .nav__lang, .lightbox__btn, .socials a, .seasonnav a, .masonry__btn, .zoom, .swall__face, .ptag, .dd__x, .mmenu__link, .mmenu__more, .mmenu__back,
+  .nav__menu a, .faq__item summary, .tiers__card a, .pmore a, .footer__legal a, .footer__cols a, .stable tbody a, .chip, .brand, .close__mail, .rb__launch) { -webkit-tap-highlight-color: transparent; }
+/* text links too small for a finger: a taller hit area, same look */
+@media (pointer: coarse) {
+  .footer__legal a { padding-block: 12px; margin-block: -12px; }
+  .stable tbody a { position: relative; }
+  .stable tbody a::after { content: ''; position: absolute; inset: -12px -4px; }
+}
+
 /* underlines that draw from the left */
 .nav__link { position: relative; }
 .nav__link::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; }
-.nav__link:hover::after, .nav__link:focus-visible::after { transform: scaleX(1); }
+.nav__link:focus-visible::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) { .nav__link:hover::after { transform: scaleX(1); } }
 .footer__cols a:not(.footer__addr) { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1.5px no-repeat; }
-.footer__cols a:not(.footer__addr):is(:hover, :focus-visible) { background-size: 100% 1.5px; }
+.footer__cols a:not(.footer__addr):focus-visible { background-size: 100% 1.5px; }
+@media (hover: hover) and (pointer: fine) { .footer__cols a:not(.footer__addr):hover { background-size: 100% 1.5px; } }
 .stable tbody tr > * { transition: background-color 0.2s; }
-@media (hover: hover) { .stable tbody tr:hover > * { background: rgb(255 255 255 / 0.04); } }
+@media (hover: hover) and (pointer: fine) { .stable tbody tr:hover > * { background: rgb(255 255 255 / 0.04); } }
 @media (prefers-reduced-motion: no-preference) {
   .nav__link::after { transition: transform 0.35s var(--ease); }
   .footer__cols a { transition: color 0.2s, background-size 0.35s var(--ease); }

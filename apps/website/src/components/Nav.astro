@@ -16,6 +16,9 @@ const c = copy[locale];
 const r = (id: RouteId) => routes[id][locale];
 const other: Locale = locale === 'en' ? 'ro' : 'en';
 const cur = (ids: RouteId[]) => (ids.includes(route) ? 'page' : undefined);
+// the address, not `route`: season and project pages share one route, and 404 borrows "home"
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const at = (href: string) => (href === here ? 'page' : undefined);
 interface Item { label: string; sub?: string; href: string; logo?: ImageRef; icon?: IconName; external?: boolean }
 interface Group { id: string; label: string; href: string; ids: RouteId[]; items?: Item[]; grid?: boolean }
 const groups: Group[] = [
@@ -38,7 +41,7 @@ const out = '<svg class="nav__out" viewBox="0 0 16 16" aria-hidden="true"><path 
 const sub = groups.filter((g) => g.items);
 const rootCount = groups.length;
 ---
-<header class="nav" data-nav data-home={route === 'home' ? '' : undefined}>
+<header class="nav" data-nav data-home={here === r('home') ? '' : undefined}>
   <div class="wrap nav__bar">
     <Brand class="brand" href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'BrickBot, prima pagină'} />
     <nav class="nav__links" aria-label={locale === 'en' ? 'Main' : 'Principal'}>
@@ -52,7 +55,7 @@ const rootCount = groups.length;
             {g.items && (
               <ul class:list={['nav__menu', g.grid && 'nav__menu--grid']}>
                 {g.items.map((it, i) => (
-                  <li style={`--i:${i}`}><a href={it.href} class:list={[(it.logo || it.icon) && 'nav__proj']} {...ext(it)}>
+                  <li style={`--i:${i}`}><a href={it.href} aria-current={at(it.href)} class:list={[(it.logo || it.icon) && 'nav__proj']} {...ext(it)}>
                     {it.logo && <span class="nav__plogo"><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
                     {it.icon && <span class="nav__plogo nav__plogo--icon"><Icon name={it.icon} /></span>}
                     <span>{it.label}{it.sub && <small class="nav__sub">{it.sub}</small>}</span>
@@ -80,10 +83,13 @@ const rootCount = groups.length;
     <div class="wrap mmenu__inner">
       <nav class="mmenu__panel" data-panel="root" aria-label={locale === 'en' ? 'Mobile' : 'Mobil'}>
         {groups.map((g, i) => g.items ? (
-          <button class="mmenu__link mmenu__link--top mmenu__more" type="button" style={`--i:${i}`}
-                  data-open-panel={g.id} aria-controls={`mpanel-${g.id}`} aria-expanded="false" aria-current={cur(g.ids)}>
-            {g.label}<svg class="mmenu__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
-          </button>
+          <div class="mmenu__row" style={`--i:${i}`}>
+            <a class="mmenu__link mmenu__link--top" href={g.href} aria-current={cur(g.ids)}>{g.label}</a>
+            <button class="mmenu__more" type="button" data-open-panel={g.id} aria-controls={`mpanel-${g.id}`} aria-expanded="false"
+                    aria-label={locale === 'en' ? `${g.label}: show pages` : `${g.label}: vezi paginile`}>
+              <svg class="mmenu__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+          </div>
         ) : (
           <a class="mmenu__link mmenu__link--top" href={g.href} style={`--i:${i}`} aria-current={cur(g.ids)}>{g.label}</a>
         ))}
@@ -99,7 +105,7 @@ const rootCount = groups.length;
           </button>
           <p class="mmenu__title" style="--i:1">{g.label}</p>
           {g.items!.map((it, i) => (
-            <a class:list={['mmenu__link mmenu__link--top', (it.logo || it.icon) && 'mmenu__proj']} href={it.href} style={`--i:${i + 2}`} {...ext(it)}>
+            <a class:list={['mmenu__link mmenu__link--top', (it.logo || it.icon) && 'mmenu__proj']} href={it.href} style={`--i:${i + 2}`} aria-current={at(it.href)} {...ext(it)}>
               {it.logo && <span class="nav__plogo"><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
                     {it.icon && <span class="nav__plogo nav__plogo--icon"><Icon name={it.icon} /></span>}
               <span>{it.label}{it.sub && <small class="nav__sub">{it.sub}</small>}</span>

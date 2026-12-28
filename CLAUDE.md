@@ -20,6 +20,8 @@ Monorepo for every web platform of BrickBot, the FIRST Tech Challenge robotics t
 
 There is no separate admin app: user and permission management is a section of the CMS (§5).
 
+**Obsolete: the donation site** (`apps/donate`; owner, 2026-12-28). It no longer exists as a platform. Don't develop, fix, test or deploy it, and don't count it among the apps. What is left of it in the repo (`apps/donate`, the CMS Donate module, the `cms.donate` permission, the `funding_*` tables, the `donate/` CDN folder) is legacy. The website's Donate page and its pop-up, the `donate` Edge Function and the `donations` table are **not** part of it: they stay in use.
+
 ---
 
 ## 2. Stack (approved)
@@ -37,7 +39,7 @@ There is no separate admin app: user and permission management is a section of t
 | Analytics | Cloudflare Web Analytics | Replaces the old Vercel Analytics. |
 | Bot protection | Cloudflare Turnstile | Contact form. |
 | Forms | **Google Forms** (kept) | Recruiting, Academy. Linked through short URLs. |
-| Donations | Stripe payment link (kept) | **When Stripe is added, the donate function must also take RON transactions.** The Romanian pages show RON (rounded up to the nearest 5 RON at the BNR rate, `fx_rates`), and their donations must be charged in RON, not EUR. The website's donation pop-up (Stripe's Payment Element, `components/DonateDialog.astro`) already charges RON on Romanian pages; the donation site's checkout still charges EUR only. On phones, the sticky Donate button opens a donation sheet (apps/donate); when Stripe is added, put Stripe's Payment Element in that sheet instead of the Checkout redirect. |
+| Donations | **Stripe**, in the website's donation pop-up | Payment Element (`components/DonateDialog.astro`, the `donate` Edge Function). English pages charge EUR and Romanian pages charge RON, in minor units; decimal amounts are accepted (owner, 2026-12-28). The Stripe payment link stays as the `/stripe` short URL. |
 
 ### Content flow
 
@@ -70,7 +72,7 @@ docs/
 - **Permissions are strings** stored per user in a `user_permissions` table, backed by a `permissions` catalog so new platforms can add permissions without schema changes. Initial set:
   - `cms.website`: edit website content in the CMS
   - `cms.links`: edit the linktree and short URLs in the CMS
-  - `cms.donate`: edit the donation site catalogue and moderate donations in the CMS (the Donate module; publishes the donation site). Site settings, which the donation site also reads, stay under `cms.website`
+  - `cms.donate` (**obsolete** with the donation site, §1): edit the donation site catalogue and moderate donations in the CMS (the Donate module; publishes the donation site). Site settings, which the donation site also reads, stay under `cms.website`
   - `admin`: access the CMS's Admin section (users, permissions, audit log). It does not imply `cms.*`; an admin who also edits content holds those permissions too.
   - `stock`: full access to the parts inventory (`apps/stock`). **On by default for every member, including new invites** (`permissions.default_on`); admins can revoke it in the CMS Permissions page
 - A Supabase **custom access token hook** copies the user's permissions into the JWT. SPAs read them for UI gating; **RLS policies enforce them**.
@@ -346,9 +348,9 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 | Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the donation pop-up photo, the Nație prin Educație footer logo bar |
 | Linktree | `cms.links` | Link cards, social icon order |
 | Short links | `cms.links` | Create / edit / delete redirects |
-| Donation site | `cms.donate` | The donation catalogue (categories, items, photos, prices), donations and moderation of donor names |
+| Donation site (**obsolete**, §1) | `cms.donate` | The donation catalogue (categories, items, photos, prices), donations and moderation of donor names |
 | Media library | any `cms.*` | Browse and upload to R2 (client-side resize to WebP variants) |
-| **Publish** | any `cms.*` | Triggers website, links and/or donation site rebuilds (each target needs its own permission) via Cloudflare deploy hooks, through an Edge Function. Shows the last build status. |
+| **Publish** | any `cms.*` | Triggers website and/or links rebuilds (the donation site target is obsolete, §1; each target needs its own permission) via Cloudflare deploy hooks, through an Edge Function. Shows the last build status. |
 | **Admin → Users** | `admin` | User list, invite user, deactivate / reactivate |
 | **Admin → Permissions** | `admin` | Permission matrix (users × permissions) |
 | **Admin → Activity log** | `admin` | Audit log viewer, filterable by user, table and date |
@@ -516,8 +518,8 @@ projects/{project}/{name}.webp          project photos, if a project page needs 
 
 links/icons/{name}.svg                  linktree card icons (e.g. form-230.svg)
 
-donate/{name}.webp                      donation catalogue item photos (the donate site)
-donate/og-{locale}.jpg                  the donate site's social previews (fixed keys, docs/cdn-manifest.md)
+donate/{name}.webp                      OBSOLETE (donation site, §1): catalogue item photos
+donate/og-{locale}.jpg                  OBSOLETE (donation site, §1): social previews
 
 external/                               third-party marks
   anpc-sal.svg, anpc-sol.svg

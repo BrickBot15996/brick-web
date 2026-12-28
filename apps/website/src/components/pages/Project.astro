@@ -59,7 +59,7 @@ const out = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener', target: 
     {stats.length > 0 && (
       <dl class="pstats" aria-label={t.impact}>
         {stats.map((s) => (
-          <div class="pstat"><dt>{s.label[locale]}</dt><dd>{s.value}</dd></div>
+          <div class="pstat"><dt>{s.label[locale].replaceAll('/', '/\u200b')}</dt><dd>{s.value}</dd></div>
         ))}
       </dl>
     )}

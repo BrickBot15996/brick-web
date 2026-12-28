@@ -1,6 +1,7 @@
 ---
 import PageHead from '../PageHead.astro';
 import Img from '../Img.astro';
+import FilterRestore from '../FilterRestore.astro';
 import { type Locale } from '../../lib/site';
 import { content } from '../../lib/content';
 interface Props { locale: Locale }
@@ -32,7 +33,7 @@ const t = {
                     data-video={g.kind === 'video' && g.video ? media.url(g.video) : undefined} data-youtube={g.kind === 'youtube' ? g.youtubeId : undefined}
                     aria-label={`${g.kind === 'photo' ? t.open : t.play}: ${altOf(g)}`}>
               {g.image
-                ? <Img src={g.image} width={g.width} height={g.height} alt={altOf(g)} sizes="(min-width: 960px) 33vw, (min-width: 560px) 50vw, 100vw" />
+                ? <Img src={g.image} width={g.width} height={g.height} alt={altOf(g)} sizes="(min-width: 960px) 33vw, 50vw" />
                 : g.youtubeId && <img src={`https://i.ytimg.com/vi/${g.youtubeId}/hqdefault.jpg`} width="480" height="360" alt={altOf(g)} loading="lazy" decoding="async" />}
             </button>
             {g.caption[locale] && <figcaption>{g.caption[locale]}</figcaption>}
@@ -41,4 +42,5 @@ const t = {
       ))}
     </ul>
   </div>
+  <FilterRestore />
 </section>

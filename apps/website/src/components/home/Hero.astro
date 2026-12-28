@@ -199,7 +199,8 @@ const wraps = ['template', 'noscript'] as const;
     pointer-events: auto; position: relative; background: rgb(0 0 0 / 0.72); color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow), 0 0 36px rgb(255 236 23 / 0.38);
     transition: background-color 0.25s, color 0.25s, box-shadow 0.35s;
   }
-  .rb__launch:hover { background: var(--yellow); color: var(--black); }
+  @media (hover: hover) and (pointer: fine) { .rb__launch:hover { background: var(--yellow); color: var(--black); } }
+  .rb__launch:active:not([aria-disabled='true']) { scale: 0.97; }
   .rb__launch[aria-disabled='true'] { background: rgb(0 0 0 / 0.72); color: var(--ink-3); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.16); cursor: default; }
   .rb__note { margin: 0; display: grid; gap: 2px; line-height: 1.2; text-shadow: 0 1px 12px #000; }
   .rb__note strong { font-weight: 700; font-size: 1.1rem; }

@@ -12,7 +12,7 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const ro = locale === 'ro';
 const { donatePhoto } = await content.loadSiteSettings(); // CMS: Site settings; any photo can be here, so it has no alt text
-// Whole units of the page's currency: RON on Romanian pages, EUR on English ones (same amounts as apps/donate).
+// In whole units of the page's currency: RON on Romanian pages, EUR on English ones (same amounts as apps/donate).
 const presets = ro ? [50, 100, 250, 500] : [10, 25, 50, 100];
 const def = ro ? 100 : 25;
 const min = ro ? 10 : 2, max = ro ? 50000 : 10000;
@@ -22,6 +22,7 @@ const t = {
     title: 'Donate to BrickBot',
     amount: 'Choose an amount', other: 'Other', otherLabel: 'Amount in euros',
     range: 'Enter an amount between €2 and €10,000.',
+    format: 'Enter an amount like 25 or 12.50.',
     email: 'Email for the receipt', card: 'Card details', loading: 'Loading the secure card form…', failed: 'We could not reach the payment service. Please try again, or use a bank transfer.',
     human: 'We could not confirm that you are human. Please try again, or use a bank transfer.',
     pay: 'Donate {amt}', payNone: 'Donate', terms: 'One-off donation, paid securely through Stripe. By donating you accept our', termsLink: 'Terms',
@@ -31,6 +32,7 @@ const t = {
     title: 'Donează pentru BrickBot',
     amount: 'Alege suma', other: 'Alta', otherLabel: 'Suma în lei',
     range: 'Introdu o sumă între 10 și 50.000 RON.',
+    format: 'Scrie o sumă de forma 25 sau 12,50.',
     email: 'E-mail pentru chitanță', card: 'Datele cardului', loading: 'Se încarcă formularul securizat…', failed: 'Nu am putut contacta serviciul de plată. Încearcă din nou sau folosește transferul bancar.',
     human: 'Nu am putut confirma că ești om. Încearcă din nou sau folosește transferul bancar.',
     pay: 'Donează {amt}', payNone: 'Donează', terms: 'Donație unică, plătită în siguranță prin Stripe. Prin donație accepți', termsLink: 'Termenii',
@@ -56,11 +58,11 @@ const fill = (s: string) => s.replace('{amt}', money(def));
         {/* picking Other turns its chip into the amount field */}
         <div class="dd__other" data-other>
           <label><input type="radio" name="amount" value="other" /><span>{t.other}</span></label>
-          <input type="text" inputmode="numeric" autocomplete="off" maxlength="5" aria-label={t.otherLabel} aria-describedby="dd-err" />
+          <input type="text" inputmode="decimal" autocomplete="off" aria-label={t.otherLabel} aria-describedby="dd-err" />
           <small aria-hidden="true">{ro ? 'RON' : 'EUR'}</small>
         </div>
       </fieldset>
-      <p class="dd__err" id="dd-err" role="alert" data-range={t.range}></p>
+      <p class="dd__err" id="dd-err" role="alert" data-range={t.range} data-format={t.format}></p>
       <label class="field"><span>{t.email}</span><input type="email" name="email" autocomplete="email" required /></label>
       </div>
       <div class="dd__col">

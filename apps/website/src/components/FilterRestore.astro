@@ -1,0 +1,13 @@
+---
+/** Goes last inside a [data-filter-scope]: applies ?season= while the page is parsed, so the unfiltered list never paints. */
+---
+<script is:inline>
+  (() => {
+    const scope = document.currentScript.closest('[data-filter-scope]');
+    const chips = [...scope.querySelectorAll('[data-filter]')];
+    const v = new URLSearchParams(location.search).get('season');
+    if (!chips.some((c) => c.dataset.filter === v)) return; // none or unknown: keep the page's default
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === v)));
+    scope.querySelectorAll('[data-item]').forEach((it) => { it.hidden = it.dataset.item !== v; });
+  })();
+</script>

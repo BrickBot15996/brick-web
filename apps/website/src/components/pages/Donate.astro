@@ -16,6 +16,7 @@ const t = {
   en: {
     title: 'Donate to *BrickBot*',
     lede: 'Your donation helps us through the season: robot parts, field elements, merch and travel. Here are two ways to give, and our bank details if you’d rather transfer.',
+    ledeClosed: 'Your donation helps us through the season: robot parts, field elements, merch and travel. You can give by card today, or by bank transfer with the details below.',
     photoAlt: 'BrickBot members presenting the robot to a class of young pupils',
     f230H: 'Redirect 3.5% of your income tax',
     f230P: 'If you pay income tax in Romania, you can send 3.5% of it to Asociația BrickBot through Form 230.',
@@ -37,6 +38,7 @@ const t = {
   ro: {
     title: 'Donează pentru *BrickBot*',
     lede: 'Donația ta ne ajută să ducem sezonul la capăt: piese pentru robot, elemente de teren, merch și drumuri. Iată două moduri de a dona, plus datele bancare dacă preferi un transfer.',
+    ledeClosed: 'Donația ta ne ajută să ducem sezonul la capăt: piese pentru robot, elemente de teren, merch și drumuri. Poți dona chiar azi cu cardul sau prin transfer bancar, cu datele de mai jos.',
     photoAlt: 'Membri BrickBot prezentând robotul unei clase de elevi mici',
     f230H: 'Redirecționează 3,5% din impozitul pe venit',
     f230P: 'Dacă plătești impozit pe venit în România, poți trimite 3,5% din el către Asociația BrickBot prin Formularul 230.',
@@ -61,15 +63,15 @@ const iban = locale === 'ro' ? as.ibanRon : as.iban; // never falls back to the 
 const popup = !!(import.meta.env.PUBLIC_STRIPE_KEY && import.meta.env.PUBLIC_TURNSTILE_SITE_KEY);
 const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
 ---
-<PageHead locale={locale} title={t.title} lede={t.lede} compact />
+<PageHead locale={locale} title={t.title} lede={open230 ? t.lede : t.ledeClosed} compact />
 
 <section class="sec sec--tight" aria-label={plainTitle(t.title)}>
-  <div class="wrap give">
+  <div class="wrap give" data-start={form230.start} data-end={form230.end} data-lede-open={t.lede} data-lede-closed={t.ledeClosed}>
     <article class:list={['give__card give__card--230 board', !open230 && 'is-closed']}>
       <h2 class="give__h">{t.f230H}</h2>
       <p>{t.f230P}</p>
-      <p class="give__status"><span class="dot" aria-hidden="true"></span>{open230 ? t.f230Open : t.f230Closed}</p>
-      {open230 && <a class="btn btn--primary" href={form230.link} rel="noopener" target="_blank">{t.f230Cta}<Arrow /></a>}
+      <p class="give__status"><span class="dot" aria-hidden="true"></span><span data-230="open" hidden={!open230}>{t.f230Open}</span><span data-230="closed" hidden={open230}>{t.f230Closed}</span></p>
+      <a class="btn btn--primary" data-230="open" hidden={!open230} href={form230.link} rel="noopener" target="_blank">{t.f230Cta}<Arrow /></a>
     </article>
     <article class="give__card give__card--stripe board" id="give-online">
       <h2 class="give__h">{t.stripeH}</h2>
@@ -78,6 +80,25 @@ const ibanSpaced = iban?.replace(/(.{4})/g, '$1 ').trim();
       <p class="give__fine"><a href={routes.terms[locale]}>{t.terms}</a></p>
     </article>
   </div>
+  <script is:inline>
+    // The window can open or close between builds: check it again here (same test as form230Open in lib/site.ts),
+    // before paint. While it is closed, the card donation comes first.
+    (() => {
+      const give = document.currentScript.previousElementSibling;
+      const day = new Date().toISOString().slice(0, 10);
+      const open = day >= give.dataset.start && day <= give.dataset.end;
+      const f230 = give.querySelector('.give__card--230');
+      const stripe = give.querySelector('.give__card--stripe');
+      const cta = stripe.querySelector('[data-donate-open]');
+      give.querySelectorAll('[data-230]').forEach((el) => { el.hidden = (el.dataset['230'] === 'open') !== open; });
+      f230.classList.toggle('is-closed', !open);
+      cta.classList.toggle('btn--primary', !open);
+      cta.classList.toggle('btn--ghost', open);
+      give.prepend(open ? f230 : stripe);
+      const lede = document.querySelector('.phead .lead');
+      if (lede) lede.textContent = open ? give.dataset.ledeOpen : give.dataset.ledeClosed;
+    })();
+  </script>
 </section>
 
 <section class="sec floor floor--coal" aria-labelledby="bank-h">

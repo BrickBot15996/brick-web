@@ -66,11 +66,13 @@ main { position: relative; isolation: isolate; }
 }
 .swall__brick:nth-child(3n + 1) > .swall__face { background: var(--brick); }
 .swall__face img { max-width: min(210px, 78%); height: clamp(36px, 3.8vw, 58px); object-fit: contain; }
-a.swall__face:hover, a.swall__face:focus-visible { z-index: 1; background: var(--brick-2); transform: scale(1.06); box-shadow: var(--bevel), 0 22px 40px -14px rgb(0 0 0 / 0.9); }
-.swall__brick:hover, .swall__brick:focus-within { z-index: 2; }
+a.swall__face:focus-visible { z-index: 1; background: var(--brick-2); transform: scale(1.06); box-shadow: var(--bevel), 0 22px 40px -14px rgb(0 0 0 / 0.9); }
+@media (hover: hover) and (pointer: fine) { a.swall__face:hover { z-index: 1; background: var(--brick-2); transform: scale(1.06); box-shadow: var(--bevel), 0 22px 40px -14px rgb(0 0 0 / 0.9); } }
+.swall__brick:focus-within { z-index: 2; }
+@media (hover: hover) and (pointer: fine) { .swall__brick:hover { z-index: 2; } }
 a.swall__face:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 a.swall__open.swall__open { display: flex; align-items: center; justify-content: center; gap: 0.5em; background: var(--yellow); color: var(--black); font-weight: 800; font-size: clamp(1.02rem, 1.55vw, 1.5rem); line-height: 1.05; font-stretch: 114%; }
-a.swall__open:hover .arr { transform: translateX(4px); }
+@media (hover: hover) and (pointer: fine) { a.swall__open:hover .arr { transform: translateX(4px); } }
 .swall__brick::before, .swall__brick::after { position: absolute; top: 0; bottom: 0; width: calc(50% - var(--joint) / 2); border-radius: var(--r-brick); background: var(--brick-3); box-shadow: var(--bevel); }
 .swall__brick::before { right: calc(100% + var(--joint)); }
 .swall__brick::after { left: calc(100% + var(--joint)); }
@@ -98,7 +100,8 @@ a.swall__open:hover .arr { transform: translateX(4px); }
 .swall--full .swall__face img { max-width: min(260px, 72%); height: clamp(44px, 5vw, 80px); transition: translate 0.45s var(--ease); }
 .swall__name { position: absolute; inset: auto 12px clamp(10px, 1.3vw, 20px); font-size: clamp(0.82rem, 1vw, 1rem); font-weight: 500; font-stretch: 100%; line-height: 1.2; color: var(--ink-2); transition: opacity 0.25s, translate 0.45s var(--ease); }
 /* a mouse brings up the name; where there is none, the names are always there */
-.swall__face:is(:hover, :focus-visible) > .swall__name { color: var(--yellow); }
+.swall__face:focus-visible > .swall__name { color: var(--yellow); }
+@media (hover: hover) and (pointer: fine) { .swall__face:hover > .swall__name { color: var(--yellow); } }
 @media (hover: hover) { .swall__face:not(:hover, :focus-visible) > .swall__name { opacity: 0; translate: 0 8px; } }
 @media (hover: hover) { .swall--full .swall__face:is(:hover, :focus-visible) > img { translate: 0 -10px; } }
 @media (hover: none) { .swall--full .swall__face > img { translate: 0 -10px; } }

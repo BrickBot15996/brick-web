@@ -31,6 +31,11 @@ const next = season.current ? shown.find((e) => e.end >= today) : undefined;
 // the next competition as a schema.org SportsEvent, so search can show it with its date and place
 const nextLd = next ? jsonLd([eventNode((Astro.site ?? new URL('https://brickbot.ro')).origin, next)]) : null;
 const photos = gallery.filter((g) => g.kind === 'photo' && g.image && g.season === season.slug && g.image.key !== season.teamPhoto?.key);
+// The page shows 8, featured first; the rest (videos too) are one tap away in the Gallery, filtered to the season.
+const teaser = [...photos].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8);
+const inGallery = gallery.filter((g) => g.season === season.slug);
+const more = inGallery.filter((g) => g.image?.key !== season.teamPhoto?.key).length > teaser.length;
+const onlyPhotos = inGallery.every((g) => g.kind === 'photo');
 const related = posts.filter((p) => p.season === season.slug);
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
@@ -60,6 +65,7 @@ const t = {
     photosH: 'Gallery', postsH: 'From the BrickLog',
     supportH: season.current ? 'Help us build this season’s robot' : null,
     support: 'Support us',
+    seeAll: (n: number) => `See all ${n} photos${onlyPhotos ? '' : ' and videos'}`,
   },
   ro: {
     current: 'Sezonul curent', seasonsNav: 'Sezoane',
@@ -79,6 +85,7 @@ const t = {
     photosH: 'Galerie', postsH: 'Din BrickLog',
     supportH: season.current ? 'Ajută-ne să construim robotul din acest sezon' : null,
     support: 'Susține-ne',
+    seeAll: (n: number) => `Vezi toate cele ${withDe(n)} fotografii${onlyPhotos ? '' : ' și videoclipuri'}`,
   },
 }[locale];
 const kindIcons = { student: 'graduation', judged: 'star', alliance: 'trophy', placement: 'flag' } as const;
@@ -131,6 +138,15 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
           const nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
           if (cr.left < nr.left || cr.right > nr.right) nav.scrollLeft += cr.left - nr.left - (nr.width - cr.width) / 2;
         }
+        // fade an edge only while there is more to scroll that way (pages.css)
+        const fade = () => {
+          nav.toggleAttribute('data-more-start', nav.scrollLeft > 1);
+          nav.toggleAttribute('data-more-end', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 1);
+        };
+        fade();
+        nav.addEventListener('scroll', fade, { passive: true });
+        const ro = new ResizeObserver(fade);
+        ro.observe(nav); ro.observe(nav.firstElementChild);
         nav.addEventListener('click', (e) => {
           // a drag ends in a click on the link under the pointer: that click is not a navigation
           if (nav.dataset.moved) { e.preventDefault(); e.stopPropagation(); delete nav.dataset.moved; return; }
@@ -184,25 +200,25 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
     </div>
     {rows.length ? (
       <div class="board scoretable" role="region" aria-labelledby="ev-h" tabindex="0">
-        <table class="stable">
+        <table class="stable" role="table">
           <caption class="sr-only">{t.eventsH} {season.years}</caption>
-          <thead><tr><th scope="col">{t.date}</th><th scope="col">{t.event}</th><th scope="col">{t.where}</th><th scope="col">{t.result}</th></tr></thead>
-          <tbody>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t.date}</th><th scope="col" role="columnheader">{t.event}</th><th scope="col" role="columnheader">{t.where}</th><th scope="col" role="columnheader">{t.result}</th></tr></thead>
+          <tbody role="rowgroup">
             {rows.map((r) => r.e ? (
-              <tr class:list={[r.e.alliance && 'is-hi', r.e.end >= today && 'is-next']}>
-                <td class="stable__date"><time datetime={r.e.start}>{fmt(r.e.start)}</time></td>
-                <th scope="row"><a href={r.e.url} rel="noopener" target="_blank">{r.e.name}</a></th>
-                <td class="stable__where">{r.e.remote ? t.remote : <>{r.e.venue && <span class="stable__venue">{r.e.venue}</span>}{r.e.place}</>}</td>
-                <td class="stable__res">{r.e.end >= today
+              <tr role="row" class:list={[r.e.alliance && 'is-hi', r.e.end >= today && 'is-next']}>
+                <td role="cell" class="stable__date"><time datetime={r.e.start}>{fmt(r.e.start)}</time></td>
+                <th scope="row" role="rowheader"><a href={r.e.url} rel="noopener" target="_blank">{r.e.name}</a></th>
+                <td role="cell" class="stable__where">{r.e.remote ? t.remote : <>{r.e.venue && <span class={r.e.place ? 'stable__venue' : undefined}>{r.e.venue}</span>}{r.e.place}</>}</td>
+                <td role="cell" class="stable__res">{r.e.end >= today
                   ? <>{t.upcoming} · <span data-countdown={r.e.start} data-locale={locale}>{t.nextIn(Math.max(0, Math.round((new Date(r.e.start + 'T00:00:00').getTime() - Date.now()) / 86400000)))}</span></>
                   : (result(r.e) || <span class="stable__none">{t.took}</span>)}</td>
               </tr>
             ) : (
-              <tr class="is-hi">
-                <td class="stable__date"><time datetime={r.x.date}>{fmtLoose(r.x.date)}</time></td>
-                <th scope="row">{r.x.name[locale]}</th>
-                <td class="stable__where">{r.x.placeUrl ? <a href={r.x.placeUrl} rel="noopener" target="_blank">{r.x.place[locale]}</a> : r.x.place[locale]}</td>
-                <td class="stable__res">{r.x.result[locale]}</td>
+              <tr role="row" class="is-hi">
+                <td role="cell" class="stable__date"><time datetime={r.x.date}>{fmtLoose(r.x.date)}</time></td>
+                <th scope="row" role="rowheader">{r.x.name[locale]}</th>
+                <td role="cell" class="stable__where">{r.x.placeUrl ? <a href={r.x.placeUrl} rel="noopener" target="_blank">{r.x.place[locale]}</a> : r.x.place[locale]}</td>
+                <td role="cell" class="stable__res">{r.x.result[locale]}</td>
               </tr>
             ))}
           </tbody>
@@ -267,12 +283,13 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
   <section class="sec" aria-labelledby="ph-h">
     <div class="wrap">
       <div class="sechead"><h2 id="ph-h" class="h-lg sechead__h">{t.photosH}</h2></div>
-      <ul class="groups" data-lightbox-group>
-        {photos.map((p) => (
-          <li><figure class="board"><Img src={p.image!} width={p.width} height={p.height} alt={p.alt[locale] || p.caption[locale]} sizes="(min-width: 760px) 50vw, 100vw" zoom /></figure>
+      <ul class="groups groups--pair" data-lightbox-group>
+        {teaser.map((p) => (
+          <li><figure class="board"><Img src={p.image!} width={p.width} height={p.height} alt={p.alt[locale] || p.caption[locale]} sizes="50vw" zoom /></figure>
             {p.caption[locale] && <p class="groups__cap">{p.caption[locale]}</p>}</li>
         ))}
       </ul>
+      {more && <a class="btn btn--ghost groups__more" href={`${routes.gallery[locale]}?season=${season.slug}`}>{t.seeAll(inGallery.length)}<Arrow /></a>}
     </div>
   </section>
 )}

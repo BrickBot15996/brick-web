@@ -23,7 +23,8 @@ const { faq } = await content.loadHome();
 </section>
 
 <script>
-  // FAQ: one item open at a time, with a height animation. <details> alone snaps open and shut, and it can't animate its
+  // FAQ: open and close with a height animation. Others stay open: closing one above would move the tapped question.
+  // <details> alone snaps open and shut, and it can't animate its
   // own closing, so the open attribute is only removed once the closing animation has finished.
   const items = [...document.querySelectorAll<HTMLDetailsElement>('.faq__item')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,7 +57,6 @@ const { faq } = await content.loadHome();
   items.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => {
     e.preventDefault();
     if (d.classList.contains('is-open')) { hide(d); return; }
-    items.forEach((o) => { if (o !== d && o.classList.contains('is-open')) hide(o); });
     show(d);
   }));
 </script>

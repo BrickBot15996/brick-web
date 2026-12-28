@@ -22,7 +22,9 @@ const t = {
     ok: 'Thanks, your message is on its way. We usually reply within 2 days.',
     err: 'Something went wrong and your message wasn’t sent. Try again, or email us directly at',
     off: 'The form isn’t connected yet. Please email us directly at',
-    invalid: 'Please fill in every field with a valid email address.',
+    check: 'The bot check hasn’t finished. Wait a moment and try again, or email us directly at',
+    need: { name: 'Enter your name.', email: 'Enter your email address.', subject: 'Enter a subject.', message: 'Write your message.' },
+    badEmail: 'Enter a valid email address, like name@example.com.',
     directH: 'Or reach us directly',
     emailK: 'Email', socialK: 'Social', addressK: 'Address',
     mapTitle: 'Map showing BrickBot’s address in Focșani', mapsOpen: 'Open in Google Maps',
@@ -37,7 +39,9 @@ const t = {
     ok: 'Mulțumim, mesajul tău e pe drum. De obicei răspundem în 2 zile.',
     err: 'Ceva n-a mers și mesajul nu s-a trimis. Încearcă din nou sau scrie-ne direct la',
     off: 'Formularul nu e conectat încă. Te rugăm să ne scrii direct la',
-    invalid: 'Completează toate câmpurile, cu o adresă de e-mail validă.',
+    check: 'Verificarea anti-robot nu s-a încheiat. Mai așteaptă puțin și încearcă din nou sau scrie-ne direct la',
+    need: { name: 'Scrie numele tău.', email: 'Scrie adresa ta de e-mail.', subject: 'Scrie un subiect.', message: 'Scrie mesajul tău.' },
+    badEmail: 'Scrie o adresă de e-mail validă, de exemplu nume@exemplu.ro.',
     directH: 'Sau găsește-ne direct',
     emailK: 'E-mail', socialK: 'Rețele sociale', addressK: 'Adresă',
     mapTitle: 'Hartă cu adresa BrickBot din Focșani', mapsOpen: 'Deschide în Google Maps',
@@ -50,18 +54,18 @@ const t = {
 <section class="sec sec--tight" aria-label={t.title}>
   <div class="wrap contact">
     <form class="cform board" data-contact data-endpoint={endpoint} novalidate
-          data-msg-sending={t.sending} data-msg-ok={t.ok} data-msg-err={t.err} data-msg-off={t.off} data-msg-invalid={t.invalid} data-email={settings.email}>
+          data-msg-sending={t.sending} data-msg-ok={t.ok} data-msg-err={t.err} data-msg-off={t.off} data-msg-check={t.check} data-msg-bad-email={t.badEmail} data-email={settings.email}>
       <div class="cform__row">
-        <label class="field"><span>{t.name}</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
-        <label class="field"><span>{t.email}</span><input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
+        <label class="field"><span id="cf-name-l">{t.name}</span><input name="name" aria-labelledby="cf-name-l" aria-describedby="cf-name-e" type="text" autocomplete="name" required maxlength="120" /><small class="field__error" id="cf-name-e" data-required={t.need.name}></small></label>
+        <label class="field"><span id="cf-email-l">{t.email}</span><input name="email" aria-labelledby="cf-email-l" aria-describedby="cf-email-e" type="email" autocomplete="email" required maxlength="200" /><small class="field__error" id="cf-email-e" data-required={t.need.email}></small></label>
       </div>
       <label class="field"><span>{t.dept}</span>
         <select name="department" data-dept>
           {Object.entries(t.depts).map(([v, l]) => <option value={v}>{l}</option>)}
         </select>
       </label>
-      <label class="field"><span>{t.subject}</span><input name="subject" type="text" data-package={t.pkg} required maxlength="160" /></label>
-      <label class="field"><span>{t.message}</span><textarea name="message" rows="7" required maxlength="5000"></textarea></label>
+      <label class="field"><span id="cf-subject-l">{t.subject}</span><input name="subject" aria-labelledby="cf-subject-l" aria-describedby="cf-subject-e" type="text" data-package={t.pkg} required maxlength="160" /><small class="field__error" id="cf-subject-e" data-required={t.need.subject}></small></label>
+      <label class="field"><span id="cf-message-l">{t.message}</span><textarea name="message" aria-labelledby="cf-message-l" aria-describedby="cf-message-e" rows="7" required maxlength="5000"></textarea><small class="field__error" id="cf-message-e" data-required={t.need.message}></small></label>
       {turnstile && <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language={locale}></div>}
       <div class="cform__foot">
         <button class="btn btn--primary" type="submit">{t.send}<Arrow /></button>
