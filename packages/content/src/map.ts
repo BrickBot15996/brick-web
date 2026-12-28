@@ -66,8 +66,8 @@ export function mapGallery(rows: R<typeof s.galleryItem>[], m: MediaIndex): T.Ga
   })).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 }
 
-export function mapSponsors(rows: R<typeof s.sponsor>[], m: MediaIndex): T.Sponsor[] {
-  return rows.map((r) => ({ id: r.id, name: r.name, logo: m.maybe(r.logo), href: r.website || undefined, season: r.season_id }));
+export function mapSponsors(rows: R<typeof s.sponsor>[], order: string[], m: MediaIndex): T.Sponsor[] {
+  return [...rows].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((r) => ({ id: r.id, name: r.name, logo: m.maybe(r.logo), href: r.website || undefined, season: r.season_id }));
 }
 
 export function mapSupport(

@@ -221,7 +221,7 @@ Every table below has the four `created_at/created_by/updated_at/updated_by` col
 | `gallery_items` | Photos, clips, YouTube embeds | gallery / `GalleryItem` | W | website |
 | `sponsor_tiers` | Tiers (`name` bilingual, EUR `amount`, cumulative `benefits` count, `sort`); a tier with sponsors cannot be deleted | support / `TierDef` | W | website |
 | `sponsor_benefits` | The ordered benefit list | support / `Benefit` | W | website |
-| `sponsors` | Sponsors of a season; `tier_id` internal only | support / `Sponsor` | W | website |
+| `sponsors` | Sponsors of a season; `tier_id` internal only. `sponsor_order()` (rpc, security definer, anon) gives the ids by package amount, then name, without the packages | support / `Sponsor` | W | website |
 | `support_docs` | Single row: sample contract key, "how contracts work" | support / `SupportDocs` | W | website |
 | `sponsor_decks` | Sponsor deck PDF per season | support / `SponsorDeck` | W | website |
 | `home_hero` | Single row: tagline, intro, hero media | home-faq / `Hero` | W | website |

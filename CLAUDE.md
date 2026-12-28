@@ -218,7 +218,7 @@ Photos and videos showing the **fun, human side** of the team and of competition
   - **Redirect 3.5% of income tax via Form 230.** Romanian citizens, from the start of the year until **25 May**. Link: `formular230.ro/asociatia-brickbot`.
   - **Stripe donation** (secure online).
   - **Association details:** Asociația BrickBot, CIF 50846996, Banca Transilvania (Focșani subsidiary), IBAN `RO05BTRLEURCRT0690572901` with a copy button.
-- **Our Sponsors:** the current season's sponsors with logos and links. **No visible tier grouping.** Tiers are stored in the database but not displayed.
+- **Our Sponsors:** the current season's sponsors with logos and links. **No visible tier grouping.** Tiers are stored in the database but not displayed; they only set the order (bigger packages first, then by name; owner, 2026-12-29), which the sites read from `sponsor_order()`.
 - **Press Kit:** logos (SVG/PNG, light/dark), wordmark, approved team and robot photos, a short and a long team description (EN + RO), and the contact for press. All files are managed in the CMS and stored in R2.
 
 #### 3.9 Contact

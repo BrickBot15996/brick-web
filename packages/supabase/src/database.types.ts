@@ -1421,6 +1421,9 @@ isOneToOne: false
 "set_permissions":
 { Args: { "p_actor": string,"p_permissions": (string)[],"p_user": string }; Returns: undefined
                            },
+"sponsor_order":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "stock_add":
 { Args: { "p_location"?: string,"p_name": string,"p_quantity": number,"p_status"?: Database["public"]['Enums']["stock_status"],"p_type": string }; Returns: Json
                            },

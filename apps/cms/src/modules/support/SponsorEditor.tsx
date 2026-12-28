@@ -70,7 +70,7 @@ function SponsorEditor({ sponsor }: { sponsor?: Sponsor }) {
       <ImageField name="logo" label="Logo" tile="dark" folders={['sponsors/']} optional hint="Shown on the Our Sponsors page and the footer strip." />
       <TextField name="website" label="Website" type="url" optional hint="Where their logo links to." placeholder="https://" />
       <SelectField name="season" label="Season" placeholder="Choose a season" options={seasons.map((s) => ({ value: s.id, label: `${s.game} ${s.years}${s.current ? ' (current)' : ''}` }))} />
-      <SelectField name="tier" label="Package" placeholder="Choose a package" hint="Private: the website never shows which package a sponsor bought." options={tiers.map((t) => ({ value: t.id, label: `${t.name} · €${t.amount}` }))} />
+      <SelectField name="tier" label="Package" placeholder="Choose a package" hint="Private: the website never names it, but shows sponsors with bigger packages first." options={tiers.map((t) => ({ value: t.id, label: `${t.name} · €${t.amount}` }))} />
     </EditorFrame>
   );
 }

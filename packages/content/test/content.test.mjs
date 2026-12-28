@@ -113,3 +113,8 @@ test('mapSettings: natie_bar resolves through the media index; null leaves it ou
   assert.equal(map.mapSettings(parsed, [], media).donatePhoto.src, 'https://cdn.test/gallery/a.webp');
   assert.equal(map.mapSettings(s.settings.parse({ ...row, natie_bar: null }), [], media).natieBar, undefined);
 });
+
+test('mapSponsors: in the order the database gives', () => {
+  const row = (id) => ({ id, name: id, logo: null, website: '', season_id: 'decode' });
+  assert.deepEqual(map.mapSponsors([row('a'), row('b'), row('c')], ['c', 'a', 'b'], media).map((x) => x.id), ['c', 'a', 'b']);
+});

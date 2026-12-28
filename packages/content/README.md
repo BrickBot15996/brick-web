@@ -48,7 +48,7 @@ Lists are ordered (`sort`, newest first for seasons/posts). Types are exported f
 | `loadProjects()` | `Project[]` by `sort`: `id, slug, name, summary, logo, icon, external?, stats, body {en[],ro[]}, facts, photos [{image, alt, caption?}], partners [{name, logo?, href?}]` | `projects.ts` (no sample content; `projectLogo`/`projectIcon` helpers stay in the app, `logo`/`icon` are null when unset) |
 | `loadBlog()` | `{ posts, topics, projects }`; posts newest first with `slug` (same for both languages), `html` (Tiptap rendered), `date`, `topics`, `season?`, `projects`, `cover?`, `seo`; scheduled posts whose time has passed are included | `blog.ts` |
 | `loadGallery()` | `GalleryItem[]` newest first: `kind, image (photo, or video poster), video?, youtubeId?, width, height, season?, date?, featured, alt, caption` | `gallery.ts` (`key` becomes `image.key`; show `caption` when `alt` is empty) |
-| `loadSponsors()` | `Sponsor[]` `{ id, name, logo, href?, season }`, all seasons, no tier | `sponsors.ts` (filter `season === currentSeason.slug`) |
+| `loadSponsors()` | `Sponsor[]` `{ id, name, logo, href?, season }`, all seasons, bigger packages first, no tier | `sponsors.ts` (filter `season === currentSeason.slug`) |
 | `loadSupport()` | `{ tiers, benefits, decks {seasonId: pdfKey}, contract, contractText }` | Partner with us / Support pages, `site.documents` |
 | `loadTeam()` | `{ milestones, mission, drive, values, studentsDo, teamPhoto, impact, join {requirements, departments} }` | About, Team, Join, home impact numbers |
 | `loadHome()` | `{ hero, faq, form230 {start, end, text, link} }` | Home; Form 230 window comes from here, not `site.form230Deadline` |

@@ -100,8 +100,12 @@ export function createContent(env: ContentEnv) {
     loadBlog: () => once('blog', async () => map.mapBlog(
       await rows('blog_topics', s.topic, 'sort'), await loadProjects(), await rows('blog_posts', s.post), await loadMedia())),
     loadGallery: () => once('gallery', async () => map.mapGallery(await rows('gallery_items', s.galleryItem), await loadMedia())),
-    /** Every sponsor of every season; filter by `season`. No tier is exposed. */
-    loadSponsors: () => once('sponsors', async () => map.mapSponsors(await rows('sponsors', s.sponsor), await loadMedia())),
+    /** Every sponsor of every season, bigger packages first; filter by `season`. No tier is exposed, only the order (the sponsor_order RPC). */
+    loadSponsors: () => once('sponsors', async () => {
+      const { data, error } = await client.rpc('sponsor_order', {});
+      if (error) throw new Error(`Could not call sponsor_order on Supabase: ${error.message}`);
+      return map.mapSponsors(await rows('sponsors', s.sponsor), data, await loadMedia());
+    }),
     loadSupport: () => once('support', async () => map.mapSupport(
       await rows('sponsor_tiers', s.tier, 'sort'), await rows('sponsor_benefits', s.benefit, 'sort'), await one('support_docs', s.supportDocs),
       await rows('sponsor_decks', s.deck))),
