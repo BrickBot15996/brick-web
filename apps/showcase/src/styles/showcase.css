@@ -40,7 +40,8 @@ h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); font-stretch: 112%; line-height: 1.0
 .link--quiet { color: var(--ink-2); font-weight: 400; font-stretch: 100%; }
 .shot { display: block; box-shadow: 0 0 0 1px var(--rule); }
 .shot:active { transform: scale(0.99); }
-.shot img { width: 100%; height: auto; }
+/* 1px past the frame on every side: the owner's browser showed a line along one edge (not reproduced here; likely the picture's edge pixels). */
+.shot img { width: calc(100% + 2px); max-width: none; height: auto; margin: -1px; }
 
 .built { display: grid; gap: 24px; padding-block: clamp(72px, 8vw, 120px); }
 .built p { max-width: 40em; margin-bottom: 18px; color: var(--ink-2); }
