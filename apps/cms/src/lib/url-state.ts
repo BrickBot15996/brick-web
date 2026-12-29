@@ -34,7 +34,7 @@ export function useUrlState<T extends Record<string, string>>(base: string, defa
     mine.current = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, v === defaults[k] ? null : v])) as Record<keyof T, string | null>;
     const next = q.toString() ? `?${q}` : '';
     // Only the query changes, so an open editor with unsaved changes has nothing to guard.
-    if (next !== location.search) router.history.replace(`${location.pathname}${next}${location.hash}`, history.state, { ignoreBlocker: true });
+    if (next !== location.search) router.history.replace(`${router.history.location.pathname}${next}${location.hash}`, history.state, { ignoreBlocker: true });
   }, [value, pathname, search]); // eslint-disable-line react-hooks/exhaustive-deps
   return [value, (patch) => setValue((v) => ({ ...v, ...patch }))];
 }

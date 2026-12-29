@@ -1,0 +1,147 @@
+---
+import '../styles/showcase.css';
+import { DEMO_ACCOUNT } from '@brickbot/supabase/demo';
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import Brand from '@brickbot/ui/astro/Brand.astro';
+
+const SITE = import.meta.env.PUBLIC_SITE_URL;
+const LINKS = import.meta.env.PUBLIC_LINKS_URL;
+const REPO = 'https://github.com/BrickBot15996/brick-web';
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+
+const title = 'BrickBot apps';
+const desc = 'The apps BrickBot, a student robotics team from Romania, builds and runs. Try the CMS and the parts inventory with a demo account.';
+
+const account = [
+  { label: 'Email', value: DEMO_ACCOUNT.email },
+  { label: 'Password', value: DEMO_ACCOUNT.password },
+  { label: 'Sign-in code', value: DEMO_ACCOUNT.code },
+];
+
+const apps = [
+  { name: 'CMS', img: 'cms', alt: 'The CMS with a blog post open, its English and Romanian fields side by side', href: '/cms/', cta: 'Open the demo', source: 'apps/cms',
+    text: 'Where the team edits everything on its website and link page: posts, seasons, sponsors, the gallery and files. Texts are written in English and Romanian side by side, and publishing rebuilds the sites.',
+    tech: 'React, TanStack Router and Query, Tiptap. Photos are resized to WebP in the browser before upload.' },
+  { name: 'Stock', img: 'stock', alt: 'The parts inventory with a motor open: how many are available, in use, broken and in shipment', href: '/stock/', cta: 'Open the demo', source: 'apps/stock',
+    text: 'The workshop’s parts inventory: what we have, which shelf it is on and who took it. Made for a phone in one hand and a motor in the other.',
+    tech: 'React and Supabase Realtime, so a change shows on every open screen. Imports shipments from CSV and keeps a full history.' },
+  { name: 'Website', img: 'website', alt: 'The BrickBot website’s home page, with the team’s robot in 3D', href: `${SITE}/en/`, cta: 'Visit the website', source: 'apps/website',
+    text: 'The team’s public site, in English and Romanian. The robot on the home page is our real CAD model, and you can turn it around and launch it.',
+    tech: 'Astro, static. Content comes from the CMS and match results from the FTC Events API, both read at build time.' },
+  { name: 'Links', img: 'links', alt: 'The link page, with the team’s social accounts and highlighted links', href: LINKS, cta: 'Visit the link page', source: 'apps/links',
+    text: 'The page behind the link in our social media bios. Cards can have a start and an end date, and they appear and leave on their own.',
+    tech: 'Astro, static, managed from the CMS.' },
+  { name: 'Accounts', img: 'auth', alt: 'The sign-in page', href: '/auth/', cta: 'Open the demo', source: 'apps/auth',
+    text: 'One sign-in for all team apps: invitations, password reset and a code by email on every new browser.',
+    tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can work through an AI assistant with their own permissions.' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={Astro.site!.href} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/anek-latin-ro.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BrickBot" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={Astro.site!.href} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body style="--logomark: url(/logo.svg); --wordmark: url(/wordmark.svg)">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="wrap top">
+      <Brand href={`${SITE}/en/`} label="BrickBot website" class="brand" />
+      <a class="link" href={REPO}>Source code<Arrow /></a>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="hero">
+        <div>
+          <h1>Apps we build to run a robotics team</h1>
+          <p class="lead">BrickBot is a student robotics team from Focșani, Romania. We wrote the software the team works with every day, and you can try it here.</p>
+        </div>
+
+        <section class="board demo" id="demo" aria-labelledby="demo-h">
+          <h2 id="demo-h">Try it with the demo account</h2>
+          <ol>
+            <li>Open the CMS or Stock. You’ll be asked to sign in.</li>
+            <li>Enter the email and password below.</li>
+            <li>Enter the sign-in code. Members get theirs by email; the demo’s is always the same.</li>
+          </ol>
+          <dl>
+            {account.map((a) => (
+              <div class="cred">
+                <dt>{a.label}</dt>
+                <dd>{a.value}</dd>
+                <dd><button type="button" class="btn btn--ghost btn--sm" data-copy={a.value} aria-label={`Copy ${a.label.toLowerCase()}`} hidden>Copy</button></dd>
+              </div>
+            ))}
+          </dl>
+          <p class="sr-only" role="status" id="said"></p>
+          <div class="acts">
+            <a class="btn btn--primary" href="/cms/">Open the CMS<Arrow /></a>
+            <a class="btn btn--ghost" href="/stock/">Open Stock<Arrow /></a>
+          </div>
+          <p class="fine">Change anything you like. The demo runs on sample data in your browser, and a reload resets it.</p>
+        </section>
+      </section>
+
+      {apps.map((a, i) => (
+        <section class="app" aria-labelledby={`app-${i}`}>
+          <a class="board shot" href={a.href} tabindex="-1">
+            <img src={`/shots/${a.img}-1600.webp`} srcset={[800, 1600].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
+          </a>
+          <div>
+            <h2 id={`app-${i}`}>{a.name}</h2>
+            <p>{a.text}</p>
+            <p class="fine">{a.tech}</p>
+            <p class="app__links">
+              <a class="link" href={a.href}>{a.cta}<Arrow /></a>
+              <a class="link link--quiet" href={`${REPO}/tree/main/${a.source}`} aria-label={`${a.name} source code`}>Source code</a>
+            </p>
+          </div>
+        </section>
+      ))}
+
+      <section class="built" aria-labelledby="built-h">
+        <h2 id="built-h">How it fits together</h2>
+        <div>
+          <p>All five apps live in one TypeScript monorepo, with shared packages for the design system, the database client and the content queries. The database is Postgres on Supabase; every app is static files on Cloudflare Workers. The whole stack runs on free tiers.</p>
+          <p>The demos are the real apps, compiled with an in-memory data layer in place of Supabase. They can’t reach the team’s database.</p>
+          <a class="btn btn--ghost" href={REPO}>Read the code on GitHub<Arrow /></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <span>BrickBot © {new Date().getFullYear()}</span>
+      <a href="mailto:contact@brickbot.ro">contact@brickbot.ro</a>
+    </footer>
+    <script>
+      const said = document.getElementById('said')!;
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        b.hidden = false; // without JavaScript the values are still there to select
+        b.addEventListener('click', async () => {
+          let word = 'Copied';
+          try { await navigator.clipboard.writeText(b.dataset.copy!); } catch { word = 'Failed'; }
+          b.textContent = word;
+          said.textContent = word === 'Copied' ? 'Copied' : 'Couldn’t copy. Select the text instead.';
+          setTimeout(() => { b.textContent = 'Copy'; said.textContent = ''; }, 2000);
+        });
+      }
+    </script>
+    {cfBeaconToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}></script>}
+  </body>
+</html>

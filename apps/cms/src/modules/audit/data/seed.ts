@@ -5,7 +5,7 @@
 import { dayAt, minsAgo } from '../../../lib/data/preview-kit';
 import type { AuditAction, AuditEntry, AuditRecord } from './types';
 
-const ME = 'maria.popescu@brickbot.ro';
+const ME = 'demo@brickbot.ro';
 const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro', ioana = 'ioana.radu@brickbot.ro', vlad = 'vlad.stan@brickbot.ro';
 const cris = 'cristina.badea@brickbot.ro', andrei = 'andrei.munteanu@brickbot.ro', elena = 'elena.dumitru@brickbot.ro', diana = 'diana.lupu@brickbot.ro', stefan = 'stefan.neagu@brickbot.ro';
 
@@ -62,7 +62,7 @@ const raw: AuditEntry[] = [
   upd(dayAt(20, '11:25'), diana, 'link_cards', 'Join our global mentorship program', { title: 'Join our global mentorship program, BrickBot Academy!', highlighted: false }, { title: 'Join our global mentorship program, BrickBot Academy!', highlighted: true }),
   ins(dayAt(21, '17:55'), elena, 'short_urls', '/academy', { slug: 'academy', url: 'https://forms.gle/16HcqxaW3yd2SXBd7' }),
   upd(dayAt(22, '10:30'), matei, 'blog_posts', 'DECODE: what we learned this season', { title: bi('DECODE: what we learned', ''), status: 'draft' }, { title: bi('DECODE: what we learned this season', ''), status: 'draft' }),
-  upd(dayAt(24, '16:20'), cris, 'user_permissions', 'maria.popescu@brickbot.ro', { email: ME, permissions: [W, L] }, { email: ME, permissions: [W, L, A] }),
+  upd(dayAt(24, '16:20'), cris, 'user_permissions', 'demo@brickbot.ro', { email: ME, permissions: [W, L] }, { email: ME, permissions: [W, L, A] }),
   upd(dayAt(25, '13:05'), andrei, 'gallery_items', 'Team at the school gate', { caption: bi('Team at the school gate', ''), season: 'decode' }, { caption: bi('Team at the school gate', 'Echipa la poarta colegiului'), season: 'decode' }),
   del(dayAt(27, '15:34'), ioana, 'press_assets', 'Old roll-up photo', { name: 'Old roll-up photo', url: 'press/photos/roll-up.webp' }),
   ins(dayAt(28, '12:18'), vlad, 'season_events', 'SparkHope', { event: 'SparkHope', result: 'Winner' }),

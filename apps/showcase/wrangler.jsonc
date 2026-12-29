@@ -1,0 +1,13 @@
+{
+  // Workers with static assets (CLAUDE.md §2). Workers Builds root: apps/showcase, build: pnpm build, deploy: pnpm exec wrangler deploy.
+  // The custom domain apps.brickbot.ro is attached in the dashboard (SETUP.md "Apps showcase").
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brickbot-apps",
+  "compatibility_date": "2026-11-01",
+  // Runs only for paths that match no file: the demos' own routes, and 404s.
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  }
+}

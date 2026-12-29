@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { AnyRoute } from '@tanstack/react-router';
-import { createRootRoute, createRoute, createRouter, Outlet, useRouterState } from '@tanstack/react-router';
+import { historyUnder } from '@brickbot/supabase/demo';
+import { createBrowserHistory, createRootRoute, createRoute, createRouter, Outlet, useRouterState } from '@tanstack/react-router';
 import { useSession } from './lib/data/hooks';
 import { cms } from './lib/data';
 import { useMediaWidths } from './lib/data/media';
@@ -63,7 +64,10 @@ const moduleRoutes = registry.flatMap((m) => m.routes(root));
 // The component kit's reference page, in development only.
 const dev: AnyRoute[] = import.meta.env.DEV ? kitRoutes(root) : [];
 
-export const router = createRouter({ routeTree: root.addChildren([home, ...moduleRoutes, ...dev]), defaultPreload: 'intent', scrollRestoration: false, defaultPendingComponent: RouteLoading, defaultPendingMs: 120, defaultPendingMinMs: 300 });
+// In the public demo the app lives under its own folder of apps.brickbot.ro; everywhere else this is the router's own history.
+const history = import.meta.env.VITE_DEMO === 'true' ? createBrowserHistory(historyUnder(import.meta.env.BASE_URL)) : undefined;
+
+export const router = createRouter({ history, routeTree: root.addChildren([home, ...moduleRoutes, ...dev]), defaultPreload: 'intent', scrollRestoration: false, defaultPendingComponent: RouteLoading, defaultPendingMs: 120, defaultPendingMinMs: 300 });
 
 declare module '@tanstack/react-router' {
   interface Register { router: typeof router }

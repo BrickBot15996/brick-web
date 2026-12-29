@@ -5,6 +5,7 @@
  * Preview switches (read from the URL once, kept for the tab): `?fail=save` makes every write fail,
  * `?remote=<partId>` has a "teammate" add one piece to that part four seconds after load (to see the flash and the notice).
  */
+import { DEMO_ACCOUNT, demoSession } from '@brickbot/supabase/demo';
 import { StaleError } from './api';
 import type { StockApi } from './api';
 import type {
@@ -12,7 +13,8 @@ import type {
 } from './types';
 import { STATUSES } from './types';
 
-export const PREVIEW_ME = 'you@brickbot.ro';
+export const PREVIEW_ME = DEMO_ACCOUNT.email;
+const DEMO = import.meta.env.VITE_DEMO === 'true';
 const TEAMMATES = ['maria.popescu@brickbot.ro', 'andrei.ionescu@brickbot.ro', 'ioana.dumitru@brickbot.ro'];
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -243,8 +245,12 @@ function startRemote(): void {
 export const previewApi: StockApi = {
   preview: true,
 
-  async getSession() { await wait(60); return { email: PREVIEW_ME, permissions: ['stock'] }; },
-  async signOut() { location.reload(); },
+  async getSession() { await wait(60); if (DEMO && !demoSession.active()) return null; return { email: PREVIEW_ME, permissions: ['stock'] }; },
+  async signOut() {
+    if (!DEMO) { location.reload(); return; }
+    demoSession.end();
+    location.href = import.meta.env.VITE_AUTH_URL;
+  },
 
   async listParts() { await delay(); return parts.map(toPart); },
   async listTypes() {

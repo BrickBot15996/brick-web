@@ -8,6 +8,9 @@ import { Arrow } from '../components/icons';
 const CMS = import.meta.env.VITE_CMS_URL;
 const STOCK = import.meta.env.VITE_STOCK_URL;
 
+/** The public demo has no MCP server to connect an assistant to. */
+const DEMO = import.meta.env.VITE_DEMO === 'true';
+
 /** Apps a member may open, from their permissions. New team apps add an entry here with the permissions that unlock it. */
 const APPS = [
   { name: 'Content manager', note: 'Website, linktree, donation site and team settings', href: CMS, allows: (p: string[]) => p.some((x) => x.startsWith('cms.') || x === 'admin') },
@@ -38,7 +41,7 @@ export function Apps() {
             <p className="fine">{a.note}</p>
           </div>
         ))}
-        {user.permissions.some((p) => p === 'stock' || p.startsWith('cms.')) && <Assistants />}
+        {!DEMO && user.permissions.some((p) => p === 'stock' || p.startsWith('cms.')) && <Assistants />}
         <button type="button" className="btn btn--ghost" onClick={out}>Sign out</button>
       </div>
     </div>

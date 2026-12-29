@@ -70,14 +70,17 @@ export default defineConfig(({ mode, command }) => {
   const pub = (v: string | undefined, fallback = '') => JSON.stringify(v ?? fallback);
   // `vite dev` talks to the local Supabase stack (`supabase start`) when SUPABASE_DEV_* are set, and to local sibling apps.
   const dev = command === 'serve';
+  // The public demo (apps/showcase builds it): sample data under /stock/ of apps.brickbot.ro, and never a Supabase address.
+  const demo = env.DEMO_BUILD === 'true';
   const local = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY;
-  const supabaseUrl = local ? env.SUPABASE_DEV_URL : env.SUPABASE_URL;
-  const supabaseKey = local ? env.SUPABASE_DEV_ANON_KEY : env.SUPABASE_ANON_KEY;
-  const authUrl = dev ? 'http://127.0.0.1:5174' : env.AUTH_URL;
+  const supabaseUrl = local ? env.SUPABASE_DEV_URL : demo ? '' : env.SUPABASE_URL;
+  const supabaseKey = local ? env.SUPABASE_DEV_ANON_KEY : demo ? '' : env.SUPABASE_ANON_KEY;
+  const authUrl = dev ? 'http://127.0.0.1:5174' : demo ? '/auth' : env.AUTH_URL;
   // Sample data and a fake member: on under `vite dev` unless STOCK_PREVIEW says otherwise, off in builds unless STOCK_PREVIEW=true.
-  const preview = env.STOCK_PREVIEW || (dev ? 'true' : 'false');
+  const preview = demo ? 'true' : env.STOCK_PREVIEW || (dev ? 'true' : 'false');
   return {
     plugins: [react(), tailwindcss(), securityHeaders(env), cfWebAnalytics(env.CF_BEACON_TOKEN)],
+    base: demo ? '/stock/' : '/',
     envDir: false,
     build: {
       rollupOptions: {
@@ -94,6 +97,7 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     define: {
+      'import.meta.env.VITE_DEMO': pub(String(demo)),
       'import.meta.env.VITE_SUPABASE_URL': pub(supabaseUrl),
       'import.meta.env.VITE_SUPABASE_ANON_KEY': pub(supabaseKey),
       'import.meta.env.VITE_CDN_URL': pub(env.CDN_URL, 'https://cdn.brickbot.ro'),

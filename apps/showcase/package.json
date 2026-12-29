@@ -1,0 +1,19 @@
+{
+  "name": "@brickbot/showcase",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4325",
+    "build": "astro build && node build-demos.mjs",
+    "preview": "wrangler dev --port 4325",
+    "deploy": "pnpm build && wrangler deploy"
+  },
+  "dependencies": {
+    "@brickbot/supabase": "workspace:*",
+    "@brickbot/ui": "workspace:*",
+    "astro": "^5.14.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}

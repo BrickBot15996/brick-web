@@ -119,6 +119,11 @@ The app is `apps/stock` (deployed on `stock.brickbot.ro`; details in `apps/stock
 - [x] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
 - [x] **Grant access.** Automatic: the migration grants `stock` to every existing member and new members get it on creation (invites pre-tick it). To remove someone's access, untick `stock` for them in the CMS → Admin → Permissions page and save.
 
+### Apps showcase (apps.brickbot.ro)
+The landing page and the public demos (`apps/showcase`; details in `docs/backend.md` "Public demo"). Nothing to set up in Supabase.
+- [ ] **Workers Builds.** Workers & Pages → *Create* → *Import a repository* → this repo. Worker name `brickbot-apps`, root directory `apps/showcase`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `apps.brickbot.ro`.
+- [ ] **Build variables:** `SITE_URL=https://dev.brickbot.ro` (change to `https://brickbot.ro` at cutover) and `LINKS_URL=https://links.brickbot.ro`. Optional: `CF_BEACON_TOKEN`. **Never add the Supabase variables here.**
+
 ### AI assistants (CMS and Stock)
 Lets members connect an AI assistant to the CMS and Stock at `auth.brickbot.ro/mcp`; its changes are marked with the assistant's name, like "via Claude" (`docs/backend.md` "AI assistants"). Done 2026-12-25, in this order:
 - [x] **Apply the migration** to the production project: `supabase db push --remote` (`20261225100000_ai_changes.sql`).
@@ -188,6 +193,7 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   1. DNS: replace the `www` record that points to Vercel with a proxied one (`AAAA`, `www`, `100::`).
   2. Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on.
   3. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
+- [ ] **Showcase links.** In the `brickbot-apps` Workers Build set `SITE_URL=https://brickbot.ro`, then rebuild.
 - [ ] **Retire the development domains.** Once production works, add Redirect Rules (301, keeping path and query string) from `dev.brickbot.ro` and `dev.links.brickbot.ro` to the production hosts, so shared dev links don't open a stale copy.
 - [ ] **Long cache for the website's CSS and JS.** Add to `apps/website/public/_headers` (the names under `/_astro/` change with their contents), then rebuild:
   ```

@@ -32,8 +32,10 @@ const rows: Row[] = [
 const sponsorEdits: Record<string, [string, string]> = {
   'banca-transilvania': [ana, minsAgo(12)], unior: [vlad, daysAgo(2, 17)], 'primaria-focsani': [matei, daysAgo(8, 12)], micromet: [ioana, daysAgo(14, 9)],
 };
-export const sponsors: Sponsor[] = rows.map(([id, name, website, tier, file], i) => {
+export const sponsors: Sponsor[] = rows.map(([id, name, website, realTier, file], i) => {
   const [editedBy, editedAt] = sponsorEdits[id] ?? [[ana, matei, ioana, vlad][i % 4], daysAgo(20 + (i % 9), 10 + (i % 6))];
+  // The public demo never shows what a real sponsor gave (tiers are internal): there they are made up.
+  const tier = import.meta.env.VITE_DEMO === 'true' ? ['bronze', 'silver', 'gold'][i % 3] : realTier;
   return { id, name, website, tier, season: 'decode', logo: `sponsors/${file}`, editedBy, editedAt };
 });
 

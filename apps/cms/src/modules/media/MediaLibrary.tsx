@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouterState } from '@tanstack/react-router';
+import { useRouter, useRouterState } from '@tanstack/react-router';
 import { cdn, videoPoster } from '../../lib/cdn';
 import type { FileKind } from '../../lib/cdn';
 import { fileLeaf, folderOf, formatBytes, isVariantBase, mediaApi, mediaKeys, mediaUrl, STORAGE_LIMIT_BYTES, useMediaFiles } from '../../lib/data/media';
@@ -71,6 +71,7 @@ function StorageMeter() {
 // ───────── delete ─────────
 
 function DeleteDialog({ file, onClose, onDeleted }: { file: MediaFile; onClose: () => void; onDeleted: () => void }) {
+  const { history } = useRouter();
   const usage = useQuery({ queryKey: [...mediaKeys.all, 'usage', file.key], queryFn: () => mediaApi.usage(file.key) });
   const del = useContentMutation((k: string) => mediaApi.remove(k), mediaKeys.all);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +87,7 @@ function DeleteDialog({ file, onClose, onDeleted }: { file: MediaFile; onClose: 
       {usage.isSuccess && usage.data.length > 0 && (
         <div>
           <p>It is used by {usage.data.length === 1 ? 'this item' : `these ${usage.data.length} items`}. They will show a missing image until someone picks another file:</p>
-          <ul className="ml__uses">{usage.data.map((u) => <li key={u.href + u.label}><a className="link" href={u.href}>{u.label}</a><span>{u.hint}</span></li>)}</ul>
+          <ul className="ml__uses">{usage.data.map((u) => <li key={u.href + u.label}><a className="link" href={history.createHref(u.href)}>{u.label}</a><span>{u.hint}</span></li>)}</ul>
         </div>
       )}
       {usage.isSuccess && usage.data.length === 0 && <p className="dlg__note">Nothing in the CMS is known to use it.</p>}
@@ -99,6 +100,7 @@ function DeleteDialog({ file, onClose, onDeleted }: { file: MediaFile; onClose: 
 function Inspector({ file, onDelete }: { file: MediaFile; onDelete: () => void }) {
   const { session } = useShell();
   const { done, copy } = useCopy();
+  const { history } = useRouter();
   const usage = useQuery({ queryKey: [...mediaKeys.all, 'usage', file.key], queryFn: () => mediaApi.usage(file.key) });
   const [broken, setBroken] = useState(false);
   const [viewing, setViewing] = useState(false);
@@ -140,7 +142,7 @@ function Inspector({ file, onDelete }: { file: MediaFile; onDelete: () => void }
         {usage.isPending && <p className="ml__muted">Checking…</p>}
         {usage.isError && <p className="ml__muted">Couldn’t check.</p>}
         {usage.isSuccess && usage.data.length === 0 && <p className="ml__muted">Nothing in the CMS is known to use this file.</p>}
-        {usage.isSuccess && usage.data.length > 0 && <ul className="ml__uses">{usage.data.map((u) => <li key={u.href + u.label}><a className="link" href={u.href}>{u.label}</a><span>{u.hint}</span></li>)}</ul>}
+        {usage.isSuccess && usage.data.length > 0 && <ul className="ml__uses">{usage.data.map((u) => <li key={u.href + u.label}><a className="link" href={history.createHref(u.href)}>{u.label}</a><span>{u.hint}</span></li>)}</ul>}
       </div>
       <details className="ml__tech">
         <summary>File address</summary>

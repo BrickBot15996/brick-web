@@ -18,7 +18,7 @@ const u = (n: number, email: string, permissions: string[], status: AdminUser['s
   ({ id: `u${n}`, email: `${email}@brickbot.ro`, permissions, status, lastSignInAt, addedAt });
 
 export const users: AdminUser[] = [
-  u(1, 'maria.popescu', [W, L, D, A], 'active', minsAgo(3), daysAgo(420)),
+  u(1, 'demo', [W, L, D, A], 'active', minsAgo(3), daysAgo(420)),
   u(2, 'ana.popescu', [W, L, D], 'active', minsAgo(12), daysAgo(380)),
   u(3, 'matei.ionescu', [W, D], 'active', minsAgo(40), daysAgo(310)),
   u(4, 'ioana.radu', [W], 'active', minsAgo(65), daysAgo(300)),

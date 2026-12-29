@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./demo": "./src/demo.ts",
     "./database.types": "./src/database.types.ts"
   },
   "scripts": {

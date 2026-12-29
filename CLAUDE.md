@@ -17,6 +17,7 @@ Monorepo for every web platform of BrickBot, the FIRST Tech Challenge robotics t
 | 3 | `apps/cms` | cms.brickbot.ro | Manages all content of the website and the linktree, plus team members, their permissions and the audit log (the **Admin** section, §5) |
 | 4 | `apps/auth` | auth.brickbot.ro | Team member accounts: login, invites, password reset, account settings, app launcher |
 | 5 | `apps/stock` | stock.brickbot.ro | Parts inventory: what the team has, where it is, its status, and who changed it |
+| 6 | `apps/showcase` | apps.brickbot.ro | Shows the team's apps to recruiters and engineers, EN only, with public demos of the CMS, Stock and sign-in on sample data (docs/backend.md "Public demo") |
 
 There is no separate admin app: user and permission management is a section of the CMS (§5).
 
@@ -49,7 +50,7 @@ Both public sites (website, links) read **all CMS-managed content and media from
 
 ```
 apps/
-  website/  links/  cms/  auth/  stock/
+  website/  links/  cms/  auth/  stock/  showcase/
   scheduler/          tiny Cloudflare Worker with a Cron Trigger (see §7)
 packages/
   ui/                 the one shared design source for every app: core CSS (Arena Lights) + generic React and Astro components
@@ -388,7 +389,7 @@ One Cloudflare Worker with a Cron Trigger (free). It runs **daily, plus every fe
   - pauses after 7 days idle (handled by §7)
 - **Cloudflare:**
   - static asset requests are free and unlimited
-  - Workers 100k requests/day (only the `/` redirect, scheduler and nothing else)
+  - Workers 100k requests/day (only the `/` redirect, the scheduler and the showcase's demo routes)
   - Workers Builds 3,000 min/month
   - R2: 10 GB storage, free egress
 - **Resend free:** 3,000 emails/month, 100/day.

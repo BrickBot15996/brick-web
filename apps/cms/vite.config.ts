@@ -71,13 +71,16 @@ export default defineConfig(({ mode, command }) => {
   const pub = (v: string | undefined, fallback = '') => JSON.stringify(v ?? fallback);
   // `vite dev` talks to the local Supabase stack (`supabase start`) when SUPABASE_DEV_* are set, and to local sibling apps.
   const dev = command === 'serve';
-  const supabaseUrl = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY ? env.SUPABASE_DEV_URL : env.SUPABASE_URL;
-  const supabaseKey = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY ? env.SUPABASE_DEV_ANON_KEY : env.SUPABASE_ANON_KEY;
-  const authUrl = dev ? 'http://127.0.0.1:5174' : env.AUTH_URL;
+  // The public demo (apps/showcase builds it): sample data under /cms/ of apps.brickbot.ro, and never a Supabase address.
+  const demo = env.DEMO_BUILD === 'true';
+  const supabaseUrl = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY ? env.SUPABASE_DEV_URL : demo ? '' : env.SUPABASE_URL;
+  const supabaseKey = dev && env.SUPABASE_DEV_URL && env.SUPABASE_DEV_ANON_KEY ? env.SUPABASE_DEV_ANON_KEY : demo ? '' : env.SUPABASE_ANON_KEY;
+  const authUrl = dev ? 'http://127.0.0.1:5174' : demo ? '/auth' : env.AUTH_URL;
   // Sample data and a fake member: on under `vite dev` unless CMS_PREVIEW says otherwise, off in builds unless CMS_PREVIEW=true.
-  const cmsPreview = env.CMS_PREVIEW || (dev ? 'true' : 'false');
+  const cmsPreview = demo ? 'true' : env.CMS_PREVIEW || (dev ? 'true' : 'false');
   return {
     plugins: [react(), tailwindcss(), securityHeaders(env), cfWebAnalytics(env.CF_BEACON_TOKEN)],
+    base: demo ? '/cms/' : '/',
     envDir: false,
     // Pre-bundling would break the codec's `new URL('…wasm', import.meta.url)` lookup in dev.
     optimizeDeps: { exclude: ['@jsquash/webp'] },
@@ -98,11 +101,12 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     define: {
+      'import.meta.env.VITE_DEMO': pub(String(demo)),
       'import.meta.env.VITE_SUPABASE_URL': pub(supabaseUrl),
       'import.meta.env.VITE_SUPABASE_ANON_KEY': pub(supabaseKey),
       'import.meta.env.VITE_CDN_URL': pub(env.CDN_URL, 'https://cdn.brickbot.ro'),
       // Sample-data builds read media from public/preview at the same keys; a live build always reads the real CDN.
-      'import.meta.env.VITE_CDN_PREVIEW': pub(env.CDN_PREVIEW || undefined, cmsPreview),
+      'import.meta.env.VITE_CDN_PREVIEW': pub(demo ? 'true' : env.CDN_PREVIEW || undefined, cmsPreview),
       'import.meta.env.VITE_AUTH_URL': pub(authUrl, 'https://auth.brickbot.ro'),
       'import.meta.env.VITE_WEBSITE_URL': pub(env.SITE_URL, 'https://brickbot.ro'),
       'import.meta.env.VITE_LINKS_URL': pub(env.LINKS_URL, 'https://links.brickbot.ro'),

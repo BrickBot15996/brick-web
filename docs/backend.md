@@ -569,6 +569,21 @@ assistants; Disconnect stops one at once, and so does deactivating the member.
   ones, `pnpm exec vite build -c vite.worker.config.ts`) and run `wrangler dev --port 5176`. Run the auth app live on 5174 (§10) for the
   approval page, and connect to `http://127.0.0.1:5176/mcp`. Tests: `pnpm test` in `apps/auth` and `supabase/tests/ai_changes.test.sql`.
 
+## Public demo
+
+`apps.brickbot.ro` (`apps/showcase`) serves a landing page and demo copies of auth, cms and stock under `/auth/`, `/cms/` and `/stock/`.
+They are the real apps built with `DEMO_BUILD=true` (`apps/showcase/build-demos.mjs`), running on the same in-memory preview data as
+`vite dev`. **They never touch the production project:** the build gets no Supabase address and fails if it finds one, and the site's CSP
+(`connect-src 'self'`) makes the browser refuse such a call. Never make a demo account in the production project instead.
+
+- **Account:** `DEMO_ACCOUNT` in `packages/supabase/src/demo.ts`; the landing page and the demo's sign-in page print it from there. It protects nothing.
+- **Session:** one flag in localStorage, shared because the three apps are on one origin. Content changes live in memory and a reload resets them.
+- **Paths:** `historyUnder()` lets an app use plain paths ("/blog") while it lives under a folder. In an app, link with `AppLink`, `Link` or
+  `router.history.createHref()`, and build file addresses with `cdn()`: a hardcoded `<a href="/…">` breaks in the demo.
+- **Sample data is public.** Put nothing real about members, donors or a sponsor's package in a module's `data/seed.ts`.
+- **Run it:** in `apps/showcase`, `pnpm build && pnpm preview` (port 4325). `pnpm dev` serves the landing page only.
+- The screenshots in `public/shots/` and `public/og.jpg` are taken by hand; retake them when an app's look changes.
+
 ## Publishing
 
 The CMS Publish button starts a Cloudflare Workers Builds build of the website and/or links, and the build reports back

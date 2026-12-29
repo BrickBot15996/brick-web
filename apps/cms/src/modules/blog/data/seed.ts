@@ -8,7 +8,7 @@ import { emptyDoc } from './doc';
 import type { RichDoc, RichNode } from './doc';
 import type { Post, Topic } from './types';
 
-const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro', ioana = 'ioana.radu@brickbot.ro', vlad = 'vlad.stan@brickbot.ro', maria = 'maria.popescu@brickbot.ro';
+const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro', ioana = 'ioana.radu@brickbot.ro', vlad = 'vlad.stan@brickbot.ro', maria = 'demo@brickbot.ro';
 
 // ───────── Tiptap document builders ─────────
 const t = (text: string, mark?: 'bold' | 'italic'): RichNode => ({ type: 'text', text, ...(mark ? { marks: [{ type: mark }] } : {}) });

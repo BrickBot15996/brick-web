@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import { createBrowserHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import { historyUnder } from '@brickbot/supabase/demo';
 import { useSession } from './lib/data/hooks';
 import { stock } from './lib/data';
 import { hasStock } from './lib/modules';
@@ -53,10 +54,14 @@ const partsIndex = createRoute({ getParentRoute: () => parts, path: '/' });
 const part = createRoute({ getParentRoute: () => parts, path: 'part/$id' });
 const shipments = createRoute({ getParentRoute: () => root, path: '/shipments', component: Shipments });
 const types = createRoute({ getParentRoute: () => root, path: '/types', component: Types });
-const history = createRoute({ getParentRoute: () => root, path: '/history', component: History });
+const historyRoute = createRoute({ getParentRoute: () => root, path: '/history', component: History });
+
+// In the public demo the app lives under its own folder of apps.brickbot.ro; everywhere else this is the router's own history.
+const history = import.meta.env.VITE_DEMO === 'true' ? createBrowserHistory(historyUnder(import.meta.env.BASE_URL)) : undefined;
 
 export const router = createRouter({
-  routeTree: root.addChildren([parts.addChildren([partsIndex, part]), shipments, types, history]),
+  history,
+  routeTree: root.addChildren([parts.addChildren([partsIndex, part]), shipments, types, historyRoute]),
   defaultPreload: 'intent',
   scrollRestoration: false,
 });

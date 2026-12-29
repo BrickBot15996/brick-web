@@ -1,3 +1,4 @@
+import { demoSession } from '@brickbot/supabase/demo';
 import type { CmsClient } from './client';
 import { seasonSummaries } from '../../modules/seasons/data/store';
 import { dayAt, minsAgo as ago, nowIso, PREVIEW_ME as ME, previewDelay, previewFlag as flag } from './preview-kit';
@@ -7,9 +8,11 @@ import type { Permission } from '../modules';
 
 // The core preview store. It lives in memory, so a reload starts again from the seed.
 
+const DEMO = import.meta.env.VITE_DEMO === 'true';
+
 function previewPermissions(): Permission[] {
   const raw = flag('perms');
-  if (!raw) return [...PERMISSIONS];
+  if (!raw) return PERMISSIONS.filter((p) => !DEMO || p !== 'cms.donate'); // the donation site is retired: not in the public demo
   const wanted = raw.split(',').map((p) => p.trim());
   return PERMISSIONS.filter((p) => wanted.includes(p));
 }
@@ -57,11 +60,13 @@ export const previewClient: CmsClient = {
   preview: true,
   canPublish: true,
 
-  async getSession(): Promise<Session> {
+  async getSession(): Promise<Session | null> {
     await previewDelay();
+    if (DEMO && !demoSession.active()) return null;
     return { email: ME, permissions: previewPermissions() };
   },
   async signOut() {
+    demoSession.end();
     try { sessionStorage.clear(); } catch { /* nothing to clear */ }
     location.href = import.meta.env.VITE_AUTH_URL;
   },

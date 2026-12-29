@@ -4,5 +4,5 @@ const BASE = import.meta.env.VITE_CDN_URL.replace(/\/$/, '');
 
 export function cdn(key: string): string {
   const k = key.replace(/^\//, '');
-  return PREVIEW ? `/preview/${k}` : `${BASE}/${k}`;
+  return PREVIEW ? `${import.meta.env.BASE_URL}preview/${k}` : `${BASE}/${k}`;
 }

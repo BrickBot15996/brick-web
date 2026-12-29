@@ -5,6 +5,7 @@
  * Supabase MFA has no email factor.
  */
 import { getSupabase, getMySession } from '@brickbot/supabase';
+import { DEMO_ACCOUNT, demoSession } from '@brickbot/supabase/demo';
 import { shownName } from './assistants';
 import { AuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 export type AuthErrorCode =
@@ -70,12 +71,11 @@ function trust() {
 /**
  * Preview behaviour, for trying every state by hand:
  * password "wrong" → no match · email containing "limit" → rate limited · code 000000 → wrong · 111111 → expired ·
- * link token "expired" (or none) → expired link. Anything else succeeds. A verified code trusts this browser for 30 days.
+ * link token "expired" (or none) → expired link. Anything else succeeds, except in the public demo, which takes only DEMO_ACCOUNT. A verified code trusts this browser for 30 days.
  */
 /** Preview session: starts signed out, becomes signed in after a successful sign-in, and sign out clears it. */
-const PREVIEW_KEY = 'brickbot-auth-preview-session';
-const previewIn = (on: boolean) => { try { on ? sessionStorage.setItem(PREVIEW_KEY, '1') : sessionStorage.removeItem(PREVIEW_KEY); } catch { /* preview only */ } };
-const previewSignedIn = () => { try { return sessionStorage.getItem(PREVIEW_KEY) === '1'; } catch { return false; } };
+const DEMO = import.meta.env.VITE_DEMO === 'true';
+const previewIn = (on: boolean) => (on ? demoSession.start() : demoSession.end());
 
 let previewAssistants = [{ id: 'demo', name: 'Claude Code', since: new Date().toISOString() }];
 
@@ -85,12 +85,13 @@ const preview: AuthClient = {
     await wait(700);
     if (email.includes('limit')) throw new AuthError('rate-limited', 60);
     if (password === 'wrong') throw new AuthError('invalid-credentials');
+    if (DEMO && (email.toLowerCase() !== DEMO_ACCOUNT.email || password !== DEMO_ACCOUNT.password)) throw new AuthError('invalid-credentials');
     if (trusted()) { previewIn(true); return { status: 'signed-in' }; }
     return { status: 'code-required' };
   },
   async verifyCode(_email, code) {
     await wait(600);
-    if (code === '000000') throw new AuthError('wrong-code');
+    if (code === '000000' || (DEMO && code !== DEMO_ACCOUNT.code)) throw new AuthError('wrong-code');
     if (code === '111111') throw new AuthError('code-expired');
     trust();
     previewIn(true);
@@ -101,7 +102,7 @@ const preview: AuthClient = {
     await wait(400);
     const t = code ?? token;
     if (!t || t === 'expired') throw new AuthError('link-expired');
-    return { email: 'maria.popescu@brickbot.ro' };
+    return { email: DEMO_ACCOUNT.email };
   },
   async setPassword(_kind, _token, password) {
     await wait(700);
@@ -109,7 +110,7 @@ const preview: AuthClient = {
     trust(); // the link already proved the inbox
     previewIn(true);
   },
-  async session() { return previewSignedIn() ? { email: 'maria.popescu@brickbot.ro', permissions: ['cms.website'] } : null; },
+  async session() { return demoSession.active() ? { email: DEMO_ACCOUNT.email, permissions: ['cms.website', 'stock'] } : null; },
   async signOut() { await wait(200); previewIn(false); },
   async assistantRequest(id) { await wait(300); return { id, name: 'Claude Code', returnTo: id === 'unknown' ? 'https://example.com/' : 'http://localhost:1/callback' }; },
   async answerAssistant() { await wait(300); return null; },

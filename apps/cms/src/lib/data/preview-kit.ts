@@ -3,8 +3,10 @@
  * None of this ships to production: the real Supabase implementations never import it.
  */
 
+import { DEMO_ACCOUNT } from '@brickbot/supabase/demo';
+
 /** The signed-in member in preview. Use it for `editedBy` on rows a preview mutation writes. */
-export const PREVIEW_ME = 'maria.popescu@brickbot.ro';
+export const PREVIEW_ME = DEMO_ACCOUNT.email;
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 

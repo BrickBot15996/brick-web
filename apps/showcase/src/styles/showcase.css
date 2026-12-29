@@ -1,0 +1,54 @@
+/* BrickBot apps: the shared Arena Lights core plus this one page. */
+@import '@brickbot/ui/core.css';
+
+body { font-size: 1.125rem; line-height: 1.6; overflow-x: clip; }
+.wrap { width: min(100%, 1360px); margin-inline: auto; padding-inline: clamp(18px, 3.05vw, 44px); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 84px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .mark { width: 44px; }
+.brand .word { width: 128px; }
+
+h1 { font-size: clamp(2.3rem, 4.9vw, 4.6rem); font-stretch: 116%; line-height: 1; letter-spacing: -0.012em; }
+h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); font-stretch: 112%; line-height: 1.04; letter-spacing: -0.012em; }
+.lead { margin-top: 24px; max-width: 34em; font-size: clamp(1.15rem, 1.45vw, 1.32rem); line-height: 1.5; color: var(--ink-2); }
+.fine { font-size: 1rem; line-height: 1.5; color: var(--ink-3); }
+
+.hero { display: grid; gap: 40px; padding-block: clamp(32px, 5vw, 72px) clamp(72px, 9vw, 136px); }
+.demo { padding: clamp(24px, 2.6vw, 38px); }
+.demo h2 { font-size: clamp(1.45rem, 2.1vw, 1.9rem); font-stretch: 110%; }
+.demo ol { margin-top: 14px; padding-left: 1.3em; color: var(--ink-2); font-size: 1.06rem; line-height: 1.45; }
+.demo li + li { margin-top: 4px; }
+.demo li::marker { color: var(--yellow); font-weight: 700; }
+.demo dl { margin-top: 20px; border-top: 1px solid var(--rule); }
+.cred { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 62px; border-bottom: 1px solid var(--rule); }
+.cred dt { font-size: 1rem; color: var(--ink-3); }
+.cred dd { font-weight: 700; overflow-wrap: anywhere; }
+.cred .btn { --btn-h: 44px; --btn-px: 14px; min-width: 88px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 24px 16px; }
+.acts .btn { flex: 1 1 auto; }
+
+.app { display: grid; gap: 24px; align-items: center; padding-block: clamp(36px, 4.4vw, 64px); }
+.app p { margin-top: 16px; max-width: 36em; }
+.app__links { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.link--quiet { color: var(--ink-2); font-weight: 400; font-stretch: 100%; }
+.shot { display: block; box-shadow: 0 0 0 1px var(--rule); }
+.shot img { width: 100%; height: auto; }
+
+.built { display: grid; gap: 24px; padding-block: clamp(72px, 8vw, 120px); }
+.built p { max-width: 40em; margin-bottom: 18px; color: var(--ink-2); }
+.built .btn { margin-top: 10px; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 28px 36px; color: var(--ink-3); font-size: 1rem; }
+
+@media (max-width: 479px) {
+  .cred { grid-template-columns: minmax(0, 1fr) auto; padding-block: 10px; }
+  .cred dt { grid-column: 1; }
+  .cred dd:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .cred dd:nth-of-type(2) { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .app { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(36px, 4.5vw, 72px); }
+  .built { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+}

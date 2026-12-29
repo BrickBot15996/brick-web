@@ -1,8 +1,10 @@
 import { useRouterState } from '@tanstack/react-router';
 import type { CSSProperties, ReactNode } from 'react';
 import { cdn } from '../lib/cdn';
+import { DEMO_ACCOUNT } from '@brickbot/supabase/demo';
 import { auth } from '../lib/auth';
 
+const DEMO = import.meta.env.VITE_DEMO === 'true';
 const WEBSITE = import.meta.env.VITE_WEBSITE_URL;
 const brand = { '--logomark': `url(${cdn('brand/logo.svg')})`, '--wordmark': `url(${cdn('brand/wordmark.svg')})` } as CSSProperties;
 
@@ -21,8 +23,14 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="desk">
         <div className="desk__main">{children}</div>
         <div className="desk__foot">
-          {!signedIn && <p>No account? Accounts are invite-only. Ask a team admin.</p>}
-          {auth.preview && (
+          {!signedIn && !DEMO && <p>No account? Accounts are invite-only. Ask a team admin.</p>}
+          {DEMO && !signedIn && (
+            <p className="preview-note">
+              <b>Public demo, sample data only.</b> Email <b>{DEMO_ACCOUNT.email}</b>, password <b>{DEMO_ACCOUNT.password}</b>. No email is
+              sent: the 6-digit code is always <b>{DEMO_ACCOUNT.code}</b>. <a href="/">About this demo</a>
+            </p>
+          )}
+          {auth.preview && !DEMO && (
             <p className="preview-note">
               <b>Preview, no real accounts.</b> Password “wrong” fails, an email with “limit” is rate-limited, code 000000 is wrong and
               111111 expired. Links: <a href="/reset?token=demo">reset</a>, <a href="/invite?token=demo">invite</a>,{' '}
