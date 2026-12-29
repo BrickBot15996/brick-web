@@ -116,9 +116,9 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
               <img src={`/shots/${a.img}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1440" height="900" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
               <video data-src={`/shots/${a.img}.mp4`} width="1440" height="900" muted loop playsinline preload="none" aria-hidden="true"></video>
             </a>
-            {/* The triangle sits right of its box's middle so that its three corners are equally far from the round button's centre. */}
+            {/* The triangle sits left of centre on purpose (owner, 2026-12-29). */}
             <button type="button" class="clip__btn" data-name={a.name} hidden>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path class="i-play" d="M7.9 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path class="i-play" d="M3.73 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
             </button>
           </div>
           <div>
