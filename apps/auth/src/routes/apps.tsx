@@ -41,7 +41,7 @@ export function Apps() {
             <p className="fine">{a.note}</p>
           </div>
         ))}
-        {!DEMO && user.permissions.some((p) => p === 'stock' || p.startsWith('cms.')) && <Assistants />}
+        {user.permissions.some((p) => p === 'stock' || p.startsWith('cms.')) && (DEMO ? <AssistantsOff /> : <Assistants />)}
         <button type="button" className="btn btn--ghost" onClick={out}>Sign out</button>
       </div>
     </div>
@@ -75,6 +75,16 @@ const ASSISTANTS: { name: string; steps: ReactNode[]; note?: ReactNode }[] = [
     steps: [<>Open {page('grok.com/connectors')} and choose <b>New Connector</b>, then <b>Custom</b>.</>, <>Name it BrickBot and paste the address.</>],
   },
 ];
+
+/** The public demo's stand-in for the section below: visitors should know the feature exists. */
+function AssistantsOff() {
+  return (
+    <section className="assistants" aria-labelledby="assistants-h">
+      <h2 id="assistants-h">Connect an AI assistant</h2>
+      <p className="fine"><b>MCP connections are disabled on the demo account.</b> On a member’s account, this is where you connect Claude, ChatGPT, Gemini or Grok to the apps above. It works with that member’s permissions, and its changes are marked with its name, like “via Claude”.</p>
+    </section>
+  );
+}
 
 /** Connecting an AI assistant (docs/backend.md "AI assistants"), and the ones already working as this member. */
 function Assistants() {
