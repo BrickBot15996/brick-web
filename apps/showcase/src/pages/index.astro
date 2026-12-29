@@ -130,7 +130,7 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
       {apps.map((a, i) => (
         <section class="app" aria-labelledby={`app-${i}`}>
           <div class="clip">
-            <a class="board shot" href={a.href} tabindex="-1" target="_blank" rel="noopener">
+            <a class="board shot" draggable="false" href={a.href} tabindex="-1" target="_blank" rel="noopener">
               <img src={`/shots/${a.img}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1440" height="900" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
               <video data-src={`/shots/${a.img}.mp4`} width="1440" height="900" muted loop playsinline preload="none" aria-hidden="true"></video>
             </a>

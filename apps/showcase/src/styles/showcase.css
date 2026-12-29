@@ -59,6 +59,7 @@ h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); font-stretch: 112%; line-height: 1.0
 .app p { margin-top: 16px; max-width: 36em; }
 .app__links { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .link--quiet { color: var(--ink-2); font-weight: 400; font-stretch: 100%; }
+.clip, .wall { -webkit-user-select: none; user-select: none; }
 .clip { position: relative; }
 .shot { position: relative; display: block; box-shadow: 0 0 0 1px var(--rule); }
 .shot:active { transform: scale(0.99); }
