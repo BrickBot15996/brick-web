@@ -52,7 +52,7 @@ h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); font-stretch: 112%; line-height: 1.0
 .cred dt { font-size: 1rem; color: var(--ink-3); }
 .cred dd { font-weight: 700; overflow-wrap: anywhere; }
 .cred .btn { --btn-h: 44px; --btn-px: 14px; min-width: 88px; }
-.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 24px 16px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .acts .btn { flex: 1 1 auto; }
 
 .app { display: grid; gap: 24px; align-items: center; padding-block: clamp(36px, 4.4vw, 64px); }
