@@ -100,9 +100,15 @@ const apps = [
 
       {apps.map((a, i) => (
         <section class="app" aria-labelledby={`app-${i}`}>
-          <a class="board shot" href={a.href} tabindex="-1" target="_blank" rel="noopener">
-            <img src={`/shots/${a.img}-1600.webp`} srcset={[800, 1600].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
-          </a>
+          <div class="clip">
+            <a class="board shot" href={a.href} tabindex="-1" target="_blank" rel="noopener">
+              <img src={`/shots/${a.img}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1440" height="900" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
+              <video data-src={`/shots/${a.img}.mp4`} width="1440" height="900" muted loop playsinline preload="none" aria-hidden="true"></video>
+            </a>
+            <button type="button" class="clip__btn" data-name={a.name} hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+            </button>
+          </div>
           <div>
             <h2 id={`app-${i}`}>{a.name}</h2>
             <p>{a.text}</p>
@@ -142,6 +148,36 @@ const apps = [
           clearTimeout(reset); // a second click starts the two seconds again
           reset = window.setTimeout(() => { b.textContent = 'Copy'; said.textContent = ''; }, 2000);
         });
+      }
+
+      // Each recording plays while it is near the screen. It is downloaded whole, because Cloudflare's static assets ignore
+      // range requests and Safari won't stream a video without them.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (const b of document.querySelectorAll<HTMLButtonElement>('.clip__btn')) {
+        const video = b.parentElement!.querySelector('video')!;
+        let wanted = !still, near = false;
+        let file: Promise<void> | undefined;
+        const load = () => (file ??= fetch(video.dataset.src!).then(async (r) => {
+          if (!r.ok) throw new Error(`${r.status}`);
+          video.src = URL.createObjectURL(await r.blob());
+        }));
+        const sync = async () => {
+          b.classList.toggle('is-on', wanted);
+          b.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the ${b.dataset.name} recording`);
+          if (!wanted || !near) return video.pause();
+          try {
+            await load();
+            if (wanted && near) await video.play();
+          } catch {
+            if (!video.src) file = undefined; // the download failed: the button tries again
+            if (wanted && near && video.paused) { wanted = false; sync(); } // e.g. iPhone low power mode
+          }
+        };
+        video.muted = true;
+        video.addEventListener('playing', () => video.classList.add('is-on'));
+        b.addEventListener('click', () => { wanted = !wanted; sync(); });
+        b.hidden = false;
+        new IntersectionObserver(([e]) => { near = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(b.parentElement!);
       }
     </script>
     {cfBeaconToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}></script>}

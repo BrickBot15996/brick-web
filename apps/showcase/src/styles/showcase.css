@@ -38,10 +38,17 @@ h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); font-stretch: 112%; line-height: 1.0
 .app p { margin-top: 16px; max-width: 36em; }
 .app__links { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .link--quiet { color: var(--ink-2); font-weight: 400; font-stretch: 100%; }
-.shot { display: block; box-shadow: 0 0 0 1px var(--rule); }
+.clip { position: relative; }
+.shot { position: relative; display: block; box-shadow: 0 0 0 1px var(--rule); }
 .shot:active { transform: scale(0.99); }
 /* 1px past the frame on every side: the owner's browser showed a line along one edge (not reproduced here; likely the picture's edge pixels). */
 .shot img { width: calc(100% + 2px); max-width: none; height: auto; margin: -1px; }
+.shot video { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); max-width: none; object-fit: cover; opacity: 0; }
+.shot video.is-on { opacity: 1; }
+.clip__btn { position: absolute; left: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ink-3); border-radius: 50%; background: var(--black); color: var(--ink); cursor: pointer; transition: transform 160ms ease-out; }
+.clip__btn[hidden], .clip__btn.is-on .i-play, .clip__btn:not(.is-on) .i-pause { display: none; }
+.clip__btn:active { transform: scale(0.95); }
+@media (hover: hover) { .clip__btn:hover { color: var(--yellow); border-color: var(--yellow); } }
 
 .built { display: grid; gap: 24px; padding-block: clamp(72px, 8vw, 120px); }
 .built p { max-width: 40em; margin-bottom: 18px; color: var(--ink-2); }
