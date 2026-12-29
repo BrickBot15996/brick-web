@@ -216,10 +216,12 @@ const wraps = ['template', 'noscript'] as const;
 
   @media (max-aspect-ratio: 11/10) {
     /* taller than a short phone's screen when needed: text, a robot as wide as the screen, button and ribbons */
-    .rb { --cx: 50%; --dock: calc(7vw + 30px); min-height: max(100svh, min(84vw + 412px, 860px)); }
-    .rb .hero__body { padding-top: calc(var(--nav) + 12px); }
-    .rb .hero__motto { margin-top: 14px; }
-    .rb .hero__actions { margin-top: 20px; }
+    .rb { --cx: 50%; --dock: calc(7vw + 30px); --need: min(84vw + 412px, 860px); min-height: max(100svh, var(--need)); }
+    /* the height a taller screen has to spare: part of it spaces out the text, the rest stays around the robot */
+    .rb { --air: clamp(0px, 100svh - var(--need), 130px); }
+    .rb .hero__body { padding-top: calc(var(--nav) + 14px + var(--air) * 0.13); }
+    .rb .hero__motto { margin-top: calc(20px + var(--air) * 0.1); }
+    .rb .hero__actions { margin-top: calc(24px + var(--air) * 0.12); }
     .rb .hero__actions a { --btn-h: 48px; }
     .rb__dock { gap: 12px; }
     .rb__launch { --btn-h: 42px; --btn-fs: 1rem; padding-inline: 16px; }
