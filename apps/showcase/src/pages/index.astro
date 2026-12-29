@@ -65,9 +65,11 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
   </head>
   <body style="--logomark: url(/logo.svg); --wordmark: url(/wordmark.svg)">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="wrap top">
-      <Brand href={`${SITE}/en/`} label="BrickBot website" class="brand" />
-      <SourceLink href={REPO} class="link top__src" />
+    <header class="bar" id="bar">
+      <div class="wrap top">
+        <Brand href={`${SITE}/en/`} label="BrickBot website" class="brand" />
+        <SourceLink href={REPO} class="link top__src" />
+      </div>
     </header>
 
     <main id="main" class="wrap">
@@ -150,6 +152,19 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
       <a href="mailto:contact@brickbot.ro">contact@brickbot.ro</a>
     </footer>
     <script>
+      // The header hides on the way down and comes back on the way up.
+      const bar = document.getElementById('bar')!;
+      let lastY = scrollY;
+      const onScroll = () => {
+        const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)); // Safari scrolls past both ends
+        bar.classList.toggle('is-solid', y > 8);
+        if (y > bar.offsetHeight && Math.abs(y - lastY) < 6) return; // a trembling finger
+        bar.classList.toggle('is-away', y > lastY && y > bar.offsetHeight);
+        lastY = y;
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
       const said = document.getElementById('said')!;
       for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
         let reset = 0;
