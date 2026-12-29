@@ -1,5 +1,5 @@
 @layer components {
-  .gal { --lp-top: 24px; --ed-top: 24px; --gut: 32px; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100svh - var(--phead-h)); }
+  .gal { --lp-top: 24px; --ed-top: 24px; --gut: 32px; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(var(--screen) - var(--phead-h)); }
   .gal[data-view='list'] .gal__side, .gal[data-view='detail'] .gal__main { display: none; }
   .gal__side { min-width: 0; display: flex; flex-direction: column; animation: fadein 0.2s var(--ease) both; }
   .gal__main { min-width: 0; padding: 12px 32px 56px; display: flex; flex-direction: column; gap: 14px; }
@@ -11,7 +11,7 @@
   @media (pointer: coarse), (max-width: 899px) { .gal__chip { height: 44px; min-height: 44px; } }
   .gal__next { align-self: flex-start; }
   .gal__chip[aria-pressed='true'] { color: var(--color-yellow); border-color: var(--color-yellow); }
-  .gal__bulk { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; --ro: var(--r-md); --pad: 12px; border-radius: var(--ro); background: var(--color-surface-2); border: 1px solid var(--line); }
+  .gal__bulk { position: sticky; top: var(--devbar, 0px); z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; --ro: var(--r-md); --pad: 12px; border-radius: var(--ro); background: var(--color-surface-2); border: 1px solid var(--line); }
   .gal__bulk .btn, .gal__bulk .input { border-radius: var(--ri); }
   .gal__bn { color: var(--color-ink); font-weight: 800; font-stretch: 110%; margin-right: 4px; }
   .gal__bs { display: flex; gap: 6px; }
@@ -58,10 +58,11 @@
     .gal[data-view='list'] .gal__side, .gal[data-view='detail'] .gal__main { display: flex; }
     /* The page fills the window and its two columns scroll on their own, so the save bar is always at the window's foot, however
        tall the header is. The scroll padding keeps the text cursor above the save bar. */
-    .main:has(> .gal) { height: 100svh; display: flex; flex-direction: column; }
+    .main:has(> .gal) { height: var(--screen); display: flex; flex-direction: column; }
     .gal { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
     .gal__main, .gal__side { position: relative; } /* holds the visually hidden labels, or they would make the page itself scroll */
     .gal__main { overflow-y: auto; }
+    .gal__bulk { top: 0; } /* pinned inside its own scrolling column */
     .gal__side { scroll-padding-bottom: 72px; overflow-y: auto; border-left: 1px solid var(--rule); }
     .gal__side .ed__back { display: none; }
     .gal__side .ed { padding-left: 32px; padding-right: 32px; }

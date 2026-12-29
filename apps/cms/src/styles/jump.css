@@ -26,7 +26,7 @@
   .jump__empty b { color: var(--color-ink); }
 
   /* the overlay: the same field, lit over a dimmed page; it rises 8px and fades in */
-  .jump__overlay { position: fixed; inset: 0; z-index: 90; background: rgb(0 0 0 / 0.78); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+  .jump__overlay { position: fixed; inset: var(--devbar, 0px) 0 0; z-index: 90; background: rgb(0 0 0 / 0.78); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
   .jump__panel { width: min(680px, 100%); animation: rise 0.18s var(--ease) both; }
   .jump--overlay .cmd { height: 64px; box-shadow: 0 0 0 1px var(--color-yellow), 0 22px 60px -20px rgb(255 236 23 / 0.5); }
   .jump--overlay .cmd__input { font-size: 1.2rem; }

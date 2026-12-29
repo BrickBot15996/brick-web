@@ -23,7 +23,8 @@ const routes = [
   createRoute({ getParentRoute: () => root, path: '/invite', component: () => <SetPassword kind="invite" />, validateSearch: (s: Record<string, unknown>): { token?: string; code?: string } => ({ token: str(s.token), code: str(s.code) }) }),
   createRoute({ getParentRoute: () => root, path: '/done', component: Done }),
   createRoute({ getParentRoute: () => root, path: '/apps', component: Apps }),
-  createRoute({ getParentRoute: () => root, path: '/connect', component: Connect, validateSearch: (s: Record<string, unknown>): { authorization_id?: string } => ({ authorization_id: str(s.authorization_id) }) }),
+  // The public demo connects no AI assistants: no approval page, no MCP address (routes/apps.tsx) and no MCP server.
+  ...(import.meta.env.VITE_DEMO === 'true' ? [] : [createRoute({ getParentRoute: () => root, path: '/connect', component: Connect, validateSearch: (s: Record<string, unknown>): { authorization_id?: string } => ({ authorization_id: str(s.authorization_id) }) })]),
 ];
 
 // In the public demo the app lives under its own folder of apps.brickbot.ro; everywhere else this is the router's own history.

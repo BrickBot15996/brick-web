@@ -3,12 +3,12 @@
   .skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 12px 18px; background: var(--color-yellow); color: var(--color-black); font-weight: 700; border-radius: var(--r-sm); text-decoration: none; }
   .skip:focus { top: 12px; }
 
-  .app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100svh; }
+  .app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: var(--screen); }
   .main { grid-column: 2; position: relative; min-width: 0; outline: none; }
 
   /* ───────── sidebar: always labelled from 900px up ───────── */
   /* fixed, not sticky: focusing a sticky item near the bottom scrolls the page to honour scroll-padding-bottom */
-  .rail { position: fixed; top: 0; left: 0; z-index: 50; width: var(--rail); height: 100svh; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 10px; border-right: 1px solid var(--rule); background: var(--color-black); }
+  .rail { position: fixed; top: var(--devbar, 0px); left: 0; z-index: 50; width: var(--rail); height: var(--screen); min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 10px; border-right: 1px solid var(--rule); background: var(--color-black); }
   .rail__brand { display: flex; align-items: center; gap: 10px; flex: none; min-height: 40px; padding: 0 12px; }
   .rail__brand:focus-visible, .topbar__mark:focus-visible { outline-offset: 2px; }
   /* the mark breathes on hover and presses in on click */
@@ -82,16 +82,16 @@
   /* lit solid = live; yellow ring = changes waiting; ink-3 solid = saved and idle. Doubled class so these beat .led whatever the file order. */
   .led.led--dirty { background: none; box-shadow: inset 0 0 0 2px var(--color-yellow); }
   .led.led--idle { background: var(--color-ink-3); box-shadow: none; }
-  .boot { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; color: var(--color-ink-2); }
+  .boot { min-height: var(--screen); display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; color: var(--color-ink-2); }
   .boot__mark { width: 64px; }
-  .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 12px 0 16px; background: var(--color-black); border-bottom: 1px solid var(--rule); }
+  .topbar { position: sticky; top: var(--devbar, 0px); z-index: 40; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 12px 0 16px; background: var(--color-black); border-bottom: 1px solid var(--rule); }
   .topbar__mark { display: flex; align-items: center; width: 36px; min-height: 44px; flex: none; }
   .topbar__mark .mark { display: block; width: 100%; }
   .topbar__space { flex: 1; }
   .iconbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--color-ink-2); cursor: pointer; transition: color 0.2s, background-color 0.2s, scale 0.25s var(--ease); }
   .iconbtn:active:not(:disabled) { scale: 0.97; }
   .iconbtn:hover { color: var(--color-yellow); background: var(--color-surface); }
-  .sheet { position: fixed; inset: 0; z-index: 80; background: var(--color-black); display: flex; flex-direction: column; animation: rise 0.18s var(--ease) both; }
+  .sheet { position: fixed; inset: var(--devbar, 0px) 0 0; z-index: 80; background: var(--color-black); display: flex; flex-direction: column; animation: rise 0.18s var(--ease) both; }
   .sheet__head { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--rule); flex: none; }
   .sheet__mark { width: 36px; }
   .sheet__body { flex: 1; overflow-y: auto; padding: 8px 16px 20px; display: flex; flex-direction: column; }

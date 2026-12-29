@@ -21,6 +21,9 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --glow: 0 10px 30px -12px rgb(255 236 23 / 0.6);         /* Floodlight glow: the primary button on hover */
 
+  /* The window's height below the notice bar (.devbar), if there is one. An app pins and measures against this and --devbar. */
+  --screen: calc(100svh - var(--devbar, 0px));
+
   /* Corners: rounded fallback; squircle where corner-shape is supported (below). A squircle reads smaller than a circle
      arc, so its radii run about twice as large: concentric maths uses outer - k * padding. */
   --r-board: 22px;

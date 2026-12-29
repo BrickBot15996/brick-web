@@ -71,7 +71,7 @@ function trust() {
 /**
  * Preview behaviour, for trying every state by hand:
  * password "wrong" → no match · email containing "limit" → rate limited · code 000000 → wrong · 111111 → expired ·
- * link token "expired" (or none) → expired link. Anything else succeeds, except in the public demo, which takes only DEMO_ACCOUNT. A verified code trusts this browser for 30 days.
+ * link token "expired" (or none) → expired link. Anything else succeeds, except in the public demo, which takes only DEMO_ACCOUNT and asks for no code. A verified code trusts this browser for 30 days.
  */
 /** Preview session: starts signed out, becomes signed in after a successful sign-in, and sign out clears it. */
 const DEMO = import.meta.env.VITE_DEMO === 'true';
@@ -86,12 +86,12 @@ const preview: AuthClient = {
     if (email.includes('limit')) throw new AuthError('rate-limited', 60);
     if (password === 'wrong') throw new AuthError('invalid-credentials');
     if (DEMO && (email.toLowerCase() !== DEMO_ACCOUNT.email || password !== DEMO_ACCOUNT.password)) throw new AuthError('invalid-credentials');
-    if (trusted()) { previewIn(true); return { status: 'signed-in' }; }
+    if (DEMO || trusted()) { previewIn(true); return { status: 'signed-in' }; }
     return { status: 'code-required' };
   },
   async verifyCode(_email, code) {
     await wait(600);
-    if (code === '000000' || (DEMO && code !== DEMO_ACCOUNT.code)) throw new AuthError('wrong-code');
+    if (code === '000000') throw new AuthError('wrong-code');
     if (code === '111111') throw new AuthError('code-expired');
     trust();
     previewIn(true);

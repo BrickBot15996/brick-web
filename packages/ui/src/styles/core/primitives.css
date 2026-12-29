@@ -80,6 +80,9 @@
 
   /* development-build notice (astro/DevBanner.astro): burgundy, the brand's secondary, so it never reads as a call to action */
   .devbar { position: fixed; inset: 0 0 auto; z-index: 200; height: var(--devbar); display: flex; align-items: center; justify-content: center; padding: 0 16px; background: #6b0a1f; color: var(--ink); font-size: 0.86rem; font-weight: 600; font-stretch: 92%; line-height: 1.2; text-align: center; box-shadow: 0 1px 0 rgb(0 0 0 / 0.5); }
+  .devbar--demo { background: var(--yellow); color: var(--black); }
+  .devbar--demo a { font-weight: 800; text-underline-offset: 0.2em; }
+  .devbar--demo a:focus-visible { outline-color: var(--black); }
   .devbar__short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 34em; }
   .devbar__long { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .devbar__long { display: none; }

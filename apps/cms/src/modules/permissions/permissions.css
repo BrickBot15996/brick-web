@@ -1,7 +1,7 @@
 /* Permissions matrix. Prefix .perm. Shared pieces live in ../users/users.css. */
 @layer components {
   .perm { margin-top: 14px; container-type: inline-size; }
-  .dt.perm .dt__scroll.perm__scroll { overflow: auto; max-height: calc(100svh - 190px); min-height: 320px; }
+  .dt.perm .dt__scroll.perm__scroll { overflow: auto; max-height: calc(var(--screen) - 190px); min-height: 320px; }
   .perm__table { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0; }
   .perm__corner, .perm__colh { position: sticky; top: 0; z-index: 3; padding: 12px; text-align: left; vertical-align: bottom; background: var(--color-surface); border-bottom: 1px solid var(--line); font-weight: 400; }
   .perm__corner { left: 0; z-index: 4; width: 24%; font-weight: 700; font-size: 0.95rem; color: var(--color-ink-2); }
@@ -41,7 +41,7 @@
     .perm__cell[data-changed] .perm__box::after { left: auto; right: 46px; }
   }
 
-  .perm-page { display: flex; flex-direction: column; min-height: 100svh; }
+  .perm-page { display: flex; flex-direction: column; min-height: var(--screen); }
   .perm-page > .tp { flex: 1; }
   .perm__bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 12px 40px; background: var(--color-black); border-top: 1px solid var(--rule); }
   .perm__bar[hidden] { display: none; }

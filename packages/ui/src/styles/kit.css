@@ -121,7 +121,7 @@
   .tp__tools .lp__search { flex: 1 1 260px; max-width: 360px; }
   .tp > .dt, .tp > .notice, .tp > .dt__empty { margin-top: 18px; }
 
-  .sp { --ed-top: 12px; --gut: 32px; --above: var(--phead-h); display: flex; flex-direction: column; min-height: calc(100svh - var(--above, 0px)); }
+  .sp { --ed-top: 12px; --gut: 32px; --above: var(--phead-h); display: flex; flex-direction: column; min-height: calc(var(--screen) - var(--above, 0px)); }
   .sp > .ed { flex: 1; }
 
   /* ───────── a tab row sits above these ───────── */

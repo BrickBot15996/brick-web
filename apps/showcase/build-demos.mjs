@@ -3,7 +3,7 @@
  * in-memory sample data, its own folder as base and no Supabase address; the analytics token is cleared to keep them out of it.
  */
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 for (const app of ['auth', 'cms', 'stock']) {
@@ -14,6 +14,12 @@ for (const app of ['auth', 'cms', 'stock']) {
     stdio: 'inherit',
   });
   rmSync(`${outDir}/_headers`); // Cloudflare reads only the root one (public/_headers)
+
+  // The yellow notice above every demo screen (.devbar in @brickbot/ui).
+  const html = readFileSync(`${outDir}/index.html`, 'utf8');
+  const root = '<div id="root">';
+  if (!html.includes(root)) throw new Error(`No place for the demo notice in the ${app} page.`);
+  writeFileSync(`${outDir}/index.html`, html.replace(root, `<div class="devbar devbar--demo" role="note"><span>Demo environment with sample data. Your changes aren’t saved. <a href="/">About the demo</a></span></div>${root}`));
 
   // A demo that can reach the real project must never be deployed.
   const url = process.env.SUPABASE_URL ?? '';

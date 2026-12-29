@@ -24,7 +24,7 @@
   .pubctl .btn .i { width: 20px; height: 20px; }
   .pop .pop__title, .pop__title { padding: 6px 10px 4px; font-weight: 700; font-stretch: 108%; font-size: 1rem; }
   .pubctl .pop:focus { outline: none; }
-  .pubctl .pop { right: 0; top: calc(100% + 10px); width: 340px; max-height: calc(100svh - 90px); overflow-y: auto; }
+  .pubctl .pop { right: 0; top: calc(100% + 10px); width: 340px; max-height: calc(var(--screen) - 90px); overflow-y: auto; }
   .pop__warn { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 10px; color: var(--color-ink); font-size: 0.95rem; line-height: 1.4; }
   .pop__warn .i { flex: none; color: var(--color-yellow); margin-top: 1px; }
   .pop__alt { width: 100%; margin-top: 6px; }
@@ -76,7 +76,7 @@
   .topbar .pubctl > .btn { height: 44px; padding: 0 14px; font-size: 1rem; }
   /* narrow phones: the bolt alone (the word stays for screen readers) */
   @media (max-width: 379px) { .topbar .pubctl > .btn { width: 44px; padding: 0; gap: 0; font-size: 0; } }
-  .topbar .pubctl .pop { position: fixed; right: 16px; left: 16px; top: 68px; width: auto; }
+  .topbar .pubctl .pop { position: fixed; right: 16px; left: 16px; top: calc(68px + var(--devbar, 0px)); width: auto; }
   .pubstrip, .sheet__status { position: relative; }
   .pubstrip .pubinfo, .sheet__status .pubinfo { position: static; }
   .pubstrip .pubinfo .pop { left: 16px; right: 16px; width: auto; top: calc(100% + 4px); }

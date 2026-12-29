@@ -26,8 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {!signedIn && !DEMO && <p>No account? Accounts are invite-only. Ask a team admin.</p>}
           {DEMO && !signedIn && (
             <p className="preview-note">
-              <b>Public demo, sample data only.</b> Email <b>{DEMO_ACCOUNT.email}</b>, password <b>{DEMO_ACCOUNT.password}</b>. No email is
-              sent: the 6-digit code is always <b>{DEMO_ACCOUNT.code}</b>. <a href="/">About this demo</a>
+              Demo account: <b>{DEMO_ACCOUNT.email}</b>, password <b>{DEMO_ACCOUNT.password}</b>
             </p>
           )}
           {auth.preview && !DEMO && (

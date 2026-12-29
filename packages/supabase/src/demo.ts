@@ -1,9 +1,9 @@
 /**
  * The public demo on apps.brickbot.ro (docs/backend.md "Public demo"): auth, cms and stock built with DEMO_BUILD=true run on their
  * in-memory sample data under /auth/, /cms/ and /stock/ of one origin. No Supabase, so this sign-in protects nothing and is
- * printed on the page; it only lets a visitor walk through the real flow.
+ * printed on the page; it only shows the real sign-in page. The emailed code is skipped: there is no inbox.
  */
-export const DEMO_ACCOUNT = { email: 'demo@brickbot.ro', password: 'brickbot-demo', code: '015996' };
+export const DEMO_ACCOUNT = { email: 'demo@brickbot.ro', password: 'brickbot-demo' };
 
 const KEY = 'bb-demo-session';
 /** Shared by the three apps through the origin's storage. */

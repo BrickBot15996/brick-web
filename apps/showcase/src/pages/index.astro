@@ -15,7 +15,6 @@ const desc = 'The apps BrickBot, a student robotics team from Romania, builds an
 const account = [
   { label: 'Email', value: DEMO_ACCOUNT.email },
   { label: 'Password', value: DEMO_ACCOUNT.password },
-  { label: 'Sign-in code', value: DEMO_ACCOUNT.code },
 ];
 
 const apps = [
@@ -32,7 +31,7 @@ const apps = [
     text: 'The page behind the link in our social media bios. Cards can have a start and an end date, and they appear and leave on their own.',
     tech: 'Astro, static, managed from the CMS.' },
   { name: 'Accounts', img: 'auth', alt: 'The sign-in page', href: '/auth/', cta: 'Open the demo', source: 'apps/auth',
-    text: 'One sign-in for all team apps: invitations, password reset and a code by email on every new browser.',
+    text: 'One sign-in for all team apps: invitations, password reset and a code by email on every new browser (the demo skips the code).',
     tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can work through an AI assistant with their own permissions.' },
 ];
 ---
@@ -78,7 +77,7 @@ const apps = [
           <ol>
             <li>Open the CMS or Stock. You’ll be asked to sign in.</li>
             <li>Enter the email and password below.</li>
-            <li>Enter the sign-in code. Members get theirs by email; the demo’s is always the same.</li>
+            <li>Look around and change anything you like.</li>
           </ol>
           <dl>
             {account.map((a) => (
@@ -94,7 +93,7 @@ const apps = [
             <a class="btn btn--primary" href="/cms/">Open the CMS<Arrow /></a>
             <a class="btn btn--ghost" href="/stock/">Open Stock<Arrow /></a>
           </div>
-          <p class="fine">Change anything you like. The demo runs on sample data in your browser, and a reload resets it.</p>
+          <p class="fine">The demo runs on sample data in your browser, and a reload resets it.</p>
         </section>
       </section>
 

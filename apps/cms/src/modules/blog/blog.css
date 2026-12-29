@@ -34,7 +34,7 @@
   .blog-rt:focus-within { border-color: var(--color-yellow); box-shadow: 0 0 0 1px var(--color-yellow); }
 
   /* Stays on screen while the text does; phones have the sticky top bar above it. */
-  .blog-tb { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; --pad: 7.5px; background: var(--color-black); border-radius: var(--ri) var(--ri) 0 0; border-bottom: 1px solid var(--rule); }
+  .blog-tb { position: sticky; top: var(--devbar, 0px); z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; --pad: 7.5px; background: var(--color-black); border-radius: var(--ri) var(--ri) 0 0; border-bottom: 1px solid var(--rule); }
   @media (max-width: 899px) { .blog-tb { top: 60px; } }
   .blog-alt { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--color-surface); }
   .blog-alt__label { flex: none; margin: 0; }

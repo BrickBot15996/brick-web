@@ -22,7 +22,8 @@
 
   /* ───────── the list: tools ───────── */
   .lp { --lpx: var(--gut); }
-  .lp__tools { position: sticky; top: 0; z-index: 10; gap: 8px; margin-inline: calc(var(--lpx) * -1); padding: 8px var(--lpx) 6px; background: var(--color-black); }
+  .lp__tools { position: sticky; top: var(--devbar, 0px); z-index: 10; gap: 8px; margin-inline: calc(var(--lpx) * -1); padding: 8px var(--lpx) 6px; background: var(--color-black); }
+  @media (min-width: 1200px) { .lp__tools { top: 0; } } /* pinned inside the list, which scrolls on its own there */
   .lp__selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .lp__selects .input { width: 100%; padding-left: 10px; padding-right: 30px; font-size: 0.95rem; }
   .lp__count { font-size: 0.92rem; }
@@ -56,7 +57,7 @@
   .slist__none { color: var(--color-ink-3); }
 
   /* ───────── the part sheet (phones, tablets) ───────── */
-  .psheet__scrim { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / 0.6); animation: fadein 0.16s var(--ease) both; }
+  .psheet__scrim { position: fixed; inset: var(--devbar, 0px) 0 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / 0.6); animation: fadein 0.16s var(--ease) both; }
   .psheet { --gut: 16px; --ed-top: 0px; --ro: var(--r-md); --pad: 1px; width: min(100%, 560px); max-height: min(88svh, 780px); display: flex; flex-direction: column; border-radius: var(--ro) var(--ro) 0 0; background: var(--color-surface); border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -24px 60px -20px rgb(0 0 0 / 0.85); outline: none; animation: sheetup 0.26s var(--ease); }
   .psheet__grab { flex: none; height: 24px; display: grid; place-items: center; touch-action: none; cursor: grab; }
   .psheet__grab span { width: 36px; height: 4px; border-radius: 2px; corner-shape: round; background: var(--line); }

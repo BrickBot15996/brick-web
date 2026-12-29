@@ -39,7 +39,7 @@
 
   /* side panel */
   .sidep__form { display: contents; }
-  .sidep__scrim { position: fixed; inset: 0; z-index: 90; display: flex; justify-content: flex-end; background: rgb(0 0 0 / 0.74); animation: fadein 0.16s var(--ease) both; }
+  .sidep__scrim { position: fixed; inset: var(--devbar, 0px) 0 0; z-index: 90; display: flex; justify-content: flex-end; background: rgb(0 0 0 / 0.74); animation: fadein 0.16s var(--ease) both; }
   .sidep { width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; --ro: var(--r-md); background: var(--color-surface); border-left: 1px solid var(--line); box-shadow: -30px 0 80px -20px #000; animation: panelin 0.22s var(--ease) both; }
   .sidep__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 14px 4px 24px; }
   .sidep__title { padding-top: 4px; font-size: 1.4rem; font-weight: 800; font-stretch: 112%; line-height: 1.15; overflow-wrap: anywhere; }

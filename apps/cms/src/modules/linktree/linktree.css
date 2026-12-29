@@ -92,7 +92,7 @@
     .lt[data-view] .lt__side { display: block; }
     .lt[data-view='preview'] .sp { display: revert; }
     .lt { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
-    .lt__side { position: sticky; top: 0; padding-top: 12px; padding-left: 0; }
+    .lt__side { position: sticky; top: var(--devbar, 0px); padding-top: 12px; padding-left: 0; }
   }
 }
 @media (max-width: 640px) {

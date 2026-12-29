@@ -576,7 +576,11 @@ They are the real apps built with `DEMO_BUILD=true` (`apps/showcase/build-demos.
 `vite dev`. **They never touch the production project:** the build gets no Supabase address and fails if it finds one, and the site's CSP
 (`connect-src 'self'`) makes the browser refuse such a call. Never make a demo account in the production project instead.
 
-- **Account:** `DEMO_ACCOUNT` in `packages/supabase/src/demo.ts`; the landing page and the demo's sign-in page print it from there. It protects nothing.
+- **Account:** `DEMO_ACCOUNT` in `packages/supabase/src/demo.ts`; the landing page and the demo's sign-in page print it from there. It protects nothing, and the emailed code is skipped.
+- **Notice:** `build-demos.mjs` puts a yellow `.devbar--demo` bar above every demo screen. Pinned or full-height parts of an app must use
+  `var(--devbar, 0px)` and `var(--screen)`, not `top: 0` and `100svh`, or the bar covers them.
+- **No AI assistants:** the demo has no MCP server, no approval page (`/connect`) and hides the connect section. The account doesn't exist in
+  Supabase, so the real `auth.brickbot.ro/mcp` can't be signed into with it either.
 - **Session:** one flag in localStorage, shared because the three apps are on one origin. Content changes live in memory and a reload resets them.
 - **Paths:** `historyUnder()` lets an app use plain paths ("/blog") while it lives under a folder. In an app, link with `AppLink`, `Link` or
   `router.history.createHref()`, and build file addresses with `cdn()`: a hardcoded `<a href="/…">` breaks in the demo.
