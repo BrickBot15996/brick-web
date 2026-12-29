@@ -19,7 +19,7 @@ const cur = (ids: RouteId[]) => (ids.includes(route) ? 'page' : undefined);
 // the address, not `route`: season and project pages share one route, and 404 borrows "home"
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const at = (href: string) => (href === here ? 'page' : undefined);
-interface Item { label: string; sub?: string; href: string; logo?: ImageRef; icon?: IconName; external?: boolean }
+interface Item { label: string; sub?: string; href: string; logo?: ImageRef; icon?: IconName; external?: boolean; white?: boolean }
 interface Group { id: string; label: string; href: string; ids: RouteId[]; items?: Item[]; grid?: boolean }
 const groups: Group[] = [
   { id: 'about', label: t.about, href: r('about'), ids: ['about', 'team', 'gallery'],
@@ -27,7 +27,7 @@ const groups: Group[] = [
   { id: 'seasons', label: t.seasons, href: `${r('seasons')}${currentSeasonOf(seasons).slug}/`, ids: ['seasons'], grid: true,
     items: seasons.map((s) => ({ label: s.name, sub: s.years, href: `${r('seasons')}${s.slug}/`, logo: s.gameLogo ?? media.img('brand/logo.svg') })) },
   { id: 'projects', label: t.projects, href: r('projects'), ids: ['projects'], grid: true,
-    items: projects.map((p) => ({ label: p.name[locale], href: p.external ?? `${r('projects')}${p.slug}/`, logo: projectIcon(p, media), external: !!p.external })) },
+    items: projects.map((p) => ({ label: p.name[locale], href: p.external ?? `${r('projects')}${p.slug}/`, logo: projectIcon(p, media), white: true, external: !!p.external })) },
   // Hidden while no post is published (also in the footer and the sitemap); the first post brings it back.
   ...(posts.length ? [{ id: 'blog', label: t.blog, href: r('blog'), ids: ['blog'] } satisfies Group] : []),
   { id: 'join', label: t.join, href: r('join'), ids: ['join'] },
@@ -56,7 +56,7 @@ const rootCount = groups.length;
               <ul class:list={['nav__menu', g.grid && 'nav__menu--grid']}>
                 {g.items.map((it, i) => (
                   <li style={`--i:${i}`}><a href={it.href} aria-current={at(it.href)} class:list={[(it.logo || it.icon) && 'nav__proj']} {...ext(it)}>
-                    {it.logo && <span class="nav__plogo"><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
+                    {it.logo && <span class:list={['nav__plogo', it.white && 'nav__plogo--white']}><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
                     {it.icon && <span class="nav__plogo nav__plogo--icon"><Icon name={it.icon} /></span>}
                     <span>{it.label}{it.sub && <small class="nav__sub">{it.sub}</small>}</span>
                     {it.external && <Fragment set:html={out} />}
@@ -106,7 +106,7 @@ const rootCount = groups.length;
           <p class="mmenu__title" style="--i:1">{g.label}</p>
           {g.items!.map((it, i) => (
             <a class:list={['mmenu__link mmenu__link--top', (it.logo || it.icon) && 'mmenu__proj']} href={it.href} style={`--i:${i + 2}`} aria-current={at(it.href)} {...ext(it)}>
-              {it.logo && <span class="nav__plogo"><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
+              {it.logo && <span class:list={['nav__plogo', it.white && 'nav__plogo--white']}><img src={it.logo.src} srcset={it.logo.srcset} sizes={it.logo.srcset ? '48px' : undefined} alt="" loading="lazy" decoding="async" /></span>}
                     {it.icon && <span class="nav__plogo nav__plogo--icon"><Icon name={it.icon} /></span>}
               <span>{it.label}{it.sub && <small class="nav__sub">{it.sub}</small>}</span>
               {it.external && <Fragment set:html={out} />}

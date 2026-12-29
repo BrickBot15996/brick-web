@@ -464,6 +464,8 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
 .projs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .proj { --pad: 10px; display: flex; flex-direction: column; height: 100%; padding: var(--pad); background: var(--surface); color: var(--ink); text-decoration: none; transition: transform 0.45s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .proj:hover { transform: translateY(-4px); } }
+/* project logos are white whatever colour the file is (the menu does the same in global.css) */
+:is(.proj__stage, .pstage, .tile--logo) img { filter: brightness(0) invert(1); }
 .proj__stage { aspect-ratio: 16 / 10; border-radius: var(--r-in); }
 .proj__stage img { height: 40%; transition: transform 0.6s var(--ease); }
 .proj:focus-visible .proj__stage::after { opacity: 0.14; }
