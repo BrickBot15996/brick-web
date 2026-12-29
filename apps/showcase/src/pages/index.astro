@@ -35,8 +35,8 @@ const apps = [
     text: 'One sign-in for all the team’s apps, with invitations and password reset. Signing in from a new browser takes a code sent by email, which the demo skips.',
     tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can use an AI assistant in the apps, limited to their own permissions. MCP connections are disabled on the demo account.' },
 ];
-// The hero's rows of tilted screens, in an order that puts different apps around the tape.
-const wall = [['stock', 'cms', 'website', 'auth'], ['website', 'stock', 'links', 'cms']];
+// The rows of tilted screens behind the hero.
+const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'website'], ['website', 'auth', 'stock', 'cms']];
 ---
 <!doctype html>
 <html lang="en">
@@ -68,26 +68,20 @@ const wall = [['stock', 'cms', 'website', 'auth'], ['website', 'stock', 'links',
       <SourceLink href={REPO} class="link top__src" />
     </header>
 
-    <main id="main">
-      <div class="stage">
-        <div class="wall" aria-hidden="true">
-          {wall.map((row) => (
-            <div class="wall__row">
-              {row.map((n) => <img src={`/shots/${n}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${n}-${w}.webp ${w}w`).join(', ')} sizes="max(300px, 38vw)" width="1440" height="900" alt="" decoding="async" />)}
-            </div>
-          ))}
-        </div>
-        <div class="tape"><span class="tape__mark" aria-hidden="true"></span><h1>The Apps Powering <br />Our Robotics Team</h1></div>
-      </div>
-
-      <div class="wrap">
+    <main id="main" class="wrap">
       <section class="hero">
-        <div>
-          <p class="lead">BrickBot is a FIRST Tech Challenge team from Focșani, Romania. We built apps to expand our web presence and to manage our content, parts and accounts.</p>
-          <div class="acts">
-            <a class="btn btn--primary" href="/cms/" target="_blank" rel="noopener">Open the CMS<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
-            <a class="btn btn--ghost" href="/stock/" target="_blank" rel="noopener">Open Stock<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
+        <div class="wall" aria-hidden="true">
+          <div class="wall__in">
+            {wall.map((row) => (
+              <div class="wall__row">
+                {row.map((n) => <img src={`/shots/${n}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${n}-${w}.webp ${w}w`).join(', ')} sizes="max(300px, 36vw)" width="1440" height="900" alt="" decoding="async" />)}
+              </div>
+            ))}
           </div>
+        </div>
+        <div>
+          <h1>The Apps Powering Our Robotics Team</h1>
+          <p class="lead">BrickBot is a FIRST Tech Challenge team from Focșani, Romania. We built apps to expand our web presence and to manage our content, parts and accounts.</p>
         </div>
 
         <section class="board demo" id="demo" aria-labelledby="demo-h">
@@ -107,6 +101,10 @@ const wall = [['stock', 'cms', 'website', 'auth'], ['website', 'stock', 'links',
             ))}
           </dl>
           <p class="sr-only" role="status" id="said"></p>
+          <div class="acts">
+            <a class="btn btn--primary" href="/cms/" target="_blank" rel="noopener">Open the CMS<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
+            <a class="btn btn--ghost" href="/stock/" target="_blank" rel="noopener">Open Stock<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
+          </div>
           <p class="fine">The demo runs in your browser on sample data. Reloading the page resets it.</p>
         </section>
       </section>
@@ -143,7 +141,6 @@ const wall = [['stock', 'cms', 'website', 'auth'], ['website', 'stock', 'links',
           <SourceLink href={REPO} label="Read the code on GitHub" class="btn btn--ghost" />
         </div>
       </section>
-      </div>
     </main>
 
     <footer class="wrap foot">
