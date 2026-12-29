@@ -1,0 +1,4 @@
+# The demos (/auth, /cms, /stock) send noindex, which crawlers only see if they may open them.
+User-agent: *
+Allow: /
+Sitemap: https://apps.brickbot.ro/sitemap.xml

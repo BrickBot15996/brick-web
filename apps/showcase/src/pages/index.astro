@@ -10,8 +10,20 @@ const LINKS = import.meta.env.PUBLIC_LINKS_URL;
 const REPO = 'https://github.com/BrickBot15996/brick-web';
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 
-const title = 'BrickBot apps';
-const desc = 'The apps that BrickBot, a student robotics team from Romania, builds and uses. Try the CMS and the parts inventory with a demo account.';
+const title = 'The Apps Powering Our Robotics Team | BrickBot';
+const desc = 'BrickBot, a FIRST Tech Challenge team from Romania, builds its own apps. Try the CMS and the parts inventory with a demo account, or read the source code.';
+
+// The same @id as the team on brickbot.ro (apps/website/src/lib/schema.ts), so search engines read one team.
+const team = 'https://brickbot.ro/#team';
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${Astro.site!.href}#website`, name: 'BrickBot Apps', url: Astro.site!.href, description: desc, inLanguage: 'en', publisher: { '@id': team }, about: { '@id': team } },
+    { '@type': 'SportsTeam', '@id': team, name: 'BrickBot', alternateName: 'FTC Team 15996', sport: 'FIRST Tech Challenge robotics', url: 'https://brickbot.ro/', logo: new URL('/logo.svg', Astro.site).href,
+      location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Focșani', addressRegion: 'Vrancea', addressCountry: 'RO' } },
+      sameAs: ['https://github.com/BrickBot15996', 'https://www.linkedin.com/company/brickbot'] },
+  ],
+}).replace(/</g, '\\u003c');
 
 const account = [
   { label: 'Email', value: DEMO_ACCOUNT.email },
@@ -19,18 +31,18 @@ const account = [
 ];
 
 const apps = [
-  { name: 'CMS', img: 'cms', alt: 'The CMS with a project open, its English and Romanian fields side by side', href: '/cms/', cta: 'Open the demo', source: 'apps/cms',
-    text: 'Where we edit our website and link page: posts, seasons, sponsors, photos and files. You write the English and Romanian texts side by side, and publishing rebuilds the sites.',
-    tech: 'React, TanStack Router and Query, Tiptap. Photos are resized to WebP in the browser before upload.' },
-  { name: 'Stock', img: 'stock', alt: 'The parts inventory with a motor open: how many are available, in use, broken and in shipment', href: '/stock/', cta: 'Open the demo', source: 'apps/stock',
-    text: 'Our workshop’s parts inventory: what we have, which shelf it’s on and who last changed it. We mostly use it on our phones, standing at the shelves.',
-    tech: 'React and Supabase Realtime, so a change shows up on every open screen. It imports shipments from CSV and keeps a full history.' },
   { name: 'Website', img: 'website', alt: 'The BrickBot website’s home page, with the team’s robot in 3D', href: `${SITE}/en/`, cta: 'Visit the website', source: 'apps/website',
     text: 'Our public site, in English and Romanian. The robot on the home page is built from our CAD model. You can turn it around and launch it.',
     tech: 'Astro, static. Content comes from the CMS and match results from the FTC Events API, both read at build time.' },
   { name: 'Links', img: 'links', alt: 'The link page, with the team’s social accounts and highlighted links', href: LINKS, cta: 'Visit the link page', source: 'apps/links',
     text: 'The page our social media bios link to. A card can have a start and an end date, so it shows up and disappears without anyone editing the page.',
     tech: 'Astro, static, managed from the CMS.' },
+  { name: 'CMS', img: 'cms', alt: 'The CMS with a project open, its English and Romanian fields side by side', href: '/cms/', cta: 'Open the demo', source: 'apps/cms',
+    text: 'Where we edit our website and link page: posts, seasons, sponsors, photos and files. You write the English and Romanian texts side by side, and publishing rebuilds the sites.',
+    tech: 'React, TanStack Router and Query, Tiptap. Photos are resized to WebP in the browser before upload.' },
+  { name: 'Stock', img: 'stock', alt: 'The parts inventory with a motor open: how many are available, in use, broken and in shipment', href: '/stock/', cta: 'Open the demo', source: 'apps/stock',
+    text: 'Our workshop’s parts inventory: what we have, which shelf it’s on and who last changed it. We mostly use it on our phones, standing at the shelves.',
+    tech: 'React and Supabase Realtime, so a change shows up on every open screen. It imports shipments from CSV and keeps a full history.' },
   { name: 'Accounts', img: 'auth', alt: 'The sign-in page', href: '/auth/', cta: 'Open the demo', source: 'apps/auth',
     text: 'One sign-in for all the team’s apps, with invitations and password reset. Signing in from a new browser takes a code sent by email, which the demo skips.',
     tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can use an AI assistant in the apps, limited to their own permissions. MCP connections are disabled on the demo account.' },
@@ -54,14 +66,16 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
     <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-latin-ro.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="BrickBot" />
+    <meta property="og:site_name" content="BrickBot Apps" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={Astro.site!.href} />
     <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Apps Powering Our Robotics Team, on a yellow band with the BrickBot logo, over screenshots of the team’s apps" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={ld} />
   </head>
   <body style="--logomark: url(/logo.svg); --wordmark: url(/wordmark.svg)">
     <a class="skip-link" href="#main">Skip to content</a>
