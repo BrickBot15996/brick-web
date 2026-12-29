@@ -49,7 +49,7 @@
   .board { --pad: 0px; --r-in: max(calc(var(--r-board) - var(--k) * var(--pad)), calc(var(--k) * 4px)); position: relative; border-radius: var(--r-board); overflow: hidden; background: var(--surface); }
   /* A linked board's hover ring is a real border on a pseudo-element: an inset box-shadow thins out at squircle corners. */
   a.board { transition: box-shadow 0.3s, transform 0.45s var(--ease), background-color 0.3s; }
-  a.board::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid transparent; pointer-events: none; transition: border-color 0.3s; }
+  a.board::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; border: 2px solid transparent; pointer-events: none; transition: border-color 0.3s; }
   @media (hover: hover) and (pointer: fine) { a.board:hover::after { border-color: var(--yellow); } }
 
   /* small status tag: Condensed caps on the raised board; lit = yellow text and hairline */
