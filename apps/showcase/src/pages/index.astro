@@ -3,6 +3,7 @@ import '../styles/showcase.css';
 import { DEMO_ACCOUNT } from '@brickbot/supabase/demo';
 import Arrow from '@brickbot/ui/astro/Arrow.astro';
 import Brand from '@brickbot/ui/astro/Brand.astro';
+import SourceLink from '../components/SourceLink.astro';
 
 const SITE = import.meta.env.PUBLIC_SITE_URL;
 const LINKS = import.meta.env.PUBLIC_LINKS_URL;
@@ -10,7 +11,7 @@ const REPO = 'https://github.com/BrickBot15996/brick-web';
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 
 const title = 'BrickBot apps';
-const desc = 'The apps BrickBot, a student robotics team from Romania, builds and runs. Try the CMS and the parts inventory with a demo account.';
+const desc = 'The apps that BrickBot, a student robotics team from Romania, builds and uses. Try the CMS and the parts inventory with a demo account.';
 
 const account = [
   { label: 'Email', value: DEMO_ACCOUNT.email },
@@ -18,21 +19,21 @@ const account = [
 ];
 
 const apps = [
-  { name: 'CMS', img: 'cms', alt: 'The CMS with a blog post open, its English and Romanian fields side by side', href: '/cms/', cta: 'Open the demo', source: 'apps/cms',
-    text: 'Where the team edits everything on its website and link page: posts, seasons, sponsors, the gallery and files. Texts are written in English and Romanian side by side, and publishing rebuilds the sites.',
+  { name: 'CMS', img: 'cms', alt: 'The CMS with a project open, its English and Romanian fields side by side', href: '/cms/', cta: 'Open the demo', source: 'apps/cms',
+    text: 'Where we edit our website and link page: posts, seasons, sponsors, photos and files. You write the English and Romanian texts side by side, and publishing rebuilds the sites.',
     tech: 'React, TanStack Router and Query, Tiptap. Photos are resized to WebP in the browser before upload.' },
   { name: 'Stock', img: 'stock', alt: 'The parts inventory with a motor open: how many are available, in use, broken and in shipment', href: '/stock/', cta: 'Open the demo', source: 'apps/stock',
-    text: 'The workshop’s parts inventory: what we have, which shelf it is on and who took it. Made for a phone in one hand and a motor in the other.',
-    tech: 'React and Supabase Realtime, so a change shows on every open screen. Imports shipments from CSV and keeps a full history.' },
+    text: 'Our workshop’s parts inventory: what we have, which shelf it’s on and who last changed it. We mostly use it on our phones, standing at the shelves.',
+    tech: 'React and Supabase Realtime, so a change shows up on every open screen. It imports shipments from CSV and keeps a full history.' },
   { name: 'Website', img: 'website', alt: 'The BrickBot website’s home page, with the team’s robot in 3D', href: `${SITE}/en/`, cta: 'Visit the website', source: 'apps/website',
-    text: 'The team’s public site, in English and Romanian. The robot on the home page is our real CAD model, and you can turn it around and launch it.',
+    text: 'Our public site, in English and Romanian. The robot on the home page is built from our CAD model. You can turn it around and launch it.',
     tech: 'Astro, static. Content comes from the CMS and match results from the FTC Events API, both read at build time.' },
   { name: 'Links', img: 'links', alt: 'The link page, with the team’s social accounts and highlighted links', href: LINKS, cta: 'Visit the link page', source: 'apps/links',
-    text: 'The page behind the link in our social media bios. Cards can have a start and an end date, and they appear and leave on their own.',
+    text: 'The page our social media bios link to. A card can have a start and an end date, so it shows up and disappears without anyone editing the page.',
     tech: 'Astro, static, managed from the CMS.' },
   { name: 'Accounts', img: 'auth', alt: 'The sign-in page', href: '/auth/', cta: 'Open the demo', source: 'apps/auth',
-    text: 'One sign-in for all team apps: invitations, password reset and a code by email on every new browser (the demo skips the code).',
-    tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can work through an AI assistant with their own permissions. MCP connections are disabled on the demo account.' },
+    text: 'One sign-in for all the team’s apps, with invitations and password reset. Signing in from a new browser takes a code sent by email, which the demo skips.',
+    tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can use an AI assistant in the apps, limited to their own permissions. MCP connections are disabled on the demo account.' },
 ];
 ---
 <!doctype html>
@@ -62,14 +63,14 @@ const apps = [
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="wrap top">
       <Brand href={`${SITE}/en/`} label="BrickBot website" class="brand" />
-      <a class="link" href={REPO}>Source code<Arrow /></a>
+      <SourceLink href={REPO} class="link top__src" />
     </header>
 
     <main id="main" class="wrap">
       <section class="hero">
         <div>
           <h1>Apps we build to run a robotics team</h1>
-          <p class="lead">BrickBot is a student robotics team from Focșani, Romania. We wrote the software the team works with every day, and you can try it here.</p>
+          <p class="lead">BrickBot is a student robotics team from Focșani, Romania. We wrote the software we work with every day, and you can try it here.</p>
         </div>
 
         <section class="board demo" id="demo" aria-labelledby="demo-h">
@@ -83,23 +84,23 @@ const apps = [
             {account.map((a) => (
               <div class="cred">
                 <dt>{a.label}</dt>
-                <dd>{a.value}</dd>
+                <dd translate="no">{a.value}</dd>
                 <dd><button type="button" class="btn btn--ghost btn--sm" data-copy={a.value} aria-label={`Copy ${a.label.toLowerCase()}`} hidden>Copy</button></dd>
               </div>
             ))}
           </dl>
           <p class="sr-only" role="status" id="said"></p>
           <div class="acts">
-            <a class="btn btn--primary" href="/cms/">Open the CMS<Arrow /></a>
-            <a class="btn btn--ghost" href="/stock/">Open Stock<Arrow /></a>
+            <a class="btn btn--primary" href="/cms/" target="_blank" rel="noopener">Open the CMS<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
+            <a class="btn btn--ghost" href="/stock/" target="_blank" rel="noopener">Open Stock<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
           </div>
-          <p class="fine">The demo runs on sample data in your browser, and a reload resets it.</p>
+          <p class="fine">The demo runs in your browser on sample data. Reloading the page resets it.</p>
         </section>
       </section>
 
       {apps.map((a, i) => (
         <section class="app" aria-labelledby={`app-${i}`}>
-          <a class="board shot" href={a.href} tabindex="-1">
+          <a class="board shot" href={a.href} tabindex="-1" target="_blank" rel="noopener">
             <img src={`/shots/${a.img}-1600.webp`} srcset={[800, 1600].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
           </a>
           <div>
@@ -107,8 +108,8 @@ const apps = [
             <p>{a.text}</p>
             <p class="fine">{a.tech}</p>
             <p class="app__links">
-              <a class="link" href={a.href}>{a.cta}<Arrow /></a>
-              <a class="link link--quiet" href={`${REPO}/tree/main/${a.source}`} aria-label={`${a.name} source code`}>Source code</a>
+              <a class="link" href={a.href} target="_blank" rel="noopener">{a.cta}<span class="sr-only"> (opens in a new tab)</span><Arrow out /></a>
+              <SourceLink href={`${REPO}/tree/main/${a.source}`} of={a.name} class="link link--quiet" />
             </p>
           </div>
         </section>
@@ -117,9 +118,9 @@ const apps = [
       <section class="built" aria-labelledby="built-h">
         <h2 id="built-h">How it fits together</h2>
         <div>
-          <p>All five apps live in one TypeScript monorepo, with shared packages for the design system, the database client and the content queries. The database is Postgres on Supabase; every app is static files on Cloudflare Workers. The whole stack runs on free tiers.</p>
-          <p>The demos are the real apps, compiled with an in-memory data layer in place of Supabase. They can’t reach the team’s database.</p>
-          <a class="btn btn--ghost" href={REPO}>Read the code on GitHub<Arrow /></a>
+          <p>All five apps are in one TypeScript monorepo and share packages for the design system, the database client and the content queries. The database is Postgres on Supabase, and Cloudflare Workers serves every app as static files. We pay for none of it: everything fits in the free tiers.</p>
+          <p>The demos are the real apps, built with an in-memory data layer in place of Supabase, so they can’t reach our database.</p>
+          <SourceLink href={REPO} label="Read the code on GitHub" class="btn btn--ghost" />
         </div>
       </section>
     </main>
@@ -131,13 +132,15 @@ const apps = [
     <script>
       const said = document.getElementById('said')!;
       for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        let reset = 0;
         b.hidden = false; // without JavaScript the values are still there to select
         b.addEventListener('click', async () => {
           let word = 'Copied';
           try { await navigator.clipboard.writeText(b.dataset.copy!); } catch { word = 'Failed'; }
           b.textContent = word;
           said.textContent = word === 'Copied' ? 'Copied' : 'Couldn’t copy. Select the text instead.';
-          setTimeout(() => { b.textContent = 'Copy'; said.textContent = ''; }, 2000);
+          clearTimeout(reset); // a second click starts the two seconds again
+          reset = window.setTimeout(() => { b.textContent = 'Copy'; said.textContent = ''; }, 2000);
         });
       }
     </script>

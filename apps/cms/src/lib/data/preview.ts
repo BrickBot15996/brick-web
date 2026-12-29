@@ -22,17 +22,17 @@ const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro', ioan
 
 const activity: ActivityItem[] = [
   { id: 'a1', actorEmail: ana, viaAi: 'Claude', action: 'edited sponsor', targetLabel: 'Banca Transilvania', module: 'Support', href: '/support/sponsors/banca-transilvania', at: ago(12) },
-  { id: 'a2', actorEmail: matei, action: 'saved a draft of', targetLabel: 'Worlds, from the pit', module: 'Blog', href: '/blog/worlds-from-the-pit', at: ago(40) },
+  { id: 'a2', actorEmail: matei, action: 'edited project', targetLabel: 'Focșani Tech Challenge', module: 'Projects', href: '/projects/focsani-tech-challenge', at: ago(40) },
   { id: 'a3', actorEmail: ioana, action: 'uploaded 14 photos to', targetLabel: 'DECODE', module: 'Gallery', href: '/gallery', at: ago(65) },
   { id: 'a4', actorEmail: vlad, action: 'set a result for', targetLabel: 'Bucharest Twin Cup', detail: 'to Finalist', module: 'Seasons', href: '/seasons/decode', at: ago(185) },
   { id: 'a5', actorEmail: ME, action: 'published', targetLabel: 'the website', detail: '· live in 1 min 24 s', module: 'Publish', href: '/', at: dayAt(1, '18:42') },
   { id: 'a6', actorEmail: ana, action: 'added link card', targetLabel: 'Redirect 3.5% of your tax', module: 'Linktree', href: '/linktree', at: dayAt(1, '16:05') },
   { id: 'a7', actorEmail: ME, action: 'edited project', targetLabel: 'BrickBot Caravan', module: 'Projects', href: '/projects/brickbot-caravan', at: dayAt(1, '14:30') },
-  { id: 'a8', actorEmail: matei, action: 'scheduled', targetLabel: 'Welcome, new recruits', module: 'Blog', href: '/blog/new-recruits-welcome', at: dayAt(1, '11:12') },
+  { id: 'a8', actorEmail: matei, action: 'edited project', targetLabel: 'Brick By Brick School', module: 'Projects', href: '/projects/brick-by-brick-school', at: dayAt(1, '11:12') },
   { id: 'a9', actorEmail: vlad, action: 'added sponsor', targetLabel: 'Unior', module: 'Support', href: '/support/sponsors/unior', at: dayAt(2, '17:48') },
   { id: 'a10', actorEmail: ioana, action: 'changed the short link', targetLabel: '/apply', module: 'Short URLs', href: '/short-urls', at: dayAt(3, '20:15') },
   { id: 'a11', actorEmail: ME, action: 'edited season', targetLabel: 'DECODE 2025–26', module: 'Seasons', href: '/seasons/decode', at: dayAt(3, '15:20') },
-  { id: 'a12', actorEmail: ana, action: 'published', targetLabel: 'DECODE: what we learned this season', module: 'Blog', href: '/blog/decode-season-so-far', at: dayAt(4, '19:02') },
+  { id: 'a12', actorEmail: ana, action: 'added award', targetLabel: 'Design Award, 2nd place', module: 'Seasons', href: '/seasons/decode', at: dayAt(4, '19:02') },
 ];
 
 // ───────── publish: building for ~6 s, then live (?fail=publish refuses the request, ?fail=build fails the build) ─────────

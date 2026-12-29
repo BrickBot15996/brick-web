@@ -1,8 +1,4 @@
-/**
- * SAMPLE DATA for the preview. Tagline, intro and the four FAQ entries are the legacy texts (docs/legacy-content
- * en.json / ro.json: Home.Banner, Home.AboutUs, Home.FAQ). Links in answers are flattened to plain text. Editors and
- * edit times are invented for review only.
- */
+/** Sample data for the preview: real content of the CMS, copied on 2026-12-29 (a selection); editors and edit times are invented. */
 import { addPreviewMedia, daysAgo, PREVIEW_ME as ME } from '../../../lib/data/preview-kit';
 import type { Faq, Form230, Hero } from './types';
 
@@ -10,10 +6,10 @@ const matei = 'matei.ionescu@brickbot.ro', ioana = 'ioana.radu@brickbot.ro';
 
 export const hero: Hero = {
   editedBy: ME, editedAt: daysAgo(2),
-  tagline: { en: 'We build our future Brick by Brick!', ro: 'We build our future Brick by Brick!' },
+  tagline: { en: 'We build our future Brick by Brick!', ro: 'Ne construim viitorul Cărămidă cu Cărămidă!' },
   intro: {
-    en: 'We are team #15996, BrickBot, from "Unirea" National College, Focșani, Romania. We are proud to be the first robotics team in our county to take part in FIRST Tech Challenge, and we dedicate ourselves with passion to building robots and promoting STEAM education in our community.',
-    ro: 'Noi suntem echipa #15996, BrickBot, de la Colegiul Național „Unirea”, Focșani, România. Suntem mândri să fim prima echipă de robotică din județul nostru care participă la FIRST Tech Challenge și ne dedicăm cu pasiune construirii de roboți și promovării educației ȘTIAM în comunitatea noastră.',
+    en: 'BrickBot is the robotics team of “Unirea” National College in Focșani, and the first FIRST Tech Challenge team in Vrancea county. Every season we design, build and program a new robot. We also organize our own events, raise funds and take care of design, photo and video.',
+    ro: 'BrickBot este echipa de robotică a Colegiului Național „Unirea” din Focșani și prima echipă FIRST Tech Challenge din județul Vrancea. În fiecare sezon proiectăm, construim și programăm un robot nou. Tot noi ne organizăm evenimentele, strângem fonduri și ne ocupăm de design și foto-video.',
   },
   mediaType: 'image',
   media: 'site/home/hero.webp',
@@ -24,28 +20,39 @@ const f = (order: number, id: string, by: string, at: string, qen: string, qro: 
   id, order, editedBy: by, editedAt: at, question: { en: qen, ro: qro }, answer: { en: aen, ro: aro },
 });
 export const faq: Faq[] = [
-  f(0, 'what-is-first', matei, daysAgo(12), 'What is FIRST?', 'Ce este FIRST?',
-    'FIRST (For Inspiration and Recognition of Science and Technology) is an organization that encourages young people to study STEAM subjects through robotics competitions.\n\nWithin FIRST Tech Challenge (FTC), teams of primary school and high school students build and program robots every year, to fulfill a series of dynamic tasks.\n\nThe competition was brought to Romania by Nație Prin Educație, partnering with BRD.',
-    'FIRST (For Inspiration and Recognition of Science and Technology) este o organizație care încurajează tinerii să studieze domeniile ȘTIAM prin competiții de robotică.\n\nÎn cadrul FIRST Tech Challenge (FTC), elevi la nivel de gimnaziu și liceu construiesc și programează roboți în fiecare an, conform unei teme dinamice.\n\nCompetiția a fost adusă în România de organizația Nație Prin Educație, în parteneriat cu BRD.'),
-  f(1, 'what-fields', ioana, daysAgo(12), 'What fields does the team work in?', 'Ce domenii acoperă activitatea echipei?',
-    'Our team combines technical skills with non-technical ones, both branches working together frequently.\n\nThe technical side consists of the assembly, 3D design and programming departments, while the non-technical side takes on the mission of promoting the team and its social media pages (PR), graphic design, photography and attracting new sponsors.',
-    'Echipa noastră îmbină competențele tehnice cu cele non-tehnice, cele două secțiuni colaborând frecvent.\n\nZona tehnică cuprinde departamentele mecanică și proiectare 3D și programare, iar cea non-tehnică se ocupă de promovarea echipei și social media (PR), design grafic, fotografie și atragerea sponsorilor.'),
-  f(2, 'how-to-join', matei, daysAgo(9), 'How can I join BrickBot?', 'Cum pot face parte din echipa BrickBot?',
-    'To join the team you have to be a student of "Unirea" National College of Focșani and to be over 13 years old.\n\nYou don’t need to have prior experience within your desired department. You will start off as a recruit and, with our help, you will be brought up to speed with all aspects of your chosen branch.\n\nComplete the application form at brickbot.ro/apply.',
-    'Pentru a intra în echipă trebuie să fii elev al Colegiului Național „Unirea” din Focșani și să ai peste 13 ani.\n\nNu ai nevoie de experiență anterioară. Vei începe ca recrut și, alături de noi, vei învăța pas cu pas toate aspectele departamentului ales.\n\nCompletează formularul de înscriere la brickbot.ro/apply.'),
-  f(3, 'how-to-help', ME, daysAgo(5), 'How can I help BrickBot?', 'Cum pot ajuta BrickBot?',
-    'You can support us through sponsorships or donations, receiving appropriate benefit according to our sponsorship packages. Likewise, we are open to attending or organizing events alongside companies or institutions.\n\nYou can find more details on the Partner with Us page.',
-    'Ne puteți susține prin sponsorizări sau donații, beneficiind de promovare conform pachetelor noastre de sponsorizare. De asemenea, suntem deschiși la organizarea de evenimente și activități alături de companii sau instituții.\n\nPuteți vedea mai multe detalii pe pagina Devino partener.'),
+  f(0, 'faq-1', matei, daysAgo(5), 'What is FIRST Tech Challenge?', 'Ce este FIRST Tech Challenge?',
+    'A worldwide robotics competition for students aged 12 to 18. Each September a new game is announced, and teams have a few months to design, build and program a robot to play it. In Romania, FTC is run by Nație prin Educație.',
+    'O competiție internațională de robotică pentru elevi între 12 și 18 ani. În fiecare septembrie se anunță un joc nou, iar echipele au câteva luni să proiecteze, să construiască și să programeze un robot care să-l joace. În România, FTC este organizat de Nație prin Educație.'),
+  f(1, 'faq-2', ioana, daysAgo(6), 'Who are we signing with?', 'Cu cine semnăm?',
+    'Asociația BrickBot, the NGO that runs the team (CIF 50846996). Every sponsorship is a written contract with the association. Donations aren\'t under a contract: they\'re made through Stripe or by bank transfer, straight to the association.',
+    'Cu Asociația BrickBot, ONG-ul care administrează echipa (CIF 50846996). Fiecare sponsorizare este un contract scris cu asociația. Pentru donații nu se încheie contract: ele se fac prin Stripe sau prin transfer bancar, direct către asociație.'),
+  f(2, 'faq-3', ME, daysAgo(7), 'How does a sponsorship work?', 'Cum funcționează o sponsorizare?',
+    'You pick a package, or offer products or services instead, and we sign a sponsorship contract between your company and Asociația BrickBot. Write to contact@brickbot.ro and we’ll send you the details.',
+    'Alegi un pachet sau oferi produse ori servicii, iar noi semnăm un contract de sponsorizare între firma ta și Asociația BrickBot. Scrie-ne la contact@brickbot.ro și îți trimitem detaliile.'),
+  f(3, 'faq-4', matei, daysAgo(8), 'Where does the money go?', 'Pe ce se duc banii?',
+    'Into the season: robot parts and tools, field elements to practice with, and travel and accommodation for events in Romania and abroad.',
+    'Pe tot ce cere un sezon: piese și scule pentru robot, elemente de teren pentru antrenamente, drumuri și cazări la evenimente din țară și din străinătate.'),
+  f(4, 'faq-5', ioana, daysAgo(9), 'Can we help without money?', 'Putem ajuta și fără bani?',
+    'Yes. You can sponsor with products or services, host a workshop for our team, or invite us and the robot to your school or event.',
+    'Da. Poți sponsoriza cu produse sau servicii, poți ține un atelier pentru echipa noastră sau ne poți invita cu robotul la școala ta sau la evenimentul tău.'),
+  f(5, 'faq-6', ME, daysAgo(10), 'How can I join the team?', 'Cum pot intra în echipă?',
+    'The team is open to students of “Unirea” National College aged 13 or over. Apply through the form on the Join page, which opens during our recruitment rounds. Next come an interview, Brick By Brick School (our training program for recruits) and a trial period. How soon you become a full member depends on how you do and what the team needs.',
+    'Echipa este deschisă elevilor Colegiului Național „Unirea” care au cel puțin 13 ani. Aplici prin formularul de pe pagina Alătură-te, care se deschide în perioadele de recrutare. Urmează un interviu, Brick By Brick School (programul nostru de pregătire pentru recruți) și o perioadă de probă. Cât de repede devii membru cu drepturi depline depinde de cum te descurci și de nevoile echipei.'),
+  f(6, 'faq-7', matei, daysAgo(11), 'Do I need experience to join the team?', 'Am nevoie de experiență ca să intru în echipă?',
+    'No. You start as a recruit, and older members teach you what you need in the area you choose.',
+    'Nu. Începi ca recrut, iar membrii mai vechi te învață tot ce trebuie să știi în domeniul pe care îl alegi.'),
+  f(7, 'faq-8', ioana, daysAgo(12), 'How much time do team members put in?', 'Cât timp dedică echipei un membru?',
+    'About 12 hours a week on average. It varies with the competition calendar and can be much more before an event.',
+    'În medie, cam 12 ore pe săptămână. Depinde de calendarul competițiilor și poate fi mult mai mult înaintea unui eveniment.'),
 ];
 
-/** Dates are SAMPLE: the real window is the start of the year to 25 May. Wording is invented. */
 export const form230: Form230 = {
   editedBy: ioana, editedAt: daysAgo(20),
   start: '2027-01-01',
   end: '2027-05-25',
   text: {
-    en: 'Redirect 3.5% of your income tax to BrickBot. It costs you nothing and takes two minutes.',
-    ro: 'Redirecționează 3,5% din impozitul pe venit către BrickBot. Nu te costă nimic și durează două minute.',
+    en: 'Redirect 3.5% of your income tax to BrickBot with Form 230, until 25 May.',
+    ro: 'Redirecționează 3,5% din impozitul pe venit către BrickBot prin Formularul 230, până pe 25 mai.',
   },
   link: 'https://formular230.ro/asociatia-brickbot',
 };

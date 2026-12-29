@@ -1,0 +1,8 @@
+---
+/** GitHub mark, label and an outward arrow: every link to the code. */
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import SocialIcon from '@brickbot/ui/astro/SocialIcon.astro';
+interface Props { href: string; label?: string; of?: string; class?: string }
+const { href, label = 'Source code', of, class: cls = 'link' } = Astro.props;
+---
+<a class={cls} href={href} target="_blank" rel="noopener"><SocialIcon id="github" class="gh" />{label}<span class="sr-only">{of && ` of ${of}`} (opens in a new tab)</span><Arrow out /></a>

@@ -1,6 +1,5 @@
 /**
- * Seasons seed. Records, awards and the two extra events mirror apps/website/src/lib/seasons.ts (itself from
- * docs/legacy-content). SAMPLE DATA: every imported FTC Events event, the one override, and the editors and dates;
+ * Seasons seed. Records, awards and the extra events are real CMS content, copied on 2026-12-29 (a selection). SAMPLE DATA: every imported FTC Events event, the one override, and the editors and dates;
  * the real events come from the FTC Events API at build time.
  */
 import { daysAgo } from '../../../lib/data/preview-kit';
@@ -10,17 +9,17 @@ const ana = 'ana.popescu@brickbot.ro', matei = 'matei.ionescu@brickbot.ro';
 
 type S = [id: string, game: string, years: string, ftc: number | null, extra?: Partial<SeasonRecord>];
 const rows: S[] = [
-  ['biobuzz', 'BioBuzz', '2026–27', 2026, { current: true, teamPhoto: 'seasons/biobuzz/team-photo.webp' }],
-  ['decode', 'DECODE', '2025–26', 2025, { teamPhoto: 'seasons/decode/team-photo.webp', portfolioPdf: 'seasons/decode/portfolio.pdf', portfolioCover: 'seasons/decode/portfolio-cover.webp', robot: 'seasons/decode/robot.webp', onshape: 'https://cad.onshape.com/documents/sample-decode-robot' }],
-  ['into-the-deep', 'INTO THE DEEP', '2024–25', 2024, {}],
-  ['centerstage', 'CENTERSTAGE', '2023–24', 2023, {}],
-  ['powerplay', 'POWERPLAY', '2022–23', 2022, {}],
-  ['freight-frenzy', 'FREIGHT FRENZY', '2021–22', 2021, {}],
-  ['ultimate-goal', 'ULTIMATE GOAL', '2020–21', 2020, {}],
-  ['skystone', 'SKYSTONE', '2019–20', null, {}],
-  ['rover-ruckus', 'ROVER RUCKUS', '2018–19', null, {}],
-  ['relic-recovery', 'RELIC RECOVERY', '2017–18', null, {}],
-  ['velocity-vortex', 'VELOCITY VORTEX', '2016–17', null, {}],
+  ['biobuzz', 'BioBuzz', '2026–27', 2026, { current: true, gameLogo: 'seasons/biobuzz/logo.zoapc1.svg', teamPhoto: 'seasons/biobuzz/team-photo.webp' }],
+  ['decode', 'DECODE', '2025–26', 2025, { portfolioPdf: 'seasons/decode/portfolio.7nv81f.pdf', gameLogo: 'seasons/decode/logo.g4bqhi', teamPhoto: 'seasons/decode/team-photo.webp', portfolioCover: 'seasons/decode/thumbnail.bz6zgs', robot: 'seasons/decode/robot.9w9mac', onshape: 'https://cad.onshape.com/documents/9d035dee7cd5d6794bd01ac1/w/c79eeb9bc9321b5c7084adc4/e/6e7c3f0cf08737707ceda663' }],
+  ['into-the-deep', 'Into the Deep', '2024–25', 2024, { portfolioPdf: 'seasons/into-the-deep/portfolio.ibmrn3.pdf', gameLogo: 'seasons/into-the-deep/logo.7cjgby', teamPhoto: 'seasons/into-the-deep/team.idzaaf' }],
+  ['centerstage', 'CENTERSTAGE', '2023–24', 2023, { portfolioPdf: 'seasons/centerstage/portfolio.t4a54v.pdf', gameLogo: 'seasons/centerstage/logo.62ct30', teamPhoto: 'seasons/centerstage/team.kwkprv' }],
+  ['powerplay', 'POWERPLAY', '2022–23', 2022, { portfolioPdf: 'seasons/powerplay/portfolio.r4zjkk.pdf', gameLogo: 'seasons/powerplay/logo.xgxrvj' }],
+  ['freight-frenzy', 'Freight Frenzy', '2021–22', 2021, { portfolioPdf: 'seasons/freight-frenzy/portfolio.zqds80.pdf' }],
+  ['ultimate-goal', 'Ultimate Goal', '2020–21', 2020],
+  ['skystone', 'SKYSTONE', '2019–20', null],
+  ['rover-ruckus', 'Rover Ruckus', '2018–19', null],
+  ['relic-recovery', 'Relic Recovery', '2017–18', null],
+  ['velocity-vortex', 'Velocity Vortex', '2016–17', null],
 ];
 
 export const seasonRecords: SeasonRecord[] = rows.map(([id, game, years, ftc, extra], i) => ({
@@ -56,16 +55,20 @@ export const eventOverrides: EventOverride[] = [
 
 // ───────── extra events (from the website) ─────────
 export const extraEvents: ExtraEvent[] = [
+  { id: 'first-robotics-initiative-2026', season: 'decode', name: { en: 'FIRST Robotics Initiative', ro: 'FIRST Robotics Initiative' }, date: '2026-07', place: { en: 'Timișoara, Romania', ro: 'Timișoara, România' }, placeUrl: '', result: { en: 'Winning Alliance', ro: 'Alianța câștigătoare' }, editedBy: ana, editedAt: daysAgo(18) },
   { id: 'sparkhope-2025', season: 'into-the-deep', name: { en: 'SparkHope Robotics Cup', ro: 'SparkHope Robotics Cup' }, date: '2025-08', place: { en: 'Romania', ro: 'România' }, placeUrl: '', result: { en: 'Winning alliance', ro: 'Alianța câștigătoare' }, editedBy: matei, editedAt: daysAgo(40) },
   { id: 'quantum-league-2023', season: 'powerplay', name: { en: 'Quantum League', ro: 'Quantum League' }, date: '2023', place: { en: 'Romania', ro: 'România' }, placeUrl: '', result: { en: 'Winners', ro: 'Câștigători' }, editedBy: ana, editedAt: daysAgo(52) },
 ];
 
 // ───────── awards (apps/website/src/lib/seasons.ts) ─────────
+/** `code` is an imported event's code or an extra event's id. */
 type A = [season: string, enE: string, enA: string, roE: string, roA: string, code?: string];
 const aw: A[] = [
   ['decode', 'FIRST Championship', 'Division finalist alliance', 'Campionatul Mondial FIRST', 'Alianța finalistă a diviziei', 'FTCCMP1GOOD'],
   ['decode', 'FIRST Championship', 'Design Award, 2nd place', 'Campionatul Mondial FIRST', 'Design Award, locul 2', 'FTCCMP1GOOD'],
-  ['decode', 'Romania National Championship', 'Finalist alliance', 'Campionatul Național al României', 'Alianța finalistă', 'ROCMP'],
+  ['decode', 'Romania Championship', 'Finalist alliance', 'Campionatul Național', 'Alianța finalistă', 'ROCMP'],
+  ['decode', 'Romania Championship', 'Division winning alliance', 'Campionatul Național', 'Alianța câștigătoare a diviziei', 'ROCMP'],
+  ['decode', 'FIRST Robotics Initiative', 'Winning Alliance', 'FIRST Robotics Initiative', 'Alianța câștigătoare', 'first-robotics-initiative-2026'],
   ['decode', 'East League Tournament', 'Think Award, 2nd place', 'Turneul Ligii Est', 'Think Award, locul 2', 'ROELT'],
   ['decode', 'Bucharest Twin Cup', 'Finalist alliance', 'Bucharest Twin Cup', 'Alianța finalistă', 'ROBUOS1'],
   ['into-the-deep', 'Italy Championship', 'Innovate Award, 2nd place', 'Campionatul Italiei', 'Innovate Award, locul 2', 'ITCMP'],
@@ -89,7 +92,7 @@ function typeOf(en: string, event: string): string | null {
   const named = /(Inspire|Think|Connect|Innovate|Control|Motivate|Design|Promote|Compass)/.exec(en);
   if (named) return named[1];
   if (/finalist/i.test(en)) return 'Finalist alliance';
-  if (/winner/i.test(en)) return 'Winning alliance';
+  if (/winn/i.test(en)) return 'Winning alliance';
   if (/place/i.test(en)) return 'Placement';
   return null;
 }
@@ -101,7 +104,7 @@ export const awards: Award[] = aw.map(([season, enE, enA, roE, roA, code], i) =>
   return {
     id: `${season}-${count[season]}`, season,
     name: { en: enA, ro: roA }, event: { en: enE, ro: roE },
-    eventCode: code && linkable.has(`${season}:${code}`) ? code : null, extraId: null, type: typeOf(enA, enE),
+    eventCode: code && linkable.has(`${season}:${code}`) ? code : null, extraId: extraEvents.some((e) => e.id === code) ? code! : null, type: typeOf(enA, enE),
     editedBy: i % 3 ? ana : matei, editedAt: daysAgo(6 + i),
   };
 });

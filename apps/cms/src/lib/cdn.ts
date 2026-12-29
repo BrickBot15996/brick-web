@@ -1,10 +1,13 @@
-/** Media on cdn.brickbot.ro (CLAUDE.md §11). While VITE_CDN_PREVIEW is on, files come from public/preview/<key>. */
+/** Media on cdn.brickbot.ro (CLAUDE.md §11). While VITE_CDN_PREVIEW is on, files come from public/preview/<key>, except CMS uploads, which always load from the CDN. */
 const PREVIEW = import.meta.env.VITE_CDN_PREVIEW === 'true';
 const BASE = import.meta.env.VITE_CDN_URL.replace(/\/$/, '');
 
+/** A file the CMS uploaded: its name ends in a 6-character id, e.g. `logo.k3f9a2.svg` or `team.k3f9a2-960.webp`. */
+const UPLOADED = /\.[a-z0-9]{6}(-\d+)?\.[a-z0-9]+$/;
+
 export function cdn(key: string): string {
   const k = key.replace(/^\//, '');
-  return PREVIEW ? `${import.meta.env.BASE_URL}preview/${k}` : `${BASE}/${k}`;
+  return PREVIEW && !UPLOADED.test(k) ? `${import.meta.env.BASE_URL}preview/${k}` : `${BASE}/${k}`;
 }
 
 export type FileKind = 'image' | 'svg' | 'pdf' | 'video' | 'other';

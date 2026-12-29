@@ -30,13 +30,12 @@ export function PartEditor({ part, variant, draft }: { part: Part; variant: 'she
   const totalNow = STATUSES.reduce((s, x) => s + draft.counts[x], 0);
   const totalWas = STATUSES.reduce((s, x) => s + draft.base[x], 0);
   const sub = [`${part.total} total`, part.typeName, part.location ? `Shelf ${part.location}` : null].filter(Boolean).join(' · ');
-  const Title = variant === 'panel' ? 'h1' : 'h2';
 
   return (
     <>
     <form className={`pe pe--${variant}`} onSubmit={(e) => { e.preventDefault(); void draft.save(); }} noValidate>
       <header className="pe__head">
-        <Title className="pe__title">{part.name}</Title>
+        <h2 className="pe__title">{part.name}</h2>
         <p className="pe__sub">{sub}</p>
         {last && <p className="pe__last">Last changed by <b>{who(last.actorEmail, session.email)}</b>{last.viaAi && ` via ${last.viaAi}`} · <span className="nowrap">{editedWhen(last.at)}</span></p>}
       </header>

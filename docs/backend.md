@@ -584,6 +584,8 @@ They are the real apps built with `DEMO_BUILD=true` (`apps/showcase/build-demos.
 - **Session:** one flag in localStorage, shared because the three apps are on one origin. Content changes live in memory and a reload resets them.
 - **Paths:** `historyUnder()` lets an app use plain paths ("/blog") while it lives under a folder. In an app, link with `AppLink`, `Link` or
   `router.history.createHref()`, and build file addresses with `cdn()`: a hardcoded `<a href="/…">` breaks in the demo.
+- **Photos and PDFs from the real CMS** load from the CDN (`cdn()` sends any key with a CMS upload id there), never as copies in the repo. Deleting one
+  in the CMS removes it from the demo too, where it then shows as broken. `media/data/preview-files.ts` lists them.
 - **Sample data is public.** Put nothing real about members, donors or a sponsor's package in a module's `data/seed.ts`.
 - **Run it:** in `apps/showcase`, `pnpm build && pnpm preview` (port 4325). `pnpm dev` serves the landing page only.
 - The screenshots in `public/shots/` and `public/og.jpg` are taken by hand; retake them when an app's look changes.

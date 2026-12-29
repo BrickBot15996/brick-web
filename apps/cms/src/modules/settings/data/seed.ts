@@ -20,7 +20,7 @@ export const settings: SiteSettings = {
     ibanRon: 'RO55BTRLRONCRT0690572901',
   },
   natieBar: 'external/natie-prin-educatie.svg',
-  donatePhoto: 'gallery/worlds-alliance.webp',
+  donatePhoto: 'gallery/decode/dsc05353.a18qet',
   socials: [
     { network: 'website', url: 'https://brickbot.ro/en' },
     { network: 'instagram', url: 'https://instagram.com/brickbotcnu' },

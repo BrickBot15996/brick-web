@@ -3,7 +3,7 @@ import { cdn, fileKind, videoPoster } from '../cdn';
 import type { FileKind } from '../cdn';
 import { logActivity } from './activity';
 import { liveMedia } from './media-live';
-import { STORAGE_LIMIT_BYTES, widthsOf } from './media-shared';
+import { rememberWidths, STORAGE_LIMIT_BYTES, widthsOf } from './media-shared';
 import { defineApi } from './module';
 import { addPreviewMedia, nowIso, PREVIEW_ME, previewDelay, previewFailSave, previewMediaKeys } from './preview-kit';
 import { rankSearch } from './search';
@@ -120,18 +120,15 @@ export function mediaUrl(key: string, want = 960): string {
 
 // ───────── preview implementation ─────────
 
-/** Sizes and dimensions of the hand-uploaded files in public/preview, registered by the Media library module. */
-const fileInfo = new Map<string, { size: number; width?: number; height?: number }>();
-export function addPreviewFileInfo(rows: [key: string, size: number, width: number, height: number][]): void {
+/** Sizes and dimensions of the sample files (public/preview and the CDN), registered by the Media library module. */
+const fileInfo = new Map<string, { size: number; width?: number; height?: number; widths?: number[] }>();
+export function addPreviewFileInfo(rows: [key: string, size: number, width: number, height: number, widths?: number[]][]): void {
   addPreviewMedia(rows.map((r) => r[0]));
-  for (const [key, size, width, height] of rows) fileInfo.set(key, { size, ...(width ? { width, height } : {}) });
+  for (const [key, size, width, height, widths] of rows) {
+    fileInfo.set(key, { size, ...(width ? { width, height } : {}), ...(widths ? { widths } : {}) });
+    rememberWidths(key, widths);
+  }
 }
-
-// A few sample non-image files so the pickers can be tried in preview.
-addPreviewMedia(['documents/sponsor-deck-2025-26.pdf', 'documents/sample-contract.pdf', 'gallery/decode/pit-crew.mp4']);
-fileInfo.set('documents/sponsor-deck-2025-26.pdf', { size: 4_820_000 });
-fileInfo.set('documents/sample-contract.pdf', { size: 212_000 });
-fileInfo.set('gallery/decode/pit-crew.mp4', { size: 18_400_000, width: 1920, height: 1080 });
 
 /** Sample figure: the old bucket's content already counted against the 10 GB, so the meter has something to show. */
 const PREVIEW_BASELINE_BYTES = 3.1 * 1024 ** 3;
@@ -147,7 +144,7 @@ function allPreviewFiles(): MediaFile[] {
   const hand = previewMediaKeys()
     .filter((k) => !removed.has(k) && !own.has(k))
     .sort()
-    .map((key): MediaFile => ({ key, kind: fileKind(key), ...fileInfo.get(key) }));
+    .map((key): MediaFile => ({ key, kind: mediaKind(key), ...fileInfo.get(key) }));
   return [...previewUploads.filter((u) => !removed.has(u.key)), ...hand];
 }
 

@@ -59,13 +59,13 @@ export const benefits: Benefit[] = [
 ];
 export const tierPlanEdit = { editedBy: 'matei.ionescu@brickbot.ro', editedAt: daysAgo(31, 11) };
 
-/** Sponsor decks. SAMPLE: the DECODE deck is not uploaded yet in reality (docs/cdn-manifest.md); the file key and editor are invented. */
+/** The real contract steps. The team has no sponsor deck yet. */
 export const docs: SupportDocs = {
-  decks: [{ season: 'decode', file: 'documents/sponsor-deck-2025-26.pdf' }],
-  contract: null,
+  decks: [{ season: 'decode', file: null }],
+  contract: 'documents/contract.0ptt64.pdf',
   contractText: {
-    en: 'You can support us with money, with services, or both. We put the partnership in a written contract between your company and Asociația BrickBot, with the benefits of your package spelled out.\n\n1. Tell us what you have in mind, through the contact form.\n2. We send you a contract to read.\n3. You sign it and pay into the association’s bank account.\n4. We deliver the benefits and send you an account of the season’s spending.',
-    ro: 'Ne poți sprijini cu bani, cu servicii sau cu ambele. Colaborarea o formalizăm printr-un contract între firma ta și Asociația BrickBot, cu beneficiile pachetului scrise în el.\n\n1. Ne spui ce ai în minte, prin formularul de contact.\n2. Îți trimitem un contract spre citire.\n3. Îl semnezi și plătești în contul asociației.\n4. Îți oferim beneficiile și îți trimitem raportul cheltuielilor sezonului.',
+    en: '1. **Get in touch.** Tell us which package you’re thinking of, or what you’d like to offer instead.\n2. **We send the contract.** A sponsorship contract between your company and Asociația BrickBot, with the benefits written in.\n3. **Sign and transfer.** Payment goes to the association’s bank account.\n4. **We deliver, all season.** Your logo goes on everything your package covers, and we keep you posted from every competition.',
+    ro: '1. **Ne scrii.** Spune-ne la ce pachet te gândești sau ce ai vrea să oferi în locul banilor.\n2. **Îți trimitem contractul.** Un contract de sponsorizare între firma ta și Asociația BrickBot, cu beneficiile trecute în el.\n3. **Semnezi și faci transferul.** Plata ajunge în contul bancar al asociației.\n4. **Ne ținem de cuvânt tot sezonul.** Logoul tău apare peste tot unde prevede pachetul, iar noi te ținem la curent de la fiecare competiție.',
   },
   editedBy: 'ioana.radu@brickbot.ro', editedAt: daysAgo(12, 16),
 };

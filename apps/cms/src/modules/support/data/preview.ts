@@ -10,7 +10,6 @@ import type { Sponsor, SupportDocs, TierPlan } from './types';
 // The preview database. It lives in memory, so a reload starts again from the seed.
 let sponsors: Sponsor[] = seedSponsors.map((x) => ({ ...x }));
 addPreviewMedia(seedSponsors.map((s) => s.logo));
-addPreviewMedia(['documents/sponsor-deck-2025-26.pdf']);
 let plan: TierPlan = { tiers: tierDefs.map((t) => ({ ...t, name: { ...t.name } })), benefits: seedBenefits.map((b) => ({ text: { ...b.text } })), ...tierPlanEdit };
 let docs: SupportDocs = { ...seedDocs, decks: seedDocs.decks.map((d) => ({ ...d })) };
 
