@@ -35,7 +35,7 @@ const apps = [
     text: 'One sign-in for all the team’s apps, with invitations and password reset. Signing in from a new browser takes a code sent by email, which the demo skips.',
     tech: 'Supabase Auth, with permissions enforced by row-level security in Postgres. It also hosts an MCP server, so members can use an AI assistant in the apps, limited to their own permissions. MCP connections are disabled on the demo account.' },
 ];
-// The rows of tilted screens behind the hero.
+// The rows of tilted screens behind the hero. They are dimmed, so they use small, strongly compressed copies (<app>-wall.webp).
 const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'website'], ['website', 'auth', 'stock', 'cms']];
 ---
 <!doctype html>
@@ -74,7 +74,7 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
           <div class="wall__in">
             {wall.map((row) => (
               <div class="wall__row">
-                {row.map((n) => <img src={`/shots/${n}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${n}-${w}.webp ${w}w`).join(', ')} sizes="max(300px, 36vw)" width="1440" height="900" alt="" decoding="async" />)}
+                {row.map((n) => <img src={`/shots/${n}-wall.webp`} width="800" height="500" alt="" decoding="async" />)}
               </div>
             ))}
           </div>
@@ -116,9 +116,9 @@ const wall = [['cms', 'stock', 'website', 'cms'], ['stock', 'cms', 'auth', 'webs
               <img src={`/shots/${a.img}-1440.webp`} srcset={[800, 1440].map((w) => `/shots/${a.img}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 900px) 58vw, 100vw" width="1440" height="900" alt={a.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
               <video data-src={`/shots/${a.img}.mp4`} width="1440" height="900" muted loop playsinline preload="none" aria-hidden="true"></video>
             </a>
-            {/* The triangle sits left of centre on purpose (owner, 2026-12-29). */}
+            {/* The triangle is centred by eye: between its box's centre (x 5.75) and its centre of mass (x 7.83). */}
             <button type="button" class="clip__btn" data-name={a.name} hidden>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path class="i-play" d="M3.73 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path class="i-play" d="M6.75 4.5v15l12.5-7.5z" /><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
             </button>
           </div>
           <div>
