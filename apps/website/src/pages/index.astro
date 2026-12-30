@@ -5,5 +5,5 @@ import { isProduction } from '../lib/indexing';
 const canonical = new URL('/en/', Astro.site ?? 'https://brickbot.ro').href;
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>BrickBot</title><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href={canonical}><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{!isProduction(Astro.site) && <meta name="robots" content="noindex, nofollow">}</head>
+<html lang="en"><head><meta charset="utf-8"><title>BrickBot</title><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href={canonical}><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{!isProduction(Astro.site) && <meta name="robots" content="noindex, nofollow">}</head>
 <body><a href="/en/">BrickBot, FTC team #15996</a></body></html>
