@@ -16,9 +16,9 @@ for (const app of ['auth', 'cms', 'stock']) {
   rmSync(`${outDir}/_headers`); // Cloudflare reads only the root one (public/_headers)
 
   // The yellow notice above every demo screen (.devbar in @brickbot/ui).
-  // The tab icons are this site's own: they include a .ico, for browsers that skip SVG icons.
+  // The tab icons are this site's own root files, shared across the showcase and its demos.
   const html = readFileSync(`${outDir}/index.html`, 'utf8')
-    .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
+    .replace(/(?:\s*<link rel="(?:icon|apple-touch-icon)"[^>]*>)+/, '\n    <link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
   const root = '<div id="root">';
   if (!html.includes(root)) throw new Error(`No place for the demo notice in the ${app} page.`);
   writeFileSync(`${outDir}/index.html`, html.replace(root, `<div class="devbar devbar--demo" role="note"><span>Demo environment with sample data. Your changes aren’t saved. <a href="/">About the demo</a></span></div>${root}`));

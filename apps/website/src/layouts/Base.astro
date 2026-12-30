@@ -67,7 +67,9 @@ const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     {/* the LCP photo and the logo masks come from the CDN: open both connection kinds early (masks fetch with CORS) */}
     <link rel="preconnect" href={cdnOrigin} />
     <link rel="preconnect" href={cdnOrigin} crossorigin />
-    <link rel="icon" href={cdn('brand/logo.svg')} type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/anek-latin-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anek-latin-ro.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content={article ? 'article' : 'website'} />
