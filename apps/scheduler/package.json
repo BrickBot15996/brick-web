@@ -1,0 +1,16 @@
+{
+  "name": "@brickbot/scheduler",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250124.0",
+    "typescript": "~5.9.3",
+    "wrangler": "^4.168.0"
+  }
+}

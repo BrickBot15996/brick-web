@@ -376,7 +376,7 @@ User and permission management lives in the CMS (§5, Admin modules).
 ---
 
 ## 7. Scheduled jobs (`apps/scheduler`)
-One Cloudflare Worker with a Cron Trigger (free). It runs **daily, plus every few hours during competition months**, and:
+One Cloudflare Worker with a Cron Trigger (free). It runs **daily, plus every 3 hours during the day in competition months (November–April)**, and:
 1. Triggers a website rebuild. This publishes scheduled posts and refreshes the FTC Events results and upcoming events.
 2. Pings Supabase. **Free projects pause after 7 days of inactivity**, and the static site doesn't query Supabase on visits.
 

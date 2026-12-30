@@ -1,0 +1,14 @@
+{
+  // Cron-only Worker (CLAUDE.md §7): rebuilds the website and keeps the Supabase project awake. No public API.
+  // Deployed by Workers Builds like the other apps (root apps/scheduler, build pnpm build, deploy pnpm exec wrangler deploy).
+  // DEPLOY_HOOK_WEBSITE (secret), SUPABASE_URL and SUPABASE_ANON_KEY are set in the dashboard: SETUP.md "Scheduler".
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brickbot-scheduler",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Keep the dashboard's variables on each deploy (this file declares none).
+  "keep_vars": true,
+  // UTC. Every day at 03:00; from November to April (competitions) also every 3 hours from 06:00 to 21:00.
+  "triggers": { "crons": ["0 3 * * *", "0 6,9,12,15,18,21 * 1-4,11-12 *"] },
+  "observability": { "enabled": true }
+}

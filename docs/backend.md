@@ -500,8 +500,8 @@ The scripts below do this themselves. The CLI reads `supabase/config.toml` (it c
   - Both templates and the sign-in code email share one design, built by `emailShell` in `supabase/functions/_shared/email.ts` (table layout, inline
     styles, `color-scheme: dark`). `invite.html` and `recovery.html` are generated output of `authTemplate('invite' | 'recovery')` in that file: change
     the TS, then regenerate the two files (do not hand-edit them). The header image is `https://cdn-next.brickbot.ro/brand/email-lockup.png`
-    (a transparent PNG, since email clients can't render SVG; listed in `docs/cdn-manifest.md`, uploaded by hand and live since 2026-12-19). Switch `LOGO_URL` to
-    `cdn.brickbot.ro` at cutover (SETUP.md §3). If the PNG is ever missing, the emails show the yellow "BrickBot" alt text.
+    (a transparent PNG, since email clients can't render SVG; listed in `docs/cdn-manifest.md`, uploaded by hand and live since 2026-12-19). `cdn-next` stays
+    connected after the cutover (SETUP.md §3), because emails already sent load the image from it. If the PNG is ever missing, the emails show the yellow "BrickBot" alt text.
 
 ### Running `apps/auth` live locally *(auth agent)*
 
@@ -618,8 +618,8 @@ compared in constant time with `PUBLISH_CALLBACK_SECRET` (unset or empty secret:
 It applies to the latest `building` run younger than 15 minutes that contains the target. `ok:false` marks that run `failed`.
 `ok:true` adds the target to `publish_runs.completed`; when every target of the run is in, the run becomes `live` with
 `finished_at` and `duration_sec` (the CMS reads these through `publish_status()`).
-A call with no matching run answers 200 `{ matched: false }` and changes nothing: builds from a git push or the future
-scheduler, or a build that outlived its window, are not CMS publishes, and the callback must never look like a failed deploy.
+A call with no matching run answers 200 `{ matched: false }` and changes nothing: builds from a git push or the
+scheduler (`apps/scheduler`), or a build that outlived its window, are not CMS publishes, and the callback must never look like a failed deploy.
 
 `publish_start` and `publish_complete` are service-role-only SQL functions that take an advisory lock, so two clicks or two
 builds finishing together cannot race. `verify_jwt = false` for this function in `config.toml` (a build has no JWT);

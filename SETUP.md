@@ -92,7 +92,7 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
   - Turnstile secret (`TURNSTILE_SECRET_KEY`)
   - Contact form: `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, and `SITE_URL=https://brickbot.ro` (the `contact` function accepts only the website's origin)
   - Cloudflare deploy hook URLs
-- [x] **Workers Builds.** For each app (`website`, `links`, `cms`, `auth`, `scheduler`), go to Workers & Pages → *Create* → *Import a repository*. Pick this repo, then set the app's root directory and build command (agents will give the exact values). Then attach the custom domain (`brickbot.ro`, `links.`, `cms.`, `auth.`). (`scheduler` is not confirmed deployed; see below.)
+- [x] **Workers Builds.** For each app (`website`, `links`, `cms`, `auth`, `scheduler`), go to Workers & Pages → *Create* → *Import a repository*. Pick this repo, then set the app's root directory and build command (agents will give the exact values). Then attach the custom domain (`brickbot.ro`, `links.`, `cms.`, `auth.`). (`scheduler` is still to be deployed: see "Scheduler" below.)
   Concrete values (build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`). Both are static Workers with assets. `links` has no Worker script; `website` has a tiny one (`apps/website/worker/index.ts`) that only answers `/` (Accept-Language redirect, `run_worker_first: ["/"]`), so it needs no extra setting. Until its cutover, `website` runs on a dev domain, which is never indexed (the build detects any host other than `brickbot.ro` / `links.brickbot.ro`). `links`, `cms`, `auth` and `stock` are already on their final hostnames.
 
   | App | Root directory | Worker name | Domain for now | Build variables |
@@ -102,8 +102,8 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 - [x] **R2 CORS for the site origins.** The logo and wordmark are CSS masks, which browsers fetch with CORS, so the bucket's CORS policy must allow `GET` from these origins (add to AllowedOrigins): `https://dev.brickbot.ro`, `https://brickbot.ro`, `https://links.brickbot.ro`, `http://127.0.0.1:4321`, `http://127.0.0.1:4322`.
 - [x] **Deploy hooks.** Create a deploy hook for `website` and for `links` in each project's build settings. The CMS "Publish" button and the scheduler call these URLs.
 - [x] **Localhost redirect URLs** in Supabase, and the final dev ports in the R2 CORS policy.
-- [x] **Response header rule for SVGs on the CDN** (security). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
-  - Match: hostname equals `cdn-next.brickbot.ro` (later also `cdn.brickbot.ro`) **and** URI Path ends with `.svg`.
+- [ ] **Response header rule for SVGs on the CDN** (security; checked 2026-12-31: `cdn-next.brickbot.ro` does not send these headers, so the rule is missing or not matching). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
+  - Match: hostname is `cdn-next.brickbot.ro` or `cdn.brickbot.ro`, **and** URI Path ends with `.svg`.
   - Set static headers: `Content-Security-Policy` = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox` and `X-Content-Type-Options` = `nosniff`.
   - Why: the login cookie is shared with every `brickbot.ro` subdomain, so a scripted SVG opened as a page on the CDN could read it. SVGs still show up inside `<img>` tags.
 - [x] **Secure email change.** Supabase → Authentication → Sign In / Providers → Email: turn **Secure email change** ON and **Confirm email** ON.
@@ -150,6 +150,12 @@ The CMS Publish button needs these steps (the code is ready; details in `docs/ba
 
 ---
 
+### Scheduler
+`apps/scheduler` rebuilds the website and keeps Supabase awake: every day at 03:00 UTC, and from November to April also every 3 hours from 06:00 to 21:00 UTC. Without it, scheduled posts and new FTC results only appear when someone publishes. The code must be on `main` first.
+- [ ] **Workers Builds.** Workers & Pages → *Create* → *Import a repository* → this repo. Worker name `brickbot-scheduler`, root directory `apps/scheduler`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. No domain or route.
+- [ ] **Runtime variables** (not build variables). Workers & Pages → `brickbot-scheduler` → Settings → *Variables and Secrets*: secret `DEPLOY_HOOK_WEBSITE` (same value as in `.env`), and texts `SUPABASE_URL` (no slash at the end) and `SUPABASE_ANON_KEY` (same values as the website build).
+- [ ] **Check.** Settings → *Trigger Events* shows both crons. After the next run, *Logs* shows `website build: ok` and `supabase ping: ok`, and `brickbot-website` has a new build. A failed run logs which of the two failed.
+
 ### Donation site (donate.brickbot.ro)
 The backend is ready (migration `20261220100000_donate.sql`, functions `donate` and `stripe-webhook`; details in `docs/backend.md` "Donations"). Nothing below is applied yet.
 - [x] **Apply the migrations** to the production project (`supabase db push`, done 2026-12-21): `20261220100000_donate.sql`, `20261220110000_donation_name_moderation.sql`, `20261220120000_donate_highlight.sql`, `20261221100000_iban_ron.sql` and `20261221110000_fx_rate.sql`. It also removes two stale `publish_tables` rows (the dropped budget tables). Do not push the dev seed: its donation section is placeholder data.
@@ -181,30 +187,52 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   ```
 - [x] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
 
-## 3. Cutover (pending: the public site still runs on the old Vercel project)
-- [ ] **Google Search Console** (can be done now). Add `brickbot.ro` as a *Domain* property and verify it with the TXT record in Cloudflare DNS; it covers every subdomain. Right after the cutover: Sitemaps → submit `https://brickbot.ro/sitemap.xml`, then URL Inspection → *Request indexing* for `/ro/`, `/en/`, `/ro/parteneri/` and `/en/partners/`.
-- [ ] **Cache Rule for the CDN.** Go to Rules → Cache Rules → *Create rule*.
-  - Match: hostname equals `cdn.brickbot.ro`.
-  - Set it eligible for cache, with **Edge TTL = 1 year** (ignore origin) and **Browser TTL = 1 year**.
-  - Do this only after the placeholder images are replaced through the CMS. Otherwise re-uploading a placeholder at the same path would keep serving the old file.
-- [ ] **Turn indexing on** (linktree done 2026-12-28; the website is pending). In the `website` Workers Build set `SITE_URL=https://brickbot.ro`, then rebuild. Search engines are allowed automatically (`robots.txt`, sitemap, no `noindex` meta or header) only when the host is exactly `brickbot.ro` / `links.brickbot.ro`.
-- [ ] **Cutover** (`links.brickbot.ro` done 2026-12-28; `brickbot.ro` is pending). Point `brickbot.ro` to its Cloudflare Worker (attaching the custom domain replaces the old Vercel DNS records). Test the legacy redirects (see CLAUDE.md §3.12), do the `www` step below, then delete the Vercel projects.
-- [ ] **Keep `www.brickbot.ro` working** (before deleting the Vercel projects: today Vercel does this redirect).
-  1. DNS: replace the `www` record that points to Vercel with a proxied one (`AAAA`, `www`, `100::`).
-  2. Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on.
-  3. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
-- [ ] **Showcase links.** In the `brickbot-apps` Workers Build set `SITE_URL=https://brickbot.ro`, then rebuild.
-- [ ] **Retire the development domain.** Once production works, add a Redirect Rule (301, keeping path and query string) from `dev.brickbot.ro` to `brickbot.ro`, so shared dev links don't open a stale copy.
-- [ ] **Long cache for the website's CSS and JS.** Add to `apps/website/public/_headers` (the names under `/_astro/` change with their contents), then rebuild:
+## 3. Cutover (planned for 2027-01-01; the public site still runs on the old Vercel project)
+The website moves first; the CDN moves an hour or more later. `brickbot.ro` is already proxied by Cloudflare in front of Vercel, so a Worker Route takes over at once, without a DNS change, and deleting it brings the old site back.
+
+### Before launch day
+- [ ] **Push the favicon** (`main`): until then `/favicon.ico` is a 404 on the live sites.
+- [ ] **SVG header rule**: fix it (§2 "Response header rule for SVGs on the CDN") and make it match both `cdn-next.brickbot.ro` and `cdn.brickbot.ro`.
+- [ ] **Redirect `www`.** Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on. It runs before Vercel, so no DNS change is needed yet. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
+- [ ] **Google Search Console.** Confirm that `brickbot.ro` is a verified *Domain* property (TXT record in Cloudflare DNS; it covers every subdomain) and export the current queries and pages as a baseline.
+- [ ] **Old Cache Rules.** Caching → Cache Rules: remove any rule that matches `brickbot.ro`.
+- [ ] **Freeze CMS publishing** until the website has switched.
+
+### Website
+1. [ ] **Turn indexing on.** In the `brickbot-website` build variables set `SITE_URL=https://brickbot.ro` and keep `CDN_URL=https://cdn-next.brickbot.ro`, then rebuild. Search engines are allowed automatically only when the host is exactly `brickbot.ro`.
+2. [ ] **Check the build on `dev.brickbot.ro`:** `/robots.txt` says `Allow: /`, there is no development banner, and canonicals point to `brickbot.ro`.
+3. [ ] **Go live.** `brickbot-website` → Settings → Domains & Routes → add the **Route** `brickbot.ro/*`. Not `*.brickbot.ro/*` (it would catch the other apps), and not a Custom Domain (it needs the existing DNS record deleted first, which leaves a gap).
+4. [ ] **Purge** the hostname `brickbot.ro` (Caching → Purge Cache → Hostname).
+5. [ ] **Test** on a phone and a computer: `/`, `/en/`, `/ro/`, `/en/our-team`, `/apply`, a `www` link, a real contact message and a small donation.
+6. [ ] **Links from the other apps.** Set `SITE_URL=https://brickbot.ro` in the `brickbot-apps` build, and in the CMS and auth builds if it is set there, then rebuild them.
+7. [ ] **Retire the development domain,** once production is confirmed (browsers remember a 301): Redirect Rule from `dev.brickbot.ro` to `brickbot.ro`, 301, keeping path and query string.
+
+**To undo:** delete the Route (and the `dev` redirect). After the CDN move the old site has no images, so do that only when the website is confirmed.
+
+### CDN (an hour or more later)
+The database stores keys, not URLs, so only the build variables change. The sites keep using `cdn-next` meanwhile.
+1. [ ] R2 → old bucket → Settings → Custom Domains: remove `cdn.brickbot.ro`.
+2. [ ] **Purge** the hostname `cdn.brickbot.ro`: Cloudflare keeps the old answers, 404s included, after the domain is removed.
+3. [ ] R2 → new bucket → Settings → Custom Domains: connect `cdn.brickbot.ro` and wait for **Active**.
+4. [ ] Check that `https://cdn.brickbot.ro/brand/logo.svg` loads and carries the security headers of the SVG rule.
+5. [ ] Set `CDN_URL=https://cdn.brickbot.ro` in the root `.env` and in the website, links, CMS, auth, stock and showcase builds, then rebuild all six.
+6. [ ] **Keep `cdn-next.brickbot.ro` connected.** Emails already sent, link previews and open tabs still load from it, and the email templates point to it.
+7. [ ] **Cache Rule.** Rules → Cache Rules → *Create rule*: hostname equals `cdn.brickbot.ro` and URI Path does not start with `/brand/` or `/external/`. Eligible for cache, **Edge TTL = 1 year** (ignore origin), **Browser TTL = 1 year**. The two folders are left out because their files keep the same name when replaced.
+
+### Search engines, right after the website is live
+- [ ] Search Console → Sitemaps: submit `https://brickbot.ro/sitemap.xml`. Then URL Inspection → *Request indexing* for `/en/`, `/ro/`, `/en/partners/` and `/ro/parteneri/`. The Change of Address tool is not needed: the domain stays the same.
+- [ ] Refresh old link previews in Facebook's Sharing Debugger and LinkedIn's Post Inspector.
+- [ ] Run `/en/` through Google's Rich Results Test.
+- [ ] Check Search Console's Pages report weekly for a month.
+
+### A week later
+- [ ] **DNS.** Edit the `brickbot.ro` and `www` records in place to proxied `AAAA` `100::` (they point to Vercel). Don't delete them, and keep the Route.
+- [ ] Delete the Vercel project, and later the old R2 bucket.
+- [ ] Optional, speed only: a long cache for the website's CSS and JS. Add to `apps/website/public/_headers` (the names under `/_astro/` change with their contents):
   ```
   /_astro/*
     Cache-Control: public, max-age=31536000, immutable
   ```
-- [ ] **Move `cdn.brickbot.ro` to the new bucket** (same session as the cutover: the old site loses its images at this moment). Until launch the new bucket is served at `cdn-next.brickbot.ro`, because `cdn.brickbot.ro` still serves the old site's bucket.
-  1. R2 → old bucket → Settings → Custom Domains: disconnect `cdn.brickbot.ro`.
-  2. R2 → new bucket → Settings → Custom Domains: connect `cdn.brickbot.ro`.
-  3. Set `CDN_URL=https://cdn.brickbot.ro` in the root `.env` and in every Workers Build's variables, then rebuild all apps. The database stores keys, not URLs, so nothing else changes.
-  4. Disconnect `cdn-next.brickbot.ro`. Do the Cache Rule above for `cdn.brickbot.ro` only after this.
 
 ---
 
