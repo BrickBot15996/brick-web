@@ -191,11 +191,11 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
 The website moves first; the CDN moves an hour or more later. `brickbot.ro` is already proxied by Cloudflare in front of Vercel, so a Worker Route takes over at once, without a DNS change, and deleting it brings the old site back.
 
 ### Before launch day
-- [ ] **Push the favicon** (`main`): until then `/favicon.ico` is a 404 on the live sites.
+- [x] **Push the favicon** (done 2026-12-31).
 - [ ] **SVG header rule**: fix it (§2 "Response header rule for SVGs on the CDN") and make it match both `cdn-next.brickbot.ro` and `cdn.brickbot.ro`.
-- [ ] **Redirect `www`.** Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on. It runs before Vercel, so no DNS change is needed yet. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
-- [ ] **Google Search Console.** Confirm that `brickbot.ro` is a verified *Domain* property (TXT record in Cloudflare DNS; it covers every subdomain) and export the current queries and pages as a baseline.
-- [ ] **Old Cache Rules.** Caching → Cache Rules: remove any rule that matches `brickbot.ro`.
+- [x] **Redirect `www`** (done and checked 2026-12-31). Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on. It runs before Vercel, so no DNS change is needed yet. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
+- [x] **Google Search Console** (done). Confirm that `brickbot.ro` is a verified *Domain* property (TXT record in Cloudflare DNS; it covers every subdomain) and export the current queries and pages as a baseline.
+- [ ] **Old Cache Rules.** Caching → Cache Rules: disable "Cache everything 1 month" (it matches all requests, on every subdomain). Leave "Cache media 1 month" (`cdn.brickbot.ro`) for the CDN step below. There are no Page Rules.
 - [ ] **Freeze CMS publishing** until the website has switched.
 
 ### Website
@@ -217,7 +217,7 @@ The database stores keys, not URLs, so only the build variables change. The site
 4. [ ] Check that `https://cdn.brickbot.ro/brand/logo.svg` loads and carries the security headers of the SVG rule.
 5. [ ] Set `CDN_URL=https://cdn.brickbot.ro` in the root `.env` and in the website, links, CMS, auth, stock and showcase builds, then rebuild all six.
 6. [ ] **Keep `cdn-next.brickbot.ro` connected.** Emails already sent, link previews and open tabs still load from it, and the email templates point to it.
-7. [ ] **Cache Rule.** Rules → Cache Rules → *Create rule*: hostname equals `cdn.brickbot.ro` and URI Path does not start with `/brand/` or `/external/`. Eligible for cache, **Edge TTL = 1 year** (ignore origin), **Browser TTL = 1 year**. The two folders are left out because their files keep the same name when replaced.
+7. [ ] **Cache Rule.** Caching → Cache Rules: edit "Cache media 1 month" (today it covers the whole hostname) so that it matches hostname equals `cdn.brickbot.ro` and URI Path does not start with `/brand/` or `/external/`. Eligible for cache, **Edge TTL = 1 year** (ignore origin), **Browser TTL = 1 year**. The two folders are left out because their files keep the same name when replaced.
 
 ### Search engines, right after the website is live
 - [ ] Search Console → Sitemaps: submit `https://brickbot.ro/sitemap.xml`. Then URL Inspection → *Request indexing* for `/en/`, `/ro/`, `/en/partners/` and `/ro/parteneri/`. The Change of Address tool is not needed: the domain stays the same.
