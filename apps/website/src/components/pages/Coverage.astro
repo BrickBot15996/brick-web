@@ -9,8 +9,8 @@ import { content } from '../../lib/content';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = {
-  en: { title: 'In *the press*', lede: 'What Romanian newsrooms have written about us. The articles are in Romanian.', kit: 'Writing about us? Get the press kit', lead: 'Featured', list: 'All stories', order: 'Newest first', read: 'Read it in' },
-  ro: { title: 'Apariții *în presă*', lede: 'Ce au scris despre noi publicațiile locale și naționale.', kit: 'Scrii despre noi? Vezi kitul de presă', lead: 'În prim-plan', list: 'Toate aparițiile', order: 'Cele mai noi primele', read: 'Citește în' },
+  en: { title: 'In *the press*', lede: 'What Romanian newsrooms have written about us. The articles are in Romanian.', kit: ['Writing about us?', 'Get the press kit'], lead: 'Featured', list: 'All stories', order: 'Newest first', read: 'Read it in' },
+  ro: { title: 'Apariții *în presă*', lede: 'Ce au scris despre noi publicațiile locale și naționale.', kit: ['Scrii despre noi?', 'Vezi kitul de presă'], lead: 'În prim-plan', list: 'Toate aparițiile', order: 'Cele mai noi primele', read: 'Citește în' },
 }[locale];
 const tag = locale === 'en' ? 'en-GB' : 'ro-RO';
 const day = (iso: string) => new Date(iso + 'T12:00:00');
@@ -25,7 +25,7 @@ const stories = await content.loadCoverage();
 const groups = [stories.filter((s) => s.featured), stories.filter((s) => !s.featured)];
 ---
 <PageHead locale={locale} title={t.title} lede={t.lede} compact>
-  <Fragment slot="actions"><a class="btn btn--ghost" href={routes.press[locale]}>{t.kit}<Arrow /></a></Fragment>
+  <Fragment slot="actions"><a class="btn btn--ghost stories__kit" href={routes.press[locale]}><span class="stories__kit-label"><span>{t.kit[0]}</span> <span>{t.kit[1]}</span></span><Arrow /></a></Fragment>
 </PageHead>
 
 <section class="sec sec--tight" aria-labelledby="stories-h">

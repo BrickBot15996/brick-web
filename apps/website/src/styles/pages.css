@@ -552,6 +552,7 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
 @supports (corner-shape: squircle) { .sbuild__media { corner-shape: squircle; } }
 
 /* press coverage: one card per story, with a link to each outlet that ran it; the lead story is wide */
+.stories__kit-label > span { white-space: nowrap; }
 .stories { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .story { --pad: 10px; display: flex; flex-direction: column; height: 100%; padding: var(--pad); }
 .story__photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-in); }
@@ -591,6 +592,7 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
   .phead__photo, .article__cover { aspect-ratio: 4 / 3; }
   .rows--two { grid-template-columns: 1fr; }
   .stories { grid-template-columns: 1fr; gap: 12px; }
+  .stories__kit { padding-block: 11px; line-height: 1.25; }
   .story { --pad: 5px; } /* the phone board corner is small: more padding would leave no concentric inner corner */
   li:not(.is-lead) > .story { display: grid; grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 14px; }
   li:not(.is-lead) > .story .story__body { display: contents; }
@@ -638,6 +640,9 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
   .timeline > li { grid-template-columns: 1fr; gap: 4px; }
   .lightbox__fig { padding: 72px 12px 24px; }
   .lightbox__prev, .lightbox__next { top: auto; bottom: 16px; translate: none; }
+}
+@media (max-width: 560px) {
+  .stories__kit-label > span { display: block; white-space: normal; }
 }
 
 /* === BrickLog filters and tags === */
