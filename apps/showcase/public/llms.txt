@@ -1,0 +1,18 @@
+# BrickBot Apps
+
+> The software built by BrickBot, FIRST Tech Challenge team #15996 from “Unirea” National College, Focșani, Romania, to run its web presence, content, parts inventory and accounts. The CMS, Stock and sign-in have public demos on sample data.
+
+- Source code: https://github.com/BrickBot15996/brick-web
+- The demo account's sign-in details are on the home page: https://apps.brickbot.ro/
+
+## Apps
+
+- [Website](https://brickbot.ro/en/): the public site in English and Romanian, with the team's robot in 3D. Astro, static; content from the CMS and match results from the FTC Events API, read at build time.
+- [Links](https://links.brickbot.ro/): the page the team's social media bios link to; cards can have start and end dates. Astro, static.
+- [CMS demo](https://apps.brickbot.ro/cms/): edits the website and link page, with English and Romanian side by side. React, TanStack Router and Query, Tiptap.
+- [Stock demo](https://apps.brickbot.ro/stock/): the workshop's parts inventory, with shelves, statuses, CSV shipment import and full history. React and Supabase Realtime.
+- [Accounts demo](https://apps.brickbot.ro/auth/): one sign-in for the team's apps, and an MCP server that lets members use an AI assistant within their own permissions. Supabase Auth with row-level security in Postgres.
+
+## Optional
+
+- [About the team](https://brickbot.ro/llms.txt)
