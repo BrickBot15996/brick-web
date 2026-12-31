@@ -2,7 +2,7 @@
 -- role with crafted JWT claims, like core_rls.test.sql. The tests make their own rows, so they pass with or without the seed.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(53);
 
 -- Fixtures (as postgres): same cast as the core tests.
 insert into auth.users (id, email, aud, role) values
@@ -58,6 +58,7 @@ select throws_ok($$insert into public.short_urls (slug, url) values ('despre', '
 select throws_ok($$insert into public.short_urls (slug, url) values ('blog', 'https://example.test')$$, '23514', null, 'short URL: an English page route is reserved');
 select throws_ok($$insert into public.short_urls (slug, url) values ('Bad Slug', 'https://example.test')$$, '23514', null, 'short URL: slug must be kebab-case');
 select throws_ok($$insert into public.short_urls (slug, url) values ('no-scheme', 'example.test')$$, '23514', null, 'short URL: destination must be http(s)');
+select throws_ok($$insert into public.short_urls (slug, url) values ('in-the-press', 'https://example.test')$$, '23514', null, 'short URL: the press page is reserved');
 select lives_ok($$insert into public.short_urls (slug, url) values ('docs-test', 'https://docs.example.test')$$, 'short URL: a free slug is accepted');
 select throws_ok($$insert into public.seasons (id, game, years, current) values ('test-other', 'X', '2099–00', true)$$,
   '23505', null, 'seasons: a second current season is rejected');
@@ -106,6 +107,7 @@ select is((select count(*) from public.social_links)::int > 0, true, 'cms.links:
 select lives_ok($$select public.reorder_socials(array['github'])$$, 'cms.links: can reorder social links');
 select is(pg_temp.rows_updated($q$update public.social_links set url = 'https://evil.example'$q$), 0,
   'cms.links: cannot edit a social link directly');
+select is((select count(*) from public.press_stories)::int, 0, 'cms.links: cannot read press_stories');
 select is(pg_temp.rows_updated($q$update public.seasons set game = 'Hacked'$q$), 0, 'cms.links: cannot edit seasons');
 reset role;
 
@@ -121,6 +123,11 @@ select is((select updated_by from public.blog_topics where id = 'audited'), '000
 select is((public.publish_status() #>> '{waiting,website}')::int, (select n + 1 from pg_temp.waiting), 'publish_status: waiting.website counts the edit');
 select lives_ok($$select public.set_current_season('test-old')$$, 'cms.website: can switch the current season');
 select is((select array_agg(id order by id) from public.seasons where current), array['test-old'], 'exactly one current season after switching');
+-- press coverage
+select lives_ok($$insert into public.press_stories (id, title, photo, articles) values ('press-rls', '{"en":"a","ro":"b"}', 'press/a.webp',
+  '[{"outlet":"O","date":"2026-01-01","headline":"H","url":"https://example.test"}]')$$, 'cms.website: can write press_stories');
+select is((select updated_by from public.press_stories where id = 'press-rls'), '00000000-0000-0000-0000-0000000000c6'::uuid, 'press story: updated_by is the member');
+select throws_ok($$insert into public.press_stories (title, photo, articles) values ('{"en":"a","ro":"b"}', 'press/a.webp', '[]')$$, '23514', null, 'press story: needs an article');
 -- the donation catalogue is not website content
 select throws_ok($$insert into public.funding_categories (slug, name) values ('web-cat', '{"en":"W","ro":"W"}')$$, '42501', null, 'cms.website: cannot write funding_categories');
 select is((select count(*) from public.donations)::int, 0, 'cms.website: cannot read donations');

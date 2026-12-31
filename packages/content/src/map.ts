@@ -115,6 +115,13 @@ export function mapHome(hero: R<typeof s.hero>, faq: R<typeof s.faq>[], f: R<typ
   };
 }
 
+/** Newest story first, by its latest article. */
+export function mapCoverage(rows: R<typeof s.pressStory>[], m: MediaIndex): T.PressStory[] {
+  const newest = (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date);
+  return rows.map((r) => ({ id: r.id, title: r.title, photo: m.img(r.photo), featured: r.featured, articles: [...r.articles].sort(newest) }))
+    .sort((a, b) => newest(a.articles[0]!, b.articles[0]!));
+}
+
 export function mapPress(r: R<typeof s.press>, m: MediaIndex): T.PressKit {
   const k = r.marks;
   return {

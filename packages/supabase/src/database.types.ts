@@ -617,6 +617,32 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"press_stories": {
+                  Row: {
+                    "articles": NonNullable<Json>,"created_at": string,"created_by": string | null,"featured": boolean,"id": string,"photo": string,"title": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "articles": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"featured"?: boolean,"id"?: string,"photo": string,"title": NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "articles"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"featured"?: boolean,"id"?: string,"photo"?: string,"title"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "press_stories_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "press_stories_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"projects": {
                   Row: {
                     "body": NonNullable<Json>,"created_at": string,"created_by": string | null,"external": string | null,"facts": NonNullable<Json>,"icon": string | null,"id": string,"logo": string | null,"name": NonNullable<Json>,"next_edition": string | null,"partners": NonNullable<Json>,"photos": NonNullable<Json>,"slug": string,"sort": number,"stats": NonNullable<Json>,"summary": NonNullable<Json>,"updated_at": string,"updated_by": string | null

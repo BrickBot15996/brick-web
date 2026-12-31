@@ -53,6 +53,10 @@ export const deck = z.object({ season_id: z.string(), file: key });
 export const hero = z.object({ id: z.literal(1), tagline: bi, intro: bi, media_type: z.enum(['image', 'video']), media: key, poster: key });
 export const faq = z.object({ id: z.string(), question: bi, answer: bi, sort: z.number() });
 export const form230 = z.object({ id: z.literal(1), starts_on: date, ends_on: date, text: bi, link: z.string() });
+export const pressStory = z.object({
+  id: z.string(), title: bi, photo: z.string(), featured: z.boolean(),
+  articles: arr(z.object({ outlet: z.string().min(1), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), headline: z.string(), url: z.string().regex(/^https?:\/\/\S+$/) })).min(1),
+});
 const markKeys = ['logoSvgDark', 'logoSvgLight', 'logoPngDark', 'logoPngLight', 'wordmarkSvgDark', 'wordmarkSvgLight', 'wordmarkPngDark', 'wordmarkPngLight',
   'lockupSvgDark', 'lockupSvgLight', 'lockupPngDark', 'lockupPngLight'] as const;
 export const press = z.object({
@@ -116,6 +120,7 @@ export const columns = {
   home_hero: 'id, tagline, intro, media_type, media, poster',
   faq_items: 'id, question, answer, sort',
   form230_callout: 'id, starts_on, ends_on, text, link',
+  press_stories: 'id, title, photo, featured, articles',
   press_kit: 'id, marks, photos, short_description, long_description, contact_email',
   site_settings: 'id, email, address, maps_embed, maps_link, association_name, cif, bank, branch, iban, iban_ron, natie_bar, donate_photo',
   social_links: 'network, url, sort',

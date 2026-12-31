@@ -1,0 +1,58 @@
+---
+/** What the press has written about the team: one card per story, with a link to every outlet that ran it. */
+import PageHead from '../PageHead.astro';
+import Img from '../Img.astro';
+import Arrow from '@brickbot/ui/astro/Arrow.astro';
+import { routes, type Locale } from '../../lib/site';
+import type { PressStory as Story } from '@brickbot/content';
+import { content } from '../../lib/content';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = {
+  en: { title: 'In *the press*', lede: 'What Romanian newsrooms have written about us. The articles are in Romanian.', kit: 'Writing about us? Get the press kit', lead: 'Featured', list: 'All stories', order: 'Newest first', read: 'Read it in' },
+  ro: { title: 'Apariții *în presă*', lede: 'Ce au scris despre noi publicațiile locale și naționale.', kit: 'Scrii despre noi? Vezi kitul de presă', lead: 'În prim-plan', list: 'Toate aparițiile', order: 'Cele mai noi primele', read: 'Citește în' },
+}[locale];
+const tag = locale === 'en' ? 'en-GB' : 'ro-RO';
+const day = (iso: string) => new Date(iso + 'T12:00:00');
+/** "March 2026", or "March – April 2026" for a story covered over two months. */
+const months = (s: Story) => {
+  return new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' }).formatRange(day(s.articles.at(-1)!.date), day(s.articles[0]!.date));
+};
+// An outlet that ran the same story twice gets the date on its links, so they can be told apart.
+const label = (s: Story, a: Story['articles'][number]) =>
+  s.articles.filter((x) => x.outlet === a.outlet).length > 1 ? `${a.outlet}, ${day(a.date).toLocaleDateString(tag, { day: 'numeric', month: 'short' })}` : a.outlet;
+const stories = await content.loadCoverage();
+const groups = [stories.filter((s) => s.featured), stories.filter((s) => !s.featured)];
+---
+<PageHead locale={locale} title={t.title} lede={t.lede} compact>
+  <Fragment slot="actions"><a class="btn btn--ghost" href={routes.press[locale]}>{t.kit}<Arrow /></a></Fragment>
+</PageHead>
+
+<section class="sec sec--tight" aria-labelledby="stories-h">
+  <div class="wrap">
+    {groups.map((group, g) => (
+      <Fragment>
+        {g === 1 && <div class="stories__head"><h2 class="h-md" id="stories-h">{t.list}</h2><span>{t.order}</span></div>}
+        <ul class="stories">
+          {group.map((s) => (
+            <li class:list={{ 'is-lead': s.featured }}>
+              <article class="story board">
+                <span class="story__photo"><Img src={s.photo} alt="" loading={s.featured ? 'eager' : 'lazy'} sizes={s.featured ? '(min-width: 760px) 58vw, 100vw' : '(min-width: 1020px) 33vw, (min-width: 760px) 50vw, 100vw'} /></span>
+                <div class="story__body">
+                  {s.featured && <span class="tag tag--lit">{t.lead}</span>}
+                  <span class="story__date">{months(s)}</span>
+                  <h3 class="story__title">{s.title[locale]}</h3>
+                  <ul class="story__links" aria-label={t.read}>
+                    {s.articles.map((a) => (
+                      <li><a class="chip chip--sm" href={a.url} title={a.headline} rel="noopener" target="_blank">{label(s, a)}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </Fragment>
+    ))}
+  </div>
+</section>

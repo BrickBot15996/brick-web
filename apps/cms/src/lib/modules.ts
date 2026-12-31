@@ -28,6 +28,7 @@ export const MODULES: CmsModule[] = [
   { id: 'blog', label: 'BrickLog', path: '/blog', icon: 'blog', requires: 'cms.website', group: 'website', blurb: 'Posts and topics' },
   { id: 'join', label: 'Join page', path: '/join', icon: 'join', requires: 'cms.website', group: 'website', blurb: 'Departments and who can join' },
   { id: 'support', label: 'Sponsors', path: '/support', icon: 'support', requires: 'cms.website', group: 'website', blurb: 'Sponsors, packages, documents' },
+  { id: 'coverage', label: 'In the press', path: '/coverage', icon: 'megaphone', requires: 'cms.website', group: 'website', blurb: 'What the press wrote about us' },
   { id: 'press', label: 'Press kit', path: '/press', icon: 'press', requires: 'cms.website', group: 'website', blurb: 'Logos, photos and texts for the press' },
   { id: 'settings', label: 'Site settings', path: '/settings', icon: 'settings', requires: 'cms.website', group: 'website', blurb: 'Contact, address, bank details, social links, footer' },
   { id: 'linktree', label: 'Linktree', path: '/linktree', icon: 'link', requires: 'cms.links', group: 'links', blurb: 'Link cards and icon order' },

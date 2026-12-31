@@ -1,0 +1,12 @@
+---
+// A dynamic route only so that a hidden page builds nothing (SHOW_COVERAGE).
+import Base from '../../layouts/Base.astro';
+import Page from '../../components/pages/Coverage.astro';
+import { meta } from '../../lib/meta';
+import { SHOW_COVERAGE } from '../../lib/site';
+export const getStaticPaths = () => (SHOW_COVERAGE ? [{ params: { coverage: 'in-the-press' } }] : []);
+const m = meta.coverage!.en;
+---
+<Base locale="en" route="coverage" title={m.title} description={m.description}>
+  <Page locale="en" />
+</Base>

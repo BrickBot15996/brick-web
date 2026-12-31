@@ -118,6 +118,8 @@ export function createContent(env: ContentEnv) {
       required('home_hero', await one('home_hero', s.hero)), await rows('faq_items', s.faq, 'sort'),
       required('form230_callout', await one('form230_callout', s.form230)), await loadMedia())),
     loadPress: () => once('press', async () => map.mapPress(required('press_kit', await one('press_kit', s.press)), await loadMedia())),
+    /** Press coverage, newest story first. */
+    loadCoverage: () => once('coverage', async () => map.mapCoverage(await rows('press_stories', s.pressStory), await loadMedia())),
     /** Contact, address, association and the social icons (the Website entry included; the links page leaves it out). */
     loadSiteSettings: () => once('settings', async () => map.mapSettings(required('site_settings', await one('site_settings', s.settings)), await loadSocials(), await loadMedia())),
     loadSocials,

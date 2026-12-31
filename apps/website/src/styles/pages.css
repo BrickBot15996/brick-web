@@ -551,6 +551,30 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
 .sbuild__body .btn { margin-top: 6px; }
 @supports (corner-shape: squircle) { .sbuild__media { corner-shape: squircle; } }
 
+/* press coverage: one card per story, with a link to each outlet that ran it; the lead story is wide */
+.stories { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.story { --pad: 10px; display: flex; flex-direction: column; height: 100%; padding: var(--pad); }
+.story__photo { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-in); }
+@supports (corner-shape: squircle) { .story__photo { corner-shape: squircle; } }
+.story__photo img { width: 100%; height: 100%; object-fit: cover; }
+.story__body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 20px 14px 14px; }
+.story__date::first-letter { text-transform: uppercase; } /* Romanian month names are lowercase */
+.story__date { display: block; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.story__title { font-weight: 800; font-size: clamp(1.25rem, 1.6vw, 1.45rem); line-height: 1.15; font-stretch: 110%; text-wrap: balance; }
+.story__links { list-style: none; padding: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.story__links a { display: inline-flex; align-items: center; text-decoration: none; background: var(--surface-2); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .story__links a:hover { color: var(--yellow); border-color: var(--yellow); } }
+.stories > .is-lead { grid-column: 1 / -1; }
+.is-lead .story::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--yellow); border-radius: inherit; corner-shape: inherit; pointer-events: none; }
+.is-lead .tag { align-self: flex-start; }
+.stories__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin: clamp(48px, 5vw, 72px) 0 24px; }
+.stories__head span { color: var(--ink-2); }
+.is-lead .story { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.is-lead .story__body { justify-content: center; gap: 16px; padding: clamp(20px, 3vw, 44px); }
+.is-lead .story__title { font-size: clamp(1.6rem, 2.9vw, 2.5rem); line-height: 1.08; }
+.is-lead .story__photo { aspect-ratio: auto; min-height: 100%; }
+.is-lead .story__photo img { aspect-ratio: 3 / 2; }
+
 /* ───────── responsive ───────── */
 @media (max-width: 1020px) {
   .phead__h, .phead__side { grid-column: 1 / -1; }
@@ -561,11 +585,22 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
   .cform, .direct { grid-column: 1 / -1; }
   .shead__title, .shead__photo { grid-column: 1 / -1; }
   .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .projs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projs, .stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .phead__photo, .article__cover { aspect-ratio: 4 / 3; }
   .rows--two { grid-template-columns: 1fr; }
+  .stories { grid-template-columns: 1fr; gap: 12px; }
+  .story { --pad: 5px; } /* the phone board corner is small: more padding would leave no concentric inner corner */
+  li:not(.is-lead) > .story { display: grid; grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 14px; }
+  li:not(.is-lead) > .story .story__body { display: contents; }
+  li:not(.is-lead) > .story .story__photo { grid-row: 1 / 3; align-self: start; aspect-ratio: 1; }
+  li:not(.is-lead) > .story .story__date { padding: 8px 10px 4px 0; font-size: 0.9rem; }
+  li:not(.is-lead) > .story .story__title { padding-right: 10px; font-size: 1.15rem; }
+  li:not(.is-lead) > .story .story__links { grid-column: 1 / -1; padding: 12px 8px 8px; }
+  .is-lead .story { display: flex; }
+  .is-lead .story__body { padding: 20px 15px 15px; }
+  .is-lead .story__photo { min-height: 0; }
   .tiers__table { display: none; }
   .tiers__list { display: block; }
   .give, .descs, .groups, .empty, .lost__grid, .projs, .pboard--stats, .sbuild--two, .sbuild--one .sbuild__card { grid-template-columns: 1fr; }

@@ -6,7 +6,7 @@
 import { content } from './content';
 import { fullSrc } from './cdn';
 import { projectPagesOf } from './projects';
-import type { RouteId } from './site';
+import { SHOW_COVERAGE, type RouteId } from './site';
 
 const PAGES: Partial<Record<RouteId, string>> = {
   about: 'site/story/our-story.nokbu7',
@@ -17,6 +17,7 @@ const PAGES: Partial<Record<RouteId, string>> = {
   partners: 'gallery/biobuzz/dsc03665-1.4mno6y',
   sponsors: 'gallery/decode/gala-sponsorilor.qu7yte',
   press: 'gallery/decode/dsc09653.9pbuvj',
+  ...(SHOW_COVERAGE ? { coverage: 'gallery/decode/dsc09653.9pbuvj' } : {}),
   contact: 'site/june-first.p7do4k',
 };
 

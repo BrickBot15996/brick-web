@@ -17,6 +17,7 @@ const PAGES: [name: string, en: string, ro: string][] = [
   ['Donate', 'donate', 'doneaza'],
   ['Our Sponsors', 'sponsors', 'sponsori'],
   ['Press Kit', 'press', 'presa'],
+  ['In the Press', 'in-the-press', 'aparitii-in-presa'],
   ['Contact', 'contact', 'contact'],
   ['Terms', 'terms', 'termeni-si-conditii'],
   ['Privacy', 'privacy', 'politica-de-confidentialitate'],

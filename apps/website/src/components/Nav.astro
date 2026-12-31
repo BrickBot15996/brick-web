@@ -2,7 +2,7 @@
 import Brand from '@brickbot/ui/astro/Brand.astro';
 import Icon, { type IconName } from './Icon.astro';
 import type { ImageRef } from '@brickbot/content';
-import { routes, type Locale, type RouteId } from '../lib/site';
+import { routes, SHOW_COVERAGE, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { content } from '../lib/content';
 import { projectIcon } from '../lib/projects';
@@ -22,8 +22,8 @@ const at = (href: string) => (href === here ? 'page' : undefined);
 interface Item { label: string; sub?: string; href: string; logo?: ImageRef; icon?: IconName; external?: boolean; white?: boolean }
 interface Group { id: string; label: string; href: string; ids: RouteId[]; items?: Item[]; grid?: boolean }
 const groups: Group[] = [
-  { id: 'about', label: t.about, href: r('about'), ids: ['about', 'team', 'gallery'],
-    items: [{ label: t.story, href: r('about'), icon: 'flag' }, { label: t.team, href: r('team'), icon: 'users' }, { label: t.gallery, href: r('gallery'), icon: 'camera' }] },
+  { id: 'about', label: t.about, href: r('about'), ids: ['about', 'team', 'gallery', 'coverage', 'press'],
+    items: [{ label: t.story, href: r('about'), icon: 'flag' }, { label: t.team, href: r('team'), icon: 'users' }, { label: t.gallery, href: r('gallery'), icon: 'camera' }, ...(SHOW_COVERAGE ? [{ label: t.coverage, href: r('coverage'), icon: 'megaphone' } satisfies Item] : []), { label: t.press, href: r('press'), icon: 'document' }] },
   { id: 'seasons', label: t.seasons, href: `${r('seasons')}${currentSeasonOf(seasons).slug}/`, ids: ['seasons'], grid: true,
     items: seasons.map((s) => ({ label: s.name, sub: s.years, href: `${r('seasons')}${s.slug}/`, logo: s.gameLogo ?? media.img('brand/logo.svg') })) },
   { id: 'projects', label: t.projects, href: r('projects'), ids: ['projects'], grid: true,
@@ -31,8 +31,8 @@ const groups: Group[] = [
   // Hidden while no post is published (also in the footer and the sitemap); the first post brings it back.
   ...(posts.length ? [{ id: 'blog', label: t.blog, href: r('blog'), ids: ['blog'] } satisfies Group] : []),
   { id: 'join', label: t.join, href: r('join'), ids: ['join'] },
-  { id: 'support', label: t.support, href: r('partners'), ids: ['partners', 'donate', 'sponsors', 'press'],
-    items: [{ label: t.partners, href: r('partners'), icon: 'coin' }, { label: t.donate, href: r('donate'), icon: 'heart' }, { label: t.sponsors, href: r('sponsors'), icon: 'star' }, { label: t.press, href: r('press'), icon: 'megaphone' }] },
+  { id: 'support', label: t.support, href: r('partners'), ids: ['partners', 'donate', 'sponsors'],
+    items: [{ label: t.partners, href: r('partners'), icon: 'coin' }, { label: t.donate, href: r('donate'), icon: 'heart' }, { label: t.sponsors, href: r('sponsors'), icon: 'star' }] },
   { id: 'contact', label: t.contact, href: r('contact'), ids: ['contact'] },
 ];
 const ext = (it: Item) => (it.external ? { rel: 'noopener', target: '_blank' } : {});

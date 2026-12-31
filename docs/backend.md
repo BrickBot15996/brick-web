@@ -228,6 +228,7 @@ Every table below has the four `created_at/created_by/updated_at/updated_by` col
 | `faq_items` | FAQ, `sort` | home-faq / `Faq` | W | website |
 | `form230_callout` | Single row: callout window, text, link | home-faq / `Form230` | W | website |
 | `press_kit` | Single row: marks, photos, descriptions, contact email | press / `PressKit` | W | website |
+| `press_stories` | Press coverage, one row per story: bilingual `title`, `photo` (CDN key), `featured`, `articles` (`[{outlet, date, headline, url}]`, at least one). Added by `20261231100000_press_stories.sql` with the stories found up to 2026-12-31 | coverage / `Story` | W | website |
 | `site_settings` | Single row: email, address, maps, association; `natie_bar` (CDN key of the footer's Nație prin Educație logo bar, nullable: no bar), `donate_photo` (CDN key of the donation pop-up's photo) | settings / `SiteSettings` | W | website |
 | `social_links` | One row per network, `sort` = icon order; shared by both sites | settings + linktree / `SocialLink` | W +read (reorder through `reorder_socials`) | website + links |
 | `link_cards` | Linktree cards, `sort`; highlighted cards also use `image` (CDN key), `image_position` (`"50% 35%"` object-position) and `note` (<= 80 chars) | linktree / `LinkCard` | L | links |

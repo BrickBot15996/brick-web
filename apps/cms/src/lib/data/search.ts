@@ -71,6 +71,7 @@ const WORDS: Record<string, string> = {
   blog: 'blog, bricklog, news, posts, articles, stiri, articole',
   join: 'join, apply, recruits, alatura-te, recrutare, inscriere',
   support: 'sponsors, support, partners, sponsori, parteneri',
+  coverage: 'press coverage, articles, news, media appearances, aparitii in presa, articole, stiri',
   press: 'press, media kit, presa',
   settings: 'settings, setari, contact, footer',
   linktree: 'links, linktree, cards, linkuri',

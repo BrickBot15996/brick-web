@@ -12,6 +12,7 @@ const TABLES: Record<string, string> = {
   short_urls: 'Short links',
   link_cards: 'Linktree cards',
   site_settings: 'Site settings',
+  press_stories: 'In the press',
   press_kit: 'Press kit',
   press_assets: 'Press kit',
   faq_items: 'FAQ questions',

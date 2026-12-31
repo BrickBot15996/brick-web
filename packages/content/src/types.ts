@@ -124,6 +124,11 @@ export interface Team {
   join: { requirements: Bilingual; departments: Department[] };
 }
 
+// ───────── press coverage ─────────
+export interface PressArticle { outlet: string; /** YYYY-MM-DD */ date: string; /** As published. */ headline: string; url: string }
+/** A story about the team, with every article that ran it (newest first). */
+export interface PressStory { id: string; title: Bilingual; photo: ImageRef; featured: boolean; articles: PressArticle[] }
+
 // ───────── home, press, settings ─────────
 export interface Hero { tagline: Bilingual; intro: Bilingual; mediaType: 'image' | 'video'; image: ImageRef | null; /** mp4 CDN key */ video: string | null; poster: ImageRef | null }
 export interface Faq { id: string; question: Bilingual; /** Markdown */ answer: Bilingual }

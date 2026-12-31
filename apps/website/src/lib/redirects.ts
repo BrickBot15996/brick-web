@@ -4,7 +4,7 @@
  * Rendered at build time by src/pages/redirects.txt.ts; astro.config.mjs renames it to `_redirects` once the build is done.
  */
 import type { Project, Season, ShortUrl } from '@brickbot/content';
-import { routes } from './site';
+import { routes, SHOW_COVERAGE } from './site';
 import { currentSeasonOf } from './seasons';
 
 /** Old addresses that stay in force (CLAUDE.md §3.12). */
@@ -54,7 +54,7 @@ export function renderRedirects(shorts: ShortUrl[], projects: Project[], seasons
   // Pages are folders ("/en/contact/"). Without these, Workers answers the slashless form with a 307 (temporary);
   // the old site's URLs were all slashless, so they get a permanent redirect instead (SEO-REVIEW.md M2).
   lines.push('', '# Slashless page addresses, permanent');
-  for (const r of Object.values(routes)) if (r !== routes.seasons) for (const path of [r.en, r.ro]) lines.push(`${path.slice(0, -1)}  ${path}  301`);
+  for (const r of Object.values(routes)) if (r !== routes.seasons && (r !== routes.coverage || SHOW_COVERAGE)) for (const path of [r.en, r.ro]) lines.push(`${path.slice(0, -1)}  ${path}  301`);
 
   // There is no seasons index page: /seasons/ opens the current season. Temporary, since the current season changes each year.
   const current = seasons.length ? currentSeasonOf(seasons) : undefined;

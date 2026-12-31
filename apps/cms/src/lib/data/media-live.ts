@@ -98,6 +98,7 @@ const USERS: { table: string; cols: string; hint: string; href: (r: Record<strin
   { table: 'support_docs', cols: '*', hint: 'Support', href: () => '/support', label: () => 'Sample contract' },
   { table: 'sponsor_decks', cols: '*', hint: 'Support', href: () => '/support', label: (r) => `Sponsor deck, ${r.season_id}` },
   { table: 'home_hero', cols: '*', hint: 'Homepage', href: () => '/home-faq/hero', label: () => 'Home hero' },
+  { table: 'press_stories', cols: 'id, title, photo', hint: 'In the press', href: (r) => `/coverage/${r.id}`, label: (r) => en(r.title, 'A press story') },
   { table: 'press_kit', cols: '*', hint: 'Press kit', href: () => '/press', label: () => 'The press kit' },
   { table: 'site_settings', cols: 'id, natie_bar, donate_photo', hint: 'Site settings', href: () => '/settings', label: () => 'Site settings' },
   { table: 'link_cards', cols: '*', hint: 'Linktree', href: () => '/linktree', label: (r) => String(r.title ?? 'A link card') },

@@ -53,6 +53,7 @@ export const TABLES: Record<string, Table> = {
   home_hero: { schema: s.hero, permission: W, rows: 'one', noun: 'home hero', module: 'Home & FAQ', href: () => '/home-faq/hero', about: 'Tagline, intro and media at the top of the homepage. A video needs a poster.' },
   faq_items: { schema: s.faq, permission: W, id: 'auto', noun: 'FAQ question', module: 'Home & FAQ', href: (id) => `/home-faq/faq/${id}`, about: 'Homepage FAQ. Answers are Markdown.' },
   form230_callout: { schema: s.form230, permission: W, rows: 'one', noun: 'Form 230 callout', module: 'Home & FAQ', href: () => '/home-faq/form-230', about: 'The tax redirect notice and the days it shows.' },
+  press_stories: { schema: s.pressStory, permission: W, id: 'auto', noun: 'press story', module: 'In the press', href: (id) => `/coverage/${id}`, about: 'What the press wrote about the team, one row per story. `articles` lists every article that ran it: outlet, date (YYYY-MM-DD), the headline as published and the link. Keep at most one story `featured`.' },
   press_kit: { schema: s.press, permission: W, rows: 'one', noun: 'press kit', module: 'Press kit', href: () => '/press', about: 'Logos, press photos, descriptions and contact.' },
   site_settings: {
     schema: s.settings, permission: W, rows: 'one', noun: 'site settings', module: 'Site settings', href: () => '/settings',

@@ -118,3 +118,12 @@ test('mapSponsors: in the order the database gives', () => {
   const row = (id) => ({ id, name: id, logo: null, website: '', season_id: 'decode' });
   assert.deepEqual(map.mapSponsors([row('a'), row('b'), row('c')], ['c', 'a', 'b'], media).map((x) => x.id), ['c', 'a', 'b']);
 });
+
+test('mapCoverage: stories and their articles newest first; bad links and dates are refused', () => {
+  const art = (date) => ({ outlet: 'O', date, headline: 'H', url: 'https://o.test/' + date });
+  const row = (id, ...dates) => ({ id, title: bi(id), photo: 'brand/logo.svg', featured: false, articles: dates.map(art) });
+  const out = map.mapCoverage([row('old', '2018-03-01'), row('new', '2026-03-02', '2026-04-09'), row('mid', '2026-04-01')], media);
+  assert.deepEqual(out.map((x) => [x.id, x.articles[0].date]), [['new', '2026-04-09'], ['mid', '2026-04-01'], ['old', '2018-03-01']]);
+  for (const bad of [{ ...art('2026-01-01'), url: 'javascript:alert(1)' }, art('2026-01')]) assert.equal(s.pressStory.safeParse({ ...row('x', '2026-01-01'), articles: [bad] }).success, false);
+  assert.equal(s.pressStory.safeParse(row('empty')).success, false);
+});

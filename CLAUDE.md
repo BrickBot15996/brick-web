@@ -107,8 +107,9 @@ The page contents below describe **what is available and what matters, not a fix
 About ▾         Seasons    Projects ▾                 BrickLog    Join    Support ▾           Contact    EN/RO
 ├ Our Story                ├ every project, with its logo                   ├ Partner with Us
 ├ The Team                 │  (two columns; Projects itself                ├ Donate
-└ Gallery                  │  opens the projects page)                     ├ Our Sponsors
-                                                                            └ Press Kit
+├ Gallery                  │  opens the projects page)                     └ Our Sponsors
+├ In the press (hidden, §3.8b)
+└ Press Kit
 ```
 
 On mobile the burger menu lists the top-level items; About, Projects and Support Us open their own sub-panel with a Back button.
@@ -131,6 +132,7 @@ The design agent picks the primary call to action.
 | Donate | `/en/donate` | `/ro/doneaza` |
 | Our Sponsors | `/en/sponsors` | `/ro/sponsori` |
 | Press Kit | `/en/press` | `/ro/presa` |
+| In the press (hidden) | `/en/in-the-press` | `/ro/aparitii-in-presa` |
 | Contact | `/en/contact` | `/ro/contact` |
 | Terms | `/en/terms` | `/ro/termeni-si-conditii` |
 | Privacy | `/en/privacy` | `/ro/politica-de-confidentialitate` |
@@ -223,6 +225,9 @@ Photos and videos showing the **fun, human side** of the team and of competition
   - **Association details:** Asociația BrickBot, CIF 50846996, Banca Transilvania (Focșani subsidiary), IBAN `RO05BTRLEURCRT0690572901` with a copy button.
 - **Our Sponsors:** the current season's sponsors with logos and links. **No visible tier grouping.** Tiers are stored in the database but not displayed; they only set the order (bigger packages first, then by name; owner, 2026-12-29), which the sites read from `sponsor_order()`.
 - **Press Kit:** logos (SVG/PNG, light/dark), wordmark, approved team and robot photos, a short and a long team description (EN + RO), and the contact for press. All files are managed in the CMS and stored in R2.
+
+#### 3.8b In the press
+What the press wrote about the team: one card per story (photo, our own bilingual title, a link to every outlet that ran it), newest first, with the featured story on top. Managed in the CMS (In the press module). **Hidden until the owner says so** (2026-12-31): `SHOW_COVERAGE` in `apps/website/src/lib/site.ts` keeps it to local development.
 
 #### 3.9 Contact
 - **Contact form:** name, email, department, subject, message, Turnstile.
@@ -345,6 +350,7 @@ Modules, each gated by a permission. The sidebar shows only the modules the user
 | Projects | `cms.website` | Projects (name, slug, summary, logo, optional external URL, impact numbers, longer copy, at-a-glance facts, photos, partners, order); they double as the BrickLog project tags |
 | Sponsors | `cms.website` | Sponsors (logo, link, season, tier: internal only), tiers and benefits, sponsor deck, sample contract |
 | Homepage | `cms.website` | Hero media, impact numbers, FAQ items, Form 230 callout dates |
+| In the press | `cms.website` | Stories about the team: title, photo, featured, and every article (outlet, date, headline, link) |
 | Press kit | `cms.website` | Assets and descriptions |
 | Site settings | `cms.website` | Contact email, address, Google Maps link, association details (CIF, bank, IBAN), social links, the donation pop-up photo, the Nație prin Educație footer logo bar |
 | Linktree | `cms.links` | Link cards, social icon order |

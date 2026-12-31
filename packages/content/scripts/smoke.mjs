@@ -2,7 +2,7 @@
 import { createContent } from '../src/content.ts';
 const c = createContent(process.env);
 const out = {};
-for (const k of ['Seasons', 'Projects', 'Blog', 'Gallery', 'Sponsors', 'Support', 'Team', 'Home', 'Press', 'SiteSettings', 'Socials', 'LinkCards', 'ShortUrls']) {
+for (const k of ['Seasons', 'Projects', 'Blog', 'Gallery', 'Sponsors', 'Support', 'Team', 'Home', 'Press', 'Coverage', 'SiteSettings', 'Socials', 'LinkCards', 'ShortUrls']) {
   const v = await c['load' + k]();
   out[k] = Array.isArray(v) ? v.length : Object.keys(v).join(',');
 }

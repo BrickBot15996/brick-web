@@ -1,7 +1,7 @@
 ---
 import Brand from '@brickbot/ui/astro/Brand.astro';
 import Socials from './Socials.astro';
-import { routes, type Locale, type RouteId } from '../lib/site';
+import { routes, SHOW_COVERAGE, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
 import { cdn } from '../lib/cdn';
 import Img from './Img.astro';
@@ -25,11 +25,11 @@ const year = new Date().getFullYear();
     </div>
     <nav class="footer__cols" aria-label={locale === 'en' ? 'Footer' : 'Subsol'}>
       <div><h2>{f.cols.about}</h2><ul>
-        <li><a href={r('about')}>{n.story}</a></li><li><a href={r('team')}>{n.team}</a></li><li><a href={r('gallery')}>{n.gallery}</a></li></ul></div>
+        <li><a href={r('about')}>{n.story}</a></li><li><a href={r('team')}>{n.team}</a></li><li><a href={r('gallery')}>{n.gallery}</a></li>{SHOW_COVERAGE && <li><a href={r('coverage')}>{n.coverage}</a></li>}<li><a href={r('press')}>{n.press}</a></li></ul></div>
       <div><h2>{f.cols.team}</h2><ul>
         <li><a href={`${r('seasons')}${currentSeasonOf(seasons).slug}/`}>{n.seasons}</a></li><li><a href={r('projects')}>{n.projects}</a></li>{posts.length > 0 && <li><a href={r('blog')}>{n.blog}</a></li>}<li><a href={r('join')}>{n.join}</a></li></ul></div>
       <div><h2>{f.cols.support}</h2><ul>
-        <li><a href={r('partners')}>{n.partners}</a></li><li><a href={r('donate')}>{n.donate}</a></li><li><a href={r('sponsors')}>{n.sponsors}</a></li><li><a href={r('press')}>{n.press}</a></li></ul></div>
+        <li><a href={r('partners')}>{n.partners}</a></li><li><a href={r('donate')}>{n.donate}</a></li><li><a href={r('sponsors')}>{n.sponsors}</a></li></ul></div>
       <div><h2>{f.cols.contact}</h2><ul>
         <li><a href={`mailto:${email}`}>{email}</a></li><li><a href={r('contact')}>{f.form}</a></li>
         <li><a class="footer__addr" href={mapsLink || r('contact')} rel={mapsLink ? 'noopener' : undefined} target={mapsLink ? '_blank' : undefined}><address>{address[locale]}</address></a></li></ul></div>

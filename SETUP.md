@@ -138,6 +138,10 @@ PNGs uploaded to `brand/` stay PNG. Until both steps are done, the CMS refuses t
 - [x] **Apply the migration** to the production project (done 2026-12-28): `supabase db push --remote` (`20261229120000_media_brand_png.sql`).
 - [x] **Deploy the function** (done 2026-12-28): `supabase functions deploy media`.
 
+### In the press
+The articles about the team (CMS → In the press). The website page is hidden until the owner says so (`SHOW_COVERAGE` in `apps/website/src/lib/site.ts`).
+- [ ] **Apply the migration** to the production project before `main` is pushed, or the new CMS section shows an error: `supabase db push --remote` (`20261231100000_press_stories.sql`; it also adds the first 32 stories).
+
 ### Publish button
 The CMS Publish button needs these steps (the code is ready; details in `docs/backend.md` "Publishing").
 - [x] **Deploy hooks.** Workers & Pages → the project (`brickbot-website`, then `brickbot-links`) → Settings → Build → *Deploy Hooks* → add one for branch `main`. Copy each URL into the root `.env` as `DEPLOY_HOOK_WEBSITE` and `DEPLOY_HOOK_LINKS`.

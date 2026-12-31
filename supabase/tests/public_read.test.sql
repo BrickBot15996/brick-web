@@ -1,7 +1,7 @@
 -- Public read for the static sites (20261130100000_public_read.sql): exercised as `anon`.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(44);
+select plan(46);
 
 -- Fixtures (as postgres).
 insert into public.seasons (id, game, years) values ('pr-test', 'Test Game', '2090–91');
@@ -37,6 +37,8 @@ select lives_ok($$select key, kind, width, height, widths, poster from public.me
 select is((select count(*) from public.media where key = 'seasons/pr-test/team-photo.k3f9a2')::int, 1, 'media row visible');
 select lives_ok($$select id, slug, title, body, cover, topics, projects, season_id, status, publish_at, published_at, seo, updated_at from public.blog_posts$$, 'blog_posts readable');
 
+select lives_ok($$select id, title, photo, featured, articles from public.press_stories$$, 'press_stories readable');
+
 -- Internal columns are denied (42501).
 select throws_ok($$select created_by from public.seasons$$, '42501', null, 'seasons.created_by denied');
 select throws_ok($$select updated_by from public.blog_posts$$, '42501', null, 'blog_posts.updated_by denied');
@@ -45,6 +47,7 @@ select throws_ok($$select tier_id from public.sponsors$$, '42501', null, 'sponso
 select throws_ok($$select * from public.sponsors$$, '42501', null, 'select * on sponsors denied');
 select throws_ok($$select uploaded_by from public.media$$, '42501', null, 'media.uploaded_by denied');
 select throws_ok($$select updated_by from public.link_cards$$, '42501', null, 'link_cards.updated_by denied');
+select throws_ok($$select updated_by from public.press_stories$$, '42501', null, 'press_stories.updated_by denied');
 select throws_ok($$select label from public.home_hero$$, '42501', null, 'single-row label denied');
 
 -- Blog visibility.
@@ -77,7 +80,7 @@ reset role;
 select is((select string_agg(distinct table_name, ',' order by table_name) from information_schema.column_privileges
   where grantee = 'anon' and table_schema = 'public' and privilege_type <> 'SELECT'), null, 'anon has only SELECT privileges');
 select is((select count(distinct table_name)::int from information_schema.column_privileges
-  where grantee = 'anon' and table_schema = 'public'), 30, 'anon touches exactly the 30 site tables');
+  where grantee = 'anon' and table_schema = 'public'), 31, 'anon touches exactly the 31 site tables');
 
 select * from finish();
 rollback;
