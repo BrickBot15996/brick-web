@@ -2,7 +2,7 @@
 
 Monorepo for every web platform of BrickBot, the FIRST Tech Challenge robotics team of "Unirea" National College (CNU), Focșani, Romania, run legally by **Asociația BrickBot** (an NGO).
 
-**Status (2026-12-29):** the website is on its development domain (`dev.brickbot.ro`); the linktree, CMS, auth and stock are live on their final domains (`links.`/`cms.`/`auth.`/`stock.brickbot.ro`; `dev.links.brickbot.ro` no longer exists). `apps/showcase` is not deployed yet (SETUP.md "Apps showcase"). The CDN bucket serves at `cdn-next.brickbot.ro`. The rest of the production cutover (`brickbot.ro` and its indexing, `cdn.brickbot.ro`) is still pending; the steps are in SETUP.md §3. The content plan, stack, CDN structure and brand basics are approved (see §12 for the brand). Beyond those brand basics, the design agent has full creative freedom.
+**Status (2026-12-31):** every app is live on its final domain: the website on `brickbot.ro` (indexed), and `links.`/`cms.`/`auth.`/`stock.`/`apps.brickbot.ro`. The CDN bucket still serves at `cdn-next.brickbot.ro`; its move to `cdn.brickbot.ro` and the clean-up of the old site are pending (SETUP.md §3). The content plan, stack, CDN structure and brand basics are approved (see §12 for the brand). Beyond those brand basics, the design agent has full creative freedom.
 
 **Hard constraint:** free tiers only, across the whole stack.
 
@@ -432,7 +432,7 @@ The owner's account and infrastructure setup is tracked in **`SETUP.md`**. Read 
 
 **Git commits (owner, 2026-11-29):** agents never add themselves as authors or co-authors. No `Co-Authored-By`, `Claude-Session` or similar attribution trailers in commit messages, and no "Generated with" lines in pull request descriptions.
 
-**Git branches (owner, 2026-11-30):** two branches only. `main` is what the apps deploy from: Workers Builds deploy it to the live domains, and the website to `dev.brickbot.ro` until its cutover (SETUP.md §3), and the Supabase production project is the live backend. `dev` is where all work happens, for every app and for shared code alike; the apps are too tightly knit for separate branches. Do not create per-app or per-feature branches. Commit to `dev` whenever the work calls for it. Merging `dev` into `main` and pushing `main` waits for the owner's go-ahead, except for changes that are large or impactful, which agents may merge and push without asking. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
+**Git branches (owner, 2026-11-30):** two branches only. `main` is what the apps deploy from: Workers Builds deploy it to the live domains, the website included, and the Supabase production project is the live backend. `dev` is where all work happens, for every app and for shared code alike; the apps are too tightly knit for separate branches. Do not create per-app or per-feature branches. Commit to `dev` whenever the work calls for it. Merging `dev` into `main` and pushing `main` waits for the owner's go-ahead, except for changes that are large or impactful, which agents may merge and push without asking. Every push to `main` rebuilds the sites, so keep `main` pushes deliberate.
 
 **Subagents (owner, 2026-12-28):** hand independent work to a subagent, especially when the owner sends a new, unrelated request while you are busy with another. Give it a clear brief, keep it out of the files you are editing, and review its result before committing.
 

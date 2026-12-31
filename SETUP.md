@@ -12,7 +12,7 @@ Accounts and infrastructure that must exist before (or while) the apps are built
 - [x] DNS for brickbot.ro is managed by Cloudflare.
 - [x] R2 bucket exists. Until launch it is served at `cdn-next.brickbot.ro` (`cdn.brickbot.ro` still serves the old site; see §3).
 - [x] This repo belongs to the BrickBot GitHub org.
-- [x] All five apps are deployed (checked 2026-12-29). The website runs on its development domain, `dev.brickbot.ro`; `cms.`, `auth.` and `stock.brickbot.ro` serve the new builds on their final hostnames, and so does `links.brickbot.ro` since 2026-12-28 (`dev.links.brickbot.ro` no longer exists; the linktree's `CDN_URL` is still `cdn-next.brickbot.ro`); `brickbot.ro` still serves the old site, so the rest of the cutover in §3 is pending.
+- [x] All five apps are deployed (checked 2026-12-29). The website runs on its development domain, `dev.brickbot.ro`; `cms.`, `auth.` and `stock.brickbot.ro` serve the new builds on their final hostnames, and so does `links.brickbot.ro` since 2026-12-28 (`dev.links.brickbot.ro` no longer exists; the linktree's `CDN_URL` is still `cdn-next.brickbot.ro`); `brickbot.ro` serves the new website since 2026-12-31. The CDN move in §3 is pending.
 
 ---
 
@@ -102,7 +102,7 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 - [x] **R2 CORS for the site origins.** The logo and wordmark are CSS masks, which browsers fetch with CORS, so the bucket's CORS policy must allow `GET` from these origins (add to AllowedOrigins): `https://dev.brickbot.ro`, `https://brickbot.ro`, `https://links.brickbot.ro`, `http://127.0.0.1:4321`, `http://127.0.0.1:4322`.
 - [x] **Deploy hooks.** Create a deploy hook for `website` and for `links` in each project's build settings. The CMS "Publish" button and the scheduler call these URLs.
 - [x] **Localhost redirect URLs** in Supabase, and the final dev ports in the R2 CORS policy.
-- [ ] **Response header rule for SVGs on the CDN** (security; checked 2026-12-31: `cdn-next.brickbot.ro` does not send these headers, so the rule is missing or not matching). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
+- [x] **Response header rule for SVGs on the CDN** (security; both hostnames checked 2026-12-31). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
   - Match: hostname is `cdn-next.brickbot.ro` or `cdn.brickbot.ro`, **and** URI Path ends with `.svg`.
   - Set static headers: `Content-Security-Policy` = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox` and `X-Content-Type-Options` = `nosniff`.
   - Why: the login cookie is shared with every `brickbot.ro` subdomain, so a scripted SVG opened as a page on the CDN could read it. SVGs still show up inside `<img>` tags.
@@ -187,21 +187,21 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   ```
 - [x] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
 
-## 3. Cutover (planned for 2027-01-01; the public site still runs on the old Vercel project)
+## 3. Cutover (the website has been live on `brickbot.ro` since 2026-12-31; the CDN move and the clean-up are pending)
 The website moves first; the CDN moves an hour or more later. `brickbot.ro` is already proxied by Cloudflare in front of Vercel, so a Worker Route takes over at once, without a DNS change, and deleting it brings the old site back.
 
 ### Before launch day
 - [x] **Push the favicon** (done 2026-12-31).
-- [ ] **SVG header rule**: fix it (§2 "Response header rule for SVGs on the CDN") and make it match both `cdn-next.brickbot.ro` and `cdn.brickbot.ro`.
+- [x] **SVG header rule** (done and checked 2026-12-31): fix it (§2 "Response header rule for SVGs on the CDN") and make it match both `cdn-next.brickbot.ro` and `cdn.brickbot.ro`.
 - [x] **Redirect `www`** (done and checked 2026-12-31). Rules → Redirect Rules → *Create rule*: hostname equals `www.brickbot.ro` → dynamic redirect to `concat("https://brickbot.ro", http.request.uri.path)`, status **301**, *Preserve query string* on. It runs before Vercel, so no DNS change is needed yet. Check: `curl -I https://www.brickbot.ro/en/team/` answers 301 to `https://brickbot.ro/en/team/`.
 - [x] **Google Search Console** (done). Confirm that `brickbot.ro` is a verified *Domain* property (TXT record in Cloudflare DNS; it covers every subdomain) and export the current queries and pages as a baseline.
 - [ ] **Old Cache Rules.** Caching → Cache Rules: disable "Cache everything 1 month" (it matches all requests, on every subdomain). Leave "Cache media 1 month" (`cdn.brickbot.ro`) for the CDN step below. There are no Page Rules.
 - [ ] **Freeze CMS publishing** until the website has switched.
 
 ### Website
-1. [ ] **Turn indexing on.** In the `brickbot-website` build variables set `SITE_URL=https://brickbot.ro` and keep `CDN_URL=https://cdn-next.brickbot.ro`, then rebuild. Search engines are allowed automatically only when the host is exactly `brickbot.ro`.
-2. [ ] **Check the build on `dev.brickbot.ro`:** `/robots.txt` says `Allow: /`, there is no development banner, and canonicals point to `brickbot.ro`.
-3. [ ] **Go live.** `brickbot-website` → Settings → Domains & Routes → add the **Route** `brickbot.ro/*`. Not `*.brickbot.ro/*` (it would catch the other apps), and not a Custom Domain (it needs the existing DNS record deleted first, which leaves a gap).
+1. [x] **Turn indexing on.** In the `brickbot-website` build variables set `SITE_URL=https://brickbot.ro` and keep `CDN_URL=https://cdn-next.brickbot.ro`, then rebuild. Search engines are allowed automatically only when the host is exactly `brickbot.ro`.
+2. [x] **Check the build on `dev.brickbot.ro`:** `/robots.txt` says `Allow: /`, there is no development banner, and canonicals point to `brickbot.ro`.
+3. [x] **Go live** (2026-12-31). `brickbot-website` → Settings → Domains & Routes → add the **Route** `brickbot.ro/*`. Not `*.brickbot.ro/*` (it would catch the other apps), and not a Custom Domain (it needs the existing DNS record deleted first, which leaves a gap).
 4. [ ] **Purge** the hostname `brickbot.ro` (Caching → Purge Cache → Hostname).
 5. [ ] **Test** on a phone and a computer: `/`, `/en/`, `/ro/`, `/en/our-team`, `/apply`, a `www` link, a real contact message and a small donation.
 6. [ ] **Links from the other apps.** Set `SITE_URL=https://brickbot.ro` in the `brickbot-apps` build, and in the CMS and auth builds if it is set there, then rebuild them.
