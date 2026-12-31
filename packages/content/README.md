@@ -61,7 +61,7 @@ Lists are ordered (`sort`, newest first for seasons/posts). Types are exported f
 `createContent` also exposes `client` (the anon Supabase client) and `loadMedia`.
 
 Not in the database (stay in code): route table and slugs, `site.name/team/founded/legalName/locality`, external links such as Stripe and Form 230 (they are
-short URLs / CMS content), page titles in `meta.ts`, the Terms and Privacy Markdown, imported FTC Events data (`ftcscout.ts`).
+short URLs / CMS content), page titles in `meta.ts`, the Terms and Privacy Markdown, imported FTC Events data (`ftcevents.ts`).
 
 ## Media
 

@@ -67,7 +67,7 @@ const en = {
     body: 'Our DECODE robot took us all the way to the FIRST Championship, where we reached our division’s final and our engineering portfolio won 2nd place for the Design Award. We ended the season in the world’s top 10.',
     cols: { event: 'Event', result: 'Result' },
     rows: [
-      { event: 'World ranking, 2025⁠–⁠26, out of 8,000+ teams', result: 'Top 10 in the world', hi: true },
+      { event: 'FTCScout world ranking, 2025⁠–⁠26, out of 8,000+ teams', result: 'Top 10 in the world', hi: true },
       { event: 'FIRST Championship', result: 'Division finalists' },
       { event: 'FIRST Championship', result: 'Design Award, 2nd place' },
       { event: 'Romania Championship', result: 'Finalist alliance' },
@@ -201,7 +201,7 @@ const ro: Copy = {
     body: 'Robotul nostru DECODE ne-a dus până la Campionatul Mondial FIRST, unde am ajuns în finala diviziei, iar portofoliul nostru de inginerie a luat locul 2 la Design Award. Am încheiat sezonul în top 10 mondial.',
     cols: { event: 'Competiție', result: 'Rezultat' },
     rows: [
-      { event: 'Clasamentul mondial, 2025⁠–⁠26, din peste 8.000 de echipe', result: 'Top 10 mondial', hi: true },
+      { event: 'Clasamentul mondial FTCScout, 2025⁠–⁠26, din peste 8.000 de echipe', result: 'Top 10 mondial', hi: true },
       { event: 'Campionatul Mondial FIRST', result: 'Finaliști de divizie' },
       { event: 'Campionatul Mondial FIRST', result: 'Design Award, locul 2' },
       { event: 'Campionatul Național al României', result: 'Alianța finalistă' },

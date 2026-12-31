@@ -128,6 +128,7 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
 .stable tr[hidden] { display: none; }
 .stable__venue { display: block; color: var(--ink); }
 .stable__none { color: var(--ink-3); font-weight: 600; letter-spacing: 0.04em; }
+.evcredit { margin-top: 14px; font-size: 0.875rem; }
 
 /* awards of the seasons without an events table: one card per award, the award's name first */
 .awards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

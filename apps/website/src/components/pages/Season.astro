@@ -1,7 +1,7 @@
 ---
 /**
  * One season (CLAUDE.md §3.5), at /seasons/[season]/. There is no index page: /seasons/ redirects to the current season.
- * Official events come from FTCScout at build time (2020+); awards and media are manual.
+ * Official events come from FTC Events at build time (2020+); awards and media are manual.
  */
 import Img from '../Img.astro';
 import Icon from '../Icon.astro';
@@ -12,13 +12,13 @@ import { awardParts, awardText } from '../../lib/awards';
 import { type Season } from '../../lib/seasons';
 import { content } from '../../lib/content';
 import { withDe } from '../../lib/ro';
-import { inRomanian, teamEvents, type ScoutEvent } from '../../lib/ftcscout';
+import { inRomanian, teamEvents, type OfficialEvent } from '../../lib/ftcevents';
 import { eventNode, jsonLd } from '../../lib/schema';
 interface Props { locale: Locale; season: Season }
 const { locale, season } = Astro.props;
 const [seasons, gallery, { posts }, media] = await Promise.all([content.loadSeasons(), content.loadGallery(), content.loadBlog(), content.loadMedia()]);
 const base = routes.seasons[locale];
-const official: ScoutEvent[] = season.ftc ? await teamEvents(season.ftc) : [];
+const official: OfficialEvent[] = season.ftc ? await teamEvents(season.ftc) : [];
 const events = locale === 'ro' ? official.map(inRomanian) : official;
 const today = new Date().toISOString().slice(0, 10);
 const matched = (code: string) => season.awards.filter((a) => a.at === code);
@@ -59,7 +59,7 @@ const t = {
     rank: (n: number) => `${ordinal(n)} place`, remote: 'Remote',
     alliance: { winner: 'Winning alliance', finalist: 'Finalist alliance', 'division-winner': 'Division winners', 'division-finalist': 'Division finalists' },
     upcoming: 'Upcoming', took: 'Took part',
-    noEvents: 'No official events for this season yet.',
+    noEvents: 'No official events for this season yet.', credit: 'Event data provided by',
     awardsH: 'Awards',
     kinds: { student: 'Individual student award', judged: 'Judged award', alliance: 'On-field performance', placement: 'Final ranking' },
     photosH: 'Gallery', postsH: 'From the BrickLog',
@@ -79,7 +79,7 @@ const t = {
     rank: (n: number) => `Locul ${n}`, remote: 'Online',
     alliance: { winner: 'Alianța câștigătoare', finalist: 'Alianța finalistă', 'division-winner': 'Câștigătorii diviziei', 'division-finalist': 'Finaliști de divizie' },
     upcoming: 'Urmează', took: 'Participare',
-    noEvents: 'Încă nu există competiții oficiale în acest sezon.',
+    noEvents: 'Încă nu există competiții oficiale în acest sezon.', credit: 'Datele competițiilor sunt oferite de',
     awardsH: 'Premii',
     kinds: { student: 'Premiu individual pentru elevi', judged: 'Premiu acordat de juriu', alliance: 'Performanța pe teren', placement: 'Clasament final' },
     photosH: 'Galerie', postsH: 'Din BrickLog',
@@ -91,18 +91,18 @@ const t = {
 const kindIcons = { student: 'graduation', judged: 'star', alliance: 'trophy', placement: 'flag' } as const;
 // An award line that is an alliance result ("Winning alliance", "Division finalist alliance", "Alianța finalistă").
 const allianceAward = /alliance|alianț/i;
-// Awards from our record lead; FTCScout's alliance result is added when our record has no alliance line for that event.
+// Awards from our record lead; FTC Events' alliance result is added when our record has no alliance line for that event.
 // The qualification rank is dropped once the event has a final result: an alliance result (Winner, Finalist, division
 // placings) or an award that is itself a placing.
-const result = (e: ScoutEvent) => {
+const result = (e: OfficialEvent) => {
   const aw = matched(e.code).map((a) => awardText(a, locale));
   const o = override(e.code);
   const custom = o?.result[locale].trim();
   const rank = o && o.rank !== null ? o.rank : e.rank;
   // A custom result text stands in for the imported alliance result and rank.
-  const fromScout = !custom && e.alliance && !aw.some((x) => allianceAward.test(x)) ? [t.alliance[e.alliance]] : [];
+  const imported = !custom && e.alliance && !aw.some((x) => allianceAward.test(x)) ? [t.alliance[e.alliance]] : [];
   const final = !!custom || !!e.alliance || aw.some((x) => allianceAward.test(x) || placing.test(x));
-  return [custom, ...fromScout, ...aw, !final && rank && t.rank(rank)].filter(Boolean).join(' · ');
+  return [custom, ...imported, ...aw, !final && rank && t.rank(rank)].filter(Boolean).join(' · ');
 };
 // Official events and the season's custom extra events (offseason cups etc.), merged by date.
 const rows = [
@@ -225,6 +225,8 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
         </table>
       </div>
     ) : <p class="muted">{t.noEvents}</p>}
+    {/* FIRST asks for this credit wherever FTC Events data is shown */}
+    {shown.length > 0 && <p class="muted evcredit">{t.credit} <a href="https://ftc-events.firstinspires.org/" rel="noopener" target="_blank">FIRST</a>.</p>}
   </div>
 </section>}
 
