@@ -108,7 +108,7 @@ About ▾         Seasons    Projects ▾                 BrickLog    Join    Su
 ├ Our Story                ├ every project, with its logo                   ├ Partner with Us
 ├ The Team                 │  (two columns; Projects itself                ├ Donate
 ├ Gallery                  │  opens the projects page)                     └ Our Sponsors
-├ In the press (hidden, §3.8b)
+├ In the press
 └ Press Kit
 ```
 
@@ -132,7 +132,7 @@ The design agent picks the primary call to action.
 | Donate | `/en/donate` | `/ro/doneaza` |
 | Our Sponsors | `/en/sponsors` | `/ro/sponsori` |
 | Press Kit | `/en/press` | `/ro/presa` |
-| In the press (hidden) | `/en/in-the-press` | `/ro/aparitii-in-presa` |
+| In the press | `/en/in-the-press` | `/ro/aparitii-in-presa` |
 | Contact | `/en/contact` | `/ro/contact` |
 | Terms | `/en/terms` | `/ro/termeni-si-conditii` |
 | Privacy | `/en/privacy` | `/ro/politica-de-confidentialitate` |
@@ -227,7 +227,7 @@ Photos and videos showing the **fun, human side** of the team and of competition
 - **Press Kit:** logos (SVG/PNG, light/dark), wordmark, approved team and robot photos, a short and a long team description (EN + RO), and the contact for press. All files are managed in the CMS and stored in R2.
 
 #### 3.8b In the press
-What the press wrote about the team: one card per story (photo, our own bilingual title, a link to every outlet that ran it), newest first, with the featured story on top. Managed in the CMS (In the press module). **Hidden until the owner says so** (2026-12-31): `SHOW_COVERAGE` in `apps/website/src/lib/site.ts` keeps it to local development.
+What the press wrote about the team: one card per story (photo, our own bilingual title, a link to every outlet that ran it), newest first, with the featured story on top. Managed in the CMS (In the press module). **Live** since 2026-12-31; `SHOW_COVERAGE` in `apps/website/src/lib/site.ts` switches it off.
 
 #### 3.9 Contact
 - **Contact form:** name, email, department, subject, message, Turnstile.

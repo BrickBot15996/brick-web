@@ -139,7 +139,7 @@ PNGs uploaded to `brand/` stay PNG. Until both steps are done, the CMS refuses t
 - [x] **Deploy the function** (done 2026-12-28): `supabase functions deploy media`.
 
 ### In the press
-The articles about the team (CMS → In the press). The website page is hidden until the owner says so (`SHOW_COVERAGE` in `apps/website/src/lib/site.ts`).
+The articles about the team (CMS → In the press). The website page is live (`SHOW_COVERAGE` in `apps/website/src/lib/site.ts`).
 - [x] **Apply the migration** to the production project (done 2026-12-31): `supabase db push --remote` (`20261231100000_press_stories.sql`; it also adds the first 33 stories).
 
 ### Publish button

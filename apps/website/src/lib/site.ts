@@ -15,18 +15,14 @@ export const routes = {
   donate: { en: '/en/donate/', ro: '/ro/doneaza/' },
   sponsors: { en: '/en/sponsors/', ro: '/ro/sponsori/' },
   press: { en: '/en/press/', ro: '/ro/presa/' },
-  /** Hidden outside local development: see SHOW_COVERAGE. */
   coverage: { en: '/en/in-the-press/', ro: '/ro/aparitii-in-presa/' },
   contact: { en: '/en/contact/', ro: '/ro/contact/' },
   terms: { en: '/en/terms/', ro: '/ro/termeni-si-conditii/' },
   privacy: { en: '/en/privacy/', ro: '/ro/politica-de-confidentialitate/' },
 } as const satisfies Record<string, Record<Locale, string>>;
 
-/**
- * "In the press" waits for the owner's go-ahead: the page, its menu and footer links and its sitemap entry exist only in `pnpm dev`.
- * To publish it, set this to true and give the CMS editor its "view on the site" link (apps/cms modules/coverage).
- */
-export const SHOW_COVERAGE: boolean = import.meta.env.DEV;
+/** "In the press": its pages, menu and footer links and sitemap entry. `false` leaves them all out of a build. */
+export const SHOW_COVERAGE: boolean = true;
 
 export type RouteId = keyof typeof routes;
 
