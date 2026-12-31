@@ -437,7 +437,7 @@ themselves were exercised end to end against the local stack and the real R2 buc
   **"Confirm email" ON** (local: `enable_confirmations = true`; restart the stack to apply it). Even if these slip, the second-factor code goes to
   `members.email`, which an Auth email change does not move.
 - **Cloudflare Transform Rule for SVGs on the CDN host** (also in `SETUP.md` §2): Rules → Transform Rules → *Modify Response Header* → *Create rule*.
-  Match: hostname equals `cdn-next.brickbot.ro` (later also `cdn.brickbot.ro`) **and** URI Path ends with `.svg`. Set static headers
+  Match: hostname equals `cdn-next.brickbot.ro` or `cdn.brickbot.ro` **and** URI Path ends with `.svg`. Set static headers
   `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox` and `X-Content-Type-Options: nosniff`. The
   session cookie is on `.brickbot.ro` and readable by script, so a scripted SVG opened as a page on the CDN host could otherwise read it. New CMS SVGs
   are also stored with `Content-Disposition: attachment`; SVGs uploaded before this change (and hand-uploaded ones) only have the rule.
@@ -501,7 +501,7 @@ The scripts below do this themselves. The CLI reads `supabase/config.toml` (it c
     styles, `color-scheme: dark`). `invite.html` and `recovery.html` are generated output of `authTemplate('invite' | 'recovery')` in that file: change
     the TS, then regenerate the two files (do not hand-edit them). The header image is `https://cdn-next.brickbot.ro/brand/email-lockup.png`
     (a transparent PNG, since email clients can't render SVG; listed in `docs/cdn-manifest.md`, uploaded by hand and live since 2026-12-19). `cdn-next` stays
-    connected after the cutover (SETUP.md §3), because emails already sent load the image from it. If the PNG is ever missing, the emails show the yellow "BrickBot" alt text.
+    connected (SETUP.md §3), because emails already sent load the image from it. If the PNG is ever missing, the emails show the yellow "BrickBot" alt text.
 
 ### Running `apps/auth` live locally *(auth agent)*
 

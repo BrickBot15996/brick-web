@@ -1,6 +1,6 @@
 # CDN manifest
 
-Files that agents need on the CDN. Paths follow CLAUDE.md §11. The bucket is served at `cdn-next.brickbot.ro` on the development domains and moves to `cdn.brickbot.ro` at cutover (SETUP.md §3). The owner uploads each file and flips its status to `uploaded`. Status was last checked against the CDN on 2026-12-19.
+Files that agents need on the CDN. Paths follow CLAUDE.md §11. The bucket is served at `cdn.brickbot.ro`. The owner uploads each file and flips its status to `uploaded`. Status was last checked against the CDN on 2026-12-19.
 
 Files managed in the CMS are not listed here; upload those through the CMS. This table holds only the files whose key is fixed in code (brand marks and footer badges).
 

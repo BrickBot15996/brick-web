@@ -10,9 +10,9 @@ Accounts and infrastructure that must exist before (or while) the apps are built
 
 ## Already done
 - [x] DNS for brickbot.ro is managed by Cloudflare.
-- [x] R2 bucket exists. Until launch it is served at `cdn-next.brickbot.ro` (`cdn.brickbot.ro` still serves the old site; see §3).
+- [x] R2 bucket exists. It is served at `cdn.brickbot.ro` since 2026-12-31, and still at `cdn-next.brickbot.ro` (§3).
 - [x] This repo belongs to the BrickBot GitHub org.
-- [x] All five apps are deployed (checked 2026-12-29). The website runs on its development domain, `dev.brickbot.ro`; `cms.`, `auth.` and `stock.brickbot.ro` serve the new builds on their final hostnames, and so does `links.brickbot.ro` since 2026-12-28 (`dev.links.brickbot.ro` no longer exists; the linktree's `CDN_URL` is still `cdn-next.brickbot.ro`); `brickbot.ro` serves the new website since 2026-12-31. The CDN move in §3 is pending.
+- [x] All five apps are deployed (checked 2026-12-29). `cms.`, `auth.` and `stock.brickbot.ro` serve the new builds on their final hostnames, and so does `links.brickbot.ro` since 2026-12-28 (`dev.links.brickbot.ro` no longer exists); `brickbot.ro` serves the new website since 2026-12-31, and `dev.brickbot.ro` redirects to it.
 
 ---
 
@@ -97,10 +97,11 @@ Wrangler (the Cloudflare CLI) is installed per project as a dev dependency, so t
 
   | App | Root directory | Worker name | Domain for now | Build variables |
   |---|---|---|---|---|
-  | `website` | `apps/website` | `brickbot-website` | `dev.brickbot.ro` | `SITE_URL=https://dev.brickbot.ro`, `LINKS_URL=https://links.brickbot.ro`, `CDN_URL=https://cdn-next.brickbot.ro`; secrets `FTC_EVENTS_USERNAME`, `FTC_EVENTS_TOKEN` (website only). Also `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the production project's URL and anon key, both public): the build reads all content from Supabase through `@brickbot/content` (anon read, `supabase/migrations/20261130100000_public_read.sql`) and fails without them. The contact form uses the same `SUPABASE_URL` once its Edge Function exists. |
-  | `links` | `apps/links` | `brickbot-links` | `links.brickbot.ro` (final) | `SITE_URL=https://brickbot.ro` (the logo links to the website), `LINKS_URL=https://links.brickbot.ro`, `CDN_URL=https://cdn-next.brickbot.ro`, `SUPABASE_URL` and `SUPABASE_ANON_KEY` (same values as `website`: the cards and social links are read from Supabase at build time, and the build fails without them) |
+  | `website` | `apps/website` | `brickbot-website` | `brickbot.ro` (final) | `SITE_URL=https://brickbot.ro`, `LINKS_URL=https://links.brickbot.ro`, `CDN_URL=https://cdn.brickbot.ro`; secrets `FTC_EVENTS_USERNAME`, `FTC_EVENTS_TOKEN` (website only). Also `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the production project's URL and anon key, both public): the build reads all content from Supabase through `@brickbot/content` (anon read, `supabase/migrations/20261130100000_public_read.sql`) and fails without them. The contact form uses the same `SUPABASE_URL` once its Edge Function exists. |
+  | `links` | `apps/links` | `brickbot-links` | `links.brickbot.ro` (final) | `SITE_URL=https://brickbot.ro` (the logo links to the website), `LINKS_URL=https://links.brickbot.ro`, `CDN_URL=https://cdn.brickbot.ro`, `SUPABASE_URL` and `SUPABASE_ANON_KEY` (same values as `website`: the cards and social links are read from Supabase at build time, and the build fails without them) |
 - [x] **R2 CORS for the site origins.** The logo and wordmark are CSS masks, which browsers fetch with CORS, so the bucket's CORS policy must allow `GET` from these origins (add to AllowedOrigins): `https://dev.brickbot.ro`, `https://brickbot.ro`, `https://links.brickbot.ro`, `http://127.0.0.1:4321`, `http://127.0.0.1:4322`.
 - [x] **Deploy hooks.** Create a deploy hook for `website` and for `links` in each project's build settings. The CMS "Publish" button and the scheduler call these URLs.
+- **What a push rebuilds:** a push to `main` builds an app only when its own folder or something shared (e.g. `packages/`) changed. After changing a build variable, retry the latest build of each app that uses it (Workers & Pages → the app → Deployments).
 - [x] **Localhost redirect URLs** in Supabase, and the final dev ports in the R2 CORS policy.
 - [x] **Response header rule for SVGs on the CDN** (security; both hostnames checked 2026-12-31). Go to Rules → Transform Rules → *Modify Response Header* → *Create rule*.
   - Match: hostname is `cdn-next.brickbot.ro` or `cdn.brickbot.ro`, **and** URI Path ends with `.svg`.
@@ -114,7 +115,7 @@ The app is `apps/stock` (deployed on `stock.brickbot.ro`; details in `apps/stock
 - [x] **Apply the migration.** `supabase db push` applies `supabase/migrations/20261130130000_stock.sql` (the `stock` permission and the inventory tables) and `20261130140000_stock_shelf.sql` (one shelf per part, four fixed buckets).
 - [x] **Apply the type-rename migration** to the production project (`supabase db push --remote`, done 2026-12-24): `20261224100000_stock_rename_type.sql`.
 - [x] **Workers Builds.** Create the Worker `brickbot-stock` (Workers & Pages → *Create* → *Import a repository*): root directory `apps/stock`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `stock.brickbot.ro`.
-- [x] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`. Also `CDN_URL=https://cdn-next.brickbot.ro` until the CDN cutover (the brand logo is loaded from the CDN, and the code defaults to `cdn.brickbot.ro`, which still serves the old site).
+- [x] **Build variables** for `brickbot-stock`, the same ones the CMS build uses: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_URL=https://auth.brickbot.ro` and `STOCK_URL=https://stock.brickbot.ro`. Also `CDN_URL=https://cdn.brickbot.ro` (the brand logo is loaded from the CDN).
 - [x] **R2 CORS policy for Stock.** Add `https://stock.brickbot.ro` and `http://127.0.0.1:5175` to the bucket's AllowedOrigins (Cloudflare section above). The logo and wordmark are CSS masks, which browsers fetch with CORS.
 - [x] **Supabase redirect URLs.** Nothing to add: `https://*.brickbot.ro/**` (see Supabase above) already covers `stock.brickbot.ro`.
 - [x] **Grant access.** Automatic: the migration grants `stock` to every existing member and new members get it on creation (invites pre-tick it). To remove someone's access, untick `stock` for them in the CMS → Admin → Permissions page and save.
@@ -122,7 +123,7 @@ The app is `apps/stock` (deployed on `stock.brickbot.ro`; details in `apps/stock
 ### Apps showcase (apps.brickbot.ro)
 The landing page and the public demos (`apps/showcase`; details in `docs/backend.md` "Public demo"). Nothing to set up in Supabase.
 - [ ] **Workers Builds.** Workers & Pages → *Create* → *Import a repository* → this repo. Worker name `brickbot-apps`, root directory `apps/showcase`, build command `pnpm build`, deploy command `pnpm exec wrangler deploy`, Git branch `main`. Then attach the custom domain `apps.brickbot.ro`.
-- [ ] **Build variables:** `SITE_URL=https://dev.brickbot.ro` (change to `https://brickbot.ro` at cutover), `LINKS_URL=https://links.brickbot.ro` and `CDN_URL=https://cdn-next.brickbot.ro` (the CMS demo loads its photos from the CDN; without it they stay broken until the CDN cutover). Optional: `CF_BEACON_TOKEN`. **Never add the Supabase variables here.**
+- [ ] **Build variables:** `SITE_URL=https://dev.brickbot.ro` (change to `https://brickbot.ro` at cutover), `LINKS_URL=https://links.brickbot.ro` and `CDN_URL=https://cdn.brickbot.ro` (the CMS demo loads its photos from the CDN). Optional: `CF_BEACON_TOKEN`. **Never add the Supabase variables here.**
 
 ### AI assistants (CMS and Stock)
 Lets members connect an AI assistant to the CMS and Stock at `auth.brickbot.ro/mcp`; its changes are marked with the assistant's name, like "via Claude" (`docs/backend.md` "AI assistants"). Done 2026-12-25, in this order:
@@ -187,7 +188,7 @@ The CMS suggests alt text (English and Romanian) for photos, using Cloudflare Wo
   ```
 - [x] **Function secrets.** Supabase → Edge Functions → Secrets: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`. Then redeploy: `supabase functions deploy media`.
 
-## 3. Cutover (the website has been live on `brickbot.ro` since 2026-12-31; the CDN move and the clean-up are pending)
+## 3. Cutover (the website and the CDN moved on 2026-12-31; the clean-up is pending)
 The website moves first; the CDN moves an hour or more later. `brickbot.ro` is already proxied by Cloudflare in front of Vercel, so a Worker Route takes over at once, without a DNS change, and deleting it brings the old site back.
 
 ### Before launch day
@@ -203,25 +204,25 @@ The website moves first; the CDN moves an hour or more later. `brickbot.ro` is a
 2. [x] **Check the build on `dev.brickbot.ro`:** `/robots.txt` says `Allow: /`, there is no development banner, and canonicals point to `brickbot.ro`.
 3. [x] **Go live** (2026-12-31). `brickbot-website` → Settings → Domains & Routes → add the **Route** `brickbot.ro/*`. Not `*.brickbot.ro/*` (it would catch the other apps), and not a Custom Domain (it needs the existing DNS record deleted first, which leaves a gap).
 4. [ ] **Purge** the hostname `brickbot.ro` (Caching → Purge Cache → Hostname).
-5. [ ] **Test** on a phone and a computer: `/`, `/en/`, `/ro/`, `/en/our-team`, `/apply`, a `www` link, a real contact message and a small donation.
+5. [x] **Test** on a phone and a computer: `/`, `/en/`, `/ro/`, `/en/our-team`, `/apply`, a `www` link, a real contact message and a small donation.
 6. [ ] **Links from the other apps.** Set `SITE_URL=https://brickbot.ro` in the `brickbot-apps` build, and in the CMS and auth builds if it is set there, then rebuild them.
-7. [ ] **Retire the development domain,** once production is confirmed (browsers remember a 301): Redirect Rule from `dev.brickbot.ro` to `brickbot.ro`, 301, keeping path and query string.
+7. [x] **Retire the development domain,** once production is confirmed (browsers remember a 301): Redirect Rule from `dev.brickbot.ro` to `brickbot.ro`, 301, keeping path and query string.
 
-**To undo:** delete the Route (and the `dev` redirect). After the CDN move the old site has no images, so do that only when the website is confirmed.
+**To undo:** delete the Route (and the `dev` redirect). Since the CDN move the old site has no images.
 
-### CDN (an hour or more later)
-The database stores keys, not URLs, so only the build variables change. The sites keep using `cdn-next` meanwhile.
-1. [ ] R2 → old bucket → Settings → Custom Domains: remove `cdn.brickbot.ro`.
-2. [ ] **Purge** the hostname `cdn.brickbot.ro`: Cloudflare keeps the old answers, 404s included, after the domain is removed.
-3. [ ] R2 → new bucket → Settings → Custom Domains: connect `cdn.brickbot.ro` and wait for **Active**.
-4. [ ] Check that `https://cdn.brickbot.ro/brand/logo.svg` loads and carries the security headers of the SVG rule.
-5. [ ] Set `CDN_URL=https://cdn.brickbot.ro` in the root `.env` and in the website, links, CMS, auth, stock and showcase builds, then rebuild all six.
-6. [ ] **Keep `cdn-next.brickbot.ro` connected.** Emails already sent, link previews and open tabs still load from it, and the email templates point to it.
-7. [ ] **Cache Rule.** Caching → Cache Rules: edit "Cache media 1 month" (today it covers the whole hostname) so that it matches hostname equals `cdn.brickbot.ro` and URI Path does not start with `/brand/` or `/external/`. Eligible for cache, **Edge TTL = 1 year** (ignore origin), **Browser TTL = 1 year**. The two folders are left out because their files keep the same name when replaced.
+### CDN (done 2026-12-31; all 692 files compared with `cdn-next`)
+The database stores keys, not URLs, so only the build variables changed.
+1. [x] R2 → old bucket → Settings → Custom Domains: remove `cdn.brickbot.ro`.
+2. [x] **Purge** the hostname `cdn.brickbot.ro`: Cloudflare keeps the old answers, 404s included, after the domain is removed.
+3. [x] R2 → new bucket → Settings → Custom Domains: connect `cdn.brickbot.ro` and wait for **Active**.
+4. [x] Check that `https://cdn.brickbot.ro/brand/logo.svg` loads and carries the security headers of the SVG rule.
+5. [x] Set `CDN_URL=https://cdn.brickbot.ro` in the root `.env` and in the website, links, CMS, auth, stock and showcase builds, then rebuild all six.
+6. [x] **Keep `cdn-next.brickbot.ro` connected.** Emails already sent, link previews and open tabs still load from it, and the email templates point to it.
+7. [x] **Cache Rule.** Caching → Cache Rules: "Cache media 1 month" matches hostname equals `cdn.brickbot.ro` and URI Path does not start with `/brand/` or `/external/`. Eligible for cache, **Edge TTL = 1 year** (ignore origin), **Browser TTL = 1 year**. The two folders are left out because their files keep the same name when replaced.
 
 ### Search engines, right after the website is live
-- [ ] Search Console → Sitemaps: submit `https://brickbot.ro/sitemap.xml`. Then URL Inspection → *Request indexing* for `/en/`, `/ro/`, `/en/partners/` and `/ro/parteneri/`. The Change of Address tool is not needed: the domain stays the same.
-- [ ] Refresh old link previews in Facebook's Sharing Debugger and LinkedIn's Post Inspector.
+- [x] Search Console → Sitemaps: submit `https://brickbot.ro/sitemap.xml`. Then URL Inspection → *Request indexing* for `/en/`, `/ro/`, `/en/partners/` and `/ro/parteneri/`. The Change of Address tool is not needed: the domain stays the same.
+- [x] Refresh old link previews in Facebook's Sharing Debugger and LinkedIn's Post Inspector.
 - [ ] Run `/en/` through Google's Rich Results Test.
 - [ ] Check Search Console's Pages report weekly for a month.
 

@@ -12,7 +12,7 @@ Every query lists its columns (`src/schemas.ts` `columns`); `select('*')` would 
 | Variable | |
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | required; the anon key is public but nothing needs to reach the browser |
-| `CDN_URL` | optional, default `https://cdn.brickbot.ro` |
+| `CDN_URL` | optional, default `https://cdn.brickbot.ro`; baked in at build time, so a change needs a rebuild of every app |
 
 Under `astro dev`, `astro.config.mjs` prefers `SUPABASE_DEV_URL` / `SUPABASE_DEV_ANON_KEY` when both are set (same rule as the CMS's `vite.config.ts`).
 The app config copies the values into `import.meta.env.SUPABASE_URL` etc. with Vite's `define` (see `apps/links/astro.config.mjs`);

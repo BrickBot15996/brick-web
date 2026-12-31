@@ -2,7 +2,7 @@
 
 Monorepo for every web platform of BrickBot, the FIRST Tech Challenge robotics team of "Unirea" National College (CNU), Focșani, Romania, run legally by **Asociația BrickBot** (an NGO).
 
-**Status (2026-12-31):** every app is live on its final domain: the website on `brickbot.ro` (indexed), and `links.`/`cms.`/`auth.`/`stock.`/`apps.brickbot.ro`. The CDN bucket still serves at `cdn-next.brickbot.ro`; its move to `cdn.brickbot.ro` and the clean-up of the old site are pending (SETUP.md §3). The content plan, stack, CDN structure and brand basics are approved (see §12 for the brand). Beyond those brand basics, the design agent has full creative freedom.
+**Status (2026-12-31):** every app is live on its final domain: the website on `brickbot.ro` (indexed), and `links.`/`cms.`/`auth.`/`stock.`/`apps.brickbot.ro`. Media is served from `cdn.brickbot.ro`; `cdn-next.brickbot.ro` stays connected to the same bucket for emails and old link previews. The clean-up of the old site (DNS records, Vercel project, old bucket) is pending (SETUP.md §3). The content plan, stack, CDN structure and brand basics are approved (see §12 for the brand). Beyond those brand basics, the design agent has full creative freedom.
 
 **Hard constraint:** free tiers only, across the whole stack.
 
