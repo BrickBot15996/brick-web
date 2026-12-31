@@ -42,7 +42,7 @@ const cdnOrigin = new URL(cdn('brand/logo.svg')).origin;
 // structured data (lib/schema.ts): who we are on every indexable page, plus this page's own nodes
 const origin = site.origin;
 const ld = noindex ? null : jsonLd([
-  ...identityNodes(await content.loadSiteSettings(), origin, locale),
+  ...identityNodes(await content.loadSiteSettings(), (await content.loadPress()).shortDescription[locale], origin, locale),
   ...(crumbs?.length ? [breadcrumbNode(origin, locale, crumbs)] : []),
   ...(schema ?? []),
 ]);

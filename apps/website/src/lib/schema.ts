@@ -2,7 +2,7 @@
  * JSON-LD structured data (schema.org). Every page carries the same graph of who we are (the association, the team,
  * the school and the website), and deep pages add their own nodes: a breadcrumb trail, a blog post, an upcoming event.
  * The nodes point at each other by `@id`, so search engines read them as one entity, not as unrelated copies.
- * All facts come from the CMS (site settings) or from `site` in site.ts; nothing here is typed twice.
+ * All facts come from the CMS (site settings, press kit) or from `site` in site.ts; nothing here is typed twice.
  */
 import type { Post, Project, SiteSettings } from '@brickbot/content';
 import { site, routes, type Locale } from './site';
@@ -19,8 +19,8 @@ export const ids = (origin: string) => ({
 
 const abs = (origin: string, path: string) => new URL(path, origin + '/').href;
 
-/** The association, the team, the school and the website. */
-export function identityNodes(settings: SiteSettings, origin: string, locale: Locale): Node[] {
+/** The association, the team, the school and the website. `about` is the press kit's short description of the team. */
+export function identityNodes(settings: SiteSettings, about: string, origin: string, locale: Locale): Node[] {
   const id = ids(origin);
   const logo = { '@type': 'ImageObject', url: abs(origin, cdn('brand/logo.png')), width: 1304, height: 928 };
   // The Romanian address is the official one; its first part is the street ("Str. Cezar Bolliac nr. 15").
@@ -53,6 +53,7 @@ export function identityNodes(settings: SiteSettings, origin: string, locale: Lo
       '@id': id.team,
       name: site.name,
       alternateName: [`FTC Team ${site.team}`, `${site.name} #${site.team}`],
+      ...(about.trim() && { description: about.trim() }),
       sport: 'FIRST Tech Challenge robotics',
       foundingDate: String(site.founded),
       url: abs(origin, routes.home[locale]),
@@ -61,7 +62,8 @@ export function identityNodes(settings: SiteSettings, origin: string, locale: Lo
       location: { '@type': 'Place', address },
       parentOrganization: { '@id': id.association },
       memberOf: { '@id': id.school },
-      sameAs: profiles,
+      // the team's official record and its statistics page; the association has neither
+      sameAs: [...profiles, `https://ftc-events.firstinspires.org/team/${site.team}`, `https://ftcscout.org/teams/${site.team}`],
     },
     {
       '@type': 'HighSchool',
