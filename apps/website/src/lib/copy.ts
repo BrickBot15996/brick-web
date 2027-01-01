@@ -212,8 +212,8 @@ const ro: Copy = {
     ],
     highlights: [
       { key: 'gallery/decode/img-20260315-wa0044.dpfe6r', t: 'Am doborât recordul mondial', d: 'Împreună cu AiCitizens, la Campionatul Național al României. Era recordul mondial în acel moment.', alt: 'Driverii BrickBot și AiCitizens sărbătorind la marginea terenului după doborârea recordului mondial' },
-      { key: 'gallery/decode/dsc05774.mt6oe0', t: 'Ne-am câștigat divizia la Campionatul Național', d: 'Divizia Coandă, la Campionatul Național al României.', alt: 'BrickBot și partenerii de alianță pe scena Campionatului Național al României, cu bannerul echipei' },
-      { key: 'gallery/decode/img-20260408-111111-051.gyecyn', t: 'Ne-am întâlnit cu Președintele', d: 'I-am arătat robotul nostru lui Nicușor Dan, Președintele României.', alt: 'Membri BrickBot ținând robotul lângă Nicușor Dan, Președintele României' },
+      { key: 'gallery/decode/dsc05774.mt6oe0', t: 'Am câștigat divizia la Campionatul Național', d: 'Divizia Coandă, la Campionatul Național al României.', alt: 'BrickBot și partenerii de alianță pe scena Campionatului Național al României, cu bannerul echipei' },
+      { key: 'gallery/decode/img-20260408-111111-051.gyecyn', t: 'L-am întâlnit pe Președintele României', d: 'I-am arătat robotul nostru lui Nicușor Dan, Președintele României.', alt: 'Membri BrickBot ținând robotul lângă Nicușor Dan, Președintele României' },
     ],
     link: 'Vezi tot sezonul',
     photoAlt: 'Robotul BrickBot pe teren la Campionatul Mondial FIRST 2026',
