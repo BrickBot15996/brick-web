@@ -112,7 +112,7 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
 /* the last row still showing (the filter hides rows) sits in the board's bottom corners: concentric with them */
 .stable tbody tr:not([hidden]):not(:has(~ tr:not([hidden]))) > :first-child { border-end-start-radius: var(--r-in); }
 .stable tbody tr:not([hidden]):not(:has(~ tr:not([hidden]))) > :last-child { border-end-end-radius: var(--r-in); }
-@supports (corner-shape: squircle) { .stable tbody tr > * { corner-shape: squircle; } }
+@supports (corner-shape: squircle) { .stable tbody tr, .stable tbody tr > * { corner-shape: squircle; } }
 .stable th, .stable td { text-align: left; padding: 15px 12px; border-top: 1px solid var(--unlit); vertical-align: baseline; }
 .stable thead th { border-top: 0; padding-top: 14px; padding-bottom: 8px; font-size: 0.82rem; font-weight: 700; font-stretch: 78%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
 .stable tbody th { font-weight: 500; color: var(--ink); font-size: 1.02rem; }
@@ -626,6 +626,10 @@ main > section:last-of-type, main > article:last-of-type, main > .shead:last-chi
   .stable tbody tr:not([hidden]) ~ tr:not([hidden]) { border-top: 1px solid var(--unlit); }
   .stable tbody tr:not([hidden]):not(:has(~ tr:not([hidden]))) { border-end-start-radius: var(--r-in); border-end-end-radius: var(--r-in); }
   .stable tbody tr.is-hi { background: rgb(255 236 23 / 0.07); }
+  /* highlighted rows in a row form one rounded block; the hairlines touching its rounded ends go */
+  .stable tbody tr.is-hi:not(.is-hi + .is-hi) { border-start-start-radius: var(--r-in); border-start-end-radius: var(--r-in); border-top-color: transparent; }
+  .stable tbody tr.is-hi:not(:has(+ .is-hi)) { border-end-start-radius: var(--r-in); border-end-end-radius: var(--r-in); }
+  .stable tbody tr.is-hi + tr:not(.is-hi) { border-top-color: transparent; }
   .stable tbody tr > * { padding: 0; border: 0; min-width: 0; }
   .stable tbody th { order: 1; flex-basis: 100%; }
   .stable .stable__res { order: 2; flex-basis: 100%; margin: 4px 0; font-size: 1rem; color: var(--yellow); }
