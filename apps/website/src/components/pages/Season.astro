@@ -205,7 +205,7 @@ const nextDays = next ? Math.max(0, Math.round((new Date(next.start + 'T00:00:00
           <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t.date}</th><th scope="col" role="columnheader">{t.event}</th><th scope="col" role="columnheader">{t.where}</th><th scope="col" role="columnheader">{t.result}</th></tr></thead>
           <tbody role="rowgroup">
             {rows.map((r) => r.e ? (
-              <tr role="row" class:list={[r.e.alliance && 'is-hi', r.e.end >= today && 'is-next']}>
+              <tr role="row" class:list={[(r.e.alliance || allianceAward.test(result(r.e))) && 'is-hi', r.e.end >= today && 'is-next']}>
                 <td role="cell" class="stable__date"><time datetime={r.e.start}>{fmt(r.e.start)}</time></td>
                 <th scope="row" role="rowheader"><a href={r.e.url} rel="noopener" target="_blank">{r.e.name}</a></th>
                 <td role="cell" class="stable__where">{r.e.remote ? t.remote : <>{r.e.venue && <span class={r.e.place ? 'stable__venue' : undefined}>{r.e.venue}</span>}{r.e.place}</>}</td>
