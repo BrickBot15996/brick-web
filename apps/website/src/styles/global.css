@@ -87,6 +87,13 @@ figure.board img { width: 100%; height: 100%; object-fit: cover; }
 .brand:active .mark, .brand:active .word { scale: 0.97; }
 .brand--lg .mark { width: 54px; }
 .brand--lg .word { width: 168px; }
+.crest { flex: none; display: block; }
+.crest img { display: block; width: auto; transition: scale 0.35s var(--ease); }
+.crest:focus-visible img { scale: 1.06; }
+@media (hover: hover) and (pointer: fine) { .crest:hover img { scale: 1.06; } }
+.crest:active img { scale: 0.97; }
+.nav__crest { padding-block: 10px; }
+.nav__crest img { height: 36px; }
 .nav__links > ul { display: flex; gap: 2px; list-style: none; padding: 0; }
 .nav__item { position: relative; }
 .nav__link {
@@ -364,6 +371,9 @@ a:focus-visible > .nav__plogo--icon .ico { color: var(--yellow); }
 .close + .footer__grid, .footer > .footer__grid { padding-top: 72px; }
 .footer { border-top: 1px solid var(--rule); }
 .footer__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: 48px; padding-bottom: 48px; }
+.footer__lockup { display: flex; align-items: center; gap: 20px; }
+.footer__crest { padding-left: 20px; border-left: 1px solid rgb(244 241 232 / 0.3); }
+.footer__crest img { height: 48px; }
 .footer__about p { color: var(--ink-2); max-width: 36ch; margin: 18px 0 22px; font-size: 1.02rem; }
 .socials { display: flex; flex-wrap: wrap; gap: 6px; }
 .socials a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
@@ -413,6 +423,12 @@ a:focus-visible > .nav__plogo--icon .ico { color: var(--yellow); }
   .nav__links { display: none; }
   .nav__toggle { display: inline-flex; }
 }
+/* the footer's first column is at its narrowest just before the footer stacks */
+@media (min-width: 1021px) and (max-width: 1180px) {
+  .footer__lockup { gap: 12px; }
+  .footer__crest { padding-left: 12px; }
+  .footer__crest img { height: 36px; }
+}
 @media (max-width: 1020px) {
   .score__photo::after { background: linear-gradient(90deg, #000, rgb(0 0 0 / 0.72) 34%, transparent 66%), linear-gradient(#000, transparent 20%, transparent 74%, #000 99%); }
   .intro__h { grid-column: 1 / -1; }
@@ -461,7 +477,16 @@ a:focus-visible > .nav__plogo--icon .ico { color: var(--yellow); }
 }
 @media (max-width: 480px) {
   .nav__actions .btn { display: none; }
+  /* the crest shares the phone bar with the lockup, EN/RO and the burger */
+  .nav__bar { gap: 10px; }
+  .nav__actions { gap: 8px; }
+  .nav__crest img { height: 24px; }
+  .footer__lockup { gap: 12px; }
+  .footer__crest { padding-left: 12px; }
+  .footer__crest img { height: 38px; }
   .way--sponsor .way__cta { align-self: stretch; white-space: normal; text-align: center; padding-block: 14px; }
 }
+@media (max-width: 380px) { .nav .brand .mark { width: 38px; } .nav .brand .word { width: 118px; } }
+@media (max-width: 350px) { .nav__crest { display: none; } .brand--lg .mark { width: 44px; } .brand--lg .word { width: 136px; } }
 /* long Romanian labels wrap instead of running off a phone screen */
 @media (max-width: 760px) { main .btn { max-width: 100%; padding-inline: min(var(--btn-px, 28px), 5.5vw); white-space: normal; } }

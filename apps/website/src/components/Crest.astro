@@ -1,0 +1,11 @@
+---
+/** The school's crest, linking to its website (menu bar and footer). Sizes belong to the caller's class. */
+import Img from './Img.astro';
+import { site, type Locale } from '../lib/site';
+import { copy } from '../lib/copy';
+interface Props { locale: Locale; class: string; sizes: string; loading?: 'lazy' | 'eager' }
+const { locale, class: cls, sizes, loading } = Astro.props;
+---
+<a class:list={['crest', cls]} href={site.links.school} rel="noopener" target="_blank">
+  <Img src="external/logo-cnu.mwh09c" alt={copy[locale].school} width={2784} height={1536} sizes={sizes} loading={loading} />
+</a>

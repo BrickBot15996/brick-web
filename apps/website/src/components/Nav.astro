@@ -1,5 +1,6 @@
 ---
 import Brand from '@brickbot/ui/astro/Brand.astro';
+import Crest from './Crest.astro';
 import Icon, { type IconName } from './Icon.astro';
 import type { ImageRef } from '@brickbot/content';
 import { routes, SHOW_COVERAGE, type Locale, type RouteId } from '../lib/site';
@@ -69,6 +70,7 @@ const rootCount = groups.length;
       </ul>
     </nav>
     <div class="nav__actions">
+      <Crest locale={locale} class="nav__crest" sizes="66px" loading="eager" />
       <a class="nav__lang" href={paths[other]} hreflang={other} lang={other} aria-label={c.langSwitch.label}>{c.langSwitch.short}</a>
       <a class="btn btn--primary btn--sm" href={r('partners')}>{t.cta}</a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"

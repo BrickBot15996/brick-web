@@ -14,6 +14,7 @@ const en = {
   skip: 'Skip to content',
   menu: { open: 'Open menu', close: 'Close menu', back: 'Back' },
   langSwitch: { short: 'RO', label: 'Română' },
+  school: '“Unirea” National College, Focșani',
   nav: {
     about: 'About',
     story: 'Our story',
@@ -149,6 +150,7 @@ const ro: Copy = {
   skip: 'Sari la conținut',
   menu: { open: 'Deschide meniul', close: 'Închide meniul', back: 'Înapoi' },
   langSwitch: { short: 'EN', label: 'English' },
+  school: 'Colegiul Național „Unirea”, Focșani',
   nav: {
     about: 'Despre',
     story: 'Povestea noastră',

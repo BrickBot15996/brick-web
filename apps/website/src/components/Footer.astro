@@ -1,5 +1,6 @@
 ---
 import Brand from '@brickbot/ui/astro/Brand.astro';
+import Crest from './Crest.astro';
 import Socials from './Socials.astro';
 import { routes, SHOW_COVERAGE, type Locale, type RouteId } from '../lib/site';
 import { copy } from '../lib/copy';
@@ -19,7 +20,10 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="wrap footer__grid">
     <div class="footer__about">
-      <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'BrickBot, prima pagină'} class="brand brand--lg" />
+      <div class="footer__lockup">
+        <Brand href={r('home')} label={locale === 'en' ? 'BrickBot home' : 'BrickBot, prima pagină'} class="brand brand--lg" />
+        <Crest locale={locale} class="footer__crest" sizes="87px" />
+      </div>
       <p>{f.lede.split('\n').map((line, i) => (<Fragment>{i > 0 && <br />}{line}</Fragment>))}</p>
       <Socials />
     </div>
